@@ -6,6 +6,7 @@ on:
       - "phase-00/**"
     paths:
       - "math/phase-00/**"
+      - "!math/phase-00/EXECUTION-LOG.md"
       - "math/README.md"
       - ".github/workflows/phase-00-verification.yml"
   pull_request:
@@ -13,6 +14,7 @@ on:
       - main
     paths:
       - "math/phase-00/**"
+      - "!math/phase-00/EXECUTION-LOG.md"
       - "math/README.md"
       - ".github/workflows/phase-00-verification.yml"
   workflow_dispatch:
