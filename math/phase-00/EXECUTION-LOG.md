@@ -1,7 +1,7 @@
 # Phase 00 — Execution, Verification and Research Log
 
 **Phase:** 00 — Mathematical universe and formal preliminaries  
-**Record version:** 0.1  
+**Record version:** 0.2  
 **Scope:** Definitions and mathematical verification only
 
 ## 1. Scope decisions
@@ -9,85 +9,90 @@
 1. Followed the Phase 00 restriction: no RAIA software implementation, model training or practical model experiment.
 2. Treated Lean 4 as a proof assistant for foundational lemmas, not as a deployed system component.
 3. Used Python with exact rational arithmetic for the quick numerical check.
-4. Prepared an independent SageMath exact-arithmetic check.
-5. Added a GitHub Actions workflow for Python, Lean 4 and SageMath; results are only marked as passing after the workflow actually completes.
-6. Kept changes on phase-00/mathematical-universe. The main branch was not modified.
+4. Added SageMath as an independent exact-arithmetic check.
+5. Added a dedicated GitHub Actions workflow for Python, Lean 4 and SageMath.
+6. Kept all changes on `phase-00/mathematical-universe`; `main` was not modified.
 
 ## 2. Starting repository inspection
 
-At the inspected starting revision, the repository contained the two research-plan documents and a placeholder math/README.md. It had no .github/workflows directory, no Phase 00 verification source and zero existing Actions runs.
+At the inspected starting revision, the repository contained the roadmap and workflow documents, plus a placeholder `math/README.md`. It had no `.github/workflows/` directory, no Phase 00 verification source, and zero existing Actions runs.
 
-## 3. Successful mathematical work
+## 3. Mathematical work completed
 
-The Phase 00 foundation now defines sets, relations, mappings, operators, typed state spaces, tagged events, deterministic and stochastic transitions, probability and measurable spaces, stochastic processes, directed graphs and hypergraphs, linear and tensor spaces, optimization, convergence, information measures, and proof/result statuses.
+The Phase 00 foundation defines sets, relations, mappings, operators, typed state spaces, tagged events, deterministic and stochastic transitions, probability and measurable spaces, stochastic processes, directed graphs and hypergraphs, linear and tensor spaces, optimization, convergence, information measures, and proof/result statuses.
 
-The proposed state is retained as R = (theta, M, K, G), but its coordinates have separately declared carrier spaces. No independence between coordinates is assumed.
+The roadmap state is retained as `R = (theta, M, K, G)`, but each coordinate has its own carrier space. No independence between coordinates is assumed.
 
-A provenance hypergraph is used for joint derivations. Strict time rank is a sufficient acyclicity condition for the derivation subgraph to which it is applied; it is not imposed on every relationship.
+Provenance derivations use directed hyperedges so that one output may depend jointly on several inputs. Strict time rank is a sufficient acyclicity condition for a derivation subgraph; it is not imposed on every relationship.
 
-## 4. Python exact-arithmetic result
+Deterministic transitions are modelled as functions. Stochastic transitions are modelled separately using measurable probability kernels. The Markov property, convergence, provenance completeness, non-interference, exact unlearning and operation composability are not assumed.
 
-Python's fractions.Fraction was used to avoid floating-point rounding:
+## 4. Exact-arithmetic calculation
 
-- P = (4/5, 1/5)
-- Q = (3/10, 7/10)
-- K = ((9/10, 1/10), (1/5, 4/5))
-- P K = (19/25, 6/25)
-- Q K = (41/100, 59/100)
-- TV(P,Q) = 1/2
-- TV(PK,QK) = 7/20
+Python's `fractions.Fraction` and SageMath's rational field `QQ` are used to avoid floating-point rounding.
 
-Both rows of K sum to one and both output vectors are probability distributions. The inequality is confirmed for this finite example only.
+- `P = (4/5, 1/5)`
+- `Q = (3/10, 7/10)`
+- `K = ((9/10, 1/10), (1/5, 4/5))`
+- `P K = (19/25, 6/25)`
+- `Q K = (41/100, 59/100)`
+- `TV(P,Q) = 1/2`
+- `TV(PK,QK) = 7/20`
 
-## 5. Failures, dead ends and corrections
+Both rows of `K` sum to one, and both resulting vectors are probability distributions. The inequality is confirmed for this finite example only. It is not presented as a proof of a universal data-processing theorem.
 
-### 5.1 No existing CI workflow
+## 5. Lean 4 formalization
 
-**Observation:** There was no existing Actions workflow or workflow run to reuse.  
-**Dead end:** Looking for an existing Lean/Sage workflow in the repository could not succeed because the workflow directory was absent.  
-**Correction:** A dedicated Phase 00 workflow is being added.
+The Lean project declares typed RAIA state components, tagged event constructors, deterministic and stochastic transition signatures, and timed provenance hyperedges. It proves deterministic output uniqueness, four-coordinate state extensionality, strict natural-number time-order transitivity, exclusion of strict self-loops, and the input-before-output property for a timed hyperedge.
 
-### 5.2 Overly strong DAG assumption
+These are foundational formal lemmas. They do not formalize the full probability-kernel axioms, neural-network behavior, or the RAIA research conjecture.
 
-**Initial simplification considered:** Treat every provenance relationship as a DAG.  
-**Problem:** Reference and feedback relationships need not be derivation edges; forcing them all into a DAG would impose an unjustified restriction.  
-**Correction:** Use directed hyperedges for joint derivations, and impose strict time rank only on selected derivation subgraphs.
+## 6. CI execution history — failures and dead ends retained
 
-### 5.3 Deterministic transition used for stochastic evolution
+### Run 1 — initial workflow
 
-**Problem:** A total function returns one next state, whereas a random update is represented by a conditional probability measure.  
-**Correction:** Distinguish deterministic transition functions from measurable probability kernels.
+- Python exact-arithmetic job: **passed**.
+- Lean 4 job: **failed before compilation** because the minimal Lake package had no `lake-manifest.json` (`No lake-manifest.json found. Run lake update to generate manifest`).
+- SageMath job: **failed before the calculation** because the `.sage` preparser attempted to create a temporary file beside the source in the read-only checkout mount (`OSError: [Errno 30] Read-only file system`).
 
-### 5.4 Markov property assumed without justification
+**Corrections:** Added the minimal Lake manifest and root module. The Sage job was first changed to copy the source into a writable directory.
 
-**Problem:** Earlier history may affect the next state even when the current state and current event are fixed.  
-**Correction:** State the Markov condition explicitly and require a sufficiency argument; otherwise retain history dependence or enlarge the state.
+### Intermediate run — superseded by a newer push
 
-### 5.5 Numerical example mistaken for universal proof
+An intermediate run was cancelled when a newer commit was pushed. Its jobs are not counted as passing or failing mathematical checks.
 
-**Problem:** A single finite example with decreasing total variation is not a proof that every stochastic kernel contracts total variation.  
-**Correction:** Classify the computation as a finite sanity check, not a theorem.
+### Run 4 — first container workaround
 
-### 5.6 Novelty not established
+- Python exact-arithmetic job: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath job: **failed** because the container's default entrypoint did not run the supplied shell command as intended; the copy command received malformed arguments (`cp: missing file operand`).
 
-**Problem:** A newly named combination or notation is not evidence of mathematical novelty.  
-**Correction:** Keep the candidate contribution marked Conjectured and novelty unchecked until a proper literature comparison and independent review occur.
+**Correction attempt:** Tried invoking Sage's Python mode directly.
 
-## 6. Verification status at the time of branch preparation
+### Run 5 — second container workaround
 
-| Check | Tool | Status |
+- Python exact-arithmetic job: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath job: **failed** because the image's default `/bin/bash` entrypoint interpreted Sage's `-python` argument as a shell option (`/bin/bash: -y: invalid option`).
+
+**Correction now committed:** The next workflow explicitly sets the Sage executable as the Docker entrypoint. The Sage script now uses explicit `QQ(n)/d` rational construction, so it can be executed by Sage's Python interpreter without `.sage` preparsing or write access to the checkout.
+
+## 7. Current verification status
+
+| Check | Tool | Status at this log revision |
 |---|---|---|
-| Exact rational arithmetic in the working session | Python | Passed |
-| Reproducible Python source in repository | Python / Actions | Pending workflow |
-| Formal state and function lemmas | Lean 4 | Source prepared; CI pending |
-| Independent rational matrix check | SageMath | Source prepared; CI pending |
+| Exact rational arithmetic | Python / GitHub Actions | Passed on prior run; rerun for latest commit pending |
+| Typed state and foundational lemmas | Lean 4 / GitHub Actions | Passed on prior run; source unchanged in later Sage-only changes; rerun for latest commit pending |
+| Independent rational matrix check | SageMath / GitHub Actions | Earlier attempts failed due container invocation; explicit-entrypoint fix committed, result pending |
 | General probability-kernel theorem | Not claimed | Deferred |
-| Novelty review | Literature review | Not performed |
+| Novelty review | Literature comparison | Not performed |
 
-A prepared source file is not a passing test. Workflow failures, environment errors and mathematical counterexamples must be distinguished and retained in later log updates.
+A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The latest workflow result must be checked before Phase 00 verification is declared complete.
 
-## 7. Completion boundary
+## 8. Research status and completion boundary
 
-The foundational definitions and notation have been prepared. Python's exact-arithmetic example passed in the working session. Lean and SageMath are not reported as verified until their GitHub Actions jobs pass.
+The mathematical definitions and notation for Phase 00 are written. The exact arithmetic has been verified by Python in GitHub Actions and in the working session. Lean 4 has compiled the formal lemmas successfully in GitHub Actions. SageMath remains the outstanding CI check at this log revision.
 
-Even after CI passes, completion refers only to the Phase 00 foundational-definition deliverable. It does not establish the proposed novel contribution, complete Phase I, or prove the RAIA Research Conjecture.
+The candidate unified state-space and transition contribution remains a conjectured research direction. Novelty has not been checked and no general compositionality theorem has been proved.
+
+Phase 00 completion refers only to establishing the foundational mathematical vocabulary and the stated elementary verification artifacts. It does not complete Phase I, establish novelty, prove the RAIA Research Conjecture, or authorize implementation.
