@@ -55,9 +55,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Run the Sage script with Sage's Python interpreter
+      - name: Run Sage with an explicit executable entrypoint
         run: |
           docker run --rm \
+            --entrypoint /home/sage/sage/src/bin/sage \
             --volume "$GITHUB_WORKSPACE:/workspace:ro" \
             --workdir /workspace \
             sagemath/sagemath:10.10 \

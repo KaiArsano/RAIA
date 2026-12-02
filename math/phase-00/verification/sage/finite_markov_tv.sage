@@ -1,11 +1,11 @@
-# Independent exact-rational check of the Phase 00 finite example.
-# This verifies one instance; it is not a proof of a universal contraction theorem.
+# Run with `sage -python`. Explicit QQ construction keeps arithmetic exact without .sage preparsing.
+# This verifies one finite instance, not a universal contraction theorem.
 
-from sage.all import *
+from sage.all import QQ, matrix, vector
 
-P = vector(QQ, [4/5, 1/5])
-Qv = vector(QQ, [3/10, 7/10])
-K = matrix(QQ, [[9/10, 1/10], [1/5, 4/5]])
+P = vector(QQ, [QQ(4)/5, QQ(1)/5])
+Qv = vector(QQ, [QQ(3)/10, QQ(7)/10])
+K = matrix(QQ, [[QQ(9)/10, QQ(1)/10], [QQ(1)/5, QQ(4)/5]])
 
 assert all(sum(K.row(i)) == 1 for i in range(K.nrows()))
 assert all(value >= 0 for value in K.list())
@@ -19,8 +19,8 @@ def tv(left, right):
 input_tv = tv(P, Qv)
 output_tv = tv(P_after, Q_after)
 
-assert P_after == vector(QQ, [19/25, 6/25])
-assert Q_after == vector(QQ, [41/100, 59/100])
+assert P_after == vector(QQ, [QQ(19)/25, QQ(6)/25])
+assert Q_after == vector(QQ, [QQ(41)/100, QQ(59)/100])
 assert input_tv == QQ(1)/2
 assert output_tv == QQ(7)/20
 assert output_tv <= input_tv
