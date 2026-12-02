@@ -119,7 +119,15 @@ This run checked the explicit separation of the learning operator from probabili
 - Lean 4 formal build: **passed**.
 - SageMath exact-rational check: **passed**.
 
-Run 12 is the final full verification run for the repository revision. The execution log is excluded from path-triggered CI so that recording this result does not start a redundant run; changes to mathematical foundations, result registers, verification sources, the index or the workflow still trigger CI.
+Run 12 is the final full push verification run for the repository revision. The execution log is excluded from path-triggered CI so that recording results does not start a redundant run; changes to mathematical foundations, result registers, verification sources, the index or the workflow still trigger CI.
+
+### Run 13 — pull-request verification for PR #1
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+This is the pull-request event run for [PR #1](https://github.com/uzairjaved-prog/RAIA/pull/1). It independently confirms that the reviewable PR passes the same three checks.
 
 ## 7. Current verification status
 
@@ -131,7 +139,7 @@ Run 12 is the final full verification run for the repository revision. The execu
 | General probability-kernel theorem | Not claimed | Deferred |
 | Novelty review | Literature comparison | Not performed |
 
-A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The final full workflow run (run 12) passed all three jobs on the final documentation/report commit.
+A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The final full workflow run (run 12) passed all three jobs on the final documentation/report commit. Pull-request run 13 also passed all three jobs.
 
 ## 8. Research status and completion boundary
 
