@@ -77,13 +77,25 @@ An intermediate run was cancelled when a newer commit was pushed. Its jobs are n
 
 **Correction now committed:** The next workflow explicitly sets the Sage executable as the Docker entrypoint. The Sage script now uses explicit `QQ(n)/d` rational construction, so it can be executed by Sage's Python interpreter without `.sage` preparsing or write access to the checkout.
 
+### Run 6 — explicit Sage entrypoint, superseded
+
+The run was cancelled when the execution-log update produced a newer commit. It is not treated as an all-green verification result.
+
+### Run 7 — complete verification on commit d34babfc8403aa0b49ff8d9a2ffcfae3d7af3050
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**. The log output confirmed (PK=(19/25,6/25)), (QK=(41/100,59/100)), input total variation (1/2), and output total variation (7/20).
+
+This run verified the latest source files and workflow after the explicit Sage entrypoint correction.
+
 ## 7. Current verification status
 
 | Check | Tool | Status at this log revision |
 |---|---|---|
-| Exact rational arithmetic | Python / GitHub Actions | Passed on prior run; rerun for latest commit pending |
-| Typed state and foundational lemmas | Lean 4 / GitHub Actions | Passed on prior run; source unchanged in later Sage-only changes; rerun for latest commit pending |
-| Independent rational matrix check | SageMath / GitHub Actions | Earlier attempts failed due container invocation; explicit-entrypoint fix committed, result pending |
+| Exact rational arithmetic | Python / working session / GitHub Actions | Passed |
+| Typed state and foundational lemmas | Lean 4 / GitHub Actions | Passed |
+| Independent rational matrix check | SageMath / GitHub Actions | Passed after explicit-entrypoint correction |
 | General probability-kernel theorem | Not claimed | Deferred |
 | Novelty review | Literature comparison | Not performed |
 
@@ -91,7 +103,7 @@ A prepared file is not a passing test. A CI environment failure is not a mathema
 
 ## 8. Research status and completion boundary
 
-The mathematical definitions and notation for Phase 00 are written. The exact arithmetic has been verified by Python in GitHub Actions and in the working session. Lean 4 has compiled the formal lemmas successfully in GitHub Actions. SageMath remains the outstanding CI check at this log revision.
+The mathematical definitions and notation for Phase 00 are written. Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification all passed in GitHub Actions run 7. Python was also independently rerun in the working session.
 
 The candidate unified state-space and transition contribution remains a conjectured research direction. Novelty has not been checked and no general compositionality theorem has been proved.
 

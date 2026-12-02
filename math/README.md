@@ -8,7 +8,7 @@ The programme has twelve sequential mathematical phases:
 
 | Phase | Subject | Status |
 |---|---|---|
-| 00 | Mathematical universe and formal preliminaries | In progress on the Phase 00 branch |
+| 00 | Mathematical universe and formal preliminaries | Complete — foundational deliverable and CI checks verified |
 | 01 | Modular intelligence and mathematical separability | Not started |
 | 02 | Data provenance and dependency mathematics | Not started |
 | 03 | Mathematical representation of experience | Not started |
@@ -26,6 +26,7 @@ The programme has twelve sequential mathematical phases:
 - [Mathematical foundations](phase-00/FOUNDATIONS.md): definitions, notation, spaces, assumptions and mathematical conventions.
 - [Result register](phase-00/RESULT-REGISTER.md): definitions, proved elementary results, computational checks, conjectures and open problems.
 - [Execution log](phase-00/EXECUTION-LOG.md): work performed, successful checks, failures, limitations and dead ends.
+- [Completion report](phase-00/PHASE-00-COMPLETION.md): the Phase 00 acceptance checklist and its explicit completion boundary.
 - [Lean 4 formal checks](phase-00/verification/lean/): small machine-checked foundational lemmas. These are formal verification artifacts, not a software implementation of RAIA.
 - [Python checks](phase-00/verification/python/): exact-arithmetic sanity checks.
 - [SageMath checks](phase-00/verification/sage/): independent exact-arithmetic and matrix checks.

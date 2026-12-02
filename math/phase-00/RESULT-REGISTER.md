@@ -24,13 +24,13 @@
 | P00-03 | Strict natural-number time ordering is transitive | Proved | chronological_order_transitive |
 | P00-04 | A strict time-order self-loop is impossible | Proved | strict_time_order_excludes_self_loop |
 
-These are elementary formal facts, not novel RAIA theorems.
+These are elementary formal facts, not novel RAIA theorems. All Lean declarations compiled successfully in GitHub Actions run 7 on commit `d34babfc8403aa0b49ff8d9a2ffcfae3d7af3050`.
 
 ## Exact finite computational check
 
 Take P = (4/5, 1/5), Q = (3/10, 7/10), and the row-stochastic matrix K = [[9/10, 1/10], [1/5, 4/5]]. Exact arithmetic gives PK = (19/25, 6/25) and QK = (41/100, 59/100). The finite total-variation values are TV(P,Q) = 1/2 and TV(PK,QK) = 7/20. Each row of K sums to one.
 
-Python uses Fraction arithmetic; SageMath independently checks the rational matrix. This single example is not a proof of a universal total-variation contraction theorem.
+Python uses Fraction arithmetic; SageMath independently checks the rational matrix. Both jobs passed in GitHub Actions run 7 on commit `d34babfc8403aa0b49ff8d9a2ffcfae3d7af3050`. This single example is not a proof of a universal total-variation contraction theorem.
 
 ## Candidate contribution
 

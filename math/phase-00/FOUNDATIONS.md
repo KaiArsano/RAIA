@@ -183,6 +183,8 @@ For stochastic evolution, the corresponding statement is a conditional distribut
 \]
 for measurable \(A\subseteq\mathcal R\).
 
+A discrete-time dynamical system is specified by a state space (X) and an update map (F:X\to X). Its orbit from an initial state (x_0) is the sequence (x_{t+1}=F(x_t)). A time-dependent (non-autonomous) deterministic system instead uses maps (F_t:X\to X). An event-driven deterministic system uses (x_{t+1}=T_t(x_t,\xi_t)). A transition relation may be used instead of a total function when multiple next states are permitted without assigning them probabilities; that relation must be declared explicitly and must not be confused with a probability kernel.
+
 A complete stochastic-process model may require dependence on additional history. The one-step kernel representation is justified only when the selected state is sufficient for the conditional law in question.
 
 ### 5.3 Typed future operation signatures
@@ -197,7 +199,7 @@ The following signatures provide a vocabulary for later work; they do not yet de
 | Revocation | \(\mathcal R_F:\mathcal R\times\mathcal P_f(\mathcal S)\to\mathcal R\) | Phases 02 and 07–09 |
 | Replacement | \(\mathcal P:\mathcal R\times\mathcal P_f(\mathcal S)\times\mathcal N\to\mathcal R\) | Phases 07–09 |
 
-Here \(\mathcal S\) is a future-defined source-identifier space and \(\mathcal N\) is a future-defined replacement-information space. These placeholders must be concretely specified before a later theorem uses them. The symbol \(\mathcal R\) is reserved for the system-state space in the main text; the revocation operator should be typeset with its source set as a subscript to avoid ambiguity.
+Here \(\mathcal S\) is the set of source identifiers and \(\mathcal N\) is the set of replacement-information objects. At Phase 00 these are declared as abstract carrier sets: no cardinality, metric, probability, algebraic or computational structure is assumed. The finite power set \(\mathcal P_f(\mathcal S)\) consists of finite sets of source identifiers. Later phases may refine these carriers, but must preserve the declarations or explicitly revise the theory. The symbol \(\mathcal R\) is reserved for the system-state space in the main text; the revocation operator is distinguished as \(\mathcal R_F\).
 
 The signatures do not assert that an operation changes only one state component, is reversible, is idempotent, commutes with another operation, terminates, or preserves behavior.
 
