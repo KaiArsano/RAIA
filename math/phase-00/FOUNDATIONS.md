@@ -45,7 +45,7 @@ Machine-checked Lean 4 artifacts use Lean's dependent type theory and its kernel
 | \(\mathbf 1_A\) | Indicator of a set or event |
 | \(\mathbb N,\mathbb Z,\mathbb Q,\mathbb R\) | Natural, integer, rational and real numbers |
 | \(\mathbb R^d\) | \(d\)-dimensional real vector space |
-| \(\mathcal L(X)\) | Law or probability distribution of random object \(X\), where defined |
+| \(\operatorname{Law}(X)\) | Law or probability distribution of random object \(X\), where defined |
 | \(\mathbb E[X]\) | Expectation, when it exists |
 | \(\Pr(E)\) | Probability of event \(E\) |
 | \(\Sigma\) | Sigma-algebra |
@@ -107,9 +107,9 @@ A stochastic transition is a probability kernel:
 \[
 Q:\mathcal R\times\Xi\times\Sigma_{\mathcal R}\to[0,1],
 \]
-written \(Q(A\mid r,\xi)\). For each fixed \((r,\xi)\), the map \(A\mapsto Q(A\mid r,\xi)\) must be a probability measure on \((\mathcal R,\Sigma_{\mathcal R})\). For each fixed measurable \(A\), the map \((r,\xi)\mapsto Q(A\mid r,\xi)\) must be measurable with respect to the declared input sigma-algebra.
+written \(\mathsf Q(A\mid r,\xi)\). For each fixed \((r,\xi)\), the map \(A\mapsto \mathsf Q(A\mid r,\xi)\) must be a probability measure on \((\mathcal R,\Sigma_{\mathcal R})\). For each fixed measurable \(A\), the map \((r,\xi)\mapsto \mathsf Q(A\mid r,\xi)\) must be measurable with respect to the declared input sigma-algebra.
 
-The deterministic case can be represented by a Dirac transition \(Q(A\mid r,\xi)=\mathbf 1_A(T(r,\xi))\), when the measurable structure supports it. A deterministic function and a stochastic kernel are different mathematical objects; they must not be conflated.
+The deterministic case can be represented by a Dirac transition \(\mathsf Q(A\mid r,\xi)=\mathbf 1_A(T(r,\xi))\), when the measurable structure supports it. A deterministic function and a stochastic kernel are different mathematical objects; they must not be conflated.
 
 ## 4. RAIA's typed system state
 
@@ -179,7 +179,7 @@ The deterministic notation in the roadmap is retained as one permitted special c
 For stochastic evolution, the corresponding statement is a conditional distribution:
 \[
 \Pr(\mathfrak R_{t+1}\in A\mid\mathfrak R_t=r,\xi_t=\xi)
-=Q(A\mid r,\xi),
+=\mathsf Q(A\mid r,\xi),
 \]
 for measurable \(A\subseteq\mathcal R\).
 
@@ -197,9 +197,9 @@ The following signatures provide a vocabulary for later work; they do not yet de
 | Consolidation | \(\mathcal C:\mathcal R\times\Xi_E\to\mathcal R\) | Phases 03 and 05–06 |
 | Validation | \(\mathcal V:\mathcal R\times\Xi_V\to\mathcal R\) | Phase 04 |
 | Revocation | \(\mathcal R_F:\mathcal R\times\mathcal P_f(\mathcal S)\to\mathcal R\) | Phases 02 and 07–09 |
-| Replacement | \(\mathcal P:\mathcal R\times\mathcal P_f(\mathcal S)\times\mathcal N\to\mathcal R\) | Phases 07–09 |
+| Replacement | \(\mathcal P_{\mathrm{rep}}:\mathcal R\times\mathcal P_f(\mathcal S)\times\mathcal N\to\mathcal R\) | Phases 07–09 |
 
-Here \(\mathcal S\) is the set of source identifiers and \(\mathcal N\) is the set of replacement-information objects. At Phase 00 these are declared as abstract carrier sets: no cardinality, metric, probability, algebraic or computational structure is assumed. The finite power set \(\mathcal P_f(\mathcal S)\) consists of finite sets of source identifiers. Later phases may refine these carriers, but must preserve the declarations or explicitly revise the theory. The symbol \(\mathcal R\) is reserved for the system-state space in the main text; the revocation operator is distinguished as \(\mathcal R_F\).
+Here \(\mathcal S\) is the set of source identifiers and \(\mathcal N\) is the set of replacement-information objects. At Phase 00 these are declared as abstract carrier sets: no cardinality, metric, probability, algebraic or computational structure is assumed. The finite power set \(\mathcal P_f(\mathcal S)\) consists of finite sets of source identifiers. Later phases may refine these carriers, but must preserve the declarations or explicitly revise the theory. The symbol \(\mathcal R\) is reserved for the system-state space in the main text; the revocation operator is distinguished as \(\mathcal R_F\). The replacement operator is denoted \(\mathcal P_{\mathrm{rep}}\), distinct from the power-set notation \(\mathcal P\). The stochastic transition kernel is denoted \(\mathsf Q\), distinct from probability distributions such as \(Q\) in the total-variation example.
 
 The signatures do not assert that an operation changes only one state component, is reversible, is idempotent, commutes with another operation, terminates, or preserves behavior.
 
