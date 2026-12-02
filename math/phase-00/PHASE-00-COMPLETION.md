@@ -1,9 +1,9 @@
 # Phase 00 — Completion Report
 
 **Phase:** 00 — Mathematical Universe and Formal Preliminaries  
-**Status:** Complete at the foundational-definition level  
-**Verified revision:** `8da6ff0204b5ca27ddbb82abacc74f3d2d3526e8`  
-**CI run:** [Phase 00 Mathematical Verification — run 11](https://github.com/uzairjaved-prog/RAIA/actions/runs/46899702751)
+**Status:** Foundational deliverable substantially complete; final independent sign-off pending  
+**Pre-correction verification baseline:** commit `b64cd15c4e6768861cc252e6b472a89fc7ab814d`, [PR verification run 14](https://github.com/uzairjaved-prog/RAIA/actions/runs/46900665715)  
+**Current correction verification:** See the latest PR check and the corrective run entry in [EXECUTION-LOG.md](EXECUTION-LOG.md).
 
 ## 1. Acceptance checklist
 
@@ -27,9 +27,9 @@
 
 ## 2. Mathematical deliverables
 
-The phase defines the heterogeneous state space \(\mathcal R=\Theta\times\mathcal M\times\mathcal K\times\mathcal G\), typed event classes, deterministic transition functions, stochastic probability kernels, discrete-time dynamical systems, measurable spaces, directed provenance hyperedges, and the foundational structures for optimization, convergence and information measures.
+The phase defines the heterogeneous state space \(\mathcal R=\Theta\times\mathcal M\times\mathcal K\times\mathcal G\), typed event classes, deterministic transition functions, stochastic probability kernels, discrete-time dynamical systems, measurable spaces, directed provenance hyperedges with finite-set input semantics, and the foundational structures for optimization, convergence and information measures.
 
-The result register separates definitions, Lean-proved elementary results, computational checks, conjectures and open problems. No independence, provenance completeness, Markov property, convergence, exact unlearning, non-interference or composability is silently assumed.
+The result register separates definitions, Lean-proved elementary results, computational checks, conjectures and open problems. It lists five Lean declarations; the fifth is classified as a projection of the timed-hyperedge well-formedness invariant, not an independent graph theorem. The Lean stochastic-transition signature does not itself enforce probability-measure axioms or kernel measurability. No independence, provenance completeness, Markov property, convergence, exact unlearning, non-interference or composability is silently assumed.
 
 ## 3. Verification result
 
@@ -45,8 +45,8 @@ The numerical example gives input total variation \(1/2\) and output total varia
 
 Phase 00 does not prove the candidate unified transition formalism is novel. It does not prove conflict-free composition, exact or approximate unlearning, capability preservation, provenance completeness, computational efficiency or the RAIA Research Conjecture. Those are later research questions. The concrete mathematical structures for memory, skills, experience and causal attribution are intentionally deferred to their assigned phases.
 
-No RAIA implementation, model training or practical model experiment was performed. Later phases remain not started.
+No RAIA implementation, model training or practical AI experiment was performed. Limited formal-verification artifacts (Lean 4, exact-arithmetic Python/SageMath checks, and CI) are permitted as research tools under the clarified workflow rule; they are not RAIA implementation. Later phases remain not started.
 
 ## 5. Completion decision
 
-The Phase 00 deliverable is accepted: the foundational mathematical vocabulary, typed state model, explicit assumptions, result classifications, and elementary verification artifacts are present and checked. This is completion of Phase 00 only, not completion of Phase I or the overall RAIA research programme.
+The foundational mathematical vocabulary, typed state model, explicit assumptions, result classifications, and elementary verification artifacts are substantially complete. Final sign-off remains pending confirmation that the audit-correction revision passes CI and receives independent re-review. This is completion of Phase 00 only, not completion of Phase I or the overall RAIA research programme.

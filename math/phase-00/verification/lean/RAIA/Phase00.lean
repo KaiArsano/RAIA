@@ -31,14 +31,22 @@ inductive SystemEvent
   | revocation : Revocation → SystemEvent NewData Experience Validation Revocation Replacement
   | replacement : Replacement → SystemEvent NewData Experience Validation Revocation Replacement
 
-/-- A derivation hyperedge has a finite list of inputs and one output.
+/-- A finite artifact set is represented extensionally by its membership predicate.
+    The list is only a finiteness witness: its order and duplicate entries do not
+    affect the meaning of the represented set. This avoids adding a Mathlib dependency. -/
+structure FiniteArtifactSet (Artifact : Type ug) where
+  contains : Artifact → Prop
+  finiteEnumeration : ∃ enumeration : List Artifact,
+    ∀ artifact, contains artifact ↔ artifact ∈ enumeration
+
+/-- A derivation hyperedge has a finite set of inputs and one output.
     A strict time rank is used only for derivation relations that should be acyclic. -/
 structure TimedProvenanceHyperedge (Artifact : Type ug)
     (time : Artifact → Nat) where
-  inputs : List Artifact
+  inputs : FiniteArtifactSet Artifact
   output : Artifact
   inputPrecedesOutput :
-    ∀ {input : Artifact}, input ∈ inputs → time input < time output
+    ∀ {input : Artifact}, inputs.contains input → time input < time output
 
 /-- Deterministic functionality: the same input pair cannot have two different outputs. -/
 theorem deterministic_output_unique
@@ -88,13 +96,14 @@ theorem strict_time_order_excludes_self_loop
     False :=
   Nat.lt_irrefl (time a) h
 
-/-- Every input of a valid timed provenance hyperedge predates its output. -/
+/-- Projection of the well-formedness invariant encoded in a timed hyperedge.
+    This is not an independent derivation for arbitrary hyperedges. -/
 theorem hyperedge_inputs_precede_output
     {Artifact : Type ug}
     {time : Artifact → Nat}
     (edge : TimedProvenanceHyperedge Artifact time)
     {input : Artifact}
-    (hInput : input ∈ edge.inputs) :
+    (hInput : edge.inputs.contains input) :
     time input < time edge.output :=
   edge.inputPrecedesOutput hInput
 

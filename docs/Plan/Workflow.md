@@ -22,7 +22,9 @@ Establish a mathematically rigorous, internally consistent theory for the comple
 
 This phase will investigate the mathematical principles governing modular intelligence, experience-driven learning, data provenance, selective unlearning, knowledge replacement, verification, and computational efficiency.
 
-No programming, model training, or practical implementation will take place during this phase.
+No RAIA software implementation, model training, or practical AI experiment will take place during this phase.
+
+**Narrow mathematical-verification exception:** Small research-verification artifacts are permitted when they directly check mathematical definitions, proofs, or finite exact-arithmetic examples. This includes Lean 4 proof-assistant formalizations, limited Python/SageMath calculation scripts, and CI configuration used solely to execute those checks. These artifacts are verification instruments, not RAIA components. They must not implement RAIA behavior, train models, process real-user data, or become practical AI experiments.
 
 ### Mathematical research sequence
 

@@ -1,5 +1,11 @@
 name: Phase 00 Mathematical Verification
 
+# Path-filter semantics:
+# - For push events, the filter applies to paths changed by that push.
+# - For pull_request events, GitHub evaluates the overall PR diff, not only
+#   the files changed in the latest commit. Excluding EXECUTION-LOG.md can
+#   suppress a log-only push run, but a log-only PR commit can still trigger
+#   verification while other changed PR paths match the positive patterns.
 on:
   push:
     branches:

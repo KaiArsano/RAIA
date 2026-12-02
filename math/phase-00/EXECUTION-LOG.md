@@ -1,17 +1,18 @@
 # Phase 00 — Execution, Verification and Research Log
 
 **Phase:** 00 — Mathematical universe and formal preliminaries  
-**Record version:** 0.2  
+**Record version:** 0.3  
 **Scope:** Definitions and mathematical verification only
 
 ## 1. Scope decisions
 
-1. Followed the Phase 00 restriction: no RAIA software implementation, model training or practical model experiment.
-2. Treated Lean 4 as a proof assistant for foundational lemmas, not as a deployed system component.
-3. Used Python with exact rational arithmetic for the quick numerical check.
-4. Added SageMath as an independent exact-arithmetic check.
-5. Added a dedicated GitHub Actions workflow for Python, Lean 4 and SageMath.
+1. Followed the Phase 00 restriction on RAIA implementation, model training and practical model experiments.
+2. Used the expressly limited research-verification exception: Lean 4 formal proofs, small Python/SageMath exact-arithmetic checks, and CI to run those checks. These are verification instruments, not RAIA components.
+3. Treated Lean 4 as a proof assistant, not as a deployed system component.
+4. Used Python with exact rational arithmetic and SageMath as an independent exact-arithmetic check.
+5. Added a dedicated GitHub Actions workflow for these three verification jobs.
 6. Kept all changes on `phase-00/mathematical-universe`; `main` was not modified.
+7. Updated both authoritative planning documents to clarify that narrow mathematical-verification code is permitted while RAIA implementation remains prohibited.
 
 ## 2. Starting repository inspection
 
@@ -43,9 +44,11 @@ Both rows of `K` sum to one, and both resulting vectors are probability distribu
 
 ## 5. Lean 4 formalization
 
-The Lean project declares typed RAIA state components, tagged event constructors, deterministic and stochastic transition signatures, and timed provenance hyperedges. It proves deterministic output uniqueness, four-coordinate state extensionality, strict natural-number time-order transitivity, exclusion of strict self-loops, and the input-before-output property for a timed hyperedge.
+The Lean project declares typed RAIA state components, tagged event constructors, deterministic and stochastic transition signatures, and timed provenance hyperedges. Hyperedge inputs are represented by a membership predicate together with a finite-list witness. The predicate supplies the set semantics; the witness establishes finiteness, and its order or duplicate entries do not alter membership. This keeps the project independent of Mathlib while matching the finite-subset definition in FOUNDATIONS.md.
 
-These are foundational formal lemmas. They do not formalize the full probability-kernel axioms, neural-network behavior, or the RAIA research conjecture.
+The five declarations are deterministic output uniqueness, four-coordinate state extensionality, strict natural-number time-order transitivity, exclusion of strict self-loops, and the input-before-output property for a well-formed timed hyperedge. The fifth result is a projection of an invariant imposed by the hyperedge structure, not an independent theorem about arbitrary hyperedges or graph-level acyclicity.
+
+These are foundational formal lemmas. They do not formalize the full probability-kernel axioms, neural-network behavior, or the RAIA research conjecture. In particular, the Lean stochastic-transition alias is a type-level signature and does not enforce probability-measure axioms or kernel measurability.
 
 ## 6. CI execution history — failures and dead ends retained
 
@@ -57,9 +60,19 @@ These are foundational formal lemmas. They do not formalize the full probability
 
 **Corrections:** Added the minimal Lake manifest and root module. The Sage job was first changed to copy the source into a writable directory.
 
-### Intermediate run — superseded by a newer push
+### Run 2 — cancelled
 
-An intermediate run was cancelled when a newer commit was pushed. Its jobs are not counted as passing or failing mathematical checks.
+- Event: push; commit `a0b0eeee8fc36cfb4f45e304e4884756f7c69174`.
+- Result: **cancelled** when a newer push superseded the run.
+- Run: [GitHub Actions run 2](https://github.com/uzairjaved-prog/RAIA/actions/runs/46893626910).
+
+### Run 3 — cancelled
+
+- Event: push; commit `5f581f6c95a9d10d8572c6c4d2e0467a23f29d29`.
+- Result: **cancelled** when a newer push superseded the run.
+- Run: [GitHub Actions run 3](https://github.com/uzairjaved-prog/RAIA/actions/runs/46893633138).
+
+Neither cancellation is counted as a passing or failing mathematical check.
 
 ### Run 4 — first container workaround
 
@@ -119,7 +132,7 @@ This run checked the explicit separation of the learning operator from probabili
 - Lean 4 formal build: **passed**.
 - SageMath exact-rational check: **passed**.
 
-Run 12 is the final full push verification run for the repository revision. The execution log is excluded from path-triggered CI so that recording results does not start a redundant run; changes to mathematical foundations, result registers, verification sources, the index or the workflow still trigger CI.
+Run 12 is the final full push verification run for that repository revision. The execution-log path is excluded from path-triggered `push` runs, so a push that changes only that file does not start another push run. This does not suppress a pull-request run when other files in the overall PR diff still match the positive path patterns; GitHub evaluates the full PR diff rather than only the latest commit.
 
 ### Run 13 — pull-request verification for PR #1
 
@@ -129,21 +142,32 @@ Run 12 is the final full push verification run for the repository revision. The 
 
 This is the pull-request event run for [PR #1](https://github.com/uzairjaved-prog/RAIA/pull/1). It independently confirms that the reviewable PR passes the same three checks.
 
-## 7. Current verification status
+### Run 14 — pull-request verification after the execution-log-only update
 
-| Check | Tool | Status at this log revision |
+- Event: `pull_request`; commit `b64cd15c4e6768861cc252e6b472a89fc7ab814d`.
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+Run: [GitHub Actions run 14](https://github.com/uzairjaved-prog/RAIA/actions/runs/46900665715). This run is direct evidence that a log-only commit can still trigger PR verification when the overall PR diff contains other matching paths. It is the pre-correction baseline; it does not verify the audit-correction commit.
+
+## 7. Verification status before the audit corrections
+
+At the pre-correction PR head `b64cd15c4e6768861cc252e6b472a89fc7ab814d`, run 14 passed all three configured jobs. This is historical baseline evidence only; the finite-set Lean representation and documentation corrections in this commit require their own CI verification.
+
+| Check | Tool | Pre-correction baseline |
 |---|---|---|
-| Exact rational arithmetic | Python / working session / GitHub Actions run 12 | Passed |
-| Typed state and foundational lemmas | Lean 4 / GitHub Actions run 12 | Passed |
-| Independent rational matrix check | SageMath / GitHub Actions run 12 | Passed after explicit-entrypoint correction |
-| General probability-kernel theorem | Not claimed | Deferred |
+| Exact rational arithmetic | Python / GitHub Actions run 14 | Passed |
+| Typed state and foundational lemmas | Lean 4 / GitHub Actions run 14 | Passed for the pre-correction source |
+| Independent rational matrix check | SageMath / GitHub Actions run 14 | Passed after explicit-entrypoint correction |
+| Full probability-kernel formalization | Not claimed | Deferred |
 | Novelty review | Literature comparison | Not performed |
 
-A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The final full workflow run (run 12) passed all three jobs on the final documentation/report commit. Pull-request run 13 also passed all three jobs.
+A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. Do not treat run 14 as evidence for the corrected Lean representation; the next PR verification must build the revised source.
 
 ## 8. Research status and completion boundary
 
-The mathematical definitions and notation for Phase 00 are written. Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification all passed in GitHub Actions run 12. The foundations and notation fixes also passed in run 11. Python was independently rerun in the working session.
+The mathematical definitions and notation for Phase 00 are written. Before the independent-audit corrections, Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification passed in PR run 14. The corrected Lean finite-set representation and associated documentation require their own CI verification; run 14 does not validate those subsequent changes.
 
 The candidate unified state-space and transition contribution remains a conjectured research direction. Novelty has not been checked and no general compositionality theorem has been proved.
 
