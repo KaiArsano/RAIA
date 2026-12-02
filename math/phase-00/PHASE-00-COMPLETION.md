@@ -2,8 +2,8 @@
 
 **Phase:** 00 — Mathematical Universe and Formal Preliminaries  
 **Status:** Complete at the foundational-definition level  
-**Verified revision:** `d34babfc8403aa0b49ff8d9a2ffcfae3d7af3050`  
-**CI run:** [Phase 00 Mathematical Verification — run 7](https://github.com/uzairjaved-prog/RAIA/actions/runs/46898092689)
+**Verified revision:** `d016f1a0b108fbc00c6d7eb9418632e3442cac4c`  
+**CI run:** [Phase 00 Mathematical Verification — run 9](https://github.com/uzairjaved-prog/RAIA/actions/runs/46898892799)
 
 ## 1. Acceptance checklist
 
