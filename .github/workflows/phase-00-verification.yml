@@ -1,0 +1,73 @@
+name: Phase 00 Mathematical Verification
+
+# Path-filter semantics:
+# - For push events, the filter applies to paths changed by that push.
+# - For pull_request events, GitHub evaluates the overall PR diff, not only
+#   the files changed in the latest commit. Excluding EXECUTION-LOG.md can
+#   suppress a log-only push run, but a log-only PR commit can still trigger
+#   verification while other changed PR paths match the positive patterns.
+on:
+  push:
+    branches:
+      - "phase-00/**"
+    paths:
+      - "math/phase-00/**"
+      - "!math/phase-00/EXECUTION-LOG.md"
+      - "math/README.md"
+      - ".github/workflows/phase-00-verification.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "math/phase-00/**"
+      - "!math/phase-00/EXECUTION-LOG.md"
+      - "math/README.md"
+      - ".github/workflows/phase-00-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase-00-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-exact-arithmetic:
+    name: Python exact arithmetic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Run exact-arithmetic checks
+        run: python3 math/phase-00/verification/python/finite_markov_tv.py
+
+  lean-formal-checks:
+    name: Lean 4 formal checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build the Lean formalization
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-00/verification/lean
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: false
+
+  sagemath-exact-arithmetic:
+    name: SageMath exact arithmetic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Run Sage with an explicit executable entrypoint
+        run: |
+          docker run --rm \
+            --entrypoint /home/sage/sage/src/bin/sage \
+            --volume "$GITHUB_WORKSPACE:/workspace:ro" \
+            --workdir /workspace \
+            sagemath/sagemath:10.10 \
+            -python math/phase-00/verification/sage/finite_markov_tv.sage

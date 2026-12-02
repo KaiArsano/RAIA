@@ -8,13 +8,14 @@ Our first research phase will be entirely mathematical.
 
 There will be:
 
-- No programming.
-- No software architecture implementation.
+- No RAIA software or architecture implementation.
 - No model training.
-- No practical experiments.
+- No practical AI-system experiments.
 - No claims of successful implementation.
 
-We will work with mathematical definitions, axioms, lemmas, propositions, theorems, proofs, counterexamples, complexity bounds and impossibility results.
+**Narrow mathematical-verification exception:** Limited code is permitted solely as a research verification instrument: Lean 4 proof-assistant formalizations, small Python/SageMath scripts for exact arithmetic or finite mathematical checks, and CI configuration that runs those artifacts. Such code must verify mathematical objects or claims only; it must not implement RAIA components, train models, process real-user data, or evaluate a practical AI system.
+
+The research itself remains mathematical: definitions, axioms, lemmas, propositions, theorems, proofs, counterexamples, complexity bounds and impossibility results.
 
 ## **A. First, establish our standard of mathematical novelty**
 
