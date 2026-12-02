@@ -1,7 +1,7 @@
 # Phase 00 — Execution, Verification and Research Log
 
 **Phase:** 00 — Mathematical universe and formal preliminaries  
-**Record version:** 0.3  
+**Record version:** 0.4  
 **Scope:** Definitions and mathematical verification only
 
 ## 1. Scope decisions
@@ -151,23 +151,41 @@ This is the pull-request event run for [PR #1](https://github.com/uzairjaved-pro
 
 Run: [GitHub Actions run 14](https://github.com/uzairjaved-prog/RAIA/actions/runs/46900665715). This run is direct evidence that a log-only commit can still trigger PR verification when the overall PR diff contains other matching paths. It is the pre-correction baseline; it does not verify the audit-correction commit.
 
-## 7. Verification status before the audit corrections
+### Run 15 — push verification of the independent-audit corrections
 
-At the pre-correction PR head `b64cd15c4e6768861cc252e6b472a89fc7ab814d`, run 14 passed all three configured jobs. This is historical baseline evidence only; the finite-set Lean representation and documentation corrections in this commit require their own CI verification.
+- Event: `push`; corrective commit `83d04f37cc33f49e9625070fd4f94e3fc4499faa`.
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**, including the finite-set input representation and all five declarations.
+- SageMath exact-rational check: **passed**.
 
-| Check | Tool | Pre-correction baseline |
+Run: [GitHub Actions run 15](https://github.com/uzairjaved-prog/RAIA/actions/runs/46910391502).
+
+### Run 16 — pull-request verification of the independent-audit corrections
+
+- Event: `pull_request`; corrective commit `83d04f37cc33f49e9625070fd4f94e3fc4499faa`.
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**, including the finite-set input representation and all five declarations.
+- SageMath exact-rational check: **passed**.
+
+Run: [GitHub Actions run 16](https://github.com/uzairjaved-prog/RAIA/actions/runs/46910407114). This is the PR-event verification of the corrective revision; all three jobs completed successfully.
+
+## 7. Current verification status after the audit corrections
+
+The corrective commit `83d04f37cc33f49e9625070fd4f94e3fc4499faa` passed both the push workflow (run 15) and the pull-request workflow (run 16). Each run completed all three jobs successfully.
+
+| Check | Tool | Corrective revision result |
 |---|---|---|
-| Exact rational arithmetic | Python / GitHub Actions run 14 | Passed |
-| Typed state and foundational lemmas | Lean 4 / GitHub Actions run 14 | Passed for the pre-correction source |
-| Independent rational matrix check | SageMath / GitHub Actions run 14 | Passed after explicit-entrypoint correction |
+| Exact rational arithmetic | Python / run 16 | Passed |
+| Typed finite-set hyperedge representation and five Lean declarations | Lean 4 / run 16 | Passed |
+| Independent rational matrix check | SageMath / run 16 | Passed |
 | Full probability-kernel formalization | Not claimed | Deferred |
 | Novelty review | Literature comparison | Not performed |
 
-A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. Do not treat run 14 as evidence for the corrected Lean representation; the next PR verification must build the revised source.
+Run 16 is the PR-event verification of the corrected source. Run 15 is the independent push-event verification of the same commit. A prepared file is not a passing test, and a CI environment failure is not a mathematical counterexample.
 
 ## 8. Research status and completion boundary
 
-The mathematical definitions and notation for Phase 00 are written. Before the independent-audit corrections, Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification passed in PR run 14. The corrected Lean finite-set representation and associated documentation require their own CI verification; run 14 does not validate those subsequent changes.
+The mathematical definitions and notation for Phase 00 are written. The independent-audit corrections are committed at `83d04f37cc33f49e9625070fd4f94e3fc4499faa`; Python exact arithmetic, the corrected Lean finite-set representation and all five Lean declarations, and SageMath exact-rational verification passed in both push run 15 and PR run 16. The execution-log-only commit that records these results is documentation bookkeeping; it does not change the mathematical source or verification code. Because PR path filters evaluate the full PR diff, this bookkeeping update may trigger another PR run, which is expected.
 
 The candidate unified state-space and transition contribution remains a conjectured research direction. Novelty has not been checked and no general compositionality theorem has been proved.
 

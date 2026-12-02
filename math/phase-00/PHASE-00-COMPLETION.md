@@ -1,9 +1,9 @@
 # Phase 00 — Completion Report
 
 **Phase:** 00 — Mathematical Universe and Formal Preliminaries  
-**Status:** Foundational deliverable substantially complete; final independent sign-off pending  
-**Pre-correction verification baseline:** commit `b64cd15c4e6768861cc252e6b472a89fc7ab814d`, [PR verification run 14](https://github.com/uzairjaved-prog/RAIA/actions/runs/46900665715)  
-**Current correction verification:** See the latest PR check and the corrective run entry in [EXECUTION-LOG.md](EXECUTION-LOG.md).
+**Status:** Foundational deliverable complete at its defined scope; final independent sign-off pending  
+**Corrective revision:** `83d04f37cc33f49e9625070fd4f94e3fc4499faa`  
+**CI verification:** [Corrective PR verification run 16](https://github.com/uzairjaved-prog/RAIA/actions/runs/46910407114) — Python, Lean 4 and SageMath all passed.
 
 ## 1. Acceptance checklist
 
@@ -21,7 +21,7 @@
 | Mathematical logic and proof systems | Established | Foundations §11; Lean 4 formalization |
 | Typed RAIA state representation | Defined | Foundations §4; Lean `SystemState` |
 | Explicit assumptions and non-assumptions | Recorded | Foundations §12 |
-| Formal elementary checks | Passed | Lean 4 workflow job |
+| Formal elementary checks | Passed | Five Lean declarations, including P00-05; corrective PR run 16 |
 | Exact-arithmetic sanity check | Passed | Python and SageMath workflow jobs |
 | Failures, corrections and dead ends published | Complete | Execution log §§6–7 |
 
@@ -36,7 +36,7 @@ The result register separates definitions, Lean-proved elementary results, compu
 The final full CI run passed all three jobs:
 
 - **Python:** exact rational arithmetic passed.
-- **Lean 4:** the foundational state, deterministic-transition and time-ordering lemmas compiled successfully.
+- **Lean 4:** the finite-set hyperedge representation and all five foundational declarations compiled successfully. P00-05 is correctly classified as a projection of a well-formedness invariant.
 - **SageMath:** independent exact rational matrix calculation passed.
 
 The numerical example gives input total variation \(1/2\) and output total variation \(7/20\). This checks one finite case only; it is not a proof of a universal contraction theorem.
@@ -49,4 +49,4 @@ No RAIA implementation, model training or practical AI experiment was performed.
 
 ## 5. Completion decision
 
-The foundational mathematical vocabulary, typed state model, explicit assumptions, result classifications, and elementary verification artifacts are substantially complete. Final sign-off remains pending confirmation that the audit-correction revision passes CI and receives independent re-review. This is completion of Phase 00 only, not completion of Phase I or the overall RAIA research programme.
+The foundational mathematical vocabulary, typed state model, explicit assumptions, result classifications, and elementary verification artifacts are complete at the defined Phase 00 scope. The independent-audit corrections are incorporated and both push run 15 and PR run 16 passed all three configured checks. Final independent sign-off remains pending reviewer re-check and PR review; this report does not claim completion of Phase I or the overall RAIA research programme.

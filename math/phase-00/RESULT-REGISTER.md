@@ -27,13 +27,13 @@
 
 These are elementary formal facts, not novel RAIA theorems. P00-05 projects the input-before-output invariant already required to construct a well-formed timed hyperedge. It is not an independent proof that an arbitrary hyperedge satisfies that condition, and it does not establish graph-level acyclicity. The Lean stochastic-transition alias does not itself enforce probability-measure axioms or kernel measurability; those remain mathematical requirements, not formally verified Lean results.
 
-The corrected finite-set representation and all five declarations are to be validated by the corrective PR verification recorded in the execution log.
+The corrected finite-set representation and all five Lean declarations compiled successfully in pull-request run 16 on corrective commit `83d04f37cc33f49e9625070fd4f94e3fc4499faa`. See the execution log for the push and PR run records.
 
 ## Exact finite computational check
 
 Take P = (4/5, 1/5), Q = (3/10, 7/10), and the row-stochastic matrix K = [[9/10, 1/10], [1/5, 4/5]]. Exact arithmetic gives PK = (19/25, 6/25) and QK = (41/100, 59/100). The finite total-variation values are TV(P,Q) = 1/2 and TV(PK,QK) = 7/20. Each row of K sums to one.
 
-Python uses Fraction arithmetic; SageMath independently checks the rational matrix. The initial exact-arithmetic checks passed in run 11, the final push verification passed in run 12, and the pre-correction pull-request checks passed in runs 13 and 14. The corrective PR run is recorded in the execution log. This single example is not a proof of a universal total-variation contraction theorem.
+Python uses Fraction arithmetic; SageMath independently checks the rational matrix. The initial exact-arithmetic checks passed in run 11, the final push verification passed in run 12, and the pre-correction pull-request checks passed in runs 13 and 14. The corrective PR run 16 also passed both exact-arithmetic jobs. This single example is not a proof of a universal total-variation contraction theorem.
 
 ## Candidate contribution
 
