@@ -55,10 +55,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Run SageMath verification in a writable container directory
+      - name: Run the Sage script with Sage's Python interpreter
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/workspace:ro" \
-            --workdir /tmp \
+            --workdir /workspace \
             sagemath/sagemath:10.10 \
-            bash -lc 'cp /workspace/math/phase-00/verification/sage/finite_markov_tv.sage /tmp/finite_markov_tv.sage && sage /tmp/finite_markov_tv.sage'
+            -python math/phase-00/verification/sage/finite_markov_tv.sage

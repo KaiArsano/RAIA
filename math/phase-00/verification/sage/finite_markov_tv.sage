@@ -1,6 +1,8 @@
 # Independent exact-rational check of the Phase 00 finite example.
 # This verifies one instance; it is not a proof of a universal contraction theorem.
 
+from sage.all import *
+
 P = vector(QQ, [4/5, 1/5])
 Qv = vector(QQ, [3/10, 7/10])
 K = matrix(QQ, [[9/10, 1/10], [1/5, 4/5]])
