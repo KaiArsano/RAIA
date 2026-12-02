@@ -89,21 +89,53 @@ The run was cancelled when the execution-log update produced a newer commit. It 
 
 This run verified the latest source files and workflow after the explicit Sage entrypoint correction.
 
+### Run 8 — superseded during final documentation update
+
+The run was cancelled when the workflow path-filter update was pushed. It is not counted as a passing or failing mathematical check.
+
+### Run 9 — full verification on commit d016f1a0b108fbc00c6d7eb9418632e3442cac4c
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+### Run 10 — full verification on commit b2c538bbf9750a3bceea5476b45a9d5e84c36987
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+### Run 11 — notation-corrected foundations on commit 8da6ff0204b5ca27ddbb82abacc74f3d2d3526e8
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+This run checked the explicit separation of the learning operator from probability-law notation, the replacement operator from power-set notation, and the stochastic kernel from ordinary distribution symbols.
+
+### Run 12 — final documentation and report commit 7be018dbb3569678a3ffbed13a885d8912c94b1d
+
+- Python exact arithmetic: **passed**.
+- Lean 4 formal build: **passed**.
+- SageMath exact-rational check: **passed**.
+
+Run 12 is the final full verification run for the repository revision. The execution log is excluded from path-triggered CI so that recording this result does not start a redundant run; changes to mathematical foundations, result registers, verification sources, the index or the workflow still trigger CI.
+
 ## 7. Current verification status
 
 | Check | Tool | Status at this log revision |
 |---|---|---|
-| Exact rational arithmetic | Python / working session / GitHub Actions | Passed |
-| Typed state and foundational lemmas | Lean 4 / GitHub Actions | Passed |
-| Independent rational matrix check | SageMath / GitHub Actions | Passed after explicit-entrypoint correction |
+| Exact rational arithmetic | Python / working session / GitHub Actions run 12 | Passed |
+| Typed state and foundational lemmas | Lean 4 / GitHub Actions run 12 | Passed |
+| Independent rational matrix check | SageMath / GitHub Actions run 12 | Passed after explicit-entrypoint correction |
 | General probability-kernel theorem | Not claimed | Deferred |
 | Novelty review | Literature comparison | Not performed |
 
-A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The latest workflow result must be checked before Phase 00 verification is declared complete.
+A prepared file is not a passing test. A CI environment failure is not a mathematical counterexample. The final full workflow run (run 12) passed all three jobs on the final documentation/report commit.
 
 ## 8. Research status and completion boundary
 
-The mathematical definitions and notation for Phase 00 are written. Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification all passed in GitHub Actions run 7. Python was also independently rerun in the working session.
+The mathematical definitions and notation for Phase 00 are written. Python exact arithmetic, Lean 4 formal compilation, and SageMath exact-rational verification all passed in GitHub Actions run 12. The foundations and notation fixes also passed in run 11. Python was independently rerun in the working session.
 
 The candidate unified state-space and transition contribution remains a conjectured research direction. Novelty has not been checked and no general compositionality theorem has been proved.
 
