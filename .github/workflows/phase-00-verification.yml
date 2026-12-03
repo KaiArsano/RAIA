@@ -53,6 +53,8 @@ jobs:
         run: python3 math/phase-00/verification/python/finite_markov_tv.py
       - name: Run Phase 02 finite dependency-closure checks
         run: python3 math/phase-02/verification/python/finite_dependency_closure.py
+      - name: Run Phase 01–02 open-problem resolution checks
+        run: python3 math/phase-01-02/verification/python/open_problem_checks.py
 
   lean-formal-checks:
     name: Lean 4 formal checks
@@ -91,3 +93,11 @@ jobs:
             --workdir /workspace \
             sagemath/sagemath:10.10 \
             -python math/phase-02/verification/sage/finite_dependency_closure.sage
+      - name: Run Phase 01–02 open-problem resolution checks with SageMath
+        run: |
+          docker run --rm \
+            --entrypoint /home/sage/sage/src/bin/sage \
+            --volume "$GITHUB_WORKSPACE:/workspace:ro" \
+            --workdir /workspace \
+            sagemath/sagemath:10.10 \
+            -python math/phase-01-02/verification/sage/open_problem_checks.sage
