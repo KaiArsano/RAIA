@@ -161,7 +161,7 @@ These are initial definitions, not yet an approved final mathematical model.
 
 A complete mathematical foundation defining all symbols, spaces, operations and assumptions used throughout RAIA.
 
-**Candidate novel result:** A unified state-space and transition formalism in which learning, experience consolidation, skill modification, data replacement and unlearning are distinct but composable mathematical operations.
+**Candidate research target (novelty unestablished):** A unified state-space and transition formalism in which learning, experience consolidation, skill modification, data replacement and unlearning are distinct but composable mathematical operations.
 
 **Completion condition:** No undefined mathematical objects, ambiguous notation or conflicting definitions between modules.
 

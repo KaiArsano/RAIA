@@ -55,7 +55,7 @@ Source: [Hammoudeh & Lowd (2024)](https://doi.org/10.1007/S10994-023-06495-7).
 
 The literature already covers modular neural computation, task routing, aggregation, parameter-efficient adaptation, gradient conflict, and parameter isolation. The elementary coordinate-update lemma and the telescoping Lipschitz bound in this phase are standard mathematical consequences of their assumptions. They are useful scaffolding, not novelty claims.
 
-The candidate contribution remains narrower and unproved: a system-level characterization linking local module updates to bounded out-of-domain behavior while explicitly accounting for shared core parameters, routing, and aggregation. Whether such a theorem is useful, nontrivial, and novel requires further literature comparison and proof.
+C01-1 is withdrawn as a novelty claim in its current broad form. The foundations established in Phase 01 are conditional definitions and guarantees, not a new theorem claim. A future contribution would need a narrower statement that adds a demonstrable guarantee beyond modular computation, information-flow non-interference, stability, and multi-task optimization literature.
 
 ## 9. References
 

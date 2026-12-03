@@ -58,7 +58,7 @@ Sources:
 
 The provenance model, provenance validation, data lineage, ML pipeline tracking, database provenance, and reachability closure are established research areas. The Phase 02 least-forward-closed-superset theorem is standard graph-theoretic reasoning and is not claimed as novel.
 
-A possible RAIA research contribution would require more than applying reachability to a new system. It would need to justify a cross-layer dependency semantics for data, parameters, optimizer state, external memory, skills, indexes, caches, checkpoints, and deployed copies; establish soundness and coverage properties of capture; and show how closure supports a precisely stated revocation guarantee.
+C02-1 is withdrawn as a novelty claim in its current broad form. Cross-layer artifact categories and reachability are established concepts. A future contribution would need a new, measurable cross-layer capture guarantee, capture algorithm, or formal result that goes beyond current provenance work.
 
 No claim is made that current MLOps tracking tools capture every such dependency or that graph closure proves successful unlearning.
 
