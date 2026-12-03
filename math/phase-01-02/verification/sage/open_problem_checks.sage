@@ -109,7 +109,7 @@ def check_closure_envelopes_and_cost():
 
 def check_dag_error_bound():
     old_a, old_b = QQ(1), QQ(2)
-    new_a, new_b = QQ(3, 2), QQ(3, 2)
+    new_a, new_b = (QQ(3) / QQ(2)), (QQ(3) / QQ(2))
     old_feature = old_a + 2 * old_b
     new_feature = new_a + 2 * new_b + (QQ(1) / QQ(100))
     old_model = 3 * old_feature + old_b
