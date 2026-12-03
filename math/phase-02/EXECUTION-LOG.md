@@ -35,6 +35,17 @@ The fixture is deliberately finite and synthetic. It is not an empirical provena
 
 The Lean, Python, and SageMath results are recorded below after the corresponding GitHub Actions run completes. A test file being present is not a passing test.
 
-## 5. Research status
+## 5. Verification outcome — GitHub Actions run 19
+
+Run 19 on commit `edad5223505711fdc52dd1483df67182c5a501ac` completed successfully:
+- Python mathematical checks: **passed**, including the Phase 02 finite dependency-closure fixture.
+- Lean 4 formal checks: **passed**, including source inclusion, forward closure, and the least-forward-closed-superset theorem.
+- SageMath mathematical checks: **passed**, independently checking the finite closure example, monotonicity, and idempotence.
+
+Run: [GitHub Actions run 19](https://github.com/uzairjaved-prog/RAIA/actions/runs/47104395543).
+
+The fixture is synthetic and finite. It does not measure real-world capture coverage or the correctness of actual model-training lineage.
+
+## 6. Research status
 
 The finite registered-closure theorem is formalized. It does not prove that a real RAIA provenance graph is complete, that every recorded edge is causally valid, or that graph closure alone performs or verifies unlearning.
