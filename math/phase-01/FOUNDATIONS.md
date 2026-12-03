@@ -1,6 +1,6 @@
 # Phase 01 — Modular Intelligence and Mathematical Separability
 
-**Status:** Mathematical foundation and conditional bounds drafted; formal sign-off pending.  
+**Status:** Mathematical foundation and conditional guarantees complete; broader architecture theorem remains open.  
 **Dependency:** Phase 00 mathematical universe and notation.  
 **Scope:** Definitions, conditional propositions, counterexamples, and open problems. No RAIA implementation or model training.
 
@@ -116,6 +116,20 @@ The domain qualification matters. If \(X_i\cap X_j\ne\varnothing\), an input may
 
 Behavioral non-interference is not the same as statistical independence of random variables. It is an invariance statement about a declared family of outputs under a declared intervention on system state.
 
+### 4.5 Structural non-interference theorem
+
+For a pure deterministic expression language, let an expression be built from literal outputs, explicit shared-state reads, explicit module-state reads, and pure operation nodes that combine already evaluated child outputs. Its dependency set \(\operatorname{Dep}(e)\subseteq I\) is defined recursively: literal and shared-state reads have no module dependency; a read of module \(i\) has dependency set \(\{i\}\); and a pure operation has the union of its children's dependency sets.
+
+**Proposition 01-B — Dependency-exclusion non-interference.** If \(i\notin\operatorname{Dep}(e)\), then for every state \(\theta\) and replacement value \(z\in\Theta_i\),
+\[
+\operatorname{Eval}(e,\theta)=\operatorname{Eval}(e,\theta^{i\leftarrow z}).
+\]
+For a program \(e_x\) and task domain \(X_j\), if \(i\notin\operatorname{Dep}(e_x)\) for every \(x\in X_j\), then the program is exactly non-interfering with respect to module \(i\) on \(X_j\).
+
+**Proof.** Structural induction on \(e\). Literal and shared-state leaves are unchanged by a module-only intervention. A module-state read cannot be a read of \(i\) under the non-dependence premise, so its coordinate is unchanged. At a pure operation node, the induction hypotheses preserve every child output; applying the same pure operation to the same child outputs preserves the result. The task-domain claim follows pointwise. \(\square\)
+
+This proposition is formalized in Lean 4 for the expression language in the verification file. Operation functions are fixed pure functions of child outputs; all mutable state reads must use explicit shared/module constructors. Hidden router state, side effects, external state, and omitted caches are outside the theorem unless modeled explicitly. This is a sufficient structural condition, not a claim that a real RAIA architecture already satisfies it.
+
 ## 5. A conditional multi-module interference bound
 
 The following proposition is a useful sufficient bound. Its assumptions are explicit and are not consequences of a product parameter space alone.
@@ -147,11 +161,28 @@ The same argument applies to randomized systems if the output distributions are 
 
 This is a conditional result. Establishing useful constants \(L_{i,j}\), including the effect of learned routers and shared state, is a separate problem. The bound is not a proof that a particular neural architecture is modular.
 
+### 5.1 Including changes to the shared core
+
+Proposition 01-A fixes the shared coordinate. To bound a simultaneous shared-core change, assume the output is also uniformly Lipschitz in that coordinate:
+\[
+d_Y(f_x(c,\theta_1,\ldots,\theta_n),f_x(c',\theta_1,\ldots,\theta_n))
+\le L_{c,j}\|c-c'\|_c
+\]
+for every \(x\in X_j\) and admissible module coordinates. Together with the module-coordinate assumptions of Proposition 01-A, changing the shared coordinate and then each changed module gives
+\[
+\sup_{x\in X_j}d_Y(f_\theta(x),f_{\theta'}(x))
+\le L_{c,j}\|\theta_c-\theta_c'\|_c+
+\sum_{i\in S}L_{i,j}\|\theta_i-\theta_i'\|_i.
+\]
+This follows by the same finite telescoping argument, with the shared-coordinate change as the first step.
+
+The shared component must include every mutable inference-time state component that can affect outputs, including learned routing and aggregation state where applicable. Optimizer state belongs in the learning-transition state when proving update-sequence properties, even if it is not read during inference. If an output-affecting component is omitted from the modeled state, the bound does not cover its changes.
+
 ## 6. Gradient interference is a different notion
 
 For differentiable task losses \(L_i(\theta)\), write \(g_i=\nabla L_i(\theta)\). A gradient update for task \(i\) is \(\theta'=\theta-\eta g_i\).
 
-If \(L_j\) has \(\beta\)-Lipschitz gradient on the relevant segment, the Taylor remainder satisfies:
+If \(\eta>0\), \(\beta\ge0\), and \(L_j\) has \(\beta\)-Lipschitz gradient on the relevant segment, the Taylor remainder satisfies:
 \[
 \left|
 L_j(\theta-\eta g_i)-L_j(\theta)
@@ -198,7 +229,7 @@ The research target is not to rename modular architectures already studied. It i
 
 **Candidate C01-1 — Separability–interference characterization.** Seek necessary or useful sufficient conditions, stated against an explicit task family and output metric, under which a local update to a subset of modules guarantees a quantified bound on every task outside the intended update domain. The result must account for shared parameters, routing, aggregation, and any other state that influences the output.
 
-This candidate is **not proved and not claimed novel**.
+This broader architecture-level candidate is **not proved and not claimed novel**. The Phase 01 foundational result is narrower: formal separability definitions, a verified structural non-interference condition, and conditional bounds on out-of-domain behavior. Those foundations are established; C01-1 remains an open architecture-level research target.
 
 Open questions:
 
@@ -221,4 +252,4 @@ Phase 01 is not complete merely because a product parameter space is written dow
 - formal verification of the elementary coordinate-update claims;
 - a literature comparison and independent review of the candidate theorem.
 
-The current work supplies the foundation and a conditional bound. The candidate theorem, useful architectural conditions, novelty, and independent mathematical review remain open.
+The current work supplies the required mathematical foundation: product-state definitions, four levels of separability, a formally verified structural non-interference condition, fixed-core and shared-core conditional Lipschitz bounds, gradient-interference analysis, and counterexamples. Architecture-specific constants and the broader C01-1 theorem remain open.

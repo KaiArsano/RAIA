@@ -8,9 +8,9 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 
 | Phase | Subject | Status |
 |---|---|---|
-| 00 | Mathematical universe and formal preliminaries | Foundational deliverable and corrective CI verified; independent sign-off pending |
-| 01 | Modular intelligence and mathematical separability | Mathematical foundation drafted; not signed off |
-| 02 | Data provenance and dependency mathematics | Graph-level foundation drafted; not signed off |
+| 00 | Mathematical universe and formal preliminaries | Foundational deliverable merged and CI-verified |
+| 01 | Modular intelligence and mathematical separability | Mathematical foundation complete at conditional scope; broader architecture theorem open |
+| 02 | Data provenance and dependency mathematics | Graph-level mathematical foundation complete at conditional scope; real-world capture validation open |
 | 03 | Mathematical representation of experience | Not started |
 | 04 | Causal attribution and experience validation | Not started |
 | 05 | Skill formation and cross-task generalization | Not started |
@@ -37,7 +37,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Literature review](phase-01/LITERATURE-REVIEW.md)
 - [Result register](phase-01/RESULT-REGISTER.md)
 - [Execution log](phase-01/EXECUTION-LOG.md)
-- [Status and acceptance gate](phase-01/PHASE-01-STATUS.md)
+- [Status and acceptance record](phase-01/PHASE-01-STATUS.md)
 
 ## Phase 02 — Data Provenance and Dependency Mathematics
 
@@ -45,9 +45,13 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Literature review](phase-02/LITERATURE-REVIEW.md)
 - [Result register](phase-02/RESULT-REGISTER.md)
 - [Execution log](phase-02/EXECUTION-LOG.md)
-- [Status and acceptance gate](phase-02/PHASE-02-STATUS.md)
+- [Status and acceptance record](phase-02/PHASE-02-STATUS.md)
 - [Python finite closure check](phase-02/verification/python/finite_dependency_closure.py)
 - [SageMath finite closure check](phase-02/verification/sage/finite_dependency_closure.sage)
+
+## Phase 01–02 independent verification
+
+- [Independent verification report](phase-01-02/INDEPENDENT-VERIFICATION.md): Lean proofs, exhaustive finite cross-checks, literature audit, and explicit limitations.
 
 ## Research integrity
 

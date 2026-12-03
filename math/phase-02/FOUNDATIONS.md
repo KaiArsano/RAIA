@@ -1,6 +1,6 @@
 # Phase 02 — Data Provenance and Dependency Mathematics
 
-**Status:** Mathematical foundation and finite closure theorem drafted; formal sign-off pending.  
+**Status:** Graph-level mathematical foundation and conditional closure guarantees complete; real-world provenance capture remains open.  
 **Dependency:** Phase 00 mathematical universe and Phase 01 module/behavior distinctions.  
 **Scope:** Provenance objects, directed hypergraphs, dependency closure, minimality, soundness/completeness boundaries, and finite verification. No RAIA implementation or model training.
 
@@ -40,7 +40,7 @@ A Phase 02 derivation hyperedge is:
 \[
 e=(I_e,a_e,o_e),
 \qquad
-I_e\in\mathcal P_f(V),\quad a_e\in A,\quad o_e\in V,
+I_e\in\mathcal P_f^+(V),\quad a_e\in A,\quad o_e\in V,
 \]
 where \(I_e\) is a finite set of input artifacts, \(a_e\) is the activity, and \(o_e\) is the output artifact.
 
@@ -48,10 +48,10 @@ A finite provenance hypergraph is:
 \[
 G=(V,A,E),
 \qquad
-E\subseteq\mathcal P_f(V)\times A\times V.
+E\subseteq\mathcal P_f^+(V)\times A\times V.
 \]
 
-A hyperedge records a joint derivation event with multiple inputs and one output. The finite-set semantics mean that the input order and duplicate listing are not part of the mathematical identity of the input collection.
+Here \(\mathcal P_f^+(V)\) denotes the nonempty finite subsets of \(V\). A derivation hyperedge records at least one used/influencing input and one output. An artifact generated without an input dependency is represented as a source artifact with no incoming derivation edge, rather than as an empty-input derivation hyperedge. The finite-set semantics mean that input order and duplicate listing are not part of the mathematical identity of the input collection.
 
 An artifact with no recorded incoming derivation can be treated as a source artifact in the current graph. A source artifact need not be globally original; it may simply be outside the declared observation boundary.
 
@@ -100,6 +100,18 @@ For a finite artifact universe, this iteration stabilizes after at most \(|V|-|F
 
 For an infinite artifact universe, the reachability definition remains meaningful. A finite termination bound is not claimed without a finiteness or other convergence assumption.
 
+The closure is monotone in the source set:
+\[
+F\subseteq F'\Longrightarrow
+\operatorname{Cl}_G(F)\subseteq\operatorname{Cl}_G(F').
+\]
+It is also idempotent:
+\[
+\operatorname{Cl}_G(\operatorname{Cl}_G(F))
+=\operatorname{Cl}_G(F).
+\]
+These properties follow from reachability: enlarging the starting set cannot remove a path, and concatenating finite dependency paths yields another finite dependency path. Both are formally verified in Lean 4.
+
 ## 6. Least-closed-superset theorem
 
 Call a set \(S\subseteq V\) **forward closed** when:
@@ -124,6 +136,10 @@ The closure is therefore a forward-closed superset of \(F\) contained in every o
 
 The theorem is a reachability/minimal-closure result. It is a useful formal property of the proposed RAIA representation, but it is not claimed as new graph theory.
 
+### 6.1 Finite iteration bound
+
+Suppose \(V\) is finite and \(F\subseteq V\). Every strict iteration of \(C_{k+1}=\Phi_F(C_k)\) adds at least one element of \(V\setminus C_k\). No element is added twice, and the initial set already contains \(F\). Therefore there can be at most \(|V|-|F|\) strict iterations. This argument does not require acyclicity; the finite test fixture deliberately includes a cycle.
+
 ## 7. Soundness, completeness, and interpretation
 
 Let \(\rightsquigarrow\) denote the actual direct potential-influence relation within a declared system boundary.
@@ -141,6 +157,20 @@ u\rightsquigarrow v\Longrightarrow u\to_G v.
 A complete graph captures every in-scope direct potential dependency.
 
 If both conditions hold for the declared system boundary, the graph's reachability closure equals the actual transitive potential-influence closure. If coverage completeness fails, the graph may omit affected descendants. If edges are deliberately interpreted as a conservative may-depend abstraction, false positives may be acceptable, but the result is then an over-approximation and must be labelled as such.
+
+### 7.1 How edge errors affect closure
+
+Let \(R\subseteq V\times V\) be the actual direct potential-influence relation under a fixed system boundary, and let \(\to_G\) be the registered relation.
+
+- **Edge soundness:** \(\to_G\subseteq R\). Every registered edge is a valid potential-dependency edge. Then \(\operatorname{Cl}_G(F)\subseteq\operatorname{Cl}_R(F)\).
+- **Coverage completeness:** \(R\subseteq\to_G\). Every actual in-scope direct dependency is registered. Then \(\operatorname{Cl}_R(F)\subseteq\operatorname{Cl}_G(F)\).
+- **Exact edge relation:** If both inclusions hold, the direct relations and their closures are equal.
+
+These implications are formalized in Lean 4. They are conditional theorems: Lean proves the implications from the soundness and coverage hypotheses; it does not prove that an external provenance-capture mechanism satisfies those hypotheses.
+
+A missing-edge counterexample is immediate: if \(b\rightsquigarrow z\) is actual but the graph omits \((b,z)\), then \(z\notin\operatorname{Cl}_G(\{b\})\) although \(z\in\operatorname{Cl}_R(\{b\})\). A spurious-edge counterexample reverses the problem: if \((b,z)\in\to_G\) but \((b,z)\notin R\), the registered closure includes \(z\) when the actual closure does not.
+
+Thus soundness prevents false-positive expansion, while coverage completeness prevents false-negative omissions. If capture intentionally records a conservative may-depend relation, it should prefer sound over-approximation and quantify its review cost.
 
 The terms "complete provenance" and "sound provenance" must always be qualified by:
 - the system boundary;
@@ -212,4 +242,4 @@ Phase 02 sign-off requires:
 - formal and computational checks of the finite closure properties;
 - literature comparison and independent review.
 
-The present work establishes the graph-level foundation and the least-closure theorem. It does not establish real-world provenance completeness or a machine-unlearning guarantee.
+The Phase 02 roadmap requirement—a mathematical theory of provenance, dependency propagation, and affected-artifact identification—is satisfied at the graph-theoretic and conditional-guarantee level. It does not establish that a real-world capture mechanism satisfies the soundness or coverage assumptions, or that graph closure itself guarantees machine unlearning.
