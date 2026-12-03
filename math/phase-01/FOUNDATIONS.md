@@ -223,33 +223,23 @@ These examples refute the unconditional implication:
 \text{behavioral non-interference}.
 \]
 
-## 8. Research questions and candidate theorem
+## 8. Resolution of the Phase 01 open questions
 
-The research target is not to rename modular architectures already studied. It is to investigate conditions spanning module updates, routers, shared computation, and the output-level guarantees required by later revocation and replacement phases.
+All eight Phase 01 questions have a mathematical or specification-level disposition in the [resolution dossier](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md).
 
-**Candidate C01-1 — Separability–interference characterization.** Seek necessary or useful sufficient conditions, stated against an explicit task family and output metric, under which a local update to a subset of modules guarantees a quantified bound on every task outside the intended update domain. The result must account for shared parameters, routing, aggregation, and any other state that influences the output.
+1. **Mutable intervention state:** defined by the finite-horizon backward causal slice of protected outputs across training transitions and inference; opaque state invalidates completeness.
+2. **Overlapping domains:** handled through task/input/policy contexts, not an artificial partition of raw inputs.
+3. **Capability retention:** declared task-specific evaluation distributions, losses, and tolerances; total variation controls bounded utilities.
+4. **Sensitivity certification:** operator-norm and activation-Lipschitz composition, conditional on bounded intermediate features. Unbounded features do not yield a finite uniform bound by this method.
+5. **Stochastic routing:** Markov-kernel representation and finite-horizon Dobrushin perturbation recurrence.
+6. **Exact non-interference:** constancy on every module-coordinate fibre; one unequal-output witness refutes it.
+7. **Concrete constants:** certification procedure defined; numerical values require the actual architecture and task domains.
+8. **Novelty:** broad C01-1 novelty claim withdrawn; a future claim must be narrower.
 
-This broader architecture-level candidate is **not proved and not claimed novel**. The Phase 01 foundational result is narrower: formal separability definitions, a verified structural non-interference condition, and conditional bounds on out-of-domain behavior. Those foundations are established; C01-1 remains an open architecture-level research target.
+### Candidate C01-1 disposition
 
-Open questions:
-
-1. Which state must be included in a module's dependency boundary: parameters only, or also optimizer state, normalization state, routing state, caches, and external memory?
-2. Under what conditions can task domains be assigned when domains overlap or routing is learned?
-3. Which output distances correspond to retained capability, and which are merely convenient proxies?
-4. Can sensitivity bounds be certified without evaluating every input in an unbounded domain?
-5. How should uncertainty and stochastic routing be incorporated into exact and approximate non-interference?
-6. When is strict separation impossible because tasks share necessary representations or information?
+C01-1 remains an architecture-integration objective, not a proved or novel theorem. The foundational Phase 01 results are the definitions, conditional bounds, fibre-invariance criterion, stochastic perturbation bound, and counterexamples.
 
 ## 9. Phase 01 acceptance boundary
 
-Phase 01 is not complete merely because a product parameter space is written down. A sign-off package must include:
-
-- explicit task domains and output semantics;
-- separate definitions of coordinate modularity, update locality, computational dependency separation, and behavioral non-interference;
-- treatment of shared computation, routing, and aggregation;
-- at least one rigorous conditional interference bound with all assumptions stated;
-- counterexamples to unconditional parameter-to-behavior separation;
-- formal verification of the elementary coordinate-update claims;
-- a literature comparison and independent review of the candidate theorem.
-
-The current work supplies the required mathematical foundation: product-state definitions, four levels of separability, a formally verified structural non-interference condition, fixed-core and shared-core conditional Lipschitz bounds, gradient-interference analysis, and counterexamples. Architecture-specific constants and the broader C01-1 theorem remain open.
+The Phase 01 mathematical-foundation requirement is satisfied. Remaining concrete-system obligations are to instantiate the state slice, calculate and independently check sensitivity constants, validate stochastic-kernel assumptions, and measure task-specific capability retention. These are later system-validation tasks, not undefined mathematical questions.

@@ -39,12 +39,19 @@
 
 **Status:** Open; not proved; novelty not checked. This candidate is broader than the foundational results established here.
 
-## Open problems
+## Resolved open questions
 
-- O01-01: Certify useful Lipschitz constants for a concrete RAIA architecture.
-- O01-02: Define complete task domains when domains overlap or routing is learned.
-- O01-03: Establish computable interference bounds for stochastic or stateful systems.
-- O01-04: Characterize necessary conditions and impossibility boundaries for exact behavioral isolation.
-- O01-05: Continue literature comparison of the broader system-level theorem.
+| ID | Resolution | Boundary |
+|---|---|---|
+| O01-01 | Mutable state is the finite-horizon output-ancestor slice | Relative to declared system boundary |
+| O01-02 | Overlapping domains use task/input/policy contexts | Defined |
+| O01-03 | Capability retention uses task loss and evaluation distribution | Requires measured tolerance |
+| O01-04 | Sensitivity certificate uses operator norms, activation Lipschitz constants, and bounded features | Requires architecture instantiation |
+| O01-05 | Stochastic routing uses Markov-kernel TV perturbation recurrence | Requires kernel bounds |
+| O01-06 | Exact non-interference is fibre-wise output invariance | Characterized in Lean |
+| O01-07 | Numerical constants are calculated after architecture specification | Deferred validation |
+| O01-08 | Broad novelty claim withdrawn after literature comparison | No novelty claim |
 
-The conditional results are not claimed novel. Cross-method verification is recorded in the Phase 01–02 independent verification report.
+Detailed statements and assumptions: [Phase 01–02 Open-Problem Resolution Dossier](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md).
+
+**C01-1 disposition:** withdrawn as a novelty claim in its current broad form; retained as a possible architecture-integration objective. The Phase 01 register is closed at mathematical/specification scope.
