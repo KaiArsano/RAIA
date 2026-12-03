@@ -1,36 +1,42 @@
 # Phase 01 — Execution and Research Log
 
-**Record version:** 0.1  
-**Branch:** \`research/phase-01-02-separability-provenance\`  
-**Scope:** Mathematical definitions, literature review, conditional derivations, and small formal verification only.
+**Record version:** 0.2  
+**Branch:** research/phase-01-02-separability-provenance  
+**Scope:** Mathematical definitions, literature review, conditional derivations, and formal verification only.
 
 ## 1. Workflow compliance
 
-- Re-read the Phase 00 foundations, current mathematical roadmap, and research workflow.
-- Applied the explicit Phase 00 clarification: Lean formalization and small verification scripts are permitted; implementing RAIA, training a model, or running practical AI experiments remains prohibited.
-- No RAIA component or model was implemented or trained.
+- Re-read the Phase 00 foundations, mathematical roadmap, and research workflow.
+- Used the approved mathematical-verification exception for Lean 4, Python, SageMath, and CI only.
+- No RAIA component was implemented, no model was trained, and no practical AI experiment was performed.
 
 ## 2. Research decisions
 
 - Separated coordinate modularity, update locality, computational dependency separation, and behavioral non-interference.
 - Treated routing, shared representations, and aggregation as part of the behavior-producing system.
 - Distinguished output-level interference from gradient interference.
-- Reviewed modular deep learning, modularity taxonomies, PCGrad, Progressive Neural Networks, and PathNet.
-- Recorded that the elementary bounds are not claimed as novel.
+- Reviewed modular deep learning, modularity taxonomies, PCGrad, Progressive Neural Networks, PathNet, and dependency-based information-flow non-interference.
+- Recorded that the elementary results are not claimed as novel.
 
 ## 3. Formal verification
 
-The Lean file is expected to verify:
+Lean 4 verifies:
 - preservation of the shared coordinate under a single-module update;
-- preservation of every non-selected module coordinate;
-- a finite counterexample showing that a local coordinate update can nevertheless change a shared aggregate output.
+- preservation of every non-selected module coordinate and replacement of the selected coordinate;
+- invariance of a pure deterministic expression when the replaced module is absent from its explicit dependency set;
+- a finite counterexample showing that a coordinate-local update can nevertheless change a shared aggregate output.
 
-The build result is recorded only after the GitHub Actions job completes. A source declaration alone is not considered verified.
+The dependency-exclusion result applies only to the modeled pure expression semantics. Every mutable state read must be explicit.
 
-## 4. Current research boundary
+## 4. Verification outcome
 
-The product decomposition, interference definitions, telescoping bound, gradient-interference calculation, and counterexamples are written. The system-level separability–interference characterization remains open. Novelty and independent mathematical review have not been established.
+The Phase 01–02 source and documentation revision f5946aa3f1612ed01505f7732610aec371892805 passed all configured checks:
+- Push run 27: Python, Lean 4, SageMath — all passed.
+- PR run 28: Python, Lean 4, SageMath — all passed.
 
-## 5. Verification history
+Run 27: https://github.com/uzairjaved-prog/RAIA/actions/runs/47110788513  
+Run 28: https://github.com/uzairjaved-prog/RAIA/actions/runs/47110798001
 
-Verification runs for the combined Phase 01–02 branch are recorded in the Phase 02 execution log and in the GitHub Actions workflow. This log will be updated with the final run identifiers after those checks complete.
+## 5. Research boundary
+
+Phase 01 is complete at the documented mathematical-foundation and conditional-guarantee scope. The broader C01-1 architecture theorem, architecture-specific Lipschitz constants, and novelty assessment remain open. Machine verification is not represented as third-party human review.

@@ -33,16 +33,23 @@ Sources:
 - [Rusu et al., Progressive Neural Networks (2016)](https://arxiv.org/abs/1606.04671).
 - [Fernando et al., PathNet (2017)](https://arxiv.org/abs/1701.08734).
 
-## 5. Current research boundary
+## 5. Dependency-based information-flow non-interference
+
+Gouni, Pfenning, and Aldrich's *Structural Information Flow: A Fresh Look at Types for Non-interference* (PACMPL OOPSLA2, 2025) develops a dependency-set-oriented account of information-flow control and proves a non-interference result using a logical relation. This is important adjacent prior art: explicit computation dependencies can support formal invariance guarantees. The Phase 01 expression-tree theorem is an elementary result under pure deterministic semantics; it is not claimed as a novel information-flow result and does not replace the richer type-system treatment in that work.
+
+Source: [Gouni, Pfenning & Aldrich, Structural Information Flow (2025)](https://doi.org/10.1145/3764116).
+
+## 6. Current research boundary
 
 The literature already covers modular neural computation, task routing, aggregation, parameter-efficient adaptation, gradient conflict, and parameter isolation. The elementary coordinate-update lemma and the telescoping Lipschitz bound in this phase are standard mathematical consequences of their assumptions. They are useful scaffolding, not novelty claims.
 
 The candidate contribution remains narrower and unproved: a system-level characterization linking local module updates to bounded out-of-domain behavior while explicitly accounting for shared core parameters, routing, and aggregation. Whether such a theorem is useful, nontrivial, and novel requires further literature comparison and proof.
 
-## 6. References
+## 7. References
 
 1. Pfeiffer, J., Ruder, S., Vulić, I., & Ponti, E. M. (2023). *Modular Deep Learning*. Transactions on Machine Learning Research. https://arxiv.org/abs/2302.11529
 2. Sun, H., & Guyon, I. (2023). *Modularity in Deep Learning: A Survey*. https://arxiv.org/abs/2310.01154
 3. Yu, T., Kumar, S., Gupta, A., Levine, S., Hausman, K., & Finn, C. (2020). *Gradient Surgery for Multi-Task Learning*. NeurIPS. https://proceedings.neurips.cc/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html
 4. Rusu, A. A., et al. (2016). *Progressive Neural Networks*. https://arxiv.org/abs/1606.04671
 5. Fernando, C., et al. (2017). *PathNet: Evolution Channels Gradient Descent in Super Neural Networks*. https://arxiv.org/abs/1701.08734
+6. Gouni, H., Pfenning, F., & Aldrich, J. (2025). *Structural Information Flow: A Fresh Look at Types for Non-interference*. PACMPL OOPSLA2. https://doi.org/10.1145/3764116
