@@ -53,6 +53,12 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 
 - [Independent verification report](phase-01-02/INDEPENDENT-VERIFICATION.md): Lean proofs, exhaustive finite cross-checks, literature audit, and explicit limitations.
 
+## Phase 01–02 open-problem resolutions
+
+- [Open-problem resolution dossier](phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md): all 18 numbered resolutions, assumptions, and later validation obligations.
+- [Python finite checks](phase-01-02/verification/python/open_problem_checks.py)
+- [SageMath finite checks](phase-01-02/verification/sage/open_problem_checks.sage)
+
 ## Research integrity
 
 A computation is not a proof of a general theorem. A Lean-checked lemma establishes only the formal statement under its encoded assumptions. A candidate contribution is not called novel until it has been compared with relevant literature and independently reviewed.

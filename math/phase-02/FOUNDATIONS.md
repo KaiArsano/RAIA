@@ -212,34 +212,27 @@ These are candidate artifact classes, not a claim that the current research has 
 
 A full record should preserve activity identity and version/time information. If multiple inputs jointly produced one artifact, the hyperedge should retain the input set instead of arbitrarily choosing a single source. Provenance may be refined to separate usage from influence, or to attach evidence and confidence to derivation claims.
 
-## 10. Research questions and candidate contribution
+## 10. Resolution of the Phase 02 open questions
 
-**Candidate C02-1 — Cross-layer revocation coverage.** Seek conditions under which a typed provenance hypergraph captures all in-scope potential dependencies across data, parameter state, memory, skill artifacts, indexes, and deployment copies, and characterize how the least dependency closure can be used as a minimal inspection boundary.
+All ten Phase 02 questions have a mathematical or specification-level disposition in the [open-problem resolution dossier](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md).
 
-The least-closure theorem above is already a standard reachability property. The possible RAIA contribution, if any, would need to come from a justified cross-layer dependency semantics, a sound/complete capture model, or a new guarantee connecting closure to later unlearning and retention properties. No novelty claim is made.
+1. **Derivation evidence:** typed USE, GENERATED, DERIVED, MAY-DEPEND, COPY, DEPLOY, and non-propagating metadata relations; usage alone is not derivation.
+2. **Shared training aggregation:** each training step is a hyperedge from its consumed batch, prior model/optimizer state, code/configuration, environment, and randomness state to the next model/optimizer state and checkpoint.
+3. **Stochastic lineage:** record PRNG algorithm/version and state/stream position; record realized entropy or mark the source opaque when replay cannot be reconstructed.
+4. **Artifact identity:** versioned artifact/activity schemas distinguish source records, derived versions, replicas, and deployments.
+5. **Incomplete traces:** confirmed and possible relation sets give lower and upper closure bounds when \(E^{-}\subseteq E_{\mathrm{actual}}\subseteq E^{+}\).
+6. **Over-approximation cost:** upper closure is the least guaranteed review set and minimizes every nonnegative additive review cost.
+7. **Cycles and relation types:** version derivation events; retain legitimate finite cycles; use edge-specific traversal policies for copies, deployments, usage, and attribution.
+8. **External boundaries:** record providers as traced service nodes or opaque possible dependencies; unknown coverage forbids a completeness claim.
+9. **Cross-layer completeness and novelty:** soundness and coverage completeness imply equality of registered and actual closure; broad C02-1 novelty claim withdrawn.
+10. **Behavioral connection:** a DAG sensitivity recurrence translates local reprocessing residuals and edge Lipschitz constants into output-error bounds; fixed-point guarantees for cycles require contraction.
 
-Open questions:
+### Candidate C02-1 disposition
 
-1. What evidence is sufficient to create a derivation edge rather than a mere co-occurrence/usage edge?
-2. How can influence edges be represented when a training update aggregates many records into shared parameters?
-3. How should stochastic training, random seeds, optimizer state, and checkpoint lineage be recorded?
-4. Which provenance fields are necessary to distinguish source copies, derived artifacts, and deployed transformations?
-5. How can incomplete traces be detected or bounded?
-6. When is a conservative over-approximation acceptable, and what is its cost?
-7. How should graph cycles and non-derivational relations be separated from derivation paths?
-8. How can external services, caches, and model copies be included in the system boundary?
+C02-1 is withdrawn as a novelty claim in its current broad form. Cross-layer provenance categories and reachability are established concepts. The resulting capture contract is retained as a future architecture/specification requirement, not as a claim that a real RAIA recorder already has complete lineage.
 
 ## 11. Phase 02 acceptance boundary
 
-Phase 02 sign-off requires:
-- a precise typed artifact/activity/hyperedge model;
-- explicit dependency semantics and distinction between usage and derivation;
-- direct dependency, reachability, and closure definitions;
-- a proof that closure is the least forward-closed superset of the requested sources;
-- finite termination conditions and treatment of cycles;
-- explicit soundness and completeness assumptions;
-- counterexamples or limitations for incomplete provenance;
-- formal and computational checks of the finite closure properties;
-- literature comparison and independent review.
+The Phase 02 mathematical requirement is satisfied: the graph-level theory includes provenance evidence semantics, batch-transition lineage, versioned state/randomness lineage, artifact/activity schemas, uncertainty envelopes, cost-minimal conservative closure, cycle and relation-type policies, opaque external boundaries, and a conditional bridge from closure to behavioral error bounds.
 
-The Phase 02 roadmap requirement—a mathematical theory of provenance, dependency propagation, and affected-artifact identification—is satisfied at the graph-theoretic and conditional-guarantee level. It does not establish that a real-world capture mechanism satisfies the soundness or coverage assumptions, or that graph closure itself guarantees machine unlearning.
+Remaining obligations are production validation: checking edge soundness/coverage on an instrumented RAIA pipeline, instantiating provider/cache/replica/optimizer/deployment traces, and measuring reprocessing residuals after a real revocation. They are not claimed empirically complete. Graph closure alone is not a machine-unlearning guarantee.

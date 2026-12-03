@@ -36,13 +36,21 @@ Python and SageMath independently exhaust all 256 source subsets over the eight-
 
 **Status:** Open; no novelty claim.
 
-## Open problems
+## Resolved open questions
 
-- O02-01: Define evidence for derivation beyond same-activity usage/generation.
-- O02-02: Prove or bound coverage completeness for stochastic training and shared parameters.
-- O02-03: Include optimizer state, versions, caches, indexes, and deployed copies in a concrete capture design.
-- O02-04: Detect or bound incomplete traces and unknown external dependencies.
-- O02-05: Characterize acceptable conservative over-approximation and its review cost.
-- O02-06: Connect dependency closure to behavioral guarantees and later unlearning proofs.
+| ID | Resolution | Boundary |
+|---|---|---|
+| O02-01 | Derivation evidence distinguished from mere usage/generation | Defined typed edge contract |
+| O02-02 | Shared-parameter training represented by per-step multi-input hyperedges | Does not infer exact per-record influence |
+| O02-03 | Randomness, optimizer, scheduler, and checkpoint lineage specified | Opaque entropy must be marked |
+| O02-04 | Versioned artifact/activity and replica/deployment schema specified | Provider traces must be available |
+| O02-05 | Incomplete traces bounded by lower/upper possible-dependency closures | Requires sound finite upper envelope |
+| O02-06 | Conservative closure is cost-minimal under nonnegative additive review costs | Stated cost model |
+| O02-07 | Cycles and non-derivational relations handled by versioning and typed traversal policy | Genuine feedback cycles remain allowed |
+| O02-08 | External services/caches/replicas handled through traceable or opaque boundary nodes | No completeness claim across opaque nodes |
+| O02-09 | Closure equality proved conditionally; broad C02-1 novelty claim withdrawn | Soundness + coverage hypotheses |
+| O02-10 | Conditional bridge from graph closure to behavioral error bounds established | DAG/Lipschitz/residual assumptions |
 
-Cross-method verification is recorded in the Phase 01–02 independent verification report.
+Detailed statements and assumptions: [Phase 01–02 Open-Problem Resolution Dossier](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md).
+
+**C02-1 disposition:** withdrawn as a novelty claim in its current broad form; retained as a future capture-contract requirement. The Phase 02 register is closed at graph-theoretic and conditional-guarantee scope.
