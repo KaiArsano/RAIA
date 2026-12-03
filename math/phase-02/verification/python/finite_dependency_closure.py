@@ -175,8 +175,9 @@ def verify() -> None:
     # Demonstrate what an unsound extra edge means: a spurious b -> z edge
     # makes the registered closure an over-approximation.
     unsound_pairs = registered_pairs | {("b", "z")}
+    true_without_spurious = closure_from_pairs({"b"}, registered_pairs)
     unsound_registered = closure_from_pairs({"b"}, unsound_pairs)
-    assert "z" in unsound_registered and "z" not in actual
+    assert "z" in unsound_registered and "z" not in true_without_spurious
 
     print("Phase 02 exhaustive finite dependency-closure checks: PASS")
     print(f"source subsets checked: {len(all_subsets)}")
