@@ -1,30 +1,21 @@
 # Phase 01 — Execution and Research Log
 
-**Record version:** 0.3  
+**Record version:** 0.4  
 **Branch:** research/phase-01-02-separability-provenance  
-**Verified resolution revision:** 01ddae4186bf34023c9d1f73e33799447a4ab3d0  
+**Final verified mathematical revision:** 78e9c5903d89516397ba7a789f95fbeee81a70f6  
 **Scope:** Mathematical definitions, literature review, conditional derivations, and formal verification only.
 
 ## 1. Workflow compliance
 
 - Re-read the Phase 00 foundations, mathematical roadmap, and research workflow.
-- Used the approved mathematical-verification exception for Lean 4, Python, SageMath, and CI only.
+- Used the mathematical-verification allowance for Lean 4, Python, SageMath, and CI only.
 - No RAIA component was implemented, no model was trained, and no practical AI experiment was performed.
 
-## 2. Resolutions completed one by one
+## 2. Open questions resolved
 
-The eight Phase 01 open questions now have individual mathematical/specification dispositions in [OPEN-PROBLEM-RESOLUTIONS.md](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md):
+All eight Phase 01 questions have individual resolutions in [OPEN-PROBLEM-RESOLUTIONS.md](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md). They cover the mutable state boundary, overlapping task domains, capability-retention metrics, sensitivity certificates, stochastic routing, exact non-interference, architecture-specific constants, and novelty disposition.
 
-- O01-01: finite-horizon protected-output ancestry defines the mutable state boundary.
-- O01-02: overlapping domains are handled by task/input/policy contexts.
-- O01-03: capability retention is measured using task-specific losses, distributions, and tolerances.
-- O01-04: operator-norm sensitivity certificates and the unbounded-feature limitation are stated.
-- O01-05: stochastic routing/state uses a finite-horizon Markov-kernel TV perturbation bound.
-- O01-06: exact non-interference is characterized by module-coordinate fibre invariance and counterexample witnesses.
-- O01-07: architecture-specific numerical constants are deferred until the architecture is instantiated.
-- O01-08: the broad C01-1 novelty claim is withdrawn.
-
-The mathematical dispositions are complete at conditional/specification scope. Architecture-specific constants and actual capability-retention measurements are not falsely marked as empirically established.
+C01-1 is withdrawn as a broad novelty claim. Architecture-specific numerical constants and actual post-change capability measurements remain validation obligations.
 
 ## 3. Formal verification
 
@@ -32,16 +23,20 @@ Lean 4 verifies:
 - preservation of the shared coordinate and all non-selected module coordinates under a local update;
 - dependency-exclusion non-interference for the explicit pure expression language;
 - exact non-interference iff no counterexample witness exists on the declared task domain;
-- one witness is sufficient to refute exact non-interference;
+- a witness refutes exact non-interference;
 - a coordinate-local update can still change a shared aggregate output.
 
-## 4. Final verification
+The structural result applies only when every mutable state read is explicit and operation nodes are pure.
 
-The complete Phase 00–02 suite passed on resolution revision 01ddae4186bf34023c9d1f73e33799447a4ab3d0:
+## 4. Final verification evidence
 
-- [Push run 49](https://github.com/uzairjaved-prog/RAIA/actions/runs/47115754246): Python, Lean 4, SageMath — all passed.
-- [Pull-request run 50](https://github.com/uzairjaved-prog/RAIA/actions/runs/47115766002): Python, Lean 4, SageMath — all passed.
+All three configured jobs passed on mathematical revision \`78e9c5903d89516397ba7a789f95fbeee81a70f6\`:
+
+- [Push run 53](https://github.com/uzairjaved-prog/RAIA/actions/runs/47116488563): Python, Lean 4, SageMath — pass.
+- [Pull-request run 54](https://github.com/uzairjaved-prog/RAIA/actions/runs/47116500511): Python, Lean 4, SageMath — pass.
+
+A later roadmap-only wording correction changed the candidate labels to “research target (novelty unestablished)”; it did not change the Phase 01/02 mathematical files, Lean code, test scripts, or workflow.
 
 ## 5. Research boundary
 
-Phase 01 is complete at the documented mathematical-foundation and conditional-guarantee scope. The broader C01-1 theorem and architecture-specific constants are not claimed proved or novel. Cross-method machine verification is not external human peer review.
+Phase 01 is complete at its mathematical-foundation and conditional-guarantee scope. The broad C01-1 novelty claim is withdrawn. Machine verification is not external human peer review.
