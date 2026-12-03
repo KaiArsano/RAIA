@@ -59,6 +59,13 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Python finite checks](phase-01-02/verification/python/open_problem_checks.py)
 - [SageMath finite checks](phase-01-02/verification/sage/open_problem_checks.sage)
 
+## Research paper draft — Phases 00–02
+
+- [PDF: Mathematical Foundations for Modular Separability and Provenance-Aware Revocation](papers/RAIA_Phase_00_02_Mathematical_Foundations.pdf)
+- [LaTeX source](papers/RAIA_Phase_00_02_Mathematical_Foundations.tex)
+
+Research note draft 0.1. This paper synthesizes the Phase 00–02 mathematical foundations and conditional results. It does not claim successful machine unlearning, production capture completeness, external peer review, or novelty for the broad Phase 01–02 candidate claims. The PDF is built from the committed LaTeX source by the paper workflow.
+
 ## Research integrity
 
 A computation is not a proof of a general theorem. A Lean-checked lemma establishes only the formal statement under its encoded assumptions. A candidate contribution is not called novel until it has been compared with relevant literature and independently reviewed.
