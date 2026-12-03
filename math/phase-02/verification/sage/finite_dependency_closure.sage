@@ -112,9 +112,10 @@ actual = pair_closure(["b"], actual_pairs)
 assert "z" not in registered and "z" in actual
 
 # An unsound extra edge over-approximates the actual closure.
+true_without_spurious = pair_closure(["b"], registered_pairs)
 spurious_pairs = registered_pairs | {("b", "z")}
 spurious_registered = pair_closure(["b"], spurious_pairs)
-assert "z" in spurious_registered and "z" not in actual
+assert "z" in spurious_registered and "z" not in true_without_spurious
 
 print("Phase 02 SageMath exhaustive finite closure checks: PASS")
 print("source subsets checked:", len(all_subsets))
