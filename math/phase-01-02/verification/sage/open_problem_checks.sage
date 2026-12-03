@@ -46,7 +46,7 @@ def powerset(items):
 
 
 def check_markov_perturbation():
-    points = [QQ(0), QQ(1, 2), QQ(1)]
+    points = [QQ(0), (QQ(1) / QQ(2)), QQ(1)]
     distributions = [(p, 1 - p) for p in points]
     kernels = [(row0, row1) for row0 in distributions for row1 in distributions]
     checked = 0
@@ -111,14 +111,14 @@ def check_dag_error_bound():
     old_a, old_b = QQ(1), QQ(2)
     new_a, new_b = QQ(3, 2), QQ(3, 2)
     old_feature = old_a + 2 * old_b
-    new_feature = new_a + 2 * new_b + QQ(1, 100)
+    new_feature = new_a + 2 * new_b + (QQ(1) / QQ(100))
     old_model = 3 * old_feature + old_b
-    new_model = 3 * new_feature + new_b + QQ(1, 200)
+    new_model = 3 * new_feature + new_b + (QQ(1) / QQ(200))
 
     error_a = abs(new_a - old_a)
     error_b = abs(new_b - old_b)
-    bound_feature = QQ(1, 100) + error_a + 2 * error_b
-    bound_model = QQ(1, 200) + 3 * bound_feature + error_b
+    bound_feature = (QQ(1) / QQ(100)) + error_a + 2 * error_b
+    bound_model = (QQ(1) / QQ(200)) + 3 * bound_feature + error_b
     assert abs(new_feature - old_feature) <= bound_feature
     assert abs(new_model - old_model) <= bound_model
 
