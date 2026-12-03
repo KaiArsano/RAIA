@@ -8,7 +8,7 @@ on:
   push:
     branches:
       - "phase-00/**"
-      - "research/phase-01-02/**"
+      - "research/phase-01-02-*"
     paths:
       - "math/phase-00/**"
       - "!math/phase-00/EXECUTION-LOG.md"
