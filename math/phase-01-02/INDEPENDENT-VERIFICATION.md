@@ -1,9 +1,10 @@
 # Phase 01–02 — Independent Verification Report
 
-**Verified source revision:** d94e5f9cdc1631850e27be940eedc559701a0765  
-**Push verification:** https://github.com/uzairjaved-prog/RAIA/actions/runs/47108206708  
-**Pull-request verification:** https://github.com/uzairjaved-prog/RAIA/actions/runs/47108217464  
-**Result:** All configured Python, Lean 4, and SageMath jobs passed in both runs.
+**Core proof baseline:** d94e5f9cdc1631850e27be940eedc559701a0765  
+**Final resolution revision:** 01ddae4186bf34023c9d1f73e33799447a4ab3d0  
+**Final push verification:** https://github.com/uzairjaved-prog/RAIA/actions/runs/47115754246  
+**Final pull-request verification:** https://github.com/uzairjaved-prog/RAIA/actions/runs/47115766002  
+**Result:** All configured Python, Lean 4, and SageMath jobs passed on the final resolution revision.
 
 ## 1. Meaning and limits of independent verification
 
@@ -119,7 +120,7 @@ They use finite rational test spaces and check:
 - training trace completeness, including missing randomness state and opaque external dependencies;
 - a finite DAG reprocessing/error-propagation bound.
 
-Python and SageMath are separate implementations. The Sage script uses Sage rational values, and both scripts avoid floating-point arithmetic for the stated fixtures.
+Python and SageMath are separate implementations. The Sage script uses Sage rational values, and both scripts avoid floating-point arithmetic for the stated fixtures. Python additionally checks the task-context, mutable-state-slice, typed-edge, training-trace, and opaque-boundary contract fixtures; SageMath independently checks the stochastic-kernel, uncertain-edge closure/cost, and DAG sensitivity fixtures.
 
 ### Scope of the added tests
 
