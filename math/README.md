@@ -1,16 +1,16 @@
 # RAIA Mathematical Research
 
-This directory contains the mathematical research record for the Revocable AI Architecture (RAIA). Work follows the theory-first sequence in [the mathematical roadmap](../docs/Plan/Math-Plan.md) and [the research workflow](../docs/Plan/Workflow.md).
+This directory contains the mathematical research record for the Revocable AI Architecture (RAIA). Work follows the [mathematical roadmap](../docs/Plan/Math-Plan.md) and [research workflow](../docs/Plan/Workflow.md).
 
 ## Research sequence
 
-The programme has twelve sequential mathematical phases:
+The programme has twelve sequential mathematical phases. A phase may be explored before its dependencies are formally signed off, but it must not be declared complete until those dependencies are accepted.
 
 | Phase | Subject | Status |
 |---|---|---|
-| 00 | Mathematical universe and formal preliminaries | Complete — foundational deliverable and CI checks verified |
-| 01 | Modular intelligence and mathematical separability | Not started |
-| 02 | Data provenance and dependency mathematics | Not started |
+| 00 | Mathematical universe and formal preliminaries | Foundational deliverable and corrective CI verified; independent sign-off pending |
+| 01 | Modular intelligence and mathematical separability | Mathematical foundation drafted; not signed off |
+| 02 | Data provenance and dependency mathematics | Graph-level foundation drafted; not signed off |
 | 03 | Mathematical representation of experience | Not started |
 | 04 | Causal attribution and experience validation | Not started |
 | 05 | Skill formation and cross-task generalization | Not started |
@@ -21,19 +21,36 @@ The programme has twelve sequential mathematical phases:
 | 10 | Computational complexity and mathematical optimization | Not started |
 | 11 | Unified RAIA mathematical theory | Not started |
 
-## Phase 00 contents
+## Phase 00
 
-- [Mathematical foundations](phase-00/FOUNDATIONS.md): definitions, notation, spaces, assumptions and mathematical conventions.
-- [Result register](phase-00/RESULT-REGISTER.md): definitions, proved elementary results, computational checks, conjectures and open problems.
-- [Execution log](phase-00/EXECUTION-LOG.md): work performed, successful checks, failures, limitations and dead ends.
-- [Completion report](phase-00/PHASE-00-COMPLETION.md): the Phase 00 acceptance checklist and its explicit completion boundary.
-- [Lean 4 formal checks](phase-00/verification/lean/): small machine-checked foundational lemmas. These are formal verification artifacts, not a software implementation of RAIA.
-- [Python checks](phase-00/verification/python/): exact-arithmetic sanity checks.
-- [SageMath checks](phase-00/verification/sage/): independent exact-arithmetic and matrix checks.
-- [GitHub Actions workflow](../.github/workflows/phase-00-verification.yml): reproducible checks for the three verification tools.
+- [Mathematical foundations](phase-00/FOUNDATIONS.md)
+- [Result register](phase-00/RESULT-REGISTER.md)
+- [Execution log](phase-00/EXECUTION-LOG.md)
+- [Completion report](phase-00/PHASE-00-COMPLETION.md)
+- [Lean 4 formal checks](phase-00/verification/lean/)
+- [Python exact-arithmetic check](phase-00/verification/python/)
+- [SageMath check](phase-00/verification/sage/)
+
+## Phase 01 — Modular Intelligence and Mathematical Separability
+
+- [Foundations](phase-01/FOUNDATIONS.md)
+- [Literature review](phase-01/LITERATURE-REVIEW.md)
+- [Result register](phase-01/RESULT-REGISTER.md)
+- [Execution log](phase-01/EXECUTION-LOG.md)
+- [Status and acceptance gate](phase-01/PHASE-01-STATUS.md)
+
+## Phase 02 — Data Provenance and Dependency Mathematics
+
+- [Foundations](phase-02/FOUNDATIONS.md)
+- [Literature review](phase-02/LITERATURE-REVIEW.md)
+- [Result register](phase-02/RESULT-REGISTER.md)
+- [Execution log](phase-02/EXECUTION-LOG.md)
+- [Status and acceptance gate](phase-02/PHASE-02-STATUS.md)
+- [Python finite closure check](phase-02/verification/python/finite_dependency_closure.py)
+- [SageMath finite closure check](phase-02/verification/sage/finite_dependency_closure.sage)
 
 ## Research integrity
 
-A computation is not a proof of a general theorem. A Lean-checked lemma establishes only the statement actually formalized under its encoded assumptions. A candidate contribution is not called novel until it has been compared with relevant literature and independently reviewed.
+A computation is not a proof of a general theorem. A Lean-checked lemma establishes only the formal statement under its encoded assumptions. A candidate contribution is not called novel until it has been compared with relevant literature and independently reviewed.
 
 The status of each result is explicit. Failed or inconclusive checks are retained in the execution log rather than silently removed. Later phases must not be marked complete while their mathematical dependencies remain unresolved.
