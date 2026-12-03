@@ -1,0 +1,48 @@
+# Phase 01 — Literature Review and Research Boundaries
+
+**Review status:** Initial focused review; not an exhaustive systematic review.  
+**Purpose:** Identify established concepts that the RAIA work must not relabel as novel.
+
+## 1. Modular deep learning
+
+Pfeiffer, Ruder, Vulić and Ponti's *Modular Deep Learning* (TMLR, 2023) surveys modular computation through computation functions, routing functions, aggregation functions, and training settings. Their account explicitly separates the design of modules from how inputs are routed and how module outputs are aggregated. This supports a key Phase 01 decision: parameter-block separation cannot be audited without including routing and aggregation in the complete system boundary.
+
+The survey also reviews parameter composition, input composition, and function composition. A RAIA module definition must therefore specify what kind of composition is meant, rather than using "module" as if it had one universally agreed mathematical meaning.
+
+Source: [Pfeiffer et al., Modular Deep Learning (arXiv:2302.11529)](https://arxiv.org/abs/2302.11529) and [TMLR/OpenReview version](https://openreview.net/forum?id=z9EkXfvxta).
+
+## 2. Modularity has several axes
+
+Sun and Guyon's *Modularity in Deep Learning: A Survey* (2023) organizes modularity around data, task, and model modularity. This matters because a system may have modular task decomposition or data partitioning without having separate model parameters, and a model may have recognizable modules without the task decomposition being behaviorally isolated.
+
+Source: [Sun and Guyon, Modularity in Deep Learning: A Survey (arXiv:2310.01154)](https://arxiv.org/abs/2310.01154).
+
+## 3. Gradient interference
+
+Yu et al.'s *Gradient Surgery for Multi-Task Learning* (NeurIPS 2020) studies detrimental interactions between task gradients and proposes PCGrad. The paper identifies conflicting gradients through their direction and derives local conditions for its method. This is established prior work on optimization interference.
+
+Phase 01 therefore treats gradient conflict as one diagnostic of shared-parameter optimization, not as a complete definition of behavioral non-interference. The output-level metric in FOUNDATIONS.md asks a different question: how much does a declared intervention change the output behavior on another task's domain?
+
+Source: [Yu et al., Gradient Surgery for Multi-Task Learning (NeurIPS 2020)](https://proceedings.neurips.cc/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html).
+
+## 4. Parameter isolation and transfer
+
+Progressive Neural Networks (Rusu et al., 2016) provide a known architecture that freezes earlier columns and uses lateral connections for transfer. PathNet (Fernando et al., 2017) explores pathways that determine subsets of parameters used and updated for tasks. These are relevant precedents for local update paths and reuse, but neither justifies a general claim that arbitrary disjoint parameter blocks are behaviorally independent.
+
+Sources:
+- [Rusu et al., Progressive Neural Networks (2016)](https://arxiv.org/abs/1606.04671).
+- [Fernando et al., PathNet (2017)](https://arxiv.org/abs/1701.08734).
+
+## 5. Current research boundary
+
+The literature already covers modular neural computation, task routing, aggregation, parameter-efficient adaptation, gradient conflict, and parameter isolation. The elementary coordinate-update lemma and the telescoping Lipschitz bound in this phase are standard mathematical consequences of their assumptions. They are useful scaffolding, not novelty claims.
+
+The candidate contribution remains narrower and unproved: a system-level characterization linking local module updates to bounded out-of-domain behavior while explicitly accounting for shared core parameters, routing, and aggregation. Whether such a theorem is useful, nontrivial, and novel requires further literature comparison and proof.
+
+## 6. References
+
+1. Pfeiffer, J., Ruder, S., Vulić, I., & Ponti, E. M. (2023). *Modular Deep Learning*. Transactions on Machine Learning Research. https://arxiv.org/abs/2302.11529
+2. Sun, H., & Guyon, I. (2023). *Modularity in Deep Learning: A Survey*. https://arxiv.org/abs/2310.01154
+3. Yu, T., Kumar, S., Gupta, A., Levine, S., Hausman, K., & Finn, C. (2020). *Gradient Surgery for Multi-Task Learning*. NeurIPS. https://proceedings.neurips.cc/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html
+4. Rusu, A. A., et al. (2016). *Progressive Neural Networks*. https://arxiv.org/abs/1606.04671
+5. Fernando, C., et al. (2017). *PathNet: Evolution Channels Gradient Descent in Super Neural Networks*. https://arxiv.org/abs/1701.08734
