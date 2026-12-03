@@ -212,7 +212,7 @@ We must investigate both perfect separation and approximate separation. Perfect 
 
 A mathematical definition of modular intelligence, including conditions for exact and approximate independence.
 
-**Candidate novel result:** A separability–interference theorem establishing sufficient conditions under which changing one knowledge module produces bounded behavioral changes outside that module's intended application domain.
+**Candidate research target (novelty unestablished):** A separability–interference theorem establishing sufficient conditions under which changing one knowledge module produces bounded behavioral changes outside that module's intended application domain.
 
 We should also seek counterexamples showing when such separation is mathematically impossible.
 
@@ -260,7 +260,7 @@ This represents the artifacts that must be examined because they depend on the r
 
 A mathematical theory of provenance completeness, dependency propagation and affected-artifact identification.
 
-**Candidate novel result:** A minimality theorem for selective revocation closure: under explicitly defined complete-provenance assumptions, characterize the smallest set of downstream artifacts that must be examined to guarantee that no registered dependency on the revoked source remains untreated.
+**Candidate research target (novelty unestablished):** A minimality theorem for selective revocation closure: under explicitly defined complete-provenance assumptions, characterize the smallest set of downstream artifacts that must be examined to guarantee that no registered dependency on the revoked source remains untreated.
 
 We must also investigate what happens when provenance is incomplete or indirect dependencies cannot be identified.
 

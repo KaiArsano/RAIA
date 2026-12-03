@@ -1,0 +1,535 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+\setlength{\parskip}{0.45em}
+\setlength{\headheight}{14pt}
+\hypersetup{pdftitle={Mathematical Foundations for Modular Separability and Provenance-Aware Revocation},pdfauthor={RAIA Research Project},pdfsubject={Conditional mathematical results from RAIA Phases 00--02},pdfkeywords={RAIA, machine unlearning, modularity, provenance, non-interference}}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.5em}
+\emergencystretch=2em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{RAIA: Mathematical Foundations, Phases 00--02}
+\fancyhead[R]{Research note draft 0.1}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{assumption}[definition]{Assumption}
+
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Pred}{Pred}
+\DeclareMathOperator{\Dep}{Dep}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\Rsys}{\mathfrak{R}}
+\newcommand{\Powf}{\mathcal{P}_{\!f}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\Nat}{\mathbb{N}}
+
+\title{\textbf{Mathematical Foundations for Modular Separability and Provenance-Aware Revocation}\\[0.4em]
+\large Conditional Results from the RAIA Research Programme, Phases 00--02}
+\author{RAIA Research Project}
+\date{Research note draft 0.1 \\ 3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Selective revocation in an evolving AI system raises at least two distinct mathematical questions. First, when an internal component is changed, which task behaviours can change? Second, when a source is revoked, which downstream artifacts must be inspected or recomputed? This note consolidates the first three mathematical phases of the Revocable AI Architecture (RAIA) research programme into a common conditional framework. We define a typed system state, distinguish coordinate modularity from behavioural non-interference, state Lipschitz and stochastic-transition bounds for interventions, and model multi-input derivations with typed provenance hyperedges. We then characterize dependency closure, derive lower and upper impact envelopes for uncertain provenance, establish the least conservative review set under a declared uncertainty envelope, and connect a finite dependency DAG to output-error bounds through local reprocessing residuals and edge-wise sensitivity constants. The results are conditional: they depend on explicit state boundaries, dependency coverage, metric choices, and regularity assumptions. Lean 4 formalizations and exact finite Python and SageMath checks provide machine-checked and finite-domain evidence for selected statements. They do not establish that a future RAIA implementation captures every dependency, that a concrete architecture satisfies the required constants, or that any model has successfully unlearned information. The broad Phase 01 and Phase 02 novelty candidates are not claimed as novel.
+\end{abstract}
+
+\noindent\textbf{Keywords:} machine unlearning; data provenance; modular neural systems; non-interference; directed hypergraphs; Markov-kernel perturbation; formal verification; dependency closure.
+
+\section{Introduction}
+
+Machine-learning systems accumulate information through more than one mechanism. A source record may enter a training batch, affect a shared parameter update, be represented in a checkpoint, be reused by a later pipeline, or reach an inference output through a cache, memory service, router, or deployed copy. When a source must be revoked, the system must identify the artifacts and state that may carry its influence. Yet identifying an affected set is not the same as proving that an output has become independent of the source.
+
+A second difficulty concerns modularity. Partitioning parameters into blocks can make updates addressable, but it does not establish that changing one block leaves other tasks unchanged. Shared encoders, routers, aggregation functions, optimizer state, and persistent inference state can transmit effects across nominal module boundaries. Existing work on modular computation, task routing, gradient interference, and information-flow non-interference makes clear that these questions require explicit computational semantics rather than parameter labels alone \cite{pfeiffer2023, sun2023, yu2020, gouni2025}.
+
+This note brings together the mathematical work completed in Phases 00--02 of RAIA. Phase 00 supplies a typed mathematical universe for state, events, kernels, graphs, and metrics. Phase 01 addresses modular state and behavioural separability. Phase 02 addresses provenance, dependency closure, and the relation between a dependency inspection boundary and downstream behavioural error.
+
+The central methodological distinction is:
+\begin{quote}
+\emph{Separability determines what an intervention may change in system behaviour; provenance determines which registered descendants must be inspected after a source-level intervention. A behavioural guarantee needs both a sound state/dependency boundary and quantitative assumptions about the computations that remain.}
+\end{quote}
+
+The paper is a mathematical synthesis and technical report, not a claim of a new universal unlearning algorithm. The broad candidate novelty claims associated with Phases 01 and 02 have been withdrawn pending a narrower result and a more systematic literature comparison.
+
+\section{Scope, conventions, and research status}
+
+\subsection{Scope of the note}
+
+The scope is limited to definitions, conditional propositions, formal proof artifacts, and finite mathematical checks recorded in the RAIA repository for Phases 00--02. It does not describe a deployed architecture. In particular, no RAIA component was implemented, no model was trained, and no practical AI-system experiment was conducted as part of this work.
+
+The permitted code artifacts are research verification instruments only: Lean 4 formalizations, exact-arithmetic or finite-domain Python/SageMath scripts, and CI configuration that executes those artifacts. They are not RAIA implementation code.
+
+\subsection{Status vocabulary}
+
+We use the following distinctions throughout.
+\begin{itemize}
+  \item \textbf{Definition:} a mathematical object or property introduced with an explicit domain.
+  \item \textbf{Proved result:} a statement whose proof is supplied mathematically or checked in the stated formal system.
+  \item \textbf{Conditional result:} a statement that follows only under listed assumptions.
+  \item \textbf{Finite check:} a computation over a declared finite fixture; it is not a proof over an unrestricted domain.
+  \item \textbf{Validation obligation:} a property that requires a concrete architecture, instrumented recorder, provider trace, or empirical measurement not currently available.
+\end{itemize}
+
+The Phase 00--02 status is therefore not “machine unlearning solved.” Phase 01 is complete at a conditional mathematical-foundation scope, while architecture-specific behavioral isolation remains uninstantiated. Phase 02 is complete at a graph-level conditional scope, while production capture soundness and completeness remain unvalidated.
+
+\section{A typed mathematical universe for RAIA}
+
+\subsection{System state}
+
+Let \(\Theta\), \(\mathcal{M}\), \(\mathcal{K}\), and \(\mathcal{G}\) be declared carrier spaces for parameters, memory, skills, and registered provenance respectively. Define
+\begin{equation}
+  \mathcal{R}=\Theta\times\mathcal{M}\times\mathcal{K}\times\mathcal{G},
+  \qquad
+  \Rsys_t=(\theta_t,M_t,K_t,G_t)\in\mathcal{R}.
+  \label{eq:state}
+\end{equation}
+This is a typed product, not an independence assumption. In particular, it does not imply that changing one coordinate leaves the other coordinates or the system's outputs unaffected.
+
+A deterministic event-driven transition may be written as
+\[
+  \Rsys_{t+1}=T_t(\Rsys_t,\xi_t).
+\]
+A stochastic transition is instead represented by a probability kernel \(Q_t(\cdot\mid r,\xi)\) on a declared measurable state space. The Markov representation is valid only when the declared state contains sufficient information for the conditional transition law; hidden history must be modelled or the Markov claim withheld.
+
+The event space is a tagged disjoint union of data, experience, validation, revocation, and replacement events. The tags prevent a revocation request from being silently treated as ordinary new information. The existence of a validation event does not itself certify that the validation procedure is sound.
+
+\subsection{Metrics and task contexts}
+
+Every approximate equality or stability claim requires a declared metric, norm, divergence, or task loss. For probability measures on a common measurable space, total variation is
+\begin{equation}
+  \TV(P,Q)=\sup_{A\in\Sigma}|P(A)-Q(A)|.
+\end{equation}
+Let \(\mathcal{J}\) be a set of task labels and \(X_j\) the declared input domain for task \(j\). The domains need not be disjoint. A guarantee is indexed by a context
+\begin{equation}
+  c=(j,x,\pi),
+\end{equation}
+where \(\pi\) records the task intent, policy, and other context needed to interpret the output. This avoids treating overlapping task domains as an artificial partition of the input space.
+
+\section{Modular state and behavioural separability}
+
+\subsection{Coordinate modularity is not behavioural isolation}
+
+Let the parameter space have a declared product representation
+\begin{equation}
+  \Theta=\Theta_c\times\prod_{i\in I}\Theta_i,
+  \qquad \theta=(\theta_c,\theta_1,\ldots,\theta_n),
+  \label{eq:factor}
+\end{equation}
+where \(\theta_c\) is shared state and \(\theta_i\) is the coordinate assigned to module \(i\). For \(z\in\Theta_i\), write \(\theta^{i\leftarrow z}\) for the state obtained by replacing only coordinate \(i\).
+
+A coordinate-local update preserves \(\theta_c\) and every \(\theta_k\) with \(k\ne i\). This is a property of the stored representation. It does not prove output isolation. For example,
+\[
+  f(x;\theta_1,\theta_2)=\theta_1+\theta_2
+\]
+changes when \(\theta_1\) changes, even though \(\theta_2\) is untouched. A shared router or encoder can create the same problem even when each module body is locally updated.
+
+\subsection{Behavioural interference}
+
+Let \(f_\theta:X\to Y\) be a deterministic output map into a metric space \((Y,d_Y)\). For randomized systems let \(Q_\theta(\cdot\mid x)\) be the output kernel. For module \(i\), task domain \(X_j\), state \(\theta\), and replacement \(z\), define
+\begin{align}
+  I^d_{i\to j}(\theta,z)
+  &=\sup_{x\in X_j}d_Y\!\left(f_\theta(x),f_{\theta^{i\leftarrow z}}(x)\right),\\
+  I^{\TV}_{i\to j}(\theta,z)
+  &=\sup_{x\in X_j}\TV\!\left(Q_\theta(\cdot\mid x),Q_{\theta^{i\leftarrow z}}(\cdot\mid x)\right).
+\end{align}
+Exact non-interference means that the selected interference measure is zero for every admissible state and replacement. An \(\eps\)-non-interference claim requires a declared \(\eps\ge0\) and uniformity over the specified state and replacement sets. The metric and domain are part of the claim, not optional presentation details.
+
+\begin{proposition}[Fibre invariance and counterexample characterization]
+Fix a task context \(c\) and module coordinate \(i\). The output is exactly invariant under changes to coordinate \(i\) if and only if, after fixing all other coordinates, it is constant over every admissible value of coordinate \(i\). Equivalently, exact invariance holds if and only if there is no admissible counterexample tuple \((\theta_{-i},z,z')\) producing unequal outputs. For randomized output semantics, replace output equality by equality of the corresponding output kernels.
+\label{prop:fibre}
+\end{proposition}
+\begin{proof}
+The fibre-invariance statement is the universal condition
+\[
+  \forall\theta_{-i},z,z',\quad
+  f_{(\theta_{-i},z)}(c)=f_{(\theta_{-i},z')}(c).
+\]
+Its negation is the existence of a tuple for which the two outputs differ. Thus the universal invariance statement is equivalent to the absence of a counterexample witness. The same logical equivalence applies to equality of probability kernels.
+\end{proof}
+
+A dependency path from a module to an output is sufficient to show that the module is structurally present in the computation, but not necessary for semantic dependence: a function may be constant along a path. Conversely, absence of every module-to-output path is a sufficient non-interference condition for a pure deterministic expression language when every mutable read is explicit and operation nodes are pure. This is the scope of the corresponding Lean expression-tree result; hidden state, side effects, external services, or omitted caches are outside it unless explicitly modelled.
+
+\subsection{Conditional Lipschitz bounds}
+
+The following result separates a useful quantitative certificate from the assumptions needed to obtain it.
+
+\begin{proposition}[Finite coordinate-wise interference bound]
+Fix task domain \(X_j\), shared state \(\theta_c\), and a finite set \(S\subseteq I\). Suppose that for every \(i\in S\), every \(x\in X_j\), and every admissible choice of the other coordinates,
+\begin{equation}
+  d_Y\!\left(f_x(\theta_{-i},z_i),f_x(\theta_{-i},z_i')\right)
+  \le L_{i,j}\,\|z_i-z_i'\|_i,
+  \label{eq:coord-lip}
+\end{equation}
+with a uniform constant \(L_{i,j}\ge0\). If \(\theta\) and \(\theta'\) share the same core and differ only on \(S\), then
+\begin{equation}
+  \sup_{x\in X_j}d_Y(f_\theta(x),f_{\theta'}(x))
+  \le \sum_{i\in S}L_{i,j}\,\|\theta_i-\theta_i'\|_i.
+  \label{eq:telescoping}
+\end{equation}
+\label{prop:telescoping}
+\end{proposition}
+\begin{proof}
+Enumerate \(S=\{i_1,\ldots,i_m\}\). Form a sequence of intermediate states by replacing one coordinate at a time, from \(\theta\) to \(\theta'\). The triangle inequality bounds the distance between the first and last outputs by the sum of the distances between consecutive outputs. Apply \cref{eq:coord-lip} to each consecutive pair. The resulting bound is uniform in \(x\), so taking the supremum over \(X_j\) gives \cref{eq:telescoping}.
+\end{proof}
+
+A shared-core change can be added as another term if a uniform constant \(L_{c,j}\) exists for that coordinate. Thus the full bound contains a shared-state term plus the sum of module-coordinate terms. A product decomposition alone supplies none of these constants. The relevant shared state must include output-affecting routers, aggregators, representations, caches, and other persistent inference state.
+
+For a conventional feed-forward model, operator norms of linear maps and Lipschitz constants of activations can be used to construct layer-wise sensitivity bounds. A uniform module constant additionally requires a finite bound on the relevant intermediate feature norm over the declared task domain. If that feature norm is unbounded, this certificate yields no finite uniform constant without another assumption, such as bounded inputs/features, clipping, or a different growth condition. No numerical certificate is claimed for a concrete RAIA architecture because no such architecture has yet been instantiated.
+
+\subsection{Stochastic transitions}
+
+A stateful randomized router or system is represented by transition kernels, not treated as a deterministic side path. Let \(K_t\) be the reference kernel and \(K'_t\) an intervened kernel. Define the Dobrushin coefficient and the one-step kernel perturbation by
+\begin{align}
+  \kappa_t&=\sup_{s,s'}\TV\!\left(K_t(s,\cdot),K_t(s',\cdot)\right),\\
+  \delta_t&=\sup_s\TV\!\left(K_t(s,\cdot),K'_t(s,\cdot)\right).
+\end{align}
+
+\begin{proposition}[Finite-horizon Markov-kernel perturbation bound]
+For state distributions \(\mu_t,\nu_t\),
+\begin{equation}
+  e_{t+1}\le\kappa_t e_t+\delta_t,
+  \qquad e_t:=\TV(\mu_t,\nu_t).
+  \label{eq:markov-rec}
+\end{equation}
+Consequently, for horizon \(T\),
+\begin{equation}
+  e_T\le e_0\prod_{r=0}^{T-1}\kappa_r
+  +\sum_{s=0}^{T-1}\delta_s\prod_{r=s+1}^{T-1}\kappa_r.
+  \label{eq:markov-unroll}
+\end{equation}
+\label{prop:markov}
+\end{proposition}
+\begin{proof}
+Add and subtract \(\nu_tK_t\):
+\[
+\TV(\mu_tK_t,\nu_tK'_t)
+\le \TV(\mu_tK_t,\nu_tK_t)+\TV(\nu_tK_t,\nu_tK'_t).
+\]
+The first term is at most \(\kappa_t\TV(\mu_t,\nu_t)\) by the Dobrushin contraction inequality. The second is at most \(\delta_t\) by convexity of total variation under mixtures. This proves \cref{eq:markov-rec}. Repeated substitution yields \cref{eq:markov-unroll}.
+\end{proof}
+
+This is a finite-horizon conditional result. It does not cover hidden state omitted from the kernel or a process that is not Markov under the declared state. Its use requires defensible estimates for \(\kappa_t\) and \(\delta_t\). Markov-chain perturbation theory provides relevant established context for quantitative transition-to-distribution bounds \cite{rudolf2018}.
+
+\subsection{Capability retention}
+
+A behavioural distance is not automatically a task-capability metric. For each task \(j\), declare an evaluation distribution \(D_j\), measurable loss \(\ell_j\), and capability measure
+\[
+  \mathcal{L}_j(\theta)=\mathbb{E}_{(x,y)\sim D_j}
+  [\ell_j(f_\theta(x),y)].
+\]
+A one-sided retention condition is
+\[
+  \mathcal{L}_j(\theta')-\mathcal{L}_j(\theta)\le\eps_j,
+\]
+while two-sided stability uses the absolute difference. For a bounded utility \(u\) with range contained in \([a,b]\),
+\begin{equation}
+  |\mathbb{E}_P u-\mathbb{E}_Q u|
+  \le (b-a)\TV(P,Q).
+  \label{eq:utility-tv}
+\end{equation}
+This allows an output-distribution bound to control a declared bounded task utility, but does not choose the evaluation distribution, loss, or acceptable tolerance for the task.
+
+\section{Provenance and dependency mathematics}
+
+\subsection{Typed derivation hypergraphs}
+
+Let \(V\) be a finite or countable set of versioned artifacts. A directed hyperedge is a pair
+\begin{equation}
+  e=(I_e,o_e),\qquad I_e\in\Powf(V),\quad o_e\in V,
+\end{equation}
+where \(I_e\) is the finite input set and \(o_e\) is one output artifact. The hyperedge represents a registered multi-input activity. A multiple-output activity can be represented by one hyperedge per output, sharing the same activity identifier.
+
+A relation record must distinguish at least:
+\begin{itemize}
+  \item \texttt{USE}: an activity consumed an artifact;
+  \item \texttt{GENERATED}: an activity created an artifact;
+  \item \texttt{DERIVED}: the output is asserted to have been influenced by the input;
+  \item \texttt{MAY-DEPEND}: a sound conservative analysis says the influence is possible;
+  \item \texttt{COPY} and \texttt{DEPLOY}: replication or deployment/location relations;
+  \item \texttt{ASSOCIATED} and \texttt{ATTRIBUTED}: descriptive or responsibility relations without automatic information-flow propagation.
+\end{itemize}
+
+The distinction between usage/generation and derivation is essential. In W3C PROV, an entity being used and another being generated by the same activity is not sufficient on its own to establish that the generated entity was influenced by the used entity \cite{w3cprov}. A runtime read event therefore evidences use, not necessarily semantic influence. A derivation claim needs additional evidence, such as dataflow analysis, a semantic counterfactual, or a conservative may-depend analysis.
+
+\subsection{Training-step lineage}
+
+A shared-parameter training transition can be represented as
+\begin{equation}
+  (\theta_{t+1},o_{t+1},r_{t+1},c_{t+1})
+  =U_t(\theta_t,o_t,r_t,B_t,c_t,\xi_t),
+  \label{eq:train-transition}
+\end{equation}
+where \(B_t\) is the actual consumed batch, \(o_t\) is optimizer/scheduler state, \(r_t\) is the random-stream state, \(c_t\) is the code/configuration/environment reference, and \(\xi_t\) is the realized random input or external entropy. The dependency hyperedge for each output includes every input that can affect that output under the declared update semantics.
+
+The randomness record includes the PRNG algorithm and version, seed or prior generator state, stream/counter position, and worker/device stream identity. If a source of entropy cannot be reconstructed, its realized input must be recorded or the transition marked opaque. Optimizer moments, counters, scheduler state, and mixed-precision scaler state are included when they affect subsequent updates. A checkpoint is a versioned composite snapshot, not merely a parameter tensor.
+
+This is a conservative step-level dependency contract. It does not infer the exact causal contribution of each training record from a final parameter tensor. Exact training-data influence is a separate problem with distinct definitions, computational costs, and estimator assumptions \cite{hammoudeh2024}.
+
+\subsection{Versioned artifact and activity records}
+
+An artifact record identifies an immutable artifact instance, logical entity, type, version, creation activity, sequence/time, content reference or digest, provider/storage namespace, and parent or supersedes references where relevant. Replica identity is kept separate from logical artifact identity. An activity record identifies an event, activity type, sequence or start/end information, code/build digest, configuration digest, environment digest, input and output identifiers, randomness reference, actor/provider, and completion status. A relation record identifies its source, target, type, activity, evidence kind/reference, time, and coverage status.
+
+Opaque external services, caches, indices, registries, and deployments are explicit boundary nodes. If the provider supplies a sound trace, its edges can be included in the confirmed relation. If the service can influence a protected output but its lineage is unavailable, the boundary is opaque and system-level completeness cannot be claimed. If no defensible finite upper dependency relation can be established, the conservative impact boundary is unknown.
+
+\subsection{Dependency closure}
+
+Let \(E\) be a finite set of directed hyperedges on \(V\). For \(S\subseteq V\), define the one-step consequence operator
+\[
+  \Phi_E(S)=S\cup\{o_e:e\in E,\ I_e\cap S\ne\varnothing\}.
+\]
+The closure of a source set \(F\subseteq V\) is the least fixed point
+\begin{equation}
+  \Cl_E(F)=\mu S\, .\, (F\subseteq S\ \land\ \Phi_E(S)=S),
+  \label{eq:closure}
+\end{equation}
+which exists on a finite artifact universe by monotone iteration. This is conservative OR propagation: an output is included when at least one input in a registered derivation hyperedge is affected. It identifies artifacts to inspect; it does not quantify each input's causal contribution or establish that the output must change.
+
+\begin{proposition}[Least forward-closed inspection set]
+For finite \(V\), \(\Cl_E(F)\) contains \(F\), is forward closed under every edge in \(E\), and is contained in every other forward-closed subset of \(V\) that contains \(F\).
+\label{prop:least-closure}
+\end{proposition}
+\begin{proof}
+Start from \(S_0=F\) and iterate \(S_{k+1}=\Phi_E(S_k)\). The sequence is monotone and must stabilize because \(V\) is finite. Its stable value contains \(F\) and is forward closed. If \(T\) contains \(F\) and is forward closed, induction gives \(S_k\subseteq T\) for every \(k\); hence the stabilized value is contained in \(T\). This proves leastness.
+\end{proof}
+
+\subsection{Uncertain provenance and closure envelopes}
+
+Suppose confirmed direct dependencies form \(E^-\), while \(E^+\) contains every dependency that may be actual under a declared capture/evidence contract. Let \(E_{\mathrm{actual}}\) be the actual in-scope relation, with
+\begin{equation}
+  E^-\subseteq E_{\mathrm{actual}}\subseteq E^+.
+  \label{eq:edge-envelope}
+\end{equation}
+
+\begin{theorem}[Lower and upper closure envelope]
+Under \cref{eq:edge-envelope},
+\begin{equation}
+  \Cl_{E^-}(F)\subseteq
+  \Cl_{E_{\mathrm{actual}}}(F)\subseteq
+  \Cl_{E^+}(F).
+  \label{eq:closure-envelope}
+\end{equation}
+\label{thm:closure-envelope}
+\end{theorem}
+\begin{proof}
+If \(E_1\subseteq E_2\), every set forward closed under \(E_2\) is forward closed under \(E_1\), and monotone iteration from the same seed can only add outputs when edges are added. Therefore \(\Cl_{E_1}(F)\subseteq\Cl_{E_2}(F)\). Apply this twice to \cref{eq:edge-envelope}.
+\end{proof}
+
+The lower closure records confirmed impact; the upper closure is the conservative review boundary. Capture-gap checks can test a declared instrumentation contract using sequence continuity, activity start/end records, input/output manifests, artifact inventories, and recorder-health evidence. Those checks cannot prove coverage of an uninstrumented external service or hidden in-memory state. If \(E^+\) is not defensible, the upper closure is not known and no completeness claim is permitted.
+
+\begin{proposition}[Least guaranteed review set under an uncertainty envelope]
+Assume \(E_{\mathrm{actual}}\) may be any relation contained in \(E^+\). Any review set that guarantees forward coverage for every such actual relation must contain \(\Cl_{E^+}(F)\). Hence \(\Cl_{E^+}(F)\) is the least guaranteed review set. If each artifact has nonnegative additive review cost \(c_v\ge0\), it minimizes \(C(S)=\sum_{v\in S}c_v\) among all guaranteed review sets.
+\label{prop:least-review}
+\end{proposition}
+\begin{proof}
+A set that guarantees coverage for every relation allowed by the envelope must, in particular, be forward closed under \(E^+\), since \(E^+\) itself is one of the allowed relations. By \cref{prop:least-closure}, every such set containing \(F\) contains \(\Cl_{E^+}(F)\). Nonnegative additivity then gives the cost-minimality claim.
+\end{proof}
+
+The proposition does not justify removing uncertain edges because of uncalibrated confidence scores. Such scores may prioritize review, but dropping a possible edge changes the guarantee. Cycles are permitted in a finite reachability closure; versioned activities should separate ordinary sequential transformations where possible, while genuine feedback components can be examined as strongly connected components.
+
+\section{From dependency closure to output-error bounds}
+
+A closure identifies where influence may have propagated. To turn that inspection set into a behavioural statement, the computation must also have a sensitivity bound and a measured or otherwise justified local reprocessing residual.
+
+Let a finite dependency DAG compute artifact values \(y_v\) by functions \(g_v\) of parent artifacts. Let \(y'_v\) be the values after a source intervention and reprocessing. For each non-source node \(v\), suppose
+\begin{align}
+  d_v\!\left(y'_v,g_v((y'_u)_{u\in\Pred(v)})\right)&\le\rho_v,\label{eq:residual}\\
+  d_v\!\left(g_v((a_u)),g_v((b_u))\right)&\le
+  \sum_{u\in\Pred(v)}L_{uv}d_u(a_u,b_u),\label{eq:lip-edge}
+\end{align}
+for declared constants \(\rho_v\ge0\) and \(L_{uv}\ge0\). Source nodes have declared intervention-error bounds \(B_v\).
+
+\begin{theorem}[DAG propagation of local reprocessing residuals]
+Define recursively in topological order
+\begin{equation}
+  B_v=\rho_v+\sum_{u\in\Pred(v)}L_{uv}B_u,
+  \label{eq:B-recurrence}
+\end{equation}
+with the declared bounds used at source nodes. Then
+\begin{equation}
+  d_v(y'_v,y_v)\le B_v
+\end{equation}
+for every node \(v\).
+\label{thm:dag-sensitivity}
+\end{theorem}
+\begin{proof}
+Proceed by induction over a topological ordering. The source case holds by its declared intervention bound. For a non-source node, the triangle inequality and \cref{eq:residual,eq:lip-edge} give
+\[
+\begin{aligned}
+ d_v(y'_v,y_v)
+ &\le d_v\!\left(y'_v,g_v((y'_u))\right)
+   +d_v\!\left(g_v((y'_u)),g_v((y_u))\right)\\
+ &\le \rho_v+\sum_{u\in\Pred(v)}L_{uv}d_u(y'_u,y_u)\\
+ &\le \rho_v+\sum_{u\in\Pred(v)}L_{uv}B_u=B_v,
+\end{aligned}
+\]
+where the last inequality uses the induction hypotheses for all parents.\end{proof}
+
+For cyclic systems, finite-horizon unrolling gives a finite recurrence bound. A fixed-point result needs stronger assumptions. For example, if an aggregate update map is a contraction with factor \(q<1\) and the local fixed-point residual is at most \(\rho\), then an approximate fixed point has error bounded by \(\rho/(1-q)\). Without contraction or another suitable stability condition, no such fixed-point guarantee follows from graph closure.
+
+The distinction is important: closure is an inspection/recompute boundary, while \cref{thm:dag-sensitivity} is an output-error bound conditional on local residual and sensitivity estimates. Neither result by itself establishes successful machine unlearning. A complete unlearning claim must additionally define a source-free counterfactual, a final model-output metric, capability-retention obligations, and evidence that the reprocessing procedure meets its residual bounds.
+
+\section{Formalization and finite verification}
+
+\subsection{Lean 4}
+
+The repository includes Lean 4 formalizations for selected statements. The Phase 01--02 verification module formalizes, among other items:
+\begin{itemize}
+  \item the equivalence between exact invariance on a declared domain and the absence of a counterexample witness;
+  \item the fact that a counterexample witness refutes exact invariance;
+  \item monotonicity of dependency reachability closure as the direct dependency relation is enlarged;
+  \item least-closure and conditional soundness/coverage relationships in the encoded finite relation model.
+\end{itemize}
+
+The formal theorem names include \path{exactInvariantOn_iff_noCounterexample}, \path{counterexample_witness_refutes_exactInvariantOn}, \path{reachableBy_mono}, and \path{actualClosure_mono_in_dependency}. A Lean-checked lemma establishes the statement encoded by its types and assumptions; it does not establish that a real architecture or provenance recorder satisfies those assumptions.
+
+\subsection{Python and SageMath}
+
+Separate finite verification scripts use exact rational arithmetic and finite structures. The Phase 01--02 Python checks include stochastic-kernel perturbation, bounded-utility/total-variation inequalities, uncertain-edge closure envelopes, conservative review-cost minimality, task-context overlap, mutable-state slicing, training-trace completeness fixtures, typed-relation policies, opaque boundaries, and a finite DAG sensitivity fixture. The SageMath script independently checks selected stochastic-kernel, closure-envelope/cost, and DAG sensitivity fixtures. Earlier Phase 02 scripts also exhaustively check all source subsets of a declared eight-artifact fixture.
+
+These checks provide agreement and counterexample evidence on their declared finite fixtures. They are not general proofs, empirical performance evaluations, or tests of a real provenance-capture system.
+
+\subsection{Recorded CI evidence}
+
+The repository records successful Python, Lean 4, and SageMath workflow runs for the final mathematical verification revision \path{78e9c5903d89516397ba7a789f95fbeee81a70f6}: push workflow run 53 and pull-request workflow run 54. The execution logs record later documentation-only updates separately. These CI results establish that the configured jobs passed on the recorded revision; they do not substitute for external human peer review. The related pull request remains a proposal for review, not a merged or externally approved result.
+
+\section{Related work and positioning}
+
+The present framework builds on, and is deliberately narrower than, several established areas.
+
+\textbf{Modular computation and task interference.} Modular deep learning separates computation, routing, and aggregation, and surveys a broad range of architectures \cite{pfeiffer2023}. Surveys of modularity distinguish data, task, and model modularity \cite{sun2023}. Multi-task gradient conflict and methods such as PCGrad address optimization interference, which is related to but not identical with output-level behavioural non-interference \cite{yu2020}. Progressive and pathway-based architectures provide precedents for parameter isolation and selective activation, but do not make arbitrary parameter partitions behaviourally independent \cite{rusu2016,fernando2017}.
+
+\textbf{Information-flow non-interference.} Dependency-based reasoning has a long history in programming-language semantics and security. Recent structural information-flow work develops a richer type- and logic-based account of non-interference \cite{gouni2025}. The elementary expression-tree dependency-exclusion proposition summarized here is a restricted pure-semantics result, not a replacement or novelty claim relative to that literature.
+
+\textbf{Provenance models.} W3C PROV supplies interoperable concepts for entities, activities, agents, and influence/derivation relations \cite{w3cprov}. Provenance semirings preserve algebraic annotations and alternative derivation information beyond Boolean reachability \cite{green2007}. Recent ML pipeline systems demonstrate practical provenance capture while also documenting scope and granularity limitations: MLflow2PROV captures Git/MLflow pipeline histories \cite{schlegel2025}, and DLProv supplies provenance services for deep-learning workflows \cite{pina2025}. Implicit instrumentation approaches are another relevant precedent \cite{ormenisan2020}. RAIA's closure model is intentionally more limited than provenance semirings: it computes a conservative affected-set boundary, not full algebraic lineage.
+
+\textbf{Training-data influence.} Training-data influence analysis distinguishes multiple notions of influence and approximate estimators; exact influence can be computationally hard and efficient methods rely on assumptions \cite{hammoudeh2024}. Consequently, a batch-step hyperedge is treated here as a conservative dependency record, not exact per-record causal attribution.
+
+\textbf{Stochastic perturbation.} Quantitative perturbation theory for Markov chains studies how transition-kernel differences affect state distributions under suitable stability conditions \cite{rudolf2018}. The finite-horizon total-variation recurrence is a Dobrushin-style conditional bound in this family of results.
+
+\section{Limitations and unresolved validation obligations}
+
+The work has explicit boundaries.
+\begin{enumerate}
+  \item \textbf{No architecture-specific certificate.} The parameter decomposition and sensitivity hypotheses are defined, but no concrete RAIA architecture exists from which to calculate numerical constants or prove end-to-end isolation.
+  \item \textbf{No validated production recorder.} The lower/upper provenance envelope is conditional on evidence and coverage. A future recorder must demonstrate that its instrumentation contract covers all in-scope sources, state transitions, optimizer/RNG state, caches, providers, checkpoints, and deployments.
+  \item \textbf{Opaque boundaries remain opaque.} External services without traceable lineage must be represented as possible dependencies. If no finite upper dependency relation is defensible, completeness cannot be claimed.
+  \item \textbf{No measured reprocessing residuals.} The DAG theorem requires local residual and edge-sensitivity bounds. Those values have not been measured on a live RAIA system.
+  \item \textbf{No machine-unlearning result.} Dependency closure does not prove that a source's influence has been removed from a model. The required source-free counterfactual and retained-capability criteria remain to be established in later phases.
+  \item \textbf{No novelty claim.} The broad Phase 01 and Phase 02 candidate novelty claims were withdrawn. The literature reviews are focused initial reviews, not exhaustive systematic reviews.
+  \item \textbf{No external peer review.} Cross-method verification with Lean, Python, and SageMath is not independent external human review.
+\end{enumerate}
+
+These boundaries are not incidental caveats; they determine what the results mean. A future theorem may strengthen the framework only by replacing a conditional premise with a defensible proof, validated instrumentation guarantee, or measured system property.
+
+\section{Conclusion and next mathematical steps}
+
+Phases 00--02 establish a common mathematical vocabulary, a conditional account of module-level behavioural separability, and a provenance-based method for constructing conservative artifact inspection sets. The key results are intentionally compositional. Fibre invariance characterizes exact non-interference for a declared intervention; coordinate-wise Lipschitz assumptions provide an additive behavioural bound; Markov-kernel perturbation gives finite-horizon stochastic stability; hypergraph closure gives a least forward-closed impact set; uncertain provenance yields lower and upper closure envelopes; and DAG sensitivity propagates local reprocessing residuals to downstream error bounds.
+
+The synthesis also establishes what these results do not imply. A parameter partition is not a behavioural guarantee. A provenance graph is not automatically complete. A conservative closure is not causal attribution. A sensitivity recurrence is not an unlearning algorithm. And a proof of the abstract assumptions is not evidence that a deployed system satisfies them.
+
+The next mathematical phase in the RAIA roadmap is Phase 03, the representation of experience. That work should define an experience as a structured mathematical object, distinguish observations, actions, states, outcomes, and provenance, and preserve the same discipline used here: explicit state spaces, typed relations, assumptions, and validation boundaries. Later phases must connect experience to causal attribution, skill formation, continual learning, selective forgetting, and revocation without claiming those operations are solved by the present closure framework.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{pfeiffer2023}
+J. Pfeiffer, S. Ruder, I. Vuli\'c, and E. M. Ponti,
+\newblock ``Modular Deep Learning,''
+\newblock \emph{Transactions on Machine Learning Research}, 2023.
+\newblock Available: \url{https://arxiv.org/abs/2302.11529}.
+
+\bibitem{sun2023}
+H. Sun and I. Guyon,
+\newblock ``Modularity in Deep Learning: A Survey,'' 2023.
+\newblock Available: \url{https://arxiv.org/abs/2310.01154}.
+
+\bibitem{yu2020}
+T. Yu, S. Kumar, A. Gupta, S. Levine, K. Hausman, and C. Finn,
+\newblock ``Gradient Surgery for Multi-Task Learning,''
+\newblock in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+\newblock Available: \url{https://proceedings.neurips.cc/paper/2020/hash/3fe78a8acf5fda99de95303940a2420c-Abstract.html}.
+
+\bibitem{rusu2016}
+A. A. Rusu et al.,
+\newblock ``Progressive Neural Networks,'' 2016.
+\newblock Available: \url{https://arxiv.org/abs/1606.04671}.
+
+\bibitem{fernando2017}
+C. Fernando et al.,
+\newblock ``PathNet: Evolution Channels Gradient Descent in Super Neural Networks,'' 2017.
+\newblock Available: \url{https://arxiv.org/abs/1701.08734}.
+
+\bibitem{gouni2025}
+H. Gouni, F. Pfenning, and J. Aldrich,
+\newblock ``Structural Information Flow: A Fresh Look at Types for Non-interference,''
+\newblock \emph{Proceedings of the ACM on Programming Languages}, vol. 9, no. OOPSLA2, Article 414, 2025.
+\newblock doi: \href{https://doi.org/10.1145/3764116}{10.1145/3764116}.
+
+\bibitem{rudolf2018}
+D. Rudolf and N. Schweizer,
+\newblock ``Perturbation Theory for Markov Chains via Wasserstein Distance,''
+\newblock \emph{Bernoulli}, vol. 24, no. 4A, pp. 2610--2639, 2018.
+\newblock doi: \href{https://doi.org/10.3150/17-BEJ938}{10.3150/17-BEJ938}.
+
+\bibitem{w3cprov}
+L. Moreau and P. Missier, eds.,
+\newblock ``PROV-DM: The PROV Data Model,''
+\newblock W3C Recommendation, 30 April 2013.
+\newblock Available: \url{https://www.w3.org/TR/prov-dm/}.
+
+\bibitem{green2007}
+T. J. Green, G. Karvounarakis, and V. Tannen,
+\newblock ``Provenance Semirings,''
+\newblock in \emph{Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems}, pp. 31--40, 2007.
+\newblock doi: \href{https://doi.org/10.1145/1265530.1265535}{10.1145/1265530.1265535}.
+
+\bibitem{hammoudeh2024}
+Z. Hammoudeh and D. Lowd,
+\newblock ``Training Data Influence Analysis and Estimation: A Survey,''
+\newblock \emph{Machine Learning}, vol. 113, pp. 2351--2403, 2024.
+\newblock doi: \href{https://doi.org/10.1007/S10994-023-06495-7}{10.1007/S10994-023-06495-7}.
+
+\bibitem{schlegel2025}
+M. Schlegel and K. U. Sattler,
+\newblock ``Capturing End-to-End Provenance for Machine Learning Pipelines,''
+\newblock \emph{Information Systems}, vol. 132, Article 102495, 2025.
+\newblock doi: \href{https://doi.org/10.1016/j.is.2024.102495}{10.1016/j.is.2024.102495}.
+
+\bibitem{pina2025}
+D. Pina, L. Kunstmann, A. Chapman, D. de Oliveira, and M. Mattoso,
+\newblock ``DLProv: A Suite of Provenance Services for Deep Learning Workflow Analyses,''
+\newblock \emph{PeerJ Computer Science}, vol. 11, e2985, 2025.
+\newblock doi: \href{https://doi.org/10.7717/peerj-cs.2985}{10.7717/peerj-cs.2985}.
+
+\bibitem{ormenisan2020}
+A. A. Ormenisan, M. Ismail, S. Haridi, and J. Dowling,
+\newblock ``Implicit Provenance for Machine Learning Artifacts,'' 2020.
+\newblock Available: \url{https://zenodo.org/records/3941628}.
+
+\end{thebibliography}
+
+\end{document}
