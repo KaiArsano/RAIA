@@ -91,3 +91,36 @@ The elementary coordinate lemmas, dependency-exclusion result under pure semanti
 **Not verified:** a real RAIA architecture's behavioral isolation; a production provenance mechanism's soundness or completeness; capture of every optimizer, memory, skill, cache, checkpoint, and deployment dependency; successful machine unlearning; retained-capability guarantees; novelty; or real-world efficiency gains.
 
 Phase 01 and Phase 02 are complete at their stated mathematical-foundation and conditional-guarantee scopes. Architecture-specific validation, real-world provenance capture, and later unlearning guarantees remain open research obligations.
+
+## 7. Open-problem resolutions and added verification
+
+The companion [open-problem resolution dossier](OPEN-PROBLEM-RESOLUTIONS.md) gives a numbered disposition for all eight Phase 01 and ten Phase 02 questions. A disposition marked conditional is not represented as a production-system measurement.
+
+### Lean additions
+
+The Phase 01 Lean module now proves:
+- exact non-interference on a declared input domain is equivalent to the absence of any state/replacement/input counterexample witness;
+- one explicit witness refutes exact non-interference.
+
+The Phase 02 Lean module additionally proves that enlarging the direct dependency relation cannot shrink its reachability closure. This is the order-theoretic fact used to justify lower/upper closure envelopes for uncertain provenance.
+
+### New exact finite checks
+
+The new verification scripts are:
+- \`verification/python/open_problem_checks.py\`
+- \`verification/sage/open_problem_checks.sage\`
+
+They use finite rational test spaces and check:
+- two-state Markov-kernel total-variation perturbation inequalities;
+- the total-variation bound for bounded task utilities;
+- lower/upper closure envelopes over uncertain direct edges;
+- minimality of the conservative upper closure under nonnegative additive review costs;
+- task-context overlap and backward state-slice fixtures;
+- training trace completeness, including missing randomness state and opaque external dependencies;
+- a finite DAG reprocessing/error-propagation bound.
+
+Python and SageMath are separate implementations. The Sage script uses Sage rational values, and both scripts avoid floating-point arithmetic for the stated fixtures.
+
+### Scope of the added tests
+
+The finite checks establish the inequalities and contract behavior on their declared synthetic domains. They do not establish that an actual RAIA implementation satisfies the Markov-kernel, Lipschitz, provenance soundness, coverage, or trace-completeness assumptions. The production recorder, provider integrations, concrete architecture constants, and measured unlearning residuals remain future validation tasks.
