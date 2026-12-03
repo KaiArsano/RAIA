@@ -152,6 +152,56 @@ theorem coordinate_locality_does_not_imply_behavioral_isolation :
       sharedAggregate aggregateExample := by
   decide
 
+
+
+/-- Full extensional non-interference on a task domain. -/
+def ExactInvariantOn
+    {Input Core Module Output : Type u} {n : Nat}
+    (program : Input → Computation Core Module Output n)
+    (domain : Input → Prop)
+    (index : Fin n) : Prop :=
+  ∀ state value input, domain input →
+    evaluate (updateModule state index value) (program input) =
+      evaluate state (program input)
+
+/-- Exact non-interference is equivalent to the absence of a counterexample
+    witness on the declared task domain. -/
+theorem exactInvariantOn_iff_noCounterexample
+    {Input Core Module Output : Type u} {n : Nat}
+    (program : Input → Computation Core Module Output n)
+    (domain : Input → Prop)
+    (index : Fin n) :
+    ExactInvariantOn program domain index ↔
+      ¬ ∃ (state : ModularState Core Module n) (value : Module) (input : Input),
+        domain input ∧
+        evaluate (updateModule state index value) (program input) ≠
+          evaluate state (program input) := by
+  constructor
+  · intro hInvariant hWitness
+    rcases hWitness with ⟨state, value, input, hDomain, hDifferent⟩
+    exact hDifferent (hInvariant state value input hDomain)
+  · intro hNoWitness state value input hDomain
+    by_contra hDifferent
+    exact hNoWitness ⟨state, value, input, hDomain, hDifferent⟩
+
+/-- A single explicit witness disproves exact non-interference on the domain. -/
+theorem counterexample_witness_refutes_exactInvariantOn
+    {Input Core Module Output : Type u} {n : Nat}
+    (program : Input → Computation Core Module Output n)
+    (domain : Input → Prop)
+    (index : Fin n)
+    (state : ModularState Core Module n)
+    (value : Module)
+    (input : Input)
+    (hDomain : domain input)
+    (hDifferent :
+      evaluate (updateModule state index value) (program input) ≠
+        evaluate state (program input)) :
+    ¬ ExactInvariantOn program domain index := by
+  intro hInvariant
+  exact hDifferent (hInvariant state value input hDomain)
+
+
 end RAIA.Phase01
 
 namespace RAIA.Phase02
@@ -400,5 +450,38 @@ theorem registered_closure_matches_actual
   constructor
   · exact registered_closure_sound graph sources actualDependency hEdgeSound target
   · exact actual_closure_covered graph sources actualDependency hCoverage target
+
+
+
+/-- Reachability is monotone under inclusion of direct-dependency relations. -/
+theorem reachableBy_mono
+    {Artifact : Type u}
+    (small large : Artifact → Artifact → Prop)
+    (hRelationSubset :
+      ∀ source target, small source target → large source target) :
+    ∀ {source target},
+      ReachableBy small source target →
+      ReachableBy large source target := by
+  intro source target path
+  induction path with
+  | refl artifact =>
+      exact ReachableBy.refl artifact
+  | step hEdge hRest ih =>
+      exact ReachableBy.step (hRelationSubset _ _ hEdge) ih
+
+/-- Closure is monotone when the direct-dependency relation is enlarged. -/
+theorem actualClosure_mono_in_dependency
+    {Artifact : Type u}
+    (small large : Artifact → Artifact → Prop)
+    (sources : Artifact → Prop)
+    (hRelationSubset :
+      ∀ source target, small source target → large source target) :
+    ∀ target,
+      ActualClosure small sources target →
+      ActualClosure large sources target := by
+  intro target hClosure
+  rcases hClosure with ⟨source, hSource, hPath⟩
+  exact ⟨source, hSource, reachableBy_mono small large hRelationSubset hPath⟩
+
 
 end RAIA.Phase02
