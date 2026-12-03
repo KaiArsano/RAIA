@@ -37,7 +37,24 @@ Sources:
 - [Pina et al. (2025), DLProv: a suite of provenance services for deep learning workflow analyses](https://doi.org/10.7717/peerj-cs.2985).
 - [Ormenisan et al. (2020), Implicit Provenance for Machine Learning Artifacts](https://zenodo.org/records/3941628).
 
-## 4. Research boundary
+## 4. Training-data influence is not provenance completeness
+
+Hammoudeh and Lowd's survey distinguishes retraining-based influence from gradient-based estimators and documents the assumptions and computational costs of those methods. Exact per-record influence can be computationally difficult; efficient estimators trade computation for assumptions. The Phase 02 batch-step hyperedge is therefore a conservative lineage/inspection representation, not a claim of exact per-record causal attribution.
+
+Source: [Hammoudeh & Lowd (2024)](https://doi.org/10.1007/S10994-023-06495-7).
+
+## 5. Capture coverage is a system-boundary property
+
+The ML provenance literature demonstrates both explicit and platform-level capture strategies. Ormenisan et al. describe implicit capture by instrumenting distributed file-system and API activity rather than relying only on user-authored logging. Schlegel and Sattler's MLflow2PROV work reports that existing artifact-management traces can be incomplete or coarse-grained and presents continuous extraction across MLflow and Git activities. These are engineering precedents scoped to the systems and events they instrument; they do not prove universal capture of every in-memory influence, external service, shared parameter, optimizer state, or deployment copy.
+
+DLProv's 2025 workflow-provenance study likewise discusses limitations inherited from captured MLOps metadata: preprocessing that is not logged may be absent from the trace, while repository details may overwhelm provenance queries. Completeness is therefore a property of a declared capture contract and its coverage evidence, not a property inferred merely from the existence of a provenance graph.
+
+Sources:
+- [Ormenisan et al., Implicit Provenance for Machine Learning Artifacts (2020)](https://zenodo.org/records/3941628)
+- [Schlegel & Sattler, Capturing end-to-end provenance for machine learning pipelines (2025)](https://doi.org/10.1016/j.is.2024.102495)
+- [Pina et al., DLProv (2025)](https://doi.org/10.7717/peerj-cs.2985).
+
+## 6. Research boundary
 
 The provenance model, provenance validation, data lineage, ML pipeline tracking, database provenance, and reachability closure are established research areas. The Phase 02 least-forward-closed-superset theorem is standard graph-theoretic reasoning and is not claimed as novel.
 
@@ -45,7 +62,7 @@ A possible RAIA research contribution would require more than applying reachabil
 
 No claim is made that current MLOps tracking tools capture every such dependency or that graph closure proves successful unlearning.
 
-## 5. References
+## 7. References
 
 1. Moreau, L., & Missier, P. (eds.) (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation. https://www.w3.org/TR/prov-dm/
 2. Cheney, J., et al. (eds.) (2013). *Constraints of the PROV Data Model*. W3C Recommendation. https://www.w3.org/TR/prov-constraints/
@@ -53,3 +70,4 @@ No claim is made that current MLOps tracking tools capture every such dependency
 4. Schlegel, M., & Sattler, K. U. (2025). *Capturing end-to-end provenance for machine learning pipelines*. Information Systems, 132, 102495. https://doi.org/10.1016/j.is.2024.102495
 5. Pina, D., Kunstmann, L., Chapman, A., de Oliveira, D., & Mattoso, M. (2025). *DLProv: a suite of provenance services for deep learning workflow analyses*. PeerJ Computer Science, 11, e2985. https://doi.org/10.7717/peerj-cs.2985
 6. Ormenisan, A. A., Ismail, M., Haridi, S., & Dowling, J. (2020). *Implicit Provenance for Machine Learning Artifacts*. https://zenodo.org/records/3941628
+7. Hammoudeh, Z., & Lowd, D. (2024). *Training Data Influence Analysis and Estimation: A Survey*. Machine Learning, 113, 2351–2403. https://doi.org/10.1007/S10994-023-06495-7

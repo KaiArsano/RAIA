@@ -39,13 +39,25 @@ Gouni, Pfenning, and Aldrich's *Structural Information Flow: A Fresh Look at Typ
 
 Source: [Gouni, Pfenning & Aldrich, Structural Information Flow (2025)](https://doi.org/10.1145/3764116).
 
-## 6. Current research boundary
+## 6. Stochastic transition perturbation and task stability
+
+Rudolf and Schweizer's *Perturbation Theory for Markov Chains via Wasserstein Distance* (Bernoulli, 2018) establishes quantitative bounds relating transition-kernel perturbations to differences in Markov-chain distributions under contraction/ergodicity assumptions. The Phase 01 finite-state total-variation recurrence is a finite-state Dobrushin-style specialization: it uses a one-step contraction coefficient and a uniform row-wise kernel perturbation. It is a conditional stability bound, not a claim that every stochastic routing system is contractive.
+
+Source: [Rudolf & Schweizer (2018)](https://doi.org/10.3150/17-BEJ938).
+
+## 7. Training-data influence and attribution limits
+
+Hammoudeh and Lowd's 2024 survey formalizes multiple notions of training-data influence and compares retraining-based and gradient-based estimation methods. It emphasizes that exact influence can be computationally hard in the worst case and that practical estimators depend on assumptions. Phase 02 therefore records batch-step dependency conservatively and does not infer exact per-record causal attribution from aggregate parameter tensors.
+
+Source: [Hammoudeh & Lowd (2024)](https://doi.org/10.1007/S10994-023-06495-7).
+
+## 8. Current research boundary
 
 The literature already covers modular neural computation, task routing, aggregation, parameter-efficient adaptation, gradient conflict, and parameter isolation. The elementary coordinate-update lemma and the telescoping Lipschitz bound in this phase are standard mathematical consequences of their assumptions. They are useful scaffolding, not novelty claims.
 
 The candidate contribution remains narrower and unproved: a system-level characterization linking local module updates to bounded out-of-domain behavior while explicitly accounting for shared core parameters, routing, and aggregation. Whether such a theorem is useful, nontrivial, and novel requires further literature comparison and proof.
 
-## 7. References
+## 9. References
 
 1. Pfeiffer, J., Ruder, S., Vulić, I., & Ponti, E. M. (2023). *Modular Deep Learning*. Transactions on Machine Learning Research. https://arxiv.org/abs/2302.11529
 2. Sun, H., & Guyon, I. (2023). *Modularity in Deep Learning: A Survey*. https://arxiv.org/abs/2310.01154
@@ -53,3 +65,5 @@ The candidate contribution remains narrower and unproved: a system-level charact
 4. Rusu, A. A., et al. (2016). *Progressive Neural Networks*. https://arxiv.org/abs/1606.04671
 5. Fernando, C., et al. (2017). *PathNet: Evolution Channels Gradient Descent in Super Neural Networks*. https://arxiv.org/abs/1701.08734
 6. Gouni, H., Pfenning, F., & Aldrich, J. (2025). *Structural Information Flow: A Fresh Look at Types for Non-interference*. PACMPL OOPSLA2. https://doi.org/10.1145/3764116
+7. Rudolf, D., & Schweizer, N. (2018). *Perturbation Theory for Markov Chains via Wasserstein Distance*. Bernoulli, 24(4A), 2610–2639. https://doi.org/10.3150/17-BEJ938
+8. Hammoudeh, Z., & Lowd, D. (2024). *Training Data Influence Analysis and Estimation: A Survey*. Machine Learning, 113, 2351–2403. https://doi.org/10.1007/S10994-023-06495-7
