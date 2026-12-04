@@ -156,12 +156,55 @@ The measure \(\nu K\) is a probability measure on the same state space. By the t
  \label{eq:tv-split}
 \end{align}
 
-\textbf{Step 2: bound the first term using the Dobrushin coefficient.}
-The Dobrushin contraction inequality states that applying the same kernel \(K\) contracts total variation by at most \(\kappa\):
+\textbf{Step 2: derive the contraction bound from the row coefficient.}
+We derive rather than merely invoke the Dobrushin contraction inequality. Put
 \[
- \TV(\mu K,\nu K)\le\kappa\TV(\mu,\nu).
+ \alpha=\TV(\mu,\nu).
 \]
-This is the purpose of the coefficient \(\kappa\): it measures the largest total-variation distance between two rows of \(K\), and hence the contraction coefficient of the kernel on probability distributions.
+If \(\alpha=0\), then \(\mu=\nu\), so \(\mu K=\nu K\) and the desired bound is immediate. Suppose \(\alpha>0\). The Jordan decomposition of the finite signed measure \(\mu-\nu\) gives mutually singular nonnegative measures \(\lambda^+\) and \(\lambda^-\) such that
+\[
+ \mu-\nu=\lambda^+-\lambda^-,
+ \qquad
+ \lambda^+(\Omega)=\lambda^-(\Omega)=\alpha.
+\]
+The equality of the two masses follows because \((\mu-\nu)(\Omega)=1-1=0\); their common mass is \(\sup_A|\mu(A)-\nu(A)|=\alpha\) by the definition of total variation used here. Normalize them to probability measures:
+\[
+ P=\frac{\lambda^+}{\alpha},
+ \qquad
+ Q=\frac{\lambda^-}{\alpha}.
+\]
+Then
+\[
+ \mu K-\nu K=(\mu-\nu)K
+ =\alpha(PK-QK).
+\]
+For an arbitrary measurable set \(A\), use the product probability measure \(P\otimes Q\) to write
+\begin{align*}
+ (PK)(A)-(QK)(A)
+ &=\int K(s,A)\,P(ds)-\int K(t,A)\,Q(dt)\\
+ &=\int\!\int\big(K(s,A)-K(t,A)\big)\,P(ds)Q(dt).
+\end{align*}
+Taking absolute values and applying the triangle inequality for integrals gives
+\begin{align*}
+ \abs{(PK)(A)-(QK)(A)}
+ &\le\int\!\int\abs{K(s,A)-K(t,A)}\,P(ds)Q(dt)\\
+ &\le\int\!\int\TV(K(s,\cdot),K(t,\cdot))\,P(ds)Q(dt)\\
+ &\le\int\!\int\kappa\,P(ds)Q(dt)\\
+ &=\kappa,
+\end{align*}
+because both \(P\) and \(Q\) have total mass one. Taking the supremum over all measurable \(A\) gives
+\[
+ \TV(PK,QK)\le\kappa.
+\]
+Finally, total variation scales linearly under multiplication of a signed measure by the nonnegative scalar \(\alpha\), so
+\begin{align*}
+ \TV(\mu K,\nu K)
+ &=\TV\big(\alpha(PK-QK),0\big)\\
+ &=\alpha\TV(PK,QK)\\
+ &\le\alpha\kappa\\
+ &=\kappa\TV(\mu,\nu).
+\end{align*}
+This derives the required contraction bound, including the case \(\alpha=0\).
 
 \textbf{Step 3: bound the kernel-change term.}
 For any measurable set \(A\),
