@@ -64,6 +64,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [C03-1 novelty assessment](phase-03/NOVELTY-ASSESSMENT.md)
 - [RQ03-1 corrected theorem note and audit](phase-03/RQ03-1-RESEARCH-NOTE.md)
 - [Consensus RQ03-1 literature synthesis](phase-03/CONSENSUS-RQ03-1-RESEARCH.md)
+- [RQ03-2 focused novelty audit and Phase 03 completion decision](phase-03/RQ03-2-NOVELTY-AUDIT.md)
 - [Result register](phase-03/RESULT-REGISTER.md)
 - [Status and acceptance record](phase-03/PHASE-03-STATUS.md)
 - [Independent verification report](phase-03/INDEPENDENT-VERIFICATION.md)
@@ -74,7 +75,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Figure generator](phase-03/verification/python/plot_phase03.py)
 - [Generated predictive-quotient figure](phase-03/figures/phase03_predictive_quotient.svg)
 
-Phase 03's mathematical-foundation scope is complete. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn after a targeted literature audit. See [the novelty assessment](phase-03/NOVELTY-ASSESSMENT.md). RQ03-1 has been explored in a separate note: restricted exact representation and rate identities are proved, while the general recurrent causal rate-distortion problem remains open and no novelty claim is made.
+Phase 03 is complete as a mathematical-foundation deliverable, without a novel theorem contribution. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn. RQ03-1's restricted identities and continuation quotient are recorded as established-mathematics specializations; the general recurrent operational problem remains open. The second audit and roadmap-based acceptance decision are in [RQ03-2-NOVELTY-AUDIT.md](phase-03/RQ03-2-NOVELTY-AUDIT.md). This does not complete the wider Phase I mathematical programme.
 
 ## Research paper draft — Phases 00–02
 
