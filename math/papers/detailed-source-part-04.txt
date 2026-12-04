@@ -1,0 +1,165 @@
+For the spectral/operator norm, \(\norm{Av}\le\norm{A}_2\norm{v}\). Thus
+\begin{equation}
+ \norm{h_i-h_i'}
+ \le s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}.
+ \label{eq:layer-i-bound}
+\end{equation}
+The factor \(s_i\) is essential: it arises because the changed affine map is followed by activation \(\sigma_i\).
+
+\textbf{Step 4: propagate the difference through layer \(i+1\).}
+At layer \(i+1\), the weights and biases are identical in both networks. Hence
+\begin{align*}
+ h_{i+1}-h_{i+1}'
+ &=\sigma_{i+1}(W_{i+1}h_i+b_{i+1})
+   -\sigma_{i+1}(W_{i+1}h_i'+b_{i+1}).
+\end{align*}
+Apply the activation Lipschitz property:
+\begin{align*}
+ \norm{h_{i+1}-h_{i+1}'}
+ &\le s_{i+1}\norm{W_{i+1}h_i+b_{i+1}
+                       -(W_{i+1}h_i'+b_{i+1})}\\
+ &=s_{i+1}\norm{W_{i+1}(h_i-h_i')}.
+\end{align*}
+Apply the operator-norm inequality:
+\begin{equation}
+ \norm{h_{i+1}-h_{i+1}'}
+ \le s_{i+1}\norm{W_{i+1}}_2\norm{h_i-h_i'}.
+ \label{eq:layer-i-plus-one}
+\end{equation}
+
+\textbf{Step 5: repeat the same argument for every later layer.}
+For an arbitrary layer \(\ell>i\), the weights and biases are unchanged, so
+\begin{align*}
+ h_\ell-h_\ell'
+ ={}&\sigma_\ell(W_\ell h_{\ell-1}+b_\ell)\\
+   &-\sigma_\ell(W_\ell h_{\ell-1}'+b_\ell).
+\end{align*}
+Applying the activation Lipschitz condition and then the operator-norm inequality gives
+\begin{align*}
+ \norm{h_\ell-h_\ell'}
+ &\le s_\ell\norm{W_\ell(h_{\ell-1}-h_{\ell-1}')}\\
+ &\le s_\ell\norm{W_\ell}_2
+               \norm{h_{\ell-1}-h_{\ell-1}'}.
+ \label{eq:generic-later-layer}
+\end{align*}
+
+\textbf{Step 6: substitute the layer bounds successively.}
+For the first later layer, \cref{eq:layer-i-plus-one} and \cref{eq:layer-i-bound} yield
+\begin{align*}
+ \norm{h_{i+1}-h_{i+1}'}
+ &\le s_{i+1}\norm{W_{i+1}}_2
+       \left(s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}\right)\\
+ &=s_i s_{i+1}\norm{W_{i+1}}_2
+       \norm{W_i-W_i'}_2\norm{h_{i-1}}.
+\end{align*}
+At layer \(i+2\), multiply the previous upper bound by \(s_{i+2}\norm{W_{i+2}}_2\). Continuing this substitution one layer at a time, after the final layer \(L\) we obtain
+\begin{align*}
+ \norm{h_L-h_L'}
+ &\le \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{h_i-h_i'}\\
+ &\le \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}.
+\end{align*}
+Since \(f_W(x)=h_L\) and \(f_{W'}(x)=h_L'\), this is exactly \cref{eq:corrected-layer-bound}.
+
+\textbf{Step 7: check the final-layer boundary case.}
+If \(i=L\), there are no layers after the changed layer. The product from \(i+1=L+1\) through \(L\) contains no factors, so by the empty-product convention it equals \(1\). The bound reduces to
+\[
+ \norm{h_L-h_L'}\le s_L\norm{W_L-W_L'}_2\norm{h_{L-1}},
+\]
+which is obtained directly from Steps 1--3. Therefore the formula also covers a change to the final layer.
+\end{proof}
+
+\subsubsection*{Uniform task-domain certificate}
+Suppose the task domain \(X_j\) satisfies
+\begin{equation}
+ B_{i,j}:=\sup_{x\in X_j}\norm{h_{i-1}(x)}<\infty.
+ \label{eq:feature-bound}
+\end{equation}
+Taking the supremum of \cref{eq:corrected-layer-bound} over all \(x\in X_j\) gives
+\begin{align*}
+ \sup_{x\in X_j}\norm{f_W(x)-f_{W'}(x)}
+ &\le s_i\left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{W_i-W_i'}_2\\
+ &\qquad\cdot\sup_{x\in X_j}\norm{h_{i-1}(x)}\\
+ &=s_i B_{i,j}\left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{W_i-W_i'}_2.
+\end{align*}
+Consequently, the corrected uniform sensitivity constant is
+\begin{equation}
+ \boxed{L_{i,j}\le s_i B_{i,j}
+       \prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2.}
+ \label{eq:uniform-corrected}
+\end{equation}
+If the feature supremum in \cref{eq:feature-bound} is infinite, this argument supplies no finite uniform certificate. A bounded input domain, bounded intermediate features, clipping, or a separate growth assumption may provide another route, but no such condition may be silently presumed.
+
+\subsubsection*{Counterexample showing why the missing factor matters}
+Take one layer with scalar quantities:
+\[
+ \sigma_1(z)=2z,\quad W_1=1,\quad W_1'=0,\quad h_0=1,
+\]
+and zero bias. The original output is
+\[
+ h_1=\sigma_1(1\cdot1)=2,
+\]
+while the intervened output is
+\[
+ h_1'=\sigma_1(0\cdot1)=0.
+\]
+Therefore the actual output difference is
+\[
+ \abs{h_1-h_1'}=\abs{2-0}=2.
+\]
+The old expression, which omitted \(s_1=2\), gives the proposed upper bound
+\[
+ \abs{W_1-W_1'}\abs{h_0}=\abs{1-0}\cdot1=1.
+\]
+The claimed inequality would be \(2\le1\), which is false. The corrected formula gives
+\[
+ s_1\abs{W_1-W_1'}\abs{h_0}=2\cdot1\cdot1=2,
+\]
+which is valid with equality. This is a genuine mathematical error in the old formula, not merely a stylistic omission.
+
+\subsection{Stochastic transitions: Dobrushin perturbation bound}
+
+Let \(K\) be a reference Markov kernel and \(K'\) an intervened kernel on the same measurable state space. Define
+\begin{align}
+ \kappa&=\sup_{s,s'}\TV(K(s,\cdot),K(s',\cdot)),\\
+ \delta&=\sup_s\TV(K(s,\cdot),K'(s,\cdot)).
+\end{align}
+Let \(\mu,\nu\) be two state distributions. We derive the one-step estimate.
+
+\begin{theorem}[One-step stochastic perturbation]
+\begin{equation}
+ \TV(\mu K,\nu K')\le\kappa\TV(\mu,\nu)+\delta.
+ \label{eq:one-step-markov}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+\textbf{Step 1: add and subtract the same intermediate measure.}
+The measure \(\nu K\) is a probability measure on the same state space. By the triangle inequality for total variation,
+\begin{align}
+ \TV(\mu K,\nu K')
+ &\le \TV(\mu K,\nu K)+\TV(\nu K,\nu K').
+ \label{eq:tv-split}
+\end{align}
+
+\textbf{Step 2: derive the contraction bound from the row coefficient.}
+We derive rather than merely invoke the Dobrushin contraction inequality. Put
+\[
+ \alpha=\TV(\mu,\nu).
+\]
+If \(\alpha=0\), then \(\mu=\nu\), so \(\mu K=\nu K\) and the desired bound is immediate. Suppose \(\alpha>0\). The Jordan decomposition of the finite signed measure \(\mu-\nu\) gives mutually singular nonnegative measures \(\lambda^+\) and \(\lambda^-\) such that
+\[
+ \mu-\nu=\lambda^+-\lambda^-.
+\]
+Because \((\mu-\nu)(\Omega)=1-1=0\), the two Jordan parts have equal mass. Under the convention \(\TV(P,Q)=\sup_A|P(A)-Q(A)|\), that common mass is exactly \(\alpha\). Define two probability measures
+\[
+ P=\frac{\lambda^+}{\alpha},\qquad Q=\frac{\lambda^-}{\alpha}.
+\]
+Then \(\mu-\nu=\alpha(P-Q)\), and applying the same kernel gives
+\[
+ \mu K-\nu K=\alpha(PK-QK).
+\]
+For an arbitrary measurable set \(A\), use the product probability measure \(P\otimes Q\) to write
