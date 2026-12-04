@@ -170,7 +170,7 @@ Start with the triangle inequality and insert \(F(x)\):
 \begin{align*}
  d(x,x^*)
  &\le d(x,F(x))+d(F(x),x^*).
- \label{eq:fixed-step1}
+
 \end{align*}
 Because \(x^*\) is a fixed point, \(F(x^*)=x^*\), so the second term is
 \[
