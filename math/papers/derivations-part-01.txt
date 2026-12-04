@@ -86,7 +86,7 @@ The scope is the mathematical foundation represented by RAIA Phases 00--02: type
 
 The independent mathematical audit supplied for this revision identified two targeted changes:
 \begin{enumerate}
-  \item \textbf{Phase 01, O01-04:} the feed-forward weight-intervention inequality omitted the activation Lipschitz constant of the perturbed layer itself. The corrected inequality includes this factor, and the verification suite must include an example with a factor greater than one, including a final-layer intervention.
+  \item \textbf{Phase 01, O01-04:} the feed-forward weight-intervention inequality omitted the activation Lipschitz constant of the perturbed layer itself. The corrected inequality includes this factor, and the repository verification suite now includes final-layer and non-final-layer examples with an activation Lipschitz factor greater than one.
   \item \textbf{Phase 02, O02-10:} the cyclic fixed-point estimate must state the underlying assumptions. For the residual estimate, the relevant space must be complete, the update must be a self-map and a contraction with factor strictly below one, and the residual must be measured as \(d(x,F(x))\).
 \end{enumerate}
 
