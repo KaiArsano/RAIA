@@ -1,0 +1,188 @@
+# Phase 03 — Mathematical Representation of Experience
+
+**Programme:** RAIA · **Phase:** 03 of 11 · **Status:** Mathematical foundation drafted; novelty unestablished.
+
+## 1. Purpose and boundary
+
+This phase defines experience as more than a text record. It models episodes as time-ordered interaction traces, separates knowledge types that may be derived from them, and specifies when a smaller representation preserves information needed by a declared family of future decision problems.
+
+This is mathematical research only. No RAIA runtime, model training, practical AI experiment, causal discovery from real data, or empirical memory-saving claim is made. Lean 4, Python, and SageMath are verification instruments.
+
+The governing rule is **task-relative sufficiency**: a representation is never called sufficient without specifying which future questions or decisions it must preserve.
+
+## 2. Typed experience objects
+
+Let the environment state, action, observation, and outcome spaces be S,A,O,Y. A finite episode of length T is
+
+\[
+\tau_T=(s_0,a_0,o_1,y_1,s_1,\ldots,a_{T-1},o_T,y_T,s_T).
+\]
+
+The state may be latent. The observable history is
+
+\[
+h_T=(b_0,a_0,o_1,y_1,\ldots,a_{T-1},o_T,y_T),
+\]
+
+where b_0 is the declared initial information state. Action a_t is followed by observation o_{t+1} and outcome y_{t+1}. This indexing convention is fixed throughout Phase 03.
+
+An episode is not itself a causal explanation, reusable policy, or confidence estimate.
+
+### 2.1 MDP and POMDP
+
+A finite MDP is M=(S,A,P,r,gamma), with transition kernel P(s'|s,a), reward r(s,a,s'), and gamma in [0,1) for discounted infinite-horizon statements. Finite-horizon results may instead use a fixed horizon.
+
+A finite POMDP adds an observation kernel Z(o|s',a) and initial belief b_0 in Delta(S). Its observable history is generally not Markov. Under the standard known finite-model assumptions, the posterior belief
+
+\[
+b_t(s)=\Pr(s_t=s\mid h_t)
+\]
+
+is a sufficient information state for the usual expected-return control problem. Whenever the conditioning observation has positive probability, the Bayes update is
+
+\[
+b_{t+1}(s')=
+\frac{Z(o_{t+1}|s',a_t)\sum_sP(s'|s,a_t)b_t(s)}
+{\sum_u Z(o_{t+1}|u,a_t)\sum_sP(u|s,a_t)b_t(s)}.
+\]
+
+Belief sufficiency is conditional on the declared model and decision criterion. It does not automatically cover unknown model parameters, omitted reward signals, or arbitrary future tasks. If model uncertainty matters, the information state may need a posterior over model parameters.
+
+## 3. Four distinct experience-derived objects
+
+| Object | Mathematical type | Meaning | Does not establish |
+|---|---|---|---|
+| Episodic record | Trajectory tau or history h | What was observed, in temporal order | Cause, correctness, or reusability |
+| Causal claim | Claim plus causal model/evidence | A proposed structural or interventional relation | Identification from correlation alone |
+| Procedural claim | Policy pi(a given i), domain and evidence | A rule for selecting actions from an information state | Transfer outside its validated domain |
+| Metacognitive record | Reliability/uncertainty object | Evidence about reliability of a prediction, policy, or update | Truth merely because confidence is high |
+
+A typed experience package is E=(tau,C,Pi,U,L), where C is a set of causal hypotheses, Pi a set of candidate policies, U uncertainty/reliability metadata, and L provenance. Empty components are allowed. The tuple does not assert every episode yields all four knowledge types.
+
+### 3.1 Explicit types for derived knowledge
+
+- **Causal knowledge:** a structural causal model may be represented by C=(V,U,F,P_U): endogenous variables, exogenous variables, structural assignments, and an exogenous distribution. A causal query such as P(Y given do(X=x)) must retain its model, identification assumptions, and evidence record. A trajectory alone does not identify this quantity.
+- **Procedural knowledge:** a candidate skill is a policy pi:I to Delta(A) on a declared information-state domain I, paired with applicability domain Omega_pi, evaluation criterion, and evidence set. Extending it outside Omega_pi requires a transfer argument (Phase 05).
+- **Metacognitive knowledge:** a reliability record is U=(g,B,n,p_hat,E), where g identifies the prediction/policy, B is a declared partition of confidence values or contexts, n records sample counts, p_hat observed frequencies or uncertainty summaries, and E evaluation evidence. Calibration is a property to test against an evaluation distribution, not an intrinsic truth attached to a score.
+
+**Non-inference rule:** observing action a before outcome y establishes a temporal record only. It does not establish P(Y given do(A=a)), a causal edge, or that the action should be repeated. Causal attribution belongs to Phase 04.
+
+## 4. Query-relative exact sufficiency
+
+Let H be possible histories and Q a declared family of admissible future queries. Each q in Q specifies a continuation policy/experiment and a future decision-relevant outcome Y_q, with conditional law
+
+\[
+K_q(\cdot\mid h)=\mathcal L(Y_q\mid H_t=h).
+\]
+
+A deterministic representation phi:H to Z is **exactly predictively sufficient for Q** when
+
+\[
+\phi(h)=\phi(h')\implies
+K_q(\cdot\mid h)=K_q(\cdot\mid h')
+\quad\text{for every }q\in Q. \tag{3.1}
+\]
+
+This is a conditional-law criterion, not merely equality of mean reward. If all bounded measurable utilities of Y_q matter, equality of the conditional laws is the appropriate exact criterion. A narrower utility family must be declared explicitly.
+
+Define predictive equivalence by
+
+\[
+h\sim_Q h'
+\iff
+\forall q\in Q,\ K_q(\cdot\mid h)=K_q(\cdot\mid h'). \tag{3.2}
+\]
+
+The quotient H/~_Q is the coarsest exact predictive representation. It need not be finite or computationally constructible.
+
+### Theorem 3.1 — Exact and coarsest predictive quotient
+
+The quotient map q_Q:H to H/~_Q is exactly sufficient for Q. Moreover, for any exactly sufficient deterministic representation phi:H to Z,
+
+\[
+\phi(h)=\phi(h')\implies h\sim_Q h'.
+\]
+
+**Proof.** Equality of quotient classes is, by definition, predictive equivalence, which gives equality of every query law. Conversely, if phi(h)=phi(h'), exact sufficiency (3.1) gives equality of every query law, so h~_Q h'. Thus every fiber of an exact representation is contained in one predictive-equivalence class. QED.
+
+This is a formal characterization, not a novelty claim. It is closely related to classical statistical sufficiency, predictive-state representations, and state abstraction.
+
+## 5. Approximate sufficiency and decision-value error
+
+For probability measures P,Q on a common measurable outcome space, use
+
+\[
+\operatorname{TV}(P,Q)=\sup_B|P(B)-Q(B)|.
+\]
+
+A representation is epsilon-predictively sufficient when merged histories satisfy TV(K_q(.|h),K_q(.|h')) <= epsilon for every declared query.
+
+### Theorem 3.2 — Bounded-utility transfer bound
+
+If measurable u:Y_q to [m,M], then merged histories satisfy
+
+\[
+\left|\mathbb E[u(Y_q)\mid h]-\mathbb E[u(Y_q)\mid h']\right|
+\leq(M-m)\varepsilon. \tag{3.3}
+\]
+
+**Proof.** For M>m, normalize v=(u-m)/(M-m), so 0<=v<=1. The layer-cake identity gives E_P[v]=integral from 0 to 1 of P(v>t) dt. The expectation difference is therefore at most sup_B|P(B)-Q(B)|=TV(P,Q). Rescale by M-m. If M=m, the difference is zero. QED.
+
+This is for a fixed query and bounded utility. It does not imply policy optimality for unbounded rewards, omitted queries, or an uncertified estimated TV error.
+
+## 6. Provenance-preserving compression
+
+Let L:H to finite subsets of source identifiers assign each history its registered sources. Define
+
+\[
+\Phi(h)=\big(q_Q(h),L(h)\big). \tag{3.4}
+\]
+
+### Proposition 3.3 — Predictive sufficiency with exact lineage sidecar
+
+Equality Phi(h)=Phi(h') implies both predictive equivalence and equality of registered lineage.
+
+**Proof.** Equality of pairs gives equality of predictive quotient coordinates and lineage coordinates. Theorem 3.1 gives equality of query laws; the second coordinate gives identical registered source sets. QED.
+
+The lineage sidecar may dominate storage. This does not claim total compression of metadata or prove that L(h) is sound and complete. If lineage is stored only as a lossy sketch, exact recovery needs a separate decoding/collision guarantee.
+
+## 7. Finite predictive signatures
+
+For finite H,Q,Y_q, define
+
+\[
+\sigma(h)=\left(K_q(y\mid h)\right)_{q\in Q,\ y\in Y_q}.
+\]
+
+Equal signatures are exactly predictive equivalence. Assigning one identifier to each distinct signature constructs the quotient. Its state count is N_pred=|{sigma(h):h in H}|; the ratio N_pred/|H| is descriptive for this finite fixture, not a complexity guarantee.
+
+Equal immediate expected reward is weaker than equal future outcome laws. Two histories can have equal immediate reward but different next-outcome distributions, distinguishable by a later query. Both finite verification scripts include this counterexample.
+
+## 8. Persistence and transformations
+
+An experience transformation is an abstract map C:E to E' with an explicit contract stating which coordinates may change. Predictive compression must satisfy (3.1) or its approximate version. Lineage-preserving compression must keep its sidecar exactly recoverable or state a separate approximation guarantee.
+
+A persistence record should distinguish episode identifier, time/horizon, model/environment version, query-class version, predictive-representation version, provenance version, uncertainty/evidence status, and transformation identifier. These are mathematical identity fields, not an implementation prescription.
+
+Serialization alone proves no persistence property. Deletion, replacement, and downstream dependency handling belong to later phases.
+
+## 9. Assumptions and limitations
+
+1. Conditional laws K_q(.|h) exist for declared histories and queries.
+2. The query family is explicit; changing it may split existing equivalence classes.
+3. TV bounds require probability measures on a common measurable outcome space.
+4. The utility theorem requires measurable utility with finite declared range.
+5. The finite signature construction assumes finite histories, queries, and outcomes.
+6. Provenance equality means equality of registered identifiers, not real-world completeness.
+7. Causal, procedural, and metacognitive records need separate evidence and semantics.
+8. No universal compact representation exists for every possible future task. If future queries distinguish every pair of histories, exact compression is impossible beyond singleton classes.
+
+## 10. Candidate contribution and novelty disposition
+
+**Candidate C03-1:** A provenance-carrying, query-relative predictive quotient for experience records, with an explicit bounded-utility degradation guarantee under approximate predictive equivalence.
+
+**Disposition:** mathematically characterized; novelty **unestablished**. Exact sufficient statistics, belief states, predictive-state representations, bisimulation/state abstraction, and TV expectation bounds are established areas. Packaging them with a provenance sidecar is not by itself a novel theorem. A contribution would require a sharper result or useful minimality/complexity theorem not already covered by the literature.
+
+## 11. Acceptance boundary
+
+Mathematical-foundation acceptance requires unambiguous episode and knowledge types, proved exact and approximate sufficiency under explicit assumptions, separation of provenance from predictive sufficiency, counterexamples, Lean structural verification, and independent exact finite implementations. It does not imply production compression, causal discovery, measured memory savings, or novelty.
