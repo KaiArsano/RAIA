@@ -184,4 +184,4 @@ The shared bias cancels because it is unchanged.
 \textbf{Step 2: apply the activation Lipschitz condition at the changed layer.}
 By the network definition,
 \[
- h_i=\sigma_i(z_i),\qquad h_i'=\sigma_i(z_i'),
+ h_i=\sigma_i(z_i),\qqua
