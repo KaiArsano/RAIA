@@ -374,7 +374,8 @@ def check_feedforward_intervention_sensitivity() -> int:
 
 
 def verify() -> None:
-    sensitivity_checks = check_feedforward_intervention_sensitivity()\n    stochastic_checks = check_stochastic_perturbation_bound()
+    sensitivity_checks = check_feedforward_intervention_sensitivity()
+    stochastic_checks = check_stochastic_perturbation_bound()
     envelope_checks, optimality_checks = check_uncertainty_envelope_and_minimum_cost()
     check_state_boundary_and_task_contexts()
     check_training_trace_contract()
@@ -382,7 +383,8 @@ def verify() -> None:
     check_dag_behavior_error_bound()
 
     print("Phase 01–02 open-problem finite checks: PASS")
-    print(f"feed-forward activation sensitivity regression cases: {sensitivity_checks}")\n    print(f"stochastic kernel/utility inequalities checked: {stochastic_checks}")
+    print(f"feed-forward activation sensitivity regression cases: {sensitivity_checks}")
+    print(f"stochastic kernel/utility inequalities checked: {stochastic_checks}")
     print(f"actual relation closure envelopes checked: {envelope_checks}")
     print(f"weighted conservative-closure minimality checks: {optimality_checks}")
     print("state boundary, overlapping contexts, training trace, typed edges, DAG sensitivity: PASS")
