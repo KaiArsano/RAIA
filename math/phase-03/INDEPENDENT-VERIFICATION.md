@@ -195,3 +195,11 @@ Alessandro Maria Selvitella, *A contextual transducer Model of AI projects with 
 The article models persistent LLM projects as deterministic contextual transducers. It defines behavioral equivalence of input histories by equality of all future input-output behavior, proves a minimal quotient/context characterization, explicitly identifies Proposition 8 as a Myhill–Nerode analogue, and presents context as a minimal predictive representation of history (Proposition 10). This directly covers the deterministic core of the RQ03-1 continuation-quotient construction. The RAIA formalization marks the output with an exact lineage coordinate; adding that coordinate is a direct marked-output augmentation and is not, on its own, a novelty contribution.
 
 The RQ03-1 update-closed quotient Lean build and both finite verification suites passed in [Phase 03 run #76](https://github.com/uzairjaved-prog/RAIA/actions/runs/47357720164); the repository-wide math regression passed in [run #131](https://github.com/uzairjaved-prog/RAIA/actions/runs/47357720042). The later source/documentation changes are being rechecked on the final branch head.
+### 7.7 Final branch-head verification after the direct prior-art update
+
+Final source/documentation head at the time of this check: `97f2e7571645cf59bd75d93c12c5cf89b245bd61`.
+
+- [Phase 03 workflow run #92](https://github.com/uzairjaved-prog/RAIA/actions/runs/47358758141): Python/figure generation, Lean 4 including the update-closed continuation quotient, and SageMath — all passed.
+- [Repository mathematical workflow run #138](https://github.com/uzairjaved-prog/RAIA/actions/runs/47358758186): Python, Lean 4, and SageMath regression jobs — all passed.
+
+The latest checks include the direct Selvitella prior-art update, the marked continuation-quotient formalization, and the corrected RQ03-1 novelty disposition. These checks verify the stated formal/code fixtures; they do not establish novelty or an operational compression benefit.
