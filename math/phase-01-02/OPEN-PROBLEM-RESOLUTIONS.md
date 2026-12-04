@@ -69,31 +69,60 @@ For \(u\in[a,b]\), the right-hand side is multiplied by \(b-a\). This translates
 
 ## O01-04 — Can sensitivity bounds be certified on unbounded input domains?
 
-**Status: Resolved conditionally, with an explicit impossibility boundary.**
+**Status: Corrected and resolved conditionally; targeted finite regression test added.**
 
 For a feed-forward network
 \[
 h_\ell=\sigma_\ell(W_\ell h_{\ell-1}+b_\ell),
 \]
-if every activation is \(s_\ell\)-Lipschitz, then a global input-Lipschitz certificate is
+assume each activation is \(s_\ell\)-Lipschitz and only \(W_i\) changes to \(W_i'\). Layers before \(i\), all biases, and every later layer parameter are unchanged. Let \(h_\ell'\) denote the intervened activations.
+
+Because the preceding layers are unchanged, \(h_{i-1}'=h_{i-1}\). At the changed layer,
 \[
-L_x\le\prod_{\ell=1}^{L}s_\ell\|W_\ell\|_2.
+\begin{aligned}
+\|h_i-h_i'\|
+&=\|\sigma_i(W_i h_{i-1}+b_i)-\sigma_i(W_i'h_{i-1}+b_i)\|\\
+&\le s_i\|(W_i-W_i')h_{i-1}\|\\
+&\le s_i\|W_i-W_i'\|_2\|h_{i-1}\|.
+\end{aligned}
 \]
-For an intervention changing only \(W_i\), while preceding layers remain fixed,
+For every unchanged layer \(\ell>i\), the same argument gives
+\[
+\begin{aligned}
+\|h_\ell-h_\ell'\|
+&\le s_\ell\|W_\ell(h_{\ell-1}-h_{\ell-1}')\|\\
+&\le s_\ell\|W_\ell\|_2\|h_{\ell-1}-h_{\ell-1}'\|.
+\end{aligned}
+\]
+Substituting this inequality successively from layer \(i+1\) through layer \(L\) yields the corrected bound
+\[
+\boxed{
+\|f_W(x)-f_{W'}(x)\|
+\le s_i\left(\prod_{\ell=i+1}^{L}s_\ell\|W_\ell\|_2\right)
+\|W_i-W_i'\|_2\|h_{i-1}(x)\|.
+}
+\]
+The factor \(s_i\) is required because the changed affine map is followed by activation \(\sigma_i\). When \(i=L\), the downstream product is empty and equals \(1\), so the final-layer case is
 \[
 \|f_W(x)-f_{W'}(x)\|
-\le
-\left(\prod_{\ell>i}s_\ell\|W_\ell\|_2\right)
-\|W_i-W_i'\|_2\,\|h_{i-1}(x)\|_2.
+\le s_L\|W_L-W_L'\|_2\|h_{L-1}(x)\|.
 \]
-Consequently, a uniform module-interference constant is certified when
+
+For a task domain \(X_j\), if
 \[
-B_{i,j}:=\sup_{x\in X_j}\|h_{i-1}(x)\|_2<\infty,
+B_{i,j}:=\sup_{x\in X_j}\|h_{i-1}(x)\|<\infty,
 \]
-giving \(L_{i,j}\le B_{i,j}\prod_{\ell>i}s_\ell\|W_\ell\|_2\).
+then the corrected uniform certificate is
+\[
+L_{i,j}\le s_i B_{i,j}
+\prod_{\ell=i+1}^{L}s_\ell\|W_\ell\|_2.
+\]
+If the relevant feature norm is unbounded, this argument gives no finite uniform bound. A bounded feature/domain, clipping condition, or another explicit growth assumption is required.
 
-If the task domain is unbounded and the relevant feature norm is unbounded, this argument gives no finite uniform module bound. No finite bound may be asserted without another condition (for example, a bounded domain, bounded features, clipping, or a different growth-rate guarantee). This closes the question by giving a certifiable recipe and its exact failure condition; no architecture-specific numerical constants are claimed before the architecture exists.
+**Regression counterexample.** Let \(L=i=1\), \(\sigma_1(z)=2z\), \(W_1=1\), \(W_1'=0\), and \(h_0=1\), with zero bias. The actual output difference is \(2\), while the old expression without \(s_1\) gives \(1\). The corrected expression gives \(2\). The Python and SageMath verification suites now include this final-layer case and a non-final-layer case with activation Lipschitz constant greater than one.
 
+This correction does not invalidate the separate abstract coordinate-wise Lipschitz theorem. It corrects the proposed feed-forward method for constructing its constants.
+  
 ## O01-05 — How are stochastic systems and stochastic routing handled?
 
 **Status: Resolved conditionally; recurrence bound formally checked.**
