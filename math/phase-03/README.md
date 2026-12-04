@@ -3,16 +3,23 @@
 - [Foundations and theorem statements](FOUNDATIONS.md)
 - [Literature review and C03-1 novelty audit](LITERATURE-REVIEW.md)
 - [Dedicated C03-1 novelty assessment](NOVELTY-ASSESSMENT.md)
+- [RQ03-1 corrected theorem note and audit](RQ03-1-RESEARCH-NOTE.md)
+- [Consensus research synthesis](CONSENSUS-RQ03-1-RESEARCH.md)
 - [Result register](RESULT-REGISTER.md)
 - [Status and acceptance record](PHASE-03-STATUS.md)
 - [Independent verification report](INDEPENDENT-VERIFICATION.md)
 - [Execution log](EXECUTION-LOG.md)
-- [Lean 4 structural proof](verification/lean/RAIA/Phase03.lean)
-- [Python exact finite checks](verification/python/experience_sufficiency.py)
-- [SageMath exact finite checks](verification/sage/experience_sufficiency.sage)
+- [Lean 4 Phase 03 structural proof](verification/lean/RAIA/Phase03.lean)
+- [Lean 4 RQ03-1 marked-state theorem](../phase-00/verification/lean/RAIA/RQ03_1.lean)
+- [Python exact Phase 03 checks](verification/python/experience_sufficiency.py)
+- [Python RQ03-1 finite checks](verification/python/rq03_1_lineage_predictive.py)
+- [SageMath exact Phase 03 checks](verification/sage/experience_sufficiency.sage)
+- [SageMath RQ03-1 finite checks](verification/sage/rq03_1_lineage_predictive.sage)
 - [Figure generator](verification/python/plot_phase03.py)
 - [Generated predictive-quotient figure (SVG)](figures/phase03_predictive_quotient.svg)
 
-**Acceptance:** Phase 03's mathematical-foundation scope is complete. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn after a targeted prior-art audit. RQ03-1 is a separate open research question, not a novelty claim.
+**Acceptance:** Phase 03's mathematical-foundation scope is complete. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn after a targeted prior-art audit.
+
+**RQ03-1 update:** The follow-on work proves a minimal exact marked predictive/lineage representation, a conditional rate-distortion identity, and a causal lineage-innovation chain-rule identity. These are valid specializations of established mathematics, not claimed as novel. A general operational theorem for arbitrary recursively propagating encoders with switching queries and exact evolving provenance remains open.
 
 This is mathematical research and verification material, not a RAIA runtime or empirical system evaluation.
