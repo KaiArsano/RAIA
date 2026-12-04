@@ -152,13 +152,13 @@ The research note [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md) contains co
 
 1. **Exact marked predictive state.** The pair \((S,L)\), where \(S\) is the full declared future-query profile and \(L\) is exact registered lineage, is the coarsest deterministic representation that preserves both. The Lean module `RAIA.RQ03_1` verifies the paired-coordinate equality, exactness, and refinement property.
 2. **Lossless-lineage conditional rate identity.** For the one-shot mutual-information rate functional, exact recovery of \(L\) and predictive distortion \(D\) yield
-   \[ R(D)=H(L)+\inf_{P(\\widehat S\\mid S,L):\\,\\mathbb E d(S,\\widehat S)\\le D} I(S;\\widehat S\\mid L). \]
+   \[ R(D)=H(L)+\inf_{P(\widehat S\mid S,L):\\,\mathbb E d(S,\widehat S)\\le D} I(S;\widehat S\mid L). \]
    This is a conditional rate-distortion identity with a lossless component. It is not a new rate-distortion principle or a prefix-code theorem.
 3. **Sequential lineage-innovation decomposition.** Under cumulative lineage \(L_t\) determining \(L^{t-1}\), the nonanticipative mutual-information term decomposes into an unpredictable lineage innovation term and predictive coding conditioned on lineage history. This is a chain-rule identity, not an operational achievability result.
 
 ### 7.2 Refuted additive claim
 
-The proposed implication \(L\\perp F\\mid S\\Rightarrow R(D)=R_L(0)+R_S(D)\) is false. If \(S=L=F\) is a uniform bit, then \(L\\perp F\\mid S\) holds, but \(H(S,L)=1\) bit while \(H(S)+H(L)=2\) bits. The correct zero-distortion decomposition is \(H(S,L)=H(L)+H(S\\mid L)\). The finite Python and SageMath tests reproduce perfect correlation, independence, partial correlation, and a query-switching collision.
+The proposed implication \(L\perp F\mid S\\Rightarrow R(D)=R_L(0)+R_S(D)\) is false. If \(S=L=F\) is a uniform bit, then \(L\perp F\mid S\) holds, but \(H(S,L)=1\) bit while \(H(S)+H(L)=2\) bits. The correct zero-distortion decomposition is \(H(S,L)=H(L)+H(S\mid L)\). The finite Python and SageMath tests reproduce perfect correlation, independence, partial correlation, and a query-switching collision.
 
 ### 7.3 Query switching and recursive memory
 
