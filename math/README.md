@@ -11,7 +11,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 00 | Mathematical universe and formal preliminaries | Foundational deliverable merged and CI-verified |
 | 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
-| 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; novelty unestablished |
+| 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
 | 04 | Causal attribution and experience validation | Not started |
 | 05 | Skill formation and cross-task generalization | Not started |
 | 06 | Continual learning and knowledge stability | Not started |
@@ -61,6 +61,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Phase 03 overview](phase-03/README.md)
 - [Foundations and theorem statements](phase-03/FOUNDATIONS.md)
 - [Literature review and novelty audit](phase-03/LITERATURE-REVIEW.md)
+- [C03-1 novelty assessment](phase-03/NOVELTY-ASSESSMENT.md)
 - [Result register](phase-03/RESULT-REGISTER.md)
 - [Status and acceptance record](phase-03/PHASE-03-STATUS.md)
 - [Independent verification report](phase-03/INDEPENDENT-VERIFICATION.md)
@@ -71,7 +72,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Figure generator](phase-03/verification/python/plot_phase03.py)
 - [Generated predictive-quotient figure](phase-03/figures/phase03_predictive_quotient.svg)
 
-Phase 03 is a mathematical foundation, not a runtime implementation or empirical compression benchmark. Candidate C03-1 remains a research direction with novelty unestablished.
+Phase 03's mathematical-foundation scope is complete. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn after a targeted literature audit. See [the novelty assessment](phase-03/NOVELTY-ASSESSMENT.md). A separate sequential lineage-constrained rate-distortion question is recorded as open research, with no novelty claim.
 
 ## Research paper draft — Phases 00–02
 
