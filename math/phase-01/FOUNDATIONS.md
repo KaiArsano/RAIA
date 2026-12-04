@@ -178,6 +178,55 @@ This follows by the same finite telescoping argument, with the shared-coordinate
 
 The shared component must include every mutable inference-time state component that can affect outputs, including learned routing and aggregation state where applicable. Optimizer state belongs in the learning-transition state when proving update-sequence properties, even if it is not read during inference. If an output-affecting component is omitted from the modeled state, the bound does not cover its changes.
 
+### 5.2 Single-layer feed-forward weight sensitivity
+
+This is the explicit operator-norm certificate used to instantiate a coordinate-wise constant when a module corresponds to a layer. Let
+\[
+h_\ell=\sigma_\ell(W_\ell h_{\ell-1}+b_\ell),
+\qquad \ell=1,\ldots,L,
+\]
+and assume \(\sigma_\ell\) is \(s_\ell\)-Lipschitz. Change only \(W_i\) to \(W_i'\), leaving all biases and all other layers unchanged. Write \(h_\ell'\) for the activations in the modified network.
+
+Since the input and preceding layers are unchanged, \(h_{i-1}'=h_{i-1}\). At the changed layer,
+\[
+\begin{aligned}
+h_i-h_i'
+&=\sigma_i(W_i h_{i-1}+b_i)-\sigma_i(W_i'h_{i-1}+b_i),\\
+\|h_i-h_i'\|
+&\le s_i\|(W_i-W_i')h_{i-1}\|\\
+&\le s_i\|W_i-W_i'\|_2\|h_{i-1}\|.
+\end{aligned}
+\]
+For any later layer \(\ell>i\), its weights and bias are unchanged, so
+\[
+\begin{aligned}
+\|h_\ell-h_\ell'\|
+&\le s_\ell\|W_\ell(h_{\ell-1}-h_{\ell-1}')\|\\
+&\le s_\ell\|W_\ell\|_2\|h_{\ell-1}-h_{\ell-1}'\|.
+\end{aligned}
+\]
+Applying this recurrence one layer at a time from \(i+1\) to \(L\) gives
+\[
+\boxed{
+\|f_W(x)-f_{W'}(x)\|
+\le s_i\left(\prod_{\ell=i+1}^{L}s_\ell\|W_\ell\|_2\right)
+\|W_i-W_i'\|_2\|h_{i-1}(x)\|.
+}
+\]
+The factor \(s_i\) is mandatory because the changed affine map is followed by activation \(\sigma_i\). If \(i=L\), the product over later layers is empty and equals one; the result becomes
+\[
+\|f_W(x)-f_{W'}(x)\|
+\le s_L\|W_L-W_L'\|_2\|h_{L-1}(x)\|.
+\]
+If \(B_{i,j}=\sup_{x\in X_j}\|h_{i-1}(x)\|<\infty\), the corresponding task-uniform constant is
+\[
+L_{i,j}\le s_i B_{i,j}
+\prod_{\ell=i+1}^{L}s_\ell\|W_\ell\|_2.
+\]
+If this feature supremum is infinite, the displayed argument gives no finite uniform certificate without another explicit bound or growth assumption.
+
+The necessity of \(s_i\) is witnessed by the one-layer example \(\sigma_1(z)=2z\), \(W_1=1\), \(W_1'=0\), and \(h_0=1\): the actual output change is 2, while omitting \(s_1\) gives the invalid upper bound 1. A targeted finite regression test is included in both the Python and SageMath verification suites.
+
 ## 6. Gradient interference is a different notion
 
 For differentiable task losses \(L_i(\theta)\), write \(g_i=\nabla L_i(\theta)\). A gradient update for task \(i\) is \(\theta'=\theta-\eta g_i\).
