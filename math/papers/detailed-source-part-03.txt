@@ -133,3 +133,13 @@ The shared bias cancels because it is unchanged.
 By the network definition,
 \[
  h_i=\sigma_i(z_i),\qquad h_i'=\sigma_i(z_i').
+\]
+Therefore, by \cref{eq:activation-lip} with \(\ell=i\),
+\begin{align*}
+ \norm{h_i-h_i'}
+ &=\norm{\sigma_i(z_i)-\sigma_i(z_i')}\\
+ &\le s_i\norm{z_i-z_i'}\\
+ &=s_i\norm{(W_i-W_i')h_{i-1}}.
+\end{align*}
+
+\textbf{Step 3: apply the induced operator-norm inequality.}
