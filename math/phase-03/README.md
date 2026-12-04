@@ -10,7 +10,7 @@
 - [Independent verification report](INDEPENDENT-VERIFICATION.md)
 - [Execution log](EXECUTION-LOG.md)
 - [Lean 4 Phase 03 structural proof](verification/lean/RAIA/Phase03.lean)
-- [Lean 4 RQ03-1 marked-state theorem](../phase-00/verification/lean/RAIA/RQ03_1.lean)
+- [Lean 4 RQ03-1 marked-state and continuation-quotient theorems](../phase-00/verification/lean/RAIA/RQ03_1.lean)
 - [Python exact Phase 03 checks](verification/python/experience_sufficiency.py)
 - [Python RQ03-1 finite checks](verification/python/rq03_1_lineage_predictive.py)
 - [SageMath exact Phase 03 checks](verification/sage/experience_sufficiency.sage)
@@ -20,6 +20,6 @@
 
 **Acceptance:** Phase 03's mathematical-foundation scope is complete. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn after a targeted prior-art audit.
 
-**RQ03-1 update:** The follow-on work proves a minimal exact marked predictive/lineage representation, a conditional rate-distortion identity, and a causal lineage-innovation chain-rule identity. These are valid specializations of established mathematics, not claimed as novel. A general operational theorem for arbitrary recursively propagating encoders with switching queries and exact evolving provenance remains open.
+**RQ03-1 update:** The follow-on work proves a minimal exact marked predictive/lineage representation, a conditional rate-distortion identity, and a causal lineage-innovation chain-rule identity. These are valid specializations of established mathematics, not claimed as novel. The deterministic continuation-quotient theorem is a Myhill–Nerode-style result directly covered by Selvitella (2026-12-03), so no novelty is claimed. A general stochastic operational theorem for arbitrary recursively propagating encoders with switching queries and exact evolving provenance remains open.
 
 This is mathematical research and verification material, not a RAIA runtime or empirical system evaluation.
