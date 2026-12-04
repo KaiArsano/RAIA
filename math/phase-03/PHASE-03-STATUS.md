@@ -1,7 +1,7 @@
 # Phase 03 — Status and Acceptance Record
 
 **Subject:** Mathematical representation of experience.  
-**Status:** Mathematical-foundation scope; candidate novelty unestablished.
+**Status:** Mathematical-foundation scope complete; C03-1 novelty claim withdrawn after targeted literature audit.
 
 ## Delivered
 
@@ -18,29 +18,24 @@
 11. Lean 4 construction of the predictive quotient, its exactness/refinement property, lineage-sidecar preservation, and abstract persistence round-trip.
 12. Exact-rational Python and independent SageMath finite checks, including TV triangle fixtures.
 13. Reproducible SVG figure and generator.
-14. Literature comparison, result register, execution record, and independent verification report.
+14. Targeted literature comparison and a formal novelty disposition for C03-1.
+
+## C03-1 novelty decision
+
+**C03-1 is not supported as a novel theorem in its current form and is withdrawn as a novelty claim.** The predictive minimality component has direct antecedents in predictive-state/causal-state work; the bounded-utility total-variation bound is standard; and the lineage sidecar is a direct product-coordinate construction. This decision does not invalidate the mathematical definitions, proofs, Lean formalization, finite fixtures, or their usefulness as a specification.
+
+See [NOVELTY-ASSESSMENT.md](NOVELTY-ASSESSMENT.md) for the detailed prior-art comparison and [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md) for sources.
+
+A separate possible direction, RQ03-1 (lineage-constrained sequential predictive rate-distortion under a changing query family), is recorded as an open research question only. It is not presented as novel or proved.
 
 ## Verification
 
-The Phase 03 acceptance workflow must pass all three jobs on the final branch head:
-- Python exact finite checks and figure generation.
-- Lean 4 build of the Phase 00–03 library.
-- SageMath exact-rational checks.
+The final-head Phase 03 acceptance workflow and repository-wide mathematical workflow are recorded in [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md). The dedicated checks cover Python exact finite verification and figure generation, Lean 4, and SageMath.
 
-The workflow's final run is linked from the Phase 03 pull request and GitHub Actions history. The broader mathematical-verification workflow is also checked on the same branch head.
+## Research boundary
 
-## Explicit limits
-
-- The quotient, bounded-utility TV inequality, and transformation-composition result are standard consequences of established mathematics; they are not presented as novel.
-- Candidate C03-1 novelty remains unestablished.
-- No compression algorithm or real-world memory reduction is demonstrated.
-- No causal attribution or policy-transfer claim is established.
-- Provenance preservation is only as complete as the registered source set.
-- Finite computational checks do not prove universal theorems.
-- Lean formalizes the quotient/sidecar structure and generic persistence round-trip, not the full measure-theoretic POMDP or total-variation proofs.
-- No RAIA runtime, model training, real-user data processing, or practical system experiment is performed.
-- This is not external human peer review.
+This acceptance is limited to the Phase 03 mathematical-foundation deliverable and its targeted novelty disposition. Other practical validation and later mathematical topics remain assigned to their respective later phases. No production implementation, practical system result, or external peer-review claim is made here.
 
 ## Acceptance decision
 
-**Phase 03 is complete at mathematical-foundation and verification scope when the final-head CI checks pass.** This acceptance means that the required mathematical representation, persistence semantics, transformation contracts, conditional results, counterexamples, research boundaries, and verification artifacts are present. It does not mean C03-1 is novel, the system has been implemented, or a real-world compression benefit has been measured.
+**Phase 03 is complete at its declared mathematical-foundation scope. C03-1 is retained as a valid synthesis/specification but not as a novel theorem.** Its definitions, proofs, and verification artifacts remain available for downstream phases.
