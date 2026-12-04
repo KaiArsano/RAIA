@@ -1,0 +1,1034 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{csquotes}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.7em}
+\emergencystretch=3em
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{RAIA: Detailed Mathematical Derivations}
+\fancyhead[R]{Phases 00--02 | Audit-informed revision 0.2}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}[definition]{Assumption}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{example}[definition]{Example}
+
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Pred}{Pred}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\set}[1]{\left\{#1\right\}}
+
+\title{\textbf{Detailed Mathematical Derivations for Modular Separability and Provenance-Aware Revocation}\\[0.45em]
+\large An audit-informed technical paper on the RAIA mathematical foundations, Phases 00--02}
+\author{RAIA Research Project}
+\date{Revision 0.2 \\ 4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper gives a detailed, step-by-step derivation of the principal mathematical results developed in the RAIA research programme through Phases 00--02. It treats modular separability and provenance-aware revocation as distinct but composable questions. Phase 01 asks how an intervention to one state or parameter block can affect task behaviour. Phase 02 asks which downstream artifacts must be inspected when a source is revoked. The paper defines the relevant state spaces, task contexts, metrics, dependency relations, and conditional assumptions, then derives the principal results without suppressing intermediate algebraic steps. In particular, it corrects a sensitivity inequality identified by an independent audit: when the perturbed weight matrix is followed by its own activation, the activation Lipschitz factor at the perturbed layer must appear in the bound. The paper also states the precise complete-metric-space and contraction assumptions needed for the cyclic fixed-point residual estimate. The resulting statements remain conditional mathematical results. They do not demonstrate that a future RAIA implementation has complete provenance capture, that a particular architecture satisfies the required constants, or that machine unlearning has been achieved. Broad novelty claims for the Phase 01 and Phase 02 candidate results are not made.
+\end{abstract}
+
+\textbf{Keywords:} modular separability; behavioural non-interference; Lipschitz sensitivity; Markov kernels; data provenance; directed hypergraphs; dependency closure; fixed-point stability; machine unlearning.
+
+\tableofcontents
+\clearpage
+
+\section{Purpose, scope, and audit-informed status}
+
+\subsection{Why this paper is written in derivation form}
+
+A mathematical claim should not be presented as a final formula alone when the correctness of that formula depends on intermediate transformations. Each major result below therefore includes: (i) the definitions and assumptions being used, (ii) the starting expression, (iii) each inequality or algebraic substitution, (iv) the justification for that step, and (v) the final conclusion. Empty products, boundary cases, and the precise scope of each claim are stated where they matter.
+
+\subsection{Research scope}
+
+The scope is the mathematical foundation represented by RAIA Phases 00--02: typed system state and events; modular parameter structure; behavioural interference; non-interference; sensitivity; stochastic transitions; typed provenance; directed hypergraphs; dependency closure; uncertainty envelopes; and conditional propagation of reprocessing error. The paper does not present an implemented RAIA system. No production model was trained, no production provenance recorder was instrumented, and no real machine-unlearning operation was performed as part of these phases.
+
+\subsection{Independent audit findings incorporated}
+
+The independent mathematical audit supplied for this revision identified two targeted changes:
+\begin{enumerate}
+  \item \textbf{Phase 01, O01-04:} the feed-forward weight-intervention inequality omitted the activation Lipschitz constant of the perturbed layer itself. The corrected inequality includes this factor. The repository regression suite now tests both a final-layer and a non-final-layer intervention with an activation Lipschitz factor greater than one.
+  \item \textbf{Phase 02, O02-10:} the cyclic fixed-point estimate must state the underlying assumptions. For the residual estimate, the relevant space must be complete, the update must be a self-map and a contraction with factor strictly below one, and the residual must be measured as \(d(x,F(x))\).
+\end{enumerate}
+
+The audit found the core Phase 02 graph-theoretic results sound at their conditional scope. It found the Phase 01 foundation substantially sound but withheld clean sign-off until O01-04 was corrected and covered by a finite regression test. The correction and the targeted final-layer and non-final-layer regression cases have since been added to the repository branch; the Python, Lean 4, and SageMath jobs passed in pull-request workflow run 47267144678. That verification does not establish architecture-specific constants or production behaviour.
+
+\subsection{Status terminology}
+
+\begin{description}[style=nextline]
+  \item[Definition] A mathematical object or property with a declared domain.
+  \item[Proved result] A statement established by a proof under its stated assumptions.
+  \item[Conditional result] A conclusion that follows only when its listed hypotheses hold.
+  \item[Finite check] A computation over a specified finite fixture. It is not a proof for every possible system.
+  \item[System-validation obligation] A fact that can be established only after an actual architecture, recorder, provider integration, or reprocessing implementation exists.
+\end{description}
+
+\section{Mathematical preliminaries and Phase 00 foundation}
+
+\subsection{Typed state}
+
+Let the carrier spaces for parameters, memory, skills, and registered provenance be respectively \(\Theta\), \(\mathcal M\), \(\mathcal K\), and \(\mathcal G\). Define the system-state space as the Cartesian product
+\begin{equation}
+  \cR = \Theta\times\mathcal M\times\mathcal K\times\mathcal G.
+  \label{eq:state-space}
+\end{equation}
+At discrete time \(t\), the state is
+\begin{equation}
+  R_t=(\theta_t,M_t,K_t,G_t)\in\cR.
+  \label{eq:state-tuple}
+\end{equation}
+
+The Cartesian-product notation records the types and locations of state. It does not imply probabilistic independence, computational independence, or behavioural non-interference. Those are stronger properties and will be defined separately.
+
+A deterministic transition has the form
+\begin{equation}
+  R_{t+1}=T_t(R_t,\xi_t),
+  \label{eq:det-transition}
+\end{equation}
+where \(\xi_t\) collects the event and any explicitly represented exogenous input. A stochastic transition is represented by a Markov kernel \(K_t(\cdot\mid r,\xi)\). The latter representation is justified only if the declared state contains enough information that the conditional distribution of the next state depends on the past through the declared current state. Hidden history must either be added to the state or excluded from the Markov claim.
+
+\subsection{Task contexts and output comparison}
+
+Let \(\mathcal J\) be a set of task labels. For each \(j\in\mathcal J\), let \(X_j\subseteq X\) denote the declared input domain. There is no requirement that these sets be disjoint. A guarantee is indexed by a context
+\begin{equation}
+  c=(j,x,\pi),
+\end{equation}
+where \(j\) is the task label, \(x\) is the input, and \(\pi\) contains any intent, policy, or execution context needed to interpret the output.
+
+For deterministic outputs, let \((Y,d_Y)\) be a metric space and let \(f_\theta:X\to Y\). For randomized outputs, let \(Q_\theta(\cdot\mid x)\) be a probability measure on a common measurable output space. For probability measures \(P,Q\), total variation is
+\begin{equation}
+  \TV(P,Q)=\sup_{A}|P(A)-Q(A)|.
+  \label{eq:tv-def}
+\end{equation}
+A statement about approximate equality is incomplete until its metric, norm, divergence, or task loss is specified.
+
+\section{Phase 01: modular structure and behavioural separability}
+
+\subsection{Parameter partition does not imply behavioural independence}
+
+Suppose the parameter space is represented as
+\begin{equation}
+  \Theta=\Theta_c\times\prod_{i\in I}\Theta_i,
+  \qquad
+  \theta=(\theta_c,\theta_1,\ldots,\theta_n),
+  \label{eq:parameter-product}
+\end{equation}
+where \(\theta_c\) is shared state and \(\theta_i\) is assigned to module \(i\). Replacing module coordinate \(i\) by \(z\) gives the intervened parameter vector \(\theta^{i\leftarrow z}\).
+
+A coordinate-local update changes \(\theta_i\) and leaves all other stored coordinates untouched. That statement is purely about representation. For example, consider
+\begin{equation}
+  f(\theta_1,\theta_2)=\theta_1+\theta_2.
+\end{equation}
+Choose \(\theta_1=1\), \(\theta_2=4\), and replace \(\theta_1\) by \(2\). The second coordinate remains equal to \(4\), but the output changes from
+\[
+  f(1,4)=1+4=5
+\]
+to
+\[
+  f(2,4)=2+4=6.
+\]
+Thus the update is coordinate-local, while the output is not invariant. A shared encoder, router, aggregator, cache, or persistent memory may create the same distinction in a larger architecture.
+
+\subsection{Exact non-interference as fibre invariance}
+
+\begin{definition}[Fibre of a module coordinate]
+Fix all coordinates except module coordinate \(i\). The resulting set of parameter states, obtained by varying only \(\theta_i\), is called the \emph{module-\(i\) fibre} through the fixed remaining coordinates.
+\end{definition}
+
+\begin{proposition}[Fibre-invariance characterization]
+For a fixed task context \(c\), exact deterministic non-interference with respect to coordinate \(i\) holds if and only if the output is constant on every module-\(i\) fibre. In logical form,
+\begin{equation}
+  \forall\theta_{-i},z,z',\quad
+  f_{(\theta_{-i},z)}(c)=f_{(\theta_{-i},z')}(c).
+  \label{eq:fibre-invariance}
+\end{equation}
+Equivalently, there is no admissible witness \((\theta_{-i},z,z')\) that produces unequal outputs. For randomized outputs, equality of outputs is replaced by equality of the corresponding output probability measures.
+\end{proposition}
+
+\begin{proof}[Full proof]
+We prove the two logical directions.
+
+\textbf{Direction 1: fibre invariance implies absence of a counterexample.} Assume the output is constant on every module-\(i\) fibre. Choose any admissible values \(\theta_{-i},z,z'\). Both parameter states \((\theta_{-i},z)\) and \((\theta_{-i},z')\) belong to the same fibre because all coordinates other than \(i\) are fixed. Constancy on that fibre gives
+\[
+  f_{(\theta_{-i},z)}(c)=f_{(\theta_{-i},z')}(c).
+\]
+Therefore no admissible unequal-output witness exists.
+
+\textbf{Direction 2: absence of a counterexample implies fibre invariance.} Assume there is no admissible tuple \((\theta_{-i},z,z')\) producing unequal outputs. Take any fibre and any two of its points. By the definition of a fibre, the two points have identical non-selected coordinates and may differ only in coordinate \(i\). They therefore form an admissible tuple of the stated kind. Since no unequal-output witness exists, their outputs must be equal. Since the two points were arbitrary, the output is constant on that fibre.
+
+Combining the two directions proves the equivalence. For randomized semantics, the same argument applies with equality of probability measures in place of equality of deterministic output values.
+\end{proof}
+
+\begin{remark}
+A syntactic dependency path is a conservative warning that a component may influence an output. It is not necessarily proof of semantic dependence because a function may be constant along that path. Conversely, a proof from a pure expression tree that a module coordinate is never read is valid only when all mutable reads are explicit and the represented operations are pure. Hidden side effects and unmodelled state are outside that theorem.
+\end{remark}
+
+\subsection{Multi-module Lipschitz bound: full derivation}
+
+\begin{assumption}[Coordinate-wise Lipschitz condition]
+Fix a task domain \(X_j\). For each affected module \(i\) in a finite set \(S\), assume there is a constant \(L_{i,j}\ge0\) such that the same constant works uniformly over all admissible values of the other parameter coordinates and every input \(x\in X_j\). In particular, when all other coordinates are held fixed,
+\begin{equation}
+ d_Y\!\left(f_x(\theta_{-i},z_i),f_x(\theta_{-i},z_i')\right)
+ \le L_{i,j}\norm{z_i-z_i'}_i.
+ \label{eq:coordinate-lip}
+\end{equation}
+The notation \(\norm{\cdot}_i\) denotes the declared norm on module \(i\)'s parameter space.
+\end{assumption}
+
+\begin{theorem}[Additive bound for finitely many changed modules]
+If two states share the same core coordinate and differ only on a finite set \(S\), then
+\begin{equation}
+  \sup_{x\in X_j}d_Y(f_\theta(x),f_{\theta'}(x))
+  \le \sum_{i\in S}L_{i,j}\norm{\theta_i-\theta_i'}_i.
+  \label{eq:multi-lip}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+Write the changed coordinates in some fixed order as
+\[
+  S=\{i_1,i_2,\ldots,i_m\}.
+\]
+Construct intermediate states \(\theta^{(0)},\theta^{(1)},\ldots,\theta^{(m)}\) as follows:
+\begin{itemize}
+  \item \(\theta^{(0)}=\theta\), the original state;
+  \item at step \(r\), replace only coordinate \(i_r\) by its value in \(\theta'\);
+  \item after all \(m\) replacements, \(\theta^{(m)}=\theta'\).
+\end{itemize}
+For a fixed input \(x\), the triangle inequality gives
+\begin{align*}
+ d_Y(f_{\theta^{(0)}}(x),f_{\theta^{(m)}}(x))
+ &\le \sum_{r=1}^{m}
+ d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x)).
+\end{align*}
+At the transition from \(\theta^{(r-1)}\) to \(\theta^{(r)}\), exactly coordinate \(i_r\) changes. Every other coordinate is held fixed. The coordinate-wise Lipschitz assumption therefore gives
+\[
+ d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x))
+ \le L_{i_r,j}\norm{\theta_{i_r}-\theta'_{i_r}}_{i_r}.
+\]
+Substitute each of these \(m\) bounds into the triangle-inequality sum:
+\begin{align*}
+ d_Y(f_{\theta}(x),f_{\theta'}(x))
+ &\le \sum_{r=1}^{m}L_{i_r,j}
+       \norm{\theta_{i_r}-\theta'_{i_r}}_{i_r}\\
+ &=\sum_{i\in S}L_{i,j}\norm{\theta_i-\theta_i'}_i.
+\end{align*}
+The right-hand side does not depend on \(x\). Thus the inequality holds for every \(x\in X_j\), and taking the supremum over \(X_j\) yields \cref{eq:multi-lip}.
+\end{proof}
+
+If the shared core also changes and has its own uniform Lipschitz constant \(L_{c,j}\), include it as one further coordinate in the replacement chain. First replace the core while keeping all module coordinates fixed, then replace modules \(i_1,\ldots,i_m\) one at a time. The triangle inequality gives
+\begin{align*}
+ d_Y(f_\theta(x),f_{\theta'}(x))
+ &\le d_Y(f_{(\theta_c,\theta_1,\ldots)}(x),f_{(\theta_c',\theta_1,\ldots)}(x))\\
+ &\quad+\sum_{r=1}^{m}d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x))\\
+ &\le L_{c,j}\|\theta_c-\theta_c'\|_c
+       +\sum_{i\in S}L_{i,j}\|\theta_i-\theta_i'\|_i.
+\end{align*}
+The first term is bounded by the core Lipschitz assumption; each term in the sum is bounded by the corresponding module Lipschitz assumption. Since the right-hand side is uniform over \(x\in X_j\), taking the supremum over the task domain yields the shared-core-plus-module certificate.
+
+\subsection{Feed-forward sensitivity: corrected full derivation}
+
+This subsection gives the correction required by the independent audit. It is important because a sensitivity certificate that omits an activation factor can underestimate the effect of an intervention.
+
+\begin{assumption}[Feed-forward model and single-layer intervention]
+Consider a feed-forward network with layers \(1,\ldots,L\):
+\begin{equation}
+  h_\ell=\sigma_\ell(W_\ell h_{\ell-1}+b_\ell),
+  \qquad \ell=1,\ldots,L.
+  \label{eq:network}
+\end{equation}
+Assume each activation \(\sigma_\ell\) is \(s_\ell\)-Lipschitz in the stated vector norm:
+\begin{equation}
+  \norm{\sigma_\ell(a)-\sigma_\ell(b)}
+  \le s_\ell\norm{a-b}.
+  \label{eq:activation-lip}
+\end{equation}
+Only the weight matrix at layer \(i\) changes from \(W_i\) to \(W_i'\). All biases and every other layer parameter remain fixed. The input and all layers before \(i\) are unchanged.
+\end{assumption}
+
+\begin{theorem}[Corrected single-layer weight sensitivity]
+Under the assumptions above,
+\begin{equation}
+\boxed{
+\begin{aligned}
+ \norm{f_W(x)-f_{W'}(x)}
+ \le {}&s_i
+ \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)\\
+ &\quad\cdot\norm{W_i-W_i'}_2\,\norm{h_{i-1}(x)}.
+\end{aligned}}
+\label{eq:corrected-layer-bound}
+\end{equation}
+The product over \(\ell=i+1,\ldots,L\) is defined to equal \(1\) when \(i=L\). Thus the final-layer case is
+\begin{equation}
+ \norm{f_W(x)-f_{W'}(x)}
+ \le s_L\norm{W_L-W_L'}_2\norm{h_{L-1}(x)}.
+ \label{eq:final-layer-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation with no intermediate layer omitted]
+Let \(h_\ell'\) denote the activation at layer \(\ell\) in the network with \(W_i\) replaced by \(W_i'\). Since the input and every layer before \(i\) are unchanged,
+\begin{equation}
+ h_{i-1}'=h_{i-1}.
+ \label{eq:prelayer-same}
+\end{equation}
+
+\textbf{Step 1: write both pre-activation vectors at the changed layer.}
+The original layer has pre-activation
+\[
+ z_i=W_i h_{i-1}+b_i,
+\]
+while the intervened layer has pre-activation
+\[
+ z_i'=W_i'h_{i-1}'+b_i.
+\]
+Using \cref{eq:prelayer-same}, subtract the two vectors:
+\begin{align*}
+ z_i-z_i'
+ &=W_i h_{i-1}+b_i-(W_i'h_{i-1}+b_i)\\
+ &=W_i h_{i-1}-W_i'h_{i-1}\\
+ &=(W_i-W_i')h_{i-1}.
+\end{align*}
+The shared bias cancels because it is unchanged.
+
+\textbf{Step 2: apply the activation Lipschitz condition at the changed layer.}
+By the network definition,
+\[
+ h_i=\sigma_i(z_i),\qquad h_i'=\sigma_i(z_i').
+\]
+Therefore, by \cref{eq:activation-lip} with \(\ell=i\),
+\begin{align*}
+ \norm{h_i-h_i'}
+ &=\norm{\sigma_i(z_i)-\sigma_i(z_i')}\\
+ &\le s_i\norm{z_i-z_i'}\\
+ &=s_i\norm{(W_i-W_i')h_{i-1}}.
+\end{align*}
+
+\textbf{Step 3: apply the induced operator-norm inequality.}
+For the spectral/operator norm, \(\norm{Av}\le\norm{A}_2\norm{v}\). Thus
+\begin{equation}
+ \norm{h_i-h_i'}
+ \le s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}.
+ \label{eq:layer-i-bound}
+\end{equation}
+The factor \(s_i\) is essential: it arises because the changed affine map is followed by activation \(\sigma_i\).
+
+\textbf{Step 4: propagate the difference through layer \(i+1\).}
+At layer \(i+1\), the weights and biases are identical in both networks. Hence
+\begin{align*}
+ h_{i+1}-h_{i+1}'
+ &=\sigma_{i+1}(W_{i+1}h_i+b_{i+1})
+   -\sigma_{i+1}(W_{i+1}h_i'+b_{i+1}).
+\end{align*}
+Apply the activation Lipschitz property:
+\begin{align*}
+ \norm{h_{i+1}-h_{i+1}'}
+ &\le s_{i+1}\norm{W_{i+1}h_i+b_{i+1}
+                       -(W_{i+1}h_i'+b_{i+1})}\\
+ &=s_{i+1}\norm{W_{i+1}(h_i-h_i')}.
+\end{align*}
+Apply the operator-norm inequality:
+\begin{equation}
+ \norm{h_{i+1}-h_{i+1}'}
+ \le s_{i+1}\norm{W_{i+1}}_2\norm{h_i-h_i'}.
+ \label{eq:layer-i-plus-one}
+\end{equation}
+
+\textbf{Step 5: repeat the same argument for every later layer.}
+For an arbitrary layer \(\ell>i\), the weights and biases are unchanged, so
+\begin{align*}
+ h_\ell-h_\ell'
+ ={}&\sigma_\ell(W_\ell h_{\ell-1}+b_\ell)\\
+   &-\sigma_\ell(W_\ell h_{\ell-1}'+b_\ell).
+\end{align*}
+Applying the activation Lipschitz condition and then the operator-norm inequality gives
+\begin{align*}
+ \norm{h_\ell-h_\ell'}
+ &\le s_\ell\norm{W_\ell(h_{\ell-1}-h_{\ell-1}')}\\
+ &\le s_\ell\norm{W_\ell}_2
+               \norm{h_{\ell-1}-h_{\ell-1}'}.
+ \label{eq:generic-later-layer}
+\end{align*}
+
+\textbf{Step 6: substitute the layer bounds successively.}
+For the first later layer, \cref{eq:layer-i-plus-one} and \cref{eq:layer-i-bound} yield
+\begin{align*}
+ \norm{h_{i+1}-h_{i+1}'}
+ &\le s_{i+1}\norm{W_{i+1}}_2
+       \left(s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}\right)\\
+ &=s_i s_{i+1}\norm{W_{i+1}}_2
+       \norm{W_i-W_i'}_2\norm{h_{i-1}}.
+\end{align*}
+At layer \(i+2\), multiply the previous upper bound by \(s_{i+2}\norm{W_{i+2}}_2\). Continuing this substitution one layer at a time, after the final layer \(L\) we obtain
+\begin{align*}
+ \norm{h_L-h_L'}
+ &\le \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{h_i-h_i'}\\
+ &\le \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       s_i\norm{W_i-W_i'}_2\norm{h_{i-1}}.
+\end{align*}
+Since \(f_W(x)=h_L\) and \(f_{W'}(x)=h_L'\), this is exactly \cref{eq:corrected-layer-bound}.
+
+\textbf{Step 7: check the final-layer boundary case.}
+If \(i=L\), there are no layers after the changed layer. The product from \(i+1=L+1\) through \(L\) contains no factors, so by the empty-product convention it equals \(1\). The bound reduces to
+\[
+ \norm{h_L-h_L'}\le s_L\norm{W_L-W_L'}_2\norm{h_{L-1}},
+\]
+which is obtained directly from Steps 1--3. Therefore the formula also covers a change to the final layer.
+\end{proof}
+
+\subsubsection*{Uniform task-domain certificate}
+Suppose the task domain \(X_j\) satisfies
+\begin{equation}
+ B_{i,j}:=\sup_{x\in X_j}\norm{h_{i-1}(x)}<\infty.
+ \label{eq:feature-bound}
+\end{equation}
+Taking the supremum of \cref{eq:corrected-layer-bound} over all \(x\in X_j\) gives
+\begin{align*}
+ \sup_{x\in X_j}\norm{f_W(x)-f_{W'}(x)}
+ &\le s_i\left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{W_i-W_i'}_2\\
+ &\qquad\cdot\sup_{x\in X_j}\norm{h_{i-1}(x)}\\
+ &=s_i B_{i,j}\left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)
+       \norm{W_i-W_i'}_2.
+\end{align*}
+Consequently, the corrected uniform sensitivity constant is
+\begin{equation}
+ \boxed{L_{i,j}\le s_i B_{i,j}
+       \prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2.}
+ \label{eq:uniform-corrected}
+\end{equation}
+If the feature supremum in \cref{eq:feature-bound} is infinite, this argument supplies no finite uniform certificate. A bounded input domain, bounded intermediate features, clipping, or a separate growth assumption may provide another route, but no such condition may be silently presumed.
+
+\subsubsection*{Counterexample showing why the missing factor matters}
+Take one layer with scalar quantities:
+\[
+ \sigma_1(z)=2z,\quad W_1=1,\quad W_1'=0,\quad h_0=1,
+\]
+and zero bias. The original output is
+\[
+ h_1=\sigma_1(1\cdot1)=2,
+\]
+while the intervened output is
+\[
+ h_1'=\sigma_1(0\cdot1)=0.
+\]
+Therefore the actual output difference is
+\[
+ \abs{h_1-h_1'}=\abs{2-0}=2.
+\]
+The old expression, which omitted \(s_1=2\), gives the proposed upper bound
+\[
+ \abs{W_1-W_1'}\abs{h_0}=\abs{1-0}\cdot1=1.
+\]
+The claimed inequality would be \(2\le1\), which is false. The corrected formula gives
+\[
+ s_1\abs{W_1-W_1'}\abs{h_0}=2\cdot1\cdot1=2,
+\]
+which is valid with equality. This is a genuine mathematical error in the old formula, not merely a stylistic omission.
+
+\subsection{Stochastic transitions: Dobrushin perturbation bound}
+
+Let \(K\) be a reference Markov kernel and \(K'\) an intervened kernel on the same measurable state space. Define
+\begin{align}
+ \kappa&=\sup_{s,s'}\TV(K(s,\cdot),K(s',\cdot)),\\
+ \delta&=\sup_s\TV(K(s,\cdot),K'(s,\cdot)).
+\end{align}
+Let \(\mu,\nu\) be two state distributions. We derive the one-step estimate.
+
+\begin{theorem}[One-step stochastic perturbation]
+\begin{equation}
+ \TV(\mu K,\nu K')\le\kappa\TV(\mu,\nu)+\delta.
+ \label{eq:one-step-markov}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+\textbf{Step 1: add and subtract the same intermediate measure.}
+The measure \(\nu K\) is a probability measure on the same state space. By the triangle inequality for total variation,
+\begin{align}
+ \TV(\mu K,\nu K')
+ &\le \TV(\mu K,\nu K)+\TV(\nu K,\nu K').
+ \label{eq:tv-split}
+\end{align}
+
+\textbf{Step 2: derive the contraction bound from the row coefficient.}
+We derive rather than merely invoke the Dobrushin contraction inequality. Put
+\[
+ \alpha=\TV(\mu,\nu).
+\]
+If \(\alpha=0\), then \(\mu=\nu\), so \(\mu K=\nu K\) and the desired bound is immediate. Suppose \(\alpha>0\). The Jordan decomposition of the finite signed measure \(\mu-\nu\) gives mutually singular nonnegative measures \(\lambda^+\) and \(\lambda^-\) such that
+\[
+ \mu-\nu=\lambda^+-\lambda^-.
+\]
+Because \((\mu-\nu)(\Omega)=1-1=0\), the two Jordan parts have equal mass. Under the convention \(\TV(P,Q)=\sup_A|P(A)-Q(A)|\), that common mass is exactly \(\alpha\). Define two probability measures
+\[
+ P=\frac{\lambda^+}{\alpha},\qquad Q=\frac{\lambda^-}{\alpha}.
+\]
+Then \(\mu-\nu=\alpha(P-Q)\), and applying the same kernel gives
+\[
+ \mu K-\nu K=\alpha(PK-QK).
+\]
+For an arbitrary measurable set \(A\), use the product probability measure \(P\otimes Q\) to write
+\begin{align*}
+ (PK)(A)-(QK)(A)
+ &=\int K(s,A)\,P(ds)-\int K(t,A)\,Q(dt)\\
+ &=\int\!\int\bigl(K(s,A)-K(t,A)\bigr)\,P(ds)Q(dt).
+\end{align*}
+Take absolute values and apply the triangle inequality for integrals:
+\begin{align*}
+ \abs{(PK)(A)-(QK)(A)}
+ &\le\int\!\int\abs{K(s,A)-K(t,A)}\,P(ds)Q(dt)\\
+ &\le\int\!\int\TV(K(s,\cdot),K(t,\cdot))\,P(ds)Q(dt)\\
+ &\le\int\!\int\kappa\,P(ds)Q(dt)\\
+ &=\kappa,
+\end{align*}
+because \(P\) and \(Q\) each have total mass one. Taking the supremum over measurable sets \(A\) yields \(\TV(PK,QK)\le\kappa\). Finally, homogeneity of total variation under multiplication by the nonnegative scalar \(\alpha\) gives
+\begin{align*}
+ \TV(\mu K,\nu K)
+ &=\alpha\TV(PK,QK)\\
+ &\le\alpha\kappa\\
+ &=\kappa\TV(\mu,\nu).
+\end{align*}
+This proves the contraction bound, including the separately handled case \(\alpha=0\).
+
+\textbf{Step 3: bound the kernel-change term.}
+For any measurable set \(A\),
+\[
+ (\nu K)(A)=\int K(s,A)\,\nu(ds),\qquad
+ (\nu K')(A)=\int K'(s,A)\,\nu(ds).
+\]
+Subtract these expressions and take absolute values:
+\begin{align*}
+ \abs{(\nu K)(A)-(\nu K')(A)}
+ &=\abs{\int [K(s,A)-K'(s,A)]\,\nu(ds)}\\
+ &\le\int\abs{K(s,A)-K'(s,A)}\,\nu(ds)\\
+ &\le\int\TV(K(s,\cdot),K'(s,\cdot))\,\nu(ds)\\
+ &\le\int\delta\,\nu(ds)=\delta.
+\end{align*}
+Taking the supremum over measurable sets \(A\) gives
+\[
+ \TV(\nu K,\nu K')\le\delta.
+\]
+
+\textbf{Step 4: substitute the two bounds into the triangle inequality.}
+Returning to \cref{eq:tv-split},
+\begin{align*}
+ \TV(\mu K,\nu K')
+ &\le\kappa\TV(\mu,\nu)+\delta,
+\end{align*}
+which proves \cref{eq:one-step-markov}.
+\end{proof}
+
+\subsubsection*{Finite-horizon recurrence, expanded step by step}
+At time \(t\), let \(\mu_t\) and \(\nu_t\) be the reference and intervened state distributions. Let the kernels be \(K_t\) and \(K_t'\), with coefficients \(\kappa_t\) and \(\delta_t\). Define
+\[
+ e_t=\TV(\mu_t,\nu_t).
+\]
+Applying the one-step result at every time gives
+\begin{equation}
+ e_{t+1}\le\kappa_t e_t+\delta_t.
+ \label{eq:recurrence}
+\end{equation}
+Now expand the first few steps:
+\begin{align*}
+ e_1&\le\kappa_0e_0+\delta_0,\\
+ e_2&\le\kappa_1e_1+\delta_1\\
+    &\le\kappa_1(\kappa_0e_0+\delta_0)+\delta_1\\
+    &=\kappa_1\kappa_0e_0+\kappa_1\delta_0+\delta_1,\\
+ e_3&\le\kappa_2e_2+\delta_2\\
+    &\le\kappa_2(\kappa_1\kappa_0e_0+\kappa_1\delta_0+\delta_1)+\delta_2\\
+    &=\kappa_2\kappa_1\kappa_0e_0
+      +\kappa_2\kappa_1\delta_0+\kappa_2\delta_1+\delta_2.
+\end{align*}
+The pattern is now explicit: the initial error is multiplied by every later contraction factor, and a perturbation introduced at time \(s\) is multiplied by every later contraction factor after time \(s\). Therefore, for a finite horizon \(T\),
+\begin{equation}
+ \boxed{
+ e_T\le e_0\prod_{r=0}^{T-1}\kappa_r
+ +\sum_{s=0}^{T-1}\delta_s\prod_{r=s+1}^{T-1}\kappa_r.}
+ \label{eq:finite-horizon-markov}
+\end{equation}
+The formula follows formally by induction on \(T\): assume it holds at \(T\), multiply its right-hand side by \(\kappa_T\), add \(\delta_T\) using \cref{eq:recurrence}, and collect the product indices. If \(\kappa_t\le1\) for every \(t\), then every product is at most one and
+\[
+ e_T\le e_0+\sum_{s=0}^{T-1}\delta_s.
+\]
+If \(\kappa_t\le\kappa<1\) and \(\delta_t\le\delta\), then
+\[
+ e_T\le\kappa^T e_0+\delta\sum_{r=0}^{T-1}\kappa^r
+ =\kappa^T e_0+\delta\frac{1-\kappa^T}{1-\kappa}.
+\]
+These bounds concern the declared Markov state and kernels. An unmodelled hidden state invalidates the completeness of that representation.
+
+\subsection{Capability metrics under total variation}
+
+Suppose a task utility \(u:Y\to[a,b]\) is bounded. For two output distributions \(P,Q\), the expectation difference is bounded by the range width times total variation:
+\begin{equation}
+ \abs{\E_P[u]-\E_Q[u]}\le(b-a)\TV(P,Q).
+ \label{eq:utility-tv}
+\end{equation}
+To see the normalized case, first set \(v=(u-a)/(b-a)\), so \(0\le v\le1\). The layer-cake identity gives
+\[
+ \E_P[v]-\E_Q[v]
+ =\int_0^1\big(P(v>t)-Q(v>t)\big)\,dt.
+\]
+Taking absolute values and using the definition of total variation,
+\begin{align*}
+ \abs{\E_P[v]-\E_Q[v]}
+ &\le\int_0^1\abs{P(v>t)-Q(v>t)}\,dt\\
+ &\le\int_0^1\TV(P,Q)\,dt\\
+ &=\TV(P,Q).
+\end{align*}
+Since \(u=a+(b-a)v\), the constant term cancels in the expectation difference and multiplication by \(b-a\) gives \cref{eq:utility-tv}. This explains why a total-variation tolerance can control a bounded task-utility difference. Actual capability retention still requires a declared task distribution, task loss or utility, and measured evaluation results.
+
+\section{Phase 02: provenance and dependency mathematics}
+
+\subsection{Typed provenance relations}
+
+Let \(V\) be a finite set of versioned artifact nodes and \(A\) a set of activities. A provenance record distinguishes the fact that an activity used an artifact from the stronger assertion that one artifact was derived from another. Typical relation types include:
+\begin{itemize}
+  \item \textbf{USE:} an activity consumed an artifact;
+  \item \textbf{GENERATED:} an activity created an artifact;
+  \item \textbf{DERIVED-FROM:} evidence asserts that the input influenced the output;
+  \item \textbf{MAY-DEPEND:} a conservative analysis says influence is possible;
+  \item \textbf{COPY / DEPLOY:} an artifact was replicated or deployed;
+  \item \textbf{ASSOCIATED / ATTRIBUTED:} metadata relationships that do not automatically assert information flow.
+\end{itemize}
+A record that an activity used input \(a\) and generated output \(b\) does not, by itself, prove that the value of \(b\) depends on \(a\). The derivation relation requires its own evidence semantics. For stochastic activities, semantic influence is compared at the level of output probability kernels.
+
+\subsection{Multi-input hyperedges and conservative projection}
+
+A training step can depend on multiple inputs simultaneously. Write an abstract training transition as
+\begin{equation}
+ (\theta_{t+1},o_{t+1},r_{t+1})
+ =U_t(\theta_t,o_t,r_t,B_t,c_t,\xi_t),
+ \label{eq:training-step}
+\end{equation}
+where \(B_t\) is the consumed batch, \(o_t\) is optimizer/scheduler state, \(r_t\) is randomness state, \(c_t\) contains code/configuration/environment references, and \(\xi_t\) contains realized external or random inputs. A single step-level hyperedge records all declared inputs and the resulting parameter, optimizer, scheduler, and checkpoint artifacts. This captures a conservative dependency boundary without claiming exact per-record causal attribution.
+A finite-input directed hyperedge is a pair \(e=(I_e,o_e)\), with nonempty input set \(I_e\subseteq V\) and output \(o_e\in V\). Its conservative direct-dependency projection is
+\begin{equation}
+ u\to_E v\quad\Longleftrightarrow\quad
+ \exists e\in E:\ u\in I_e\text{ and }v=o_e.
+ \label{eq:edge-projection}
+\end{equation}
+This is OR-propagation: the output is marked for inspection when any registered input is already in the affected set. It is intentionally conservative. It does not assert that changing each individual input must change the output.
+
+\subsection{Dependency closure: definition and finite termination}
+
+Let \(G=(V,E_G)\) be the finite projected direct-dependency graph. For \(S\subseteq V\), define
+\begin{equation}
+ \Phi_G(S)=S\cup\{v\in V:\exists u\in S,\ u\to_G v\}.
+ \label{eq:closure-operator}
+\end{equation}
+Starting from a finite source set \(F\subseteq V\), define
+\[
+ S_0=F,\qquad S_{n+1}=\Phi_G(S_n).
+\]
+
+\begin{lemma}[Monotonicity of one-step propagation]
+If \(A\subseteq B\), then \(\Phi_G(A)\subseteq\Phi_G(B)\).
+\end{lemma}
+\begin{proof}[Full derivation]
+Take any \(v\in\Phi_G(A)\). By definition, either (i) \(v\in A\), or (ii) there exists \(u\in A\) with \(u\to_G v\). In case (i), \(A\subseteq B\) gives \(v\in B\subseteq\Phi_G(B)\). In case (ii), \(u\in A\subseteq B\), and the same edge \(u\to_G v\) therefore witnesses \(v\in\Phi_G(B)\). Both cases establish the inclusion.
+\end{proof}
+
+\begin{theorem}[Finite termination]
+The ascending sequence \((S_n)_{n\ge0}\) stabilizes after at most \(|V|-|F|\) strict additions of new vertices. Its stable value is the dependency closure \(\Cl_G(F)\).
+\end{theorem}
+\begin{proof}[Full derivation]
+First, \(S_n\subseteq S_{n+1}\) because \(\Phi_G(S)=S\cup(\text{newly reached vertices})\). Thus the sequence is ascending. Every strict increase adds at least one previously absent vertex. There are \(|V|-|F|\) vertices outside the initial set \(F\). Consequently there can be at most \(|V|-|F|\) strict increases. Once an iteration adds no new vertex, applying the same operator again changes nothing, so the sequence remains constant. Define its stable value to be \(S_*\). By stability, \(\Phi_G(S_*)=S_*\), which means \(S_*\) is forward closed and contains \(F\). This stable value is the closure \(\Cl_G(F)\).
+\end{proof}
+
+\subsection{Least forward-closed review set}
+
+\begin{definition}[Forward-closed set]
+A set \(T\subseteq V\) is forward closed under \(G\) if for every edge \(u\to_G v\), membership \(u\in T\) implies \(v\in T\).
+\end{definition}
+
+\begin{theorem}[Least-closure theorem]
+The closure \(\Cl_G(F)\) contains \(F\), is forward closed, and is contained in every forward-closed set \(T\) satisfying \(F\subseteq T\). Hence it is the least forward-closed review set containing the sources.
+\end{theorem}
+
+\begin{proof}[Full proof by induction]
+The closure contains \(F\) because the iteration starts at \(S_0=F\) and never removes elements. It is forward closed because the iteration has stabilized: if an edge begins in \(S_*\), its target must already be in \(\Phi_G(S_*)=S_*\).
+
+It remains to prove leastness. Let \(T\) be any forward-closed set with \(F\subseteq T\). We prove by induction that \(S_n\subseteq T\) for all \(n\).
+
+\textbf{Base case.} \(S_0=F\subseteq T\) by assumption.
+
+\textbf{Inductive step.} Suppose \(S_n\subseteq T\). Take \(v\in S_{n+1}=\Phi_G(S_n)\). If \(v\in S_n\), the induction hypothesis yields \(v\in T\). Otherwise, by the definition of \(\Phi_G\), there is some \(u\in S_n\) with \(u\to_G v\). The induction hypothesis gives \(u\in T\), and forward closure of \(T\) gives \(v\in T\). Therefore \(S_{n+1}\subseteq T\).
+
+By induction, every iterate is contained in \(T\), including the stable iterate \(S_*\). Thus \(\Cl_G(F)=S_*\subseteq T\), proving leastness.
+\end{proof}
+
+\subsection{Monotonicity, idempotence, and cycles}
+
+If \(F\subseteq F'\), the closure iteration from \(F\) is pointwise contained in the iteration from \(F'\). Therefore
+\begin{equation}
+ F\subseteq F'\quad\Longrightarrow\quad
+ \Cl_G(F)\subseteq\Cl_G(F').
+\end{equation}
+Since \(\Cl_G(F)\) is already forward closed and contains \(F\), applying closure to it adds no elements:
+\begin{equation}
+ \Cl_G(\Cl_G(F))=\Cl_G(F).
+\end{equation}
+Cycles do not prevent termination on a finite vertex set. They may make a strongly connected component a natural review unit, but they do not invalidate reachability closure. Versioned activity nodes should be used to separate sequential transformations where possible; genuine feedback cycles may remain.
+
+\subsection{Uncertain provenance: lower and upper closure envelope}
+
+Let \(E^-\) be the confirmed dependency relation and \(E^+\) a relation containing every dependency that may be actual under a declared evidence and capture contract. Suppose the actual in-scope relation satisfies
+\begin{equation}
+ E^-\subseteq E_{\mathrm{actual}}\subseteq E^+.
+ \label{eq:edge-envelope-assumption}
+\end{equation}
+
+\begin{theorem}[Lower and upper closure envelope]
+Under \cref{eq:edge-envelope-assumption},
+\begin{equation}
+ \boxed{\Cl_{E^-}(F)\subseteq
+ \Cl_{E_{\mathrm{actual}}}(F)\subseteq
+ \Cl_{E^+}(F).}
+ \label{eq:lower-upper-envelope}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+We first show the monotonicity of closure with respect to edges. Suppose \(E_1\subseteq E_2\). We compare their iterations from the same source set \(F\):
+\[
+ S_0^{(1)}=F=S_0^{(2)}.
+\]
+Assume \(S_n^{(1)}\subseteq S_n^{(2)}\). Every target added at the next step under \(E_1\) is supported by an edge in \(E_1\), and that edge is also in \(E_2\). Its source is in \(S_n^{(1)}\), hence in \(S_n^{(2)}\). Thus the same target is added under \(E_2\), and
+\[
+ S_{n+1}^{(1)}\subseteq S_{n+1}^{(2)}.
+\]
+The base case and inductive step imply inclusion at every iteration. At stabilization,
+\[
+ \Cl_{E_1}(F)\subseteq\Cl_{E_2}(F).
+\]
+Now apply this result first to \(E^-\subseteq E_{\mathrm{actual}}\), giving
+\[
+ \Cl_{E^-}(F)\subseteq\Cl_{E_{\mathrm{actual}}}(F),
+\]
+and then to \(E_{\mathrm{actual}}\subseteq E^+\), giving
+\[
+ \Cl_{E_{\mathrm{actual}}}(F)\subseteq\Cl_{E^+}(F).
+\]
+Combining the two inclusions proves \cref{eq:lower-upper-envelope}.
+\end{proof}
+
+The lower closure is confirmed impact. The upper closure is the conservative review boundary. If there is no defensible finite upper dependency relation, then the upper closure is not known and a completeness claim is not permitted. An opaque external service must be represented as a possible boundary dependency rather than silently treated as independent.
+
+\subsection{Why the upper closure is the least guaranteed review set}
+
+Assign each artifact a nonnegative additive review cost \(c_v\ge0\). For a set \(S\subseteq V\), define
+\[
+ C(S)=\sum_{v\in S}c_v.
+\]
+
+\begin{proposition}[Cost-minimal conservative review set]
+If the actual relation may be any relation contained in \(E^+\), then \(\Cl_{E^+}(F)\) is the least guaranteed review set. Consequently it minimizes every nonnegative additive cost \(C\) among review sets that guarantee coverage for all allowed actual relations.
+\end{proposition}
+
+\begin{proof}[Full derivation]
+Let \(S\) be any review set that guarantees coverage for every possible actual relation \(E_{\mathrm{actual}}\subseteq E^+\). In particular, the allowed case \(E_{\mathrm{actual}}=E^+\) must be covered. Therefore \(S\) must contain the sources \(F\) and be forward closed under \(E^+\). By the least-closure theorem, every such set contains \(\Cl_{E^+}(F)\):
+\[
+ \Cl_{E^+}(F)\subseteq S.
+\]
+Because every cost is nonnegative, adding vertices cannot decrease total cost. Hence
+\[
+ C(\Cl_{E^+}(F))\le C(S).
+\]
+This proves both leastness and cost minimality. The result depends on the declared upper relation and additive nonnegative cost model; it does not imply that all conservative over-approximation costs are negligible.
+\end{proof}
+
+\subsection{Soundness and coverage completeness}
+
+Let \(E_G\) be the registered edge set and \(E_{\mathrm{actual}}\) the true in-scope edge set under the same semantics. Soundness means
+\begin{equation}
+ E_G\subseteq E_{\mathrm{actual}},
+\end{equation}
+so every registered edge is genuine. Coverage completeness means
+\begin{equation}
+ E_{\mathrm{actual}}\subseteq E_G,
+\end{equation}
+so every actual in-scope edge has been registered. If both hold, the direct relations are equal, and their closures are equal:
+\[
+ E_G=E_{\mathrm{actual}}
+ \quad\Longrightarrow\quad
+ \Cl_{E_G}(F)=\Cl_{E_{\mathrm{actual}}}(F).
+\]
+This implication is mathematical. It does not prove that a future RAIA recorder will satisfy either premise. Capture gaps, missing provider traces, omitted optimizer state, or unknown caches can prevent a system-level completeness claim.
+
+\section{Connecting provenance to behavioural error}
+
+\subsection{DAG sensitivity: full derivation}
+
+Let a finite directed acyclic graph (DAG) describe the dependency structure. Each node \(v\) stores a value \(y_v\), computed from its parent values through a function \(g_v\). Let \(y_v'\) denote the value after a source intervention and reprocessing. Write \(\Pred(v)\) for the parent set of node \(v\).
+
+Assume the post-intervention computation at node \(v\) has a local residual bounded by \(\rho_v\ge0\):
+\begin{equation}
+ d_v\!\left(y_v',g_v((y_u')_{u\in\Pred(v)})\right)\le\rho_v.
+ \label{eq:local-residual}
+\end{equation}
+Assume also the local function is coordinate-wise Lipschitz:
+\begin{equation}
+ d_v\!\left(g_v((a_u)),g_v((b_u))\right)
+ \le\sum_{u\in\Pred(v)}L_{uv}d_u(a_u,b_u),
+ \label{eq:edge-lip}
+\end{equation}
+where every \(L_{uv}\ge0\). Source nodes have known intervention bounds \(B_v\).
+
+\begin{theorem}[DAG propagation of reprocessing residuals]
+Define the bound recursively in topological order. For source nodes use their declared intervention bounds. For each non-source node let
+\begin{equation}
+ B_v=\rho_v+\sum_{u\in\Pred(v)}L_{uv}B_u.
+ \label{eq:node-bound}
+\end{equation}
+Then every node satisfies
+\begin{equation}
+ d_v(y_v',y_v)\le B_v.
+ \label{eq:node-error}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation by topological induction]
+Because the graph is a finite DAG, its vertices admit a topological ordering. In this ordering, every parent of a node occurs before that node.
+
+\textbf{Base case: source node.} The theorem assumes a declared intervention-error bound \(B_v\) for each source. Thus the required inequality holds at every source by the meaning of that declared bound.
+
+\textbf{Inductive hypothesis.} Fix a non-source node \(v\), and assume that every parent \(u\in\Pred(v)\) already satisfies
+\[
+ d_u(y_u',y_u)\le B_u.
+\]
+These parent inequalities are available because the parents occur earlier in the topological order.
+
+\textbf{Step 1: insert the exact post-intervention parent computation.} By the triangle inequality,
+\begin{align*}
+ d_v(y_v',y_v)
+ &\le d_v\!\left(y_v',g_v((y_u'))\right)
+   +d_v\!\left(g_v((y_u')),y_v\right).
+\end{align*}
+
+\textbf{Step 2: use the local residual bound for the first term.}
+Equation \cref{eq:local-residual} gives
+\[
+ d_v\!\left(y_v',g_v((y_u'))\right)\le\rho_v.
+\]
+
+\textbf{Step 3: rewrite the original node value for the second term.}
+By the original DAG semantics,
+\[
+ y_v=g_v((y_u)_{u\in\Pred(v)}).
+\]
+Therefore the second term becomes
+\[
+ d_v\!\left(g_v((y_u')),g_v((y_u))\right).
+\]
+
+\textbf{Step 4: apply the coordinate-wise Lipschitz condition.}
+Using \cref{eq:edge-lip},
+\[
+ d_v\!\left(g_v((y_u')),g_v((y_u))\right)
+ \le\sum_{u\in\Pred(v)}L_{uv}d_u(y_u',y_u).
+\]
+
+\textbf{Step 5: substitute the induction hypotheses.}
+For every parent, \(d_u(y_u',y_u)\le B_u\). Since \(L_{uv}\ge0\), multiplication preserves the inequality, so
+\[
+ \sum_{u\in\Pred(v)}L_{uv}d_u(y_u',y_u)
+ \le\sum_{u\in\Pred(v)}L_{uv}B_u.
+\]
+
+\textbf{Step 6: combine the terms.} Putting Steps 1--5 together,
+\begin{align*}
+ d_v(y_v',y_v)
+ &\le\rho_v+\sum_{u\in\Pred(v)}L_{uv}B_u\\
+ &=B_v,
+\end{align*}
+where the final equality is the definition in \cref{eq:node-bound}. This proves the induction step. By induction over the topological ordering, the bound holds at every node.
+\end{proof}
+
+This theorem shows precisely how provenance and sensitivity fit together. Closure identifies the descendants to inspect. The DAG recurrence gives an output-error bound only after local residuals and edge sensitivities have been supplied. Closure alone is not a behavioural or unlearning guarantee.
+
+\subsection{Cyclic systems: fixed-point assumptions and corrected residual estimate}
+
+A finite graph with a cycle still has a well-defined reachability closure. However, a cyclic computation is not generally handled by topological induction because no topological ordering exists within a directed cycle. One possible mathematical treatment is to model the cyclic subsystem as a fixed-point equation.
+
+\begin{assumption}[Contraction setting]
+Let \((X,d)\) be a complete metric space. Let \(F:X\to X\) be a self-map and assume there is a constant \(q\) with \(0\le q<1\) such that
+\begin{equation}
+ d(F(x),F(y))\le qd(x,y)\qquad\text{for all }x,y\in X.
+ \label{eq:contraction}
+\end{equation}
+Completeness, the self-map property, and the contraction inequality are all required for the Banach fixed-point theorem.
+\end{assumption}
+
+By the Banach fixed-point theorem, there exists a unique \(x^*\in X\) with \(F(x^*)=x^*\).
+
+\begin{theorem}[Approximate fixed-point residual bound]
+If an approximate state \(x\in X\) has residual
+\begin{equation}
+ d(x,F(x))\le\rho,
+ \label{eq:fixed-residual}
+\end{equation}
+then
+\begin{equation}
+ \boxed{d(x,x^*)\le\frac{\rho}{1-q}.}
+ \label{eq:fixed-residual-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+Start with the triangle inequality and insert \(F(x)\):
+\begin{align*}
+ d(x,x^*)
+ &\le d(x,F(x))+d(F(x),x^*).
+\end{align*}
+Because \(x^*\) is a fixed point, \(F(x^*)=x^*\), so the second term is
+\[
+ d(F(x),x^*)=d(F(x),F(x^*)).
+\]
+Apply the contraction inequality:
+\[
+ d(F(x),F(x^*))\le qd(x,x^*).
+\]
+Apply the residual assumption to the first term. Combining the two bounds gives
+\begin{align*}
+ d(x,x^*)&\le\rho+qd(x,x^*).
+\end{align*}
+Subtract \(qd(x,x^*)\) from both sides:
+\[
+ (1-q)d(x,x^*)\le\rho.
+\]
+Since \(q<1\), the number \(1-q\) is strictly positive. Dividing by it preserves the inequality and yields
+\[
+ d(x,x^*)\le\frac{\rho}{1-q}.
+\]
+This is \cref{eq:fixed-residual-bound}.
+\end{proof}
+
+\subsubsection*{Alternative: comparing fixed points of two different maps}
+Sometimes the desired claim compares the fixed points of a reference map \(F\) and an altered map \(G\), rather than the residual of one approximate fixed point. Suppose both have fixed points \(x_F\) and \(x_G\), the map \(F\) is a contraction with factor \(q<1\), and
+\begin{equation}
+ \sup_{z\in X}d(F(z),G(z))\le\eta.
+ \label{eq:uniform-map-perturbation}
+\end{equation}
+Then
+\begin{align*}
+ d(x_F,x_G)
+ &=d(F(x_F),G(x_G))\\
+ &\le d(F(x_F),F(x_G))+d(F(x_G),G(x_G))\\
+ &\le qd(x_F,x_G)+\eta.
+\end{align*}
+Rearranging exactly as above gives
+\begin{equation}
+ d(x_F,x_G)\le\frac{\eta}{1-q}.
+\end{equation}
+The two estimates have different premises: \(\rho\) is a residual at a point for one map, while \(\eta\) is a uniform operator perturbation between two maps. They must not be interchanged.
+
+\section{Verification evidence and what it establishes}
+
+\subsection{Lean 4 formalization}
+
+The repository formalizes selected logical and graph-theoretic statements, including the equivalence between exact invariance on a declared domain and absence of a counterexample witness, refutation by a counterexample, and monotonicity of dependency reachability as the dependency relation is enlarged. The relevant Phase 01--02 definitions and lemmas include names such as \texttt{exactInvariantOn\_iff\_noCounterexample}, \texttt{counterexample\_witness\_refutes\_exactInvariantOn}, and \texttt{reachableBy\_mono}. These machine-checked statements establish the proposition encoded in Lean with its encoded assumptions; they do not establish that a future physical system satisfies those assumptions.
+
+The corrected feed-forward inequality is derived in full in this paper. The targeted final-layer and non-final-layer regression cases are included in both repository verification implementations. Pull-request workflow run \href{https://github.com/uzairjaved-prog/RAIA/actions/runs/47267144678}{47267144678} passed the Python, Lean 4, and SageMath jobs on branch revision \texttt{44e3b494d9340082b6df478b37f9577e44157363}.
+
+\subsection{Python and SageMath finite checks}
+
+The finite verification fixtures use exact rational arithmetic for two-state Markov kernels, finite dependency graphs, closure envelopes, weighted review costs, and a finite DAG sensitivity example. The audit's missing O01-04 regression coverage has now been added to both the Python and SageMath verification implementations. The targeted cases include the one-layer scalar example \(\sigma(z)=2z\), \(W=1\), \(W'=0\), \(h_0=1\), where the actual difference is \(2\), the old bound is \(1\), and the corrected bound is \(2\). They cover both \(i=L\), where the downstream product is empty and equals one, and a non-final changed layer. Pull-request workflow run \href{https://github.com/uzairjaved-prog/RAIA/actions/runs/47263428234}{47263428234} completed successfully: the Python, Lean 4, and SageMath jobs all passed on the corrected branch revision \texttt{8c63b98c06794e81b1ac59988aaa1a508b288467}.
+
+\subsection{Verification boundaries}
+
+A finite test is evidence that a specific implementation handles a specific fixture. It does not replace the general proof. A Lean theorem proves its encoded statement, not the truth of a future instrumentation claim. A successful workflow run proves that configured jobs passed on the tested revision, not that the research assumptions are true in production. Cross-method verification is not external human peer review.
+
+\section{Research limitations and remaining system obligations}
+
+The following obligations remain outside the mathematical closure of Phases 01 and 02:
+\begin{enumerate}
+  \item instantiate the state boundary and sensitivity constants for an actual RAIA architecture;
+  \item demonstrate soundness and coverage completeness of a production provenance recorder over the declared boundary;
+  \item obtain provider/cache/replica lineage or explicitly carry opaque-boundary uncertainty;
+  \item measure local reprocessing residuals and downstream edge sensitivities on a real system;
+  \item define and test a source-free counterfactual and retained-capability criteria before claiming machine unlearning;
+  \item perform a systematic literature comparison and independent review before making a novelty claim.
+\end{enumerate}
+
+These are later implementation and experimental obligations. They do not imply that the present mathematical definitions prove production behaviour. The specific audit correction to O01-04 is now reflected in the canonical Phase 01 foundations and resolution dossier, and the new final-layer and non-final-layer regression cases passed in both Python and SageMath on the cited pull-request workflow run. Phase 01 can therefore be treated as corrected at its declared mathematical and conditional scope, subject to ordinary review of the proposed branch; no architecture-specific certificate is claimed. Phase 02's graph-theoretic results pass at their declared conditional scope, and its cyclic fixed-point extension now states the complete-metric-space, self-map, contraction, and residual assumptions in \cref{eq:contraction,eq:fixed-residual}.
+
+\section{Conclusion}
+
+The derivations in this paper establish a disciplined relationship among modular interventions, behavioural sensitivity, provenance closure, and downstream error propagation. The central lessons are:
+\begin{itemize}
+  \item a product decomposition of parameters is not a behavioural independence theorem;
+  \item exact non-interference is fibre-wise invariance, and a single admissible witness refutes it;
+  \item multi-module Lipschitz bounds follow by replacing coordinates one at a time and applying the triangle inequality;
+  \item the correct feed-forward weight-intervention bound includes the activation Lipschitz factor \(s_i\) at the changed layer, including when the changed layer is the final layer;
+  \item stochastic perturbation bounds follow by adding and subtracting an intermediate measure, applying Dobrushin contraction, and bounding kernel perturbation;
+  \item dependency closure is the least forward-closed set containing the source artifacts;
+  \item lower and upper dependency graphs induce lower and upper closure envelopes;
+  \item DAG sensitivity propagates local residuals by topological induction;
+  \item a cyclic fixed-point residual bound requires a complete metric space, a self-map, a contraction factor \(q<1\), and a residual measured at the approximate point.
+\end{itemize}
+
+None of these results alone proves that a real AI system has forgotten a source. They provide mathematical components and explicit assumptions that later architecture, capture, and experimental phases must validate.
+
+\begin{thebibliography}{9}
+\bibitem{banach}
+S. Banach, ``Sur les opérations dans les ensembles abstraits et leur application aux équations intégrales,'' \emph{Fundamenta Mathematicae}, vol. 3, pp. 133--181, 1922.
+
+\bibitem{yu2020}
+T. Yu, S. Kumar, A. Gupta, S. Levine, K. Hausman, and C. Finn, ``Gradient Surgery for Multi-Task Learning,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+
+\bibitem{pfeiffer2023}
+J. Pfeiffer, S. Ruder, I. Vuli\'c, and E. M. Ponti, ``Modular Deep Learning,'' \emph{Transactions on Machine Learning Research}, 2023.
+
+\bibitem{w3cprov}
+L. Moreau and P. Missier, eds., ``PROV-DM: The PROV Data Model,'' W3C Recommendation, 2013.
+
+\bibitem{green2007}
+T. J. Green, G. Karvounarakis, and V. Tannen, ``Provenance Semirings,'' in \emph{Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems}, 2007.
+
+\bibitem{hammoudeh2024}
+Z. Hammoudeh and D. Lowd, ``Training Data Influence Analysis and Estimation: A Survey,'' 2024.
+\end{thebibliography}
+
+\end{document}
