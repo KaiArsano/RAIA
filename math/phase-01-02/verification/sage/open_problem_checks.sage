@@ -149,12 +149,14 @@ def check_feedforward_intervention_sensitivity():
 
 
 def verify():
-    sensitivity = check_feedforward_intervention_sensitivity()\n    markov = check_markov_perturbation()
+    sensitivity = check_feedforward_intervention_sensitivity()
+    markov = check_markov_perturbation()
     envelopes, minima = check_closure_envelopes_and_cost()
     check_dag_error_bound()
 
     print("Phase 01–02 SageMath open-problem checks: PASS")
-    print("feed-forward activation sensitivity regression cases:", sensitivity)\n    print("Markov kernel perturbation inequalities:", markov)
+    print("feed-forward activation sensitivity regression cases:", sensitivity)
+    print("Markov kernel perturbation inequalities:", markov)
     print("uncertain-edge closure envelopes:", envelopes)
     print("weighted closure minimality checks:", minima)
     print("DAG output-error propagation bound: PASS")
