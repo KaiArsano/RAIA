@@ -22,6 +22,8 @@
 | RQ03-1-D | Update-closed marked continuation quotient preserving every future query law and future lineage output; quotient has a well-defined next-input update | Proved and formalized in Lean | Myhill–Nerode-style behavioral minimization; directly covered in its deterministic core by Selvitella (2026-12-03); not claimed novel |
 | RQ03-1 | Full operational characterization for arbitrary recurrent encoders, switching queries, and exact evolving provenance | Open | No coupled converse/achievability theorem or novelty claim established |
 
+| RQ03-2 | Second focused audit of the operational coupling and Phase 03 acceptance criteria | Completed; no novelty established | Refutes a query-cardinality-only switching surcharge; leaves the constrained operational converse/achievability problem open; see RQ03-2-NOVELTY-AUDIT.md |
+
 ## Counterexamples and limits
 
 - Equal immediate expected reward does not imply equal future decision laws; the finite fixture separates histories a reward-only statistic would merge.
