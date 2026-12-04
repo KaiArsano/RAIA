@@ -19,6 +19,7 @@
 | RQ03-1-A | Minimal exact state preserving the full future-query profile and exact current lineage | Proved in research note and formalized in Lean | Direct extension/product of predictive sufficiency; no novelty claimed |
 | RQ03-1-B | One-shot rate identity with lossless lineage and lossy predictive profile | Proved in research note; finite examples checked in Python/SageMath | Conditional rate-distortion identity; standard reduction, not novel |
 | RQ03-1-C | Causal lineage-innovation chain-rule identity for cumulative lineage | Proved in research note | Chain-rule decomposition of a nonanticipative information functional; not an operational achievability theorem |
+| RQ03-1-D | Update-closed marked continuation quotient preserving every future query law and future lineage output; quotient has a well-defined next-input update | Proved and formalized in Lean | Myhill–Nerode-style behavioral minimization; directly covered in its deterministic core by Selvitella (2026-12-03); not claimed novel |
 | RQ03-1 | Full operational characterization for arbitrary recurrent encoders, switching queries, and exact evolving provenance | Open | No coupled converse/achievability theorem or novelty claim established |
 
 ## Counterexamples and limits
