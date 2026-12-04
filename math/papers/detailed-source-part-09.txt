@@ -1,0 +1,40 @@
+These are later implementation and experimental obligations. They do not imply that the present mathematical definitions prove production behaviour. The specific audit correction to O01-04 is now reflected in the canonical Phase 01 foundations and resolution dossier, and the new final-layer and non-final-layer regression cases passed in both Python and SageMath on the cited pull-request workflow run. Phase 01 can therefore be treated as corrected at its declared mathematical and conditional scope, subject to ordinary review of the proposed branch; no architecture-specific certificate is claimed. Phase 02's graph-theoretic results pass at their declared conditional scope, and its cyclic fixed-point extension now states the complete-metric-space, self-map, contraction, and residual assumptions in \cref{eq:contraction,eq:fixed-residual}.
+
+\section{Conclusion}
+
+The derivations in this paper establish a disciplined relationship among modular interventions, behavioural sensitivity, provenance closure, and downstream error propagation. The central lessons are:
+\begin{itemize}
+  \item a product decomposition of parameters is not a behavioural independence theorem;
+  \item exact non-interference is fibre-wise invariance, and a single admissible witness refutes it;
+  \item multi-module Lipschitz bounds follow by replacing coordinates one at a time and applying the triangle inequality;
+  \item the correct feed-forward weight-intervention bound includes the activation Lipschitz factor \(s_i\) at the changed layer, including when the changed layer is the final layer;
+  \item stochastic perturbation bounds follow by adding and subtracting an intermediate measure, applying Dobrushin contraction, and bounding kernel perturbation;
+  \item dependency closure is the least forward-closed set containing the source artifacts;
+  \item lower and upper dependency graphs induce lower and upper closure envelopes;
+  \item DAG sensitivity propagates local residuals by topological induction;
+  \item a cyclic fixed-point residual bound requires a complete metric space, a self-map, a contraction factor \(q<1\), and a residual measured at the approximate point.
+\end{itemize}
+
+None of these results alone proves that a real AI system has forgotten a source. They provide mathematical components and explicit assumptions that later architecture, capture, and experimental phases must validate.
+
+\begin{thebibliography}{9}
+\bibitem{banach}
+S. Banach, ``Sur les opérations dans les ensembles abstraits et leur application aux équations intégrales,'' \emph{Fundamenta Mathematicae}, vol. 3, pp. 133--181, 1922.
+
+\bibitem{yu2020}
+T. Yu, S. Kumar, A. Gupta, S. Levine, K. Hausman, and C. Finn, ``Gradient Surgery for Multi-Task Learning,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+
+\bibitem{pfeiffer2023}
+J. Pfeiffer, S. Ruder, I. Vuli\'c, and E. M. Ponti, ``Modular Deep Learning,'' \emph{Transactions on Machine Learning Research}, 2023.
+
+\bibitem{w3cprov}
+L. Moreau and P. Missier, eds., ``PROV-DM: The PROV Data Model,'' W3C Recommendation, 2013.
+
+\bibitem{green2007}
+T. J. Green, G. Karvounarakis, and V. Tannen, ``Provenance Semirings,'' in \emph{Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems}, 2007.
+
+\bibitem{hammoudeh2024}
+Z. Hammoudeh and D. Lowd, ``Training Data Influence Analysis and Estimation: A Survey,'' 2024.
+\end{thebibliography}
+
+\end{document}
