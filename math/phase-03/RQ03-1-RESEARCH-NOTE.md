@@ -216,14 +216,14 @@ The one-shot pair (S,L) is not by itself enough to guarantee recursive updates i
 Let the input alphabet X include every event that can affect the future: observations, actions, and any permitted query-switch command. Histories are finite words h in X*. For each completed history h, let K_q(h) be the response law for a declared query q, and let L(h) be the registered lineage state. Define
 
 \[
-h \\equiv_{\\mathrm{mark}}h'
-\\quad\\Longleftrightarrow\\quad
-\\forall u\\in\\mathcal X^*,\\ \\forall q\\in\\mathcal Q:
-\\begin{cases}
-K_q(hu)=K_q(h'u),\\\\
+h \equiv_{\mathrm{mark}}h'
+\quad\Longleftrightarrow\quad
+\forall u\in\mathcal X^*,\ \forall q\in\mathcal Q:
+\begin{cases}
+K_q(hu)=K_q(h'u),\\
 L(hu)=L(h'u).
-\\end{cases}
-\\tag{7.1}
+\end{cases}
+\tag{7.1}
 \]
 
 Here u ranges over every permitted finite continuation, so a future query-family switch is represented by a continuation input rather than silently excluded.
@@ -231,18 +231,18 @@ Here u ranges over every permitted finite continuation, so a future query-family
 **Theorem 3 (minimal recursively updateable marked state).** The relation ≡mark is an equivalence relation and a right congruence:
 
 \[
-h\\equiv_{\\mathrm{mark}}h'
-\\implies
-hx\\equiv_{\\mathrm{mark}}h'x
-\\quad\\text{for every }x\\in\\mathcal X.
-\\tag{7.2}
+h\equiv_{\mathrm{mark}}h'
+\implies
+hx\equiv_{\mathrm{mark}}h'x
+\quad\text{for every }x\in\mathcal X.
+\tag{7.2}
 \]
 
 Consequently, the quotient state space X*/≡mark admits a well-defined deterministic update
 
 \[
-\\delta([h],x)=[hx].
-\\tag{7.3}
+\delta([h],x)=[hx].
+\tag{7.3}
 \]
 
 The current response-law and lineage readouts are well-defined on this quotient. Moreover, every deterministic representation that preserves both response laws and lineage for every permitted future continuation must refine this quotient. Thus it is the coarsest exact recursively updateable marked representation for the specified input and query semantics.
@@ -251,7 +251,7 @@ The current response-law and lineage readouts are well-defined on this quotient.
 
 For right congruence, suppose h ≡mark h'. Fix an input x, continuation u, and query q. By (7.1), applied to the continuation xu,
 \[
-K_q(h(xu))=K_q(h'(xu)),\\qquad L(h(xu))=L(h'(xu)).
+K_q(h(xu))=K_q(h'(xu)),\qquad L(h(xu))=L(h'(xu)).
 \]
 Associativity of word concatenation gives h(xu)=(hx)u and h'(xu)=(h'x)u. These are precisely the conditions (hx) ≡mark (h'x), proving (7.2).
 
