@@ -15,8 +15,11 @@
 | P03-03 | Predictive profile plus exact lineage sidecar preserves query laws and registered source set | Proved on paper and structurally formalized in Lean | Direct product-coordinate property; does not certify provenance completeness |
 | P03-04 | Composing approximate transformations adds TV error bounds, capped at 1, while exact lineage preservation composes | Proved on paper; finite TV triangle checks in Python/Sage | Standard triangle inequality and equality transitivity |
 | P03-05 | Exact persistence codec restores every declared field | Defined as a round-trip contract; generic Lean theorem and finite Python/Sage fixture | Does not establish a concrete storage implementation |
-| C03-1 | Provenance-carrying, query-relative predictive quotient with approximate decision guarantee | **Withdrawn as a novelty claim in its current form** | Valid synthesis/specification; the stated properties combine known predictive minimality, standard TV control, and a direct lineage product |
-| RQ03-1 | Lineage-constrained sequential predictive rate-distortion with a changing query family | Open research question; novelty unestablished | Would require a coupled converse/lower bound or recursive-closure theorem beyond a product construction |
+| C03-1 | Provenance-carrying, query-relative predictive quotient with approximate decision guarantee | Withdrawn as a novelty claim in its current form | Valid synthesis/specification; stated properties combine known predictive minimality, standard TV control, and a direct lineage product |
+| RQ03-1-A | Minimal exact state preserving the full future-query profile and exact current lineage | Proved in research note and formalized in Lean | Direct extension/product of predictive sufficiency; no novelty claimed |
+| RQ03-1-B | One-shot rate identity with lossless lineage and lossy predictive profile | Proved in research note; finite examples checked in Python/SageMath | Conditional rate-distortion identity; standard reduction, not novel |
+| RQ03-1-C | Causal lineage-innovation chain-rule identity for cumulative lineage | Proved in research note | Chain-rule decomposition of a nonanticipative information functional; not an operational achievability theorem |
+| RQ03-1 | Full operational characterization for arbitrary recurrent encoders, switching queries, and exact evolving provenance | Open | No coupled converse/achievability theorem or novelty claim established |
 
 ## Counterexamples and limits
 
@@ -26,14 +29,16 @@
 - Registered lineage is not proof of complete or correct real-world provenance.
 - A POMDP belief is not sufficient for arbitrary omitted model uncertainty or unmodeled future queries.
 - A change in model, environment, or query-class version can invalidate an earlier sufficiency certificate unless compatibility is separately established.
-- Repeated approximate transformations can accumulate decision-law error; the stated additive bound is conditional on fixed query semantics.
+- Repeated approximate transformations can accumulate decision-law error; the additive bound is conditional on fixed query semantics.
+- Conditional independence of lineage and future outcomes given the predictive state does not imply independence between lineage and predictive state. Therefore it does not justify adding two marginal coding rates.
+- A state sufficient only for the current query subset may fail after a permitted future query-family switch.
 
 ## Novelty disposition
 
-C03-1 is retained as a valid Phase 03 mathematical specification but **is not claimed as novel**. See [NOVELTY-ASSESSMENT.md](NOVELTY-ASSESSMENT.md) for the targeted prior-art comparison and formal overlap argument.
+C03-1 is retained as a valid Phase 03 mathematical specification but is not claimed as novel. The RQ03-1 follow-up note proves restricted representation and rate identities, but these are specializations of predictive sufficiency, conditional rate-distortion, and information chain rules. The general recursive operational problem remains open.
 
-RQ03-1 is a separate future research question, not a result or novelty claim.
+See [RQ03-1 research note](RQ03-1-RESEARCH-NOTE.md) and the [Consensus literature synthesis](CONSENSUS-RQ03-1-RESEARCH.md).
 
 ## Acceptance disposition
 
-The Phase 03 mathematical-foundation deliverable is complete at its declared scope. The novelty audit does not retract its definitions, proofs, or computational checks. Later implementation and real-system validation remain separate downstream work.
+The Phase 03 mathematical-foundation deliverable is complete at its declared scope. The RQ03-1 exploration is a separate research addendum; it does not upgrade the novelty status of C03-1 or complete the broader operational research problem. Later implementation and real-system validation remain separate downstream work.
