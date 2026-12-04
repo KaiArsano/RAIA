@@ -1,0 +1,104 @@
+  \item[Definition] A mathematical object or property with a declared domain.
+  \item[Proved result] A statement established by a proof under its stated assumptions.
+  \item[Conditional result] A conclusion that follows only when its listed hypotheses hold.
+  \item[Finite check] A computation over a specified finite fixture. It is not a proof for every possible system.
+  \item[System-validation obligation] A fact that can be established only after an actual architecture, recorder, provider integration, or reprocessing implementation exists.
+\end{description}
+
+\section{Mathematical preliminaries and Phase 00 foundation}
+
+\subsection{Typed state}
+
+Let the carrier spaces for parameters, memory, skills, and registered provenance be respectively \(\Theta\), \(\mathcal M\), \(\mathcal K\), and \(\mathcal G\). Define the system-state space as the Cartesian product
+\begin{equation}
+  \cR = \Theta\times\mathcal M\times\mathcal K\times\mathcal G.
+  \label{eq:state-space}
+\end{equation}
+At discrete time \(t\), the state is
+\begin{equation}
+  R_t=(\theta_t,M_t,K_t,G_t)\in\cR.
+  \label{eq:state-tuple}
+\end{equation}
+
+The Cartesian-product notation records the types and locations of state. It does not imply probabilistic independence, computational independence, or behavioural non-interference. Those are stronger properties and will be defined separately.
+
+A deterministic transition has the form
+\begin{equation}
+  R_{t+1}=T_t(R_t,\xi_t),
+  \label{eq:det-transition}
+\end{equation}
+where \(\xi_t\) collects the event and any explicitly represented exogenous input. A stochastic transition is represented by a Markov kernel \(K_t(\cdot\mid r,\xi)\). The latter representation is justified only if the declared state contains enough information that the conditional distribution of the next state depends on the past through the declared current state. Hidden history must either be added to the state or excluded from the Markov claim.
+
+\subsection{Task contexts and output comparison}
+
+Let \(\mathcal J\) be a set of task labels. For each \(j\in\mathcal J\), let \(X_j\subseteq X\) denote the declared input domain. There is no requirement that these sets be disjoint. A guarantee is indexed by a context
+\begin{equation}
+  c=(j,x,\pi),
+\end{equation}
+where \(j\) is the task label, \(x\) is the input, and \(\pi\) contains any intent, policy, or execution context needed to interpret the output.
+
+For deterministic outputs, let \((Y,d_Y)\) be a metric space and let \(f_\theta:X\to Y\). For randomized outputs, let \(Q_\theta(\cdot\mid x)\) be a probability measure on a common measurable output space. For probability measures \(P,Q\), total variation is
+\begin{equation}
+  \TV(P,Q)=\sup_{A}|P(A)-Q(A)|.
+  \label{eq:tv-def}
+\end{equation}
+A statement about approximate equality is incomplete until its metric, norm, divergence, or task loss is specified.
+
+\section{Phase 01: modular structure and behavioural separability}
+
+\subsection{Parameter partition does not imply behavioural independence}
+
+Suppose the parameter space is represented as
+\begin{equation}
+  \Theta=\Theta_c\times\prod_{i\in I}\Theta_i,
+  \qquad
+  \theta=(\theta_c,\theta_1,\ldots,\theta_n),
+  \label{eq:parameter-product}
+\end{equation}
+where \(\theta_c\) is shared state and \(\theta_i\) is assigned to module \(i\). Replacing module coordinate \(i\) by \(z\) gives the intervened parameter vector \(\theta^{i\leftarrow z}\).
+
+A coordinate-local update changes \(\theta_i\) and leaves all other stored coordinates untouched. That statement is purely about representation. For example, consider
+\begin{equation}
+  f(\theta_1,\theta_2)=\theta_1+\theta_2.
+\end{equation}
+Choose \(\theta_1=1\), \(\theta_2=4\), and replace \(\theta_1\) by \(2\). The second coordinate remains equal to \(4\), but the output changes from
+\[
+  f(1,4)=1+4=5
+\]
+to
+\[
+  f(2,4)=2+4=6.
+\]
+Thus the update is coordinate-local, while the output is not invariant. A shared encoder, router, aggregator, cache, or persistent memory may create the same distinction in a larger architecture.
+
+\subsection{Exact non-interference as fibre invariance}
+
+\begin{definition}[Fibre of a module coordinate]
+Fix all coordinates except module coordinate \(i\). The resulting set of parameter states, obtained by varying only \(\theta_i\), is called the \emph{module-\(i\) fibre} through the fixed remaining coordinates.
+\end{definition}
+
+\begin{proposition}[Fibre-invariance characterization]
+For a fixed task context \(c\), exact deterministic non-interference with respect to coordinate \(i\) holds if and only if the output is constant on every module-\(i\) fibre. In logical form,
+\begin{equation}
+  \forall\theta_{-i},z,z',\quad
+  f_{(\theta_{-i},z)}(c)=f_{(\theta_{-i},z')}(c).
+  \label{eq:fibre-invariance}
+\end{equation}
+Equivalently, there is no admissible witness \((\theta_{-i},z,z')\) that produces unequal outputs. For randomized outputs, equality of outputs is replaced by equality of the corresponding output probability measures.
+\end{proposition}
+
+\begin{proof}[Full proof]
+We prove the two logical directions.
+
+\textbf{Direction 1: fibre invariance implies absence of a counterexample.} Assume the output is constant on every module-\(i\) fibre. Choose any admissible values \(\theta_{-i},z,z'\). Both parameter states \((\theta_{-i},z)\) and \((\theta_{-i},z')\) belong to the same fibre because all coordinates other than \(i\) are fixed. Constancy on that fibre gives
+\[
+  f_{(\theta_{-i},z)}(c)=f_{(\theta_{-i},z')}(c).
+\]
+Therefore no admissible unequal-output witness exists.
+
+\textbf{Direction 2: absence of a counterexample implies fibre invariance.} Assume there is no admissible tuple \((\theta_{-i},z,z')\) producing unequal outputs. Take any fibre and any two of its points. By the definition of a fibre, the two points have identical non-selected coordinates and may differ only in coordinate \(i\). They therefore form an admissible tuple of the stated kind. Since no unequal-output witness exists, their outputs must be equal. Since the two points were arbitrary, the output is constant on that fibre.
+
+Combining the two directions proves the equivalence. For randomized semantics, the same argument applies with equality of probability measures in place of equality of deterministic output values.
+\end{proof}
+
+\begin{remark}
