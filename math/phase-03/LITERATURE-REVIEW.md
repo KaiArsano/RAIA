@@ -5,6 +5,16 @@
 
 ## 1. Predictive-state minimality and history abstraction
 
+### Direct prior art published 2026-12-03: contextual transducers for persistent LLM projects
+
+Selvitella, *A contextual transducer Model of AI projects with persistent state*, **Discover Computing** 29, article 967 (version of record published 2026-12-03), directly models persistent LLM projects as deterministic contextual transducers. It defines behavioral equivalence of histories by equality of all future input-output behavior, identifies the context with equivalence classes of histories under a full-context-separation assumption, and states that Proposition 8 is the transducer analogue of Myhill–Nerode. Proposition 10 identifies the context as a minimal predictive representation of the past.
+
+- Publisher article and full abstract: https://link.springer.com/article/10.1007/s10791-026-10905-4
+- DOI: https://doi.org/10.1007/s10791-026-10905-4
+
+This is a direct prior-art match for the deterministic recursive history-quotient part of RQ03-1. The new RAIA continuation quotient formalization is therefore treated as a rigorous specialization/specification, not a novel theorem. The paper does not explicitly formulate an evolving provenance field or a stochastic rate-distortion objective; adding lineage as another marked output coordinate is a direct extension and, without a coupled nontrivial bound, does not establish novelty.
+
+
 Wang and Dai, *From Source Reconstruction to Predictive State Preservation: An Information-Theoretic Framework for AI-Native Communication* (arXiv preprint, 2026-09-01), define the predictive state as the conditional distribution of a specified future given the source observation and shared context. They prove sufficiency and minimality for exact predictive preservation, explicitly describe the target-conditioned quotient induced by prediction, and distinguish fixed-horizon predictive states from a recursively closed full-future state.
 
 - Official arXiv record: https://arxiv.org/abs/2609.01131
