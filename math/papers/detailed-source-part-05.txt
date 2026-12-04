@@ -1,0 +1,134 @@
+\begin{align*}
+ (PK)(A)-(QK)(A)
+ &=\int K(s,A)\,P(ds)-\int K(t,A)\,Q(dt)\\
+ &=\int\!\int\bigl(K(s,A)-K(t,A)\bigr)\,P(ds)Q(dt).
+\end{align*}
+Take absolute values and apply the triangle inequality for integrals:
+\begin{align*}
+ \abs{(PK)(A)-(QK)(A)}
+ &\le\int\!\int\abs{K(s,A)-K(t,A)}\,P(ds)Q(dt)\\
+ &\le\int\!\int\TV(K(s,\cdot),K(t,\cdot))\,P(ds)Q(dt)\\
+ &\le\int\!\int\kappa\,P(ds)Q(dt)\\
+ &=\kappa,
+\end{align*}
+because \(P\) and \(Q\) each have total mass one. Taking the supremum over measurable sets \(A\) yields \(\TV(PK,QK)\le\kappa\). Finally, homogeneity of total variation under multiplication by the nonnegative scalar \(\alpha\) gives
+\begin{align*}
+ \TV(\mu K,\nu K)
+ &=\alpha\TV(PK,QK)\\
+ &\le\alpha\kappa\\
+ &=\kappa\TV(\mu,\nu).
+\end{align*}
+This proves the contraction bound, including the separately handled case \(\alpha=0\).
+
+\textbf{Step 3: bound the kernel-change term.}
+For any measurable set \(A\),
+\[
+ (\nu K)(A)=\int K(s,A)\,\nu(ds),\qquad
+ (\nu K')(A)=\int K'(s,A)\,\nu(ds).
+\]
+Subtract these expressions and take absolute values:
+\begin{align*}
+ \abs{(\nu K)(A)-(\nu K')(A)}
+ &=\abs{\int [K(s,A)-K'(s,A)]\,\nu(ds)}\\
+ &\le\int\abs{K(s,A)-K'(s,A)}\,\nu(ds)\\
+ &\le\int\TV(K(s,\cdot),K'(s,\cdot))\,\nu(ds)\\
+ &\le\int\delta\,\nu(ds)=\delta.
+\end{align*}
+Taking the supremum over measurable sets \(A\) gives
+\[
+ \TV(\nu K,\nu K')\le\delta.
+\]
+
+\textbf{Step 4: substitute the two bounds into the triangle inequality.}
+Returning to \cref{eq:tv-split},
+\begin{align*}
+ \TV(\mu K,\nu K')
+ &\le\kappa\TV(\mu,\nu)+\delta,
+\end{align*}
+which proves \cref{eq:one-step-markov}.
+\end{proof}
+
+\subsubsection*{Finite-horizon recurrence, expanded step by step}
+At time \(t\), let \(\mu_t\) and \(\nu_t\) be the reference and intervened state distributions. Let the kernels be \(K_t\) and \(K_t'\), with coefficients \(\kappa_t\) and \(\delta_t\). Define
+\[
+ e_t=\TV(\mu_t,\nu_t).
+\]
+Applying the one-step result at every time gives
+\begin{equation}
+ e_{t+1}\le\kappa_t e_t+\delta_t.
+ \label{eq:recurrence}
+\end{equation}
+Now expand the first few steps:
+\begin{align*}
+ e_1&\le\kappa_0e_0+\delta_0,\\
+ e_2&\le\kappa_1e_1+\delta_1\\
+    &\le\kappa_1(\kappa_0e_0+\delta_0)+\delta_1\\
+    &=\kappa_1\kappa_0e_0+\kappa_1\delta_0+\delta_1,\\
+ e_3&\le\kappa_2e_2+\delta_2\\
+    &\le\kappa_2(\kappa_1\kappa_0e_0+\kappa_1\delta_0+\delta_1)+\delta_2\\
+    &=\kappa_2\kappa_1\kappa_0e_0
+      +\kappa_2\kappa_1\delta_0+\kappa_2\delta_1+\delta_2.
+\end{align*}
+The pattern is now explicit: the initial error is multiplied by every later contraction factor, and a perturbation introduced at time \(s\) is multiplied by every later contraction factor after time \(s\). Therefore, for a finite horizon \(T\),
+\begin{equation}
+ \boxed{
+ e_T\le e_0\prod_{r=0}^{T-1}\kappa_r
+ +\sum_{s=0}^{T-1}\delta_s\prod_{r=s+1}^{T-1}\kappa_r.}
+ \label{eq:finite-horizon-markov}
+\end{equation}
+The formula follows formally by induction on \(T\): assume it holds at \(T\), multiply its right-hand side by \(\kappa_T\), add \(\delta_T\) using \cref{eq:recurrence}, and collect the product indices. If \(\kappa_t\le1\) for every \(t\), then every product is at most one and
+\[
+ e_T\le e_0+\sum_{s=0}^{T-1}\delta_s.
+\]
+If \(\kappa_t\le\kappa<1\) and \(\delta_t\le\delta\), then
+\[
+ e_T\le\kappa^T e_0+\delta\sum_{r=0}^{T-1}\kappa^r
+ =\kappa^T e_0+\delta\frac{1-\kappa^T}{1-\kappa}.
+\]
+These bounds concern the declared Markov state and kernels. An unmodelled hidden state invalidates the completeness of that representation.
+
+\subsection{Capability metrics under total variation}
+
+Suppose a task utility \(u:Y\to[a,b]\) is bounded. For two output distributions \(P,Q\), the expectation difference is bounded by the range width times total variation:
+\begin{equation}
+ \abs{\E_P[u]-\E_Q[u]}\le(b-a)\TV(P,Q).
+ \label{eq:utility-tv}
+\end{equation}
+To see the normalized case, first set \(v=(u-a)/(b-a)\), so \(0\le v\le1\). The layer-cake identity gives
+\[
+ \E_P[v]-\E_Q[v]
+ =\int_0^1\big(P(v>t)-Q(v>t)\big)\,dt.
+\]
+Taking absolute values and using the definition of total variation,
+\begin{align*}
+ \abs{\E_P[v]-\E_Q[v]}
+ &\le\int_0^1\abs{P(v>t)-Q(v>t)}\,dt\\
+ &\le\int_0^1\TV(P,Q)\,dt\\
+ &=\TV(P,Q).
+\end{align*}
+Since \(u=a+(b-a)v\), the constant term cancels in the expectation difference and multiplication by \(b-a\) gives \cref{eq:utility-tv}. This explains why a total-variation tolerance can control a bounded task-utility difference. Actual capability retention still requires a declared task distribution, task loss or utility, and measured evaluation results.
+
+\section{Phase 02: provenance and dependency mathematics}
+
+\subsection{Typed provenance relations}
+
+Let \(V\) be a finite set of versioned artifact nodes and \(A\) a set of activities. A provenance record distinguishes the fact that an activity used an artifact from the stronger assertion that one artifact was derived from another. Typical relation types include:
+\begin{itemize}
+  \item \textbf{USE:} an activity consumed an artifact;
+  \item \textbf{GENERATED:} an activity created an artifact;
+  \item \textbf{DERIVED-FROM:} evidence asserts that the input influenced the output;
+  \item \textbf{MAY-DEPEND:} a conservative analysis says influence is possible;
+  \item \textbf{COPY / DEPLOY:} an artifact was replicated or deployed;
+  \item \textbf{ASSOCIATED / ATTRIBUTED:} metadata relationships that do not automatically assert information flow.
+\end{itemize}
+A record that an activity used input \(a\) and generated output \(b\) does not, by itself, prove that the value of \(b\) depends on \(a\). The derivation relation requires its own evidence semantics. For stochastic activities, semantic influence is compared at the level of output probability kernels.
+
+\subsection{Multi-input hyperedges and conservative projection}
+
+A training step can depend on multiple inputs simultaneously. Write an abstract training transition as
+\begin{equation}
+ (\theta_{t+1},o_{t+1},r_{t+1})
+ =U_t(\theta_t,o_t,r_t,B_t,c_t,\xi_t),
+ \label{eq:training-step}
+\end{equation}
+where \(B_t\) is the consumed batch, \(o_t\) is optimizer/scheduler state, \(r_t\) is randomness state, \(c_t\) contains code/configuration/environment references, and \(\xi_t\) contains realized external or random inputs. A single step-level hyperedge records all declared inputs and the resulting parameter, optimizer, scheduler, and checkpoint artifacts. This captures a conservative dependency boundary without claiming exact per-record causal attribution.
