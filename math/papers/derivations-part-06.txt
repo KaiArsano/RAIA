@@ -49,22 +49,22 @@ None of these results alone proves that a real AI system has forgotten a source.
 
 \begin{thebibliography}{9}
 \bibitem{banach}
-S. Banach, \`\`Sur les opérations dans les ensembles abstraits et leur application aux équations intégrales,'' \emph{Fundamenta Mathematicae}, vol. 3, pp. 133--181, 1922.
+S. Banach, ``Sur les opérations dans les ensembles abstraits et leur application aux équations intégrales,'' \emph{Fundamenta Mathematicae}, vol. 3, pp. 133--181, 1922.
 
 \bibitem{yu2020}
-T. Yu, S. Kumar, A. Gupta, S. Levine, K. Hausman, and C. Finn, \`\`Gradient Surgery for Multi-Task Learning,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+T. Yu, S. Kumar, A. Gupta, S. Levine, K. Hausman, and C. Finn, ``Gradient Surgery for Multi-Task Learning,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
 
 \bibitem{pfeiffer2023}
-J. Pfeiffer, S. Ruder, I. Vuli\'c, and E. M. Ponti, \`\`Modular Deep Learning,'' \emph{Transactions on Machine Learning Research}, 2023.
+J. Pfeiffer, S. Ruder, I. Vuli\'c, and E. M. Ponti, ``Modular Deep Learning,'' \emph{Transactions on Machine Learning Research}, 2023.
 
 \bibitem{w3cprov}
-L. Moreau and P. Missier, eds., \`\`PROV-DM: The PROV Data Model,'' W3C Recommendation, 2013.
+L. Moreau and P. Missier, eds., ``PROV-DM: The PROV Data Model,'' W3C Recommendation, 2013.
 
 \bibitem{green2007}
-T. J. Green, G. Karvounarakis, and V. Tannen, \`\`Provenance Semirings,'' in \emph{Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems}, 2007.
+T. J. Green, G. Karvounarakis, and V. Tannen, ``Provenance Semirings,'' in \emph{Proceedings of the 26th ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems}, 2007.
 
 \bibitem{hammoudeh2024}
-Z. Hammoudeh and D. Lowd, \`\`Training Data Influence Analysis and Estimation: A Survey,'' 2024.
+Z. Hammoudeh and D. Lowd, ``Training Data Influence Analysis and Estimation: A Survey,'' 2024.
 \end{thebibliography}
 
 \end{document}
