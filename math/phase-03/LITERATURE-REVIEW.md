@@ -72,7 +72,7 @@ Equality of the pair preserves each coordinate. Thus the exact lineage-sidecar c
 \leq (M-m)\operatorname{TV}(P,Q)
 \]
 
-for measurable u in [m,M] under the convention \(\operatorname{TV}(P,Q)=\sup_B|P(B)-Q(B)|. The composition result follows from the triangle inequality for total variation and exact equality of the lineage coordinate.
+for measurable u in [m,M] under the convention \(\operatorname{TV}(P,Q)=\sup_B|P(B)-Q(B)|\). The composition result follows from the triangle inequality for total variation and exact equality of the lineage coordinate.
 
 The current combination therefore assembles established predictive minimality, a standard TV decision-loss inequality, and an independent provenance coordinate. It does not establish a nontrivial joint rate lower bound, lineage/prediction trade-off, or operational compression theorem beyond that product construction.
 
