@@ -144,4 +144,8 @@ The base case and inductive step imply inclusion at every iteration. At stabiliz
 \]
 Now apply this result first to \(E^-\subseteq E_{\mathrm{actual}}\), giving
 \[
- \Cl_{E^-}(F)\subseteq\Cl_{E_{\mathrm{actual}}(F),
+ \Cl_{E^-}(F)\subseteq\Cl_{E_{\mathrm{actual}}}(F),
+\]
+and then to \(E_{\mathrm{actual}}\subseteq E^+\), giving
+\[
+ \Cl_{E_{\mathrm{actual}}}
