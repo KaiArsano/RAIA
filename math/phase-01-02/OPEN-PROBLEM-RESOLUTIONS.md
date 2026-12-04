@@ -294,7 +294,7 @@ C02-1, as a broad combination of cross-layer artifact categories and reachabilit
 
 ## O02-10 — How does graph closure connect to behavioral guarantees and unlearning?
 
-**Status: Resolved conditionally by a DAG sensitivity theorem.**
+**Status: DAG theorem established; cyclic fixed-point extension clarified conditionally.**
 
 Let a finite dependency DAG compute artifact values \(y_v\) by functions \(g_v\) of parent artifacts. Let \(y'_v\) be the post-revocation/rebuild value, and let \(\rho_v\) be its local reprocessing residual relative to the exact \(g_v\) applied to the post-revocation parents:
 \[
@@ -310,7 +310,27 @@ d_v(y'_v,y_v)\le B_v.
 \]
 Thus graph closure identifies the descendants to inspect/recompute, and sensitivity constants plus local residual bounds translate that inspection into output-level error bounds.
 
-For a cyclic strongly connected component, a finite-horizon unrolling gives a recurrence bound. A fixed-point guarantee requires a contraction assumption; if its aggregate contraction factor is \(q<1\), a bounded local residual \(\rho\) gives a fixed-point error bound no larger than \(\rho/(1-q)\). No such guarantee follows from graph closure alone.
+For a cyclic strongly connected component, a finite-horizon unrolling gives a finite recurrence bound, but a fixed-point estimate needs additional assumptions. Let \((X,d)\) be a complete metric space and let \(F:X\to X\) be a self-map satisfying
+\[
+d(F(x),F(y))\le qd(x,y)\qquad(0\le q<1)
+\]
+for all \(x,y\in X\). By the Banach fixed-point theorem, there is a unique \(x^*\in X\) with \(F(x^*)=x^*\). If an approximate point \(x\) has residual
+\[
+d(x,F(x))\le\rho,
+\]
+then
+\[
+\begin{aligned}
+d(x,x^*)
+&\le d(x,F(x))+d(F(x),F(x^*))\\
+&\le \rho+q,d(x,x^*).
+\end{aligned}
+\]
+Rearranging gives \((1-q)d(x,x^*)\le\rho\), and therefore
+\[
+d(x,x^*)\le\frac{\rho}{1-q}.
+\]
+The residual statement is distinct from a comparison between fixed points of two different maps. For that comparison, a uniform operator perturbation bound such as \(\sup_z d(F(z),G(z))\le\eta\) must be stated; if \(F\) is a contraction with factor \(q\) and both maps have fixed points, then the fixed-point distance is at most \(\eta/(1-q)\). Neither fixed-point estimate follows from graph closure alone.
 
 This connects provenance to behavior under explicit assumptions; it does not prove that a real machine-learning model has forgotten a source. A complete unlearning theorem must additionally state the source-free counterfactual, final model-output metric, capability-retention obligations, and the accuracy of the reprocessing procedure.
 
