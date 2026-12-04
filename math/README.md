@@ -9,8 +9,8 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | Phase | Subject | Status |
 |---|---|---|
 | 00 | Mathematical universe and formal preliminaries | Foundational deliverable merged and CI-verified |
-| 01 | Modular intelligence and mathematical separability | Mathematical foundation complete at conditional scope; broader architecture theorem open |
-| 02 | Data provenance and dependency mathematics | Graph-level mathematical foundation complete at conditional scope; real-world capture validation open |
+| 01 | Modular intelligence and mathematical separability | Audit correction applied on PR #3; conditional foundation and regression suite pass; architecture-specific validation remains open |
+| 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; cyclic fixed-point assumptions clarified on PR #3; real-world capture validation open |
 | 03 | Mathematical representation of experience | Not started |
 | 04 | Causal attribution and experience validation | Not started |
 | 05 | Skill formation and cross-task generalization | Not started |
@@ -65,6 +65,15 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [LaTeX source](papers/RAIA_Phase_00_02_Mathematical_Foundations.tex)
 
 Research note draft 0.1. This paper synthesizes the Phase 00–02 mathematical foundations and conditional results. It does not claim successful machine unlearning, production capture completeness, external peer review, or novelty for the broad Phase 01–02 candidate claims. The PDF is built from the committed LaTeX source by the paper workflow.
+
+## Detailed derivations paper — audit-informed revision 0.2
+
+- [Detailed mathematical derivations — PDF](papers/RAIA_Phase_00_02_Detailed_Mathematical_Derivations.pdf)
+- [Detailed mathematical derivations — LaTeX source](papers/RAIA_Phase_00_02_Detailed_Mathematical_Derivations.tex)
+
+This expanded paper gives step-by-step derivations for the Phase 00 state model, Phase 01 non-interference and sensitivity bounds, stochastic perturbation recurrence, Phase 02 dependency closure and uncertainty envelope, DAG error propagation, and the qualified cyclic fixed-point estimate. It incorporates the independent audit correction to O01-04, including the changed-layer activation factor, and states the complete-metric-space, self-map, contraction, and residual assumptions for O02-10. It is a mathematical research note, not a claim of production implementation or successful machine unlearning.
+
+The corresponding audit correction and verification changes are tracked in [PR #3](https://github.com/uzairjaved-prog/RAIA/pull/3). The PDF is generated from the committed source by the paper-build workflow.
 
 ## Research integrity
 
