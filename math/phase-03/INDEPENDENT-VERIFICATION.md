@@ -141,3 +141,47 @@ RQ03-1 records a possible direction: lineage-constrained sequential predictive r
 ## 6. Conclusion
 
 The Phase 03 mathematical-foundation package remains intact and verified at its declared scope. Candidate C03-1 is retained as a valid synthesis/specification but is not claimed as a novel theorem. The separate RQ03-1 direction remains open and unproven.
+
+## 7. RQ03-1 follow-on theorem audit
+
+This section records the follow-on investigation of a lineage-constrained sequential predictive memory with time-varying query families.
+
+### 7.1 Corrected restricted results
+
+The research note [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md) contains complete statements and proofs for:
+
+1. **Exact marked predictive state.** The pair \((S,L)\), where \(S\) is the full declared future-query profile and \(L\) is exact registered lineage, is the coarsest deterministic representation that preserves both. The Lean module `RAIA.RQ03_1` verifies the paired-coordinate equality, exactness, and refinement property.
+2. **Lossless-lineage conditional rate identity.** For the one-shot mutual-information rate functional, exact recovery of \(L\) and predictive distortion \(D\) yield
+   \[ R(D)=H(L)+\inf_{P(\\widehat S\\mid S,L):\\,\\mathbb E d(S,\\widehat S)\\le D} I(S;\\widehat S\\mid L). \]
+   This is a conditional rate-distortion identity with a lossless component. It is not a new rate-distortion principle or a prefix-code theorem.
+3. **Sequential lineage-innovation decomposition.** Under cumulative lineage \(L_t\) determining \(L^{t-1}\), the nonanticipative mutual-information term decomposes into an unpredictable lineage innovation term and predictive coding conditioned on lineage history. This is a chain-rule identity, not an operational achievability result.
+
+### 7.2 Refuted additive claim
+
+The proposed implication \(L\\perp F\\mid S\\Rightarrow R(D)=R_L(0)+R_S(D)\) is false. If \(S=L=F\) is a uniform bit, then \(L\\perp F\\mid S\) holds, but \(H(S,L)=1\) bit while \(H(S)+H(L)=2\) bits. The correct zero-distortion decomposition is \(H(S,L)=H(L)+H(S\\mid L)\). The finite Python and SageMath tests reproduce perfect correlation, independence, partial correlation, and a query-switching collision.
+
+### 7.3 Query switching and recursive memory
+
+A statistic sufficient only for today's query subset can merge histories distinguished by a later permitted query. The specification must therefore declare the complete allowed future query schedules or use a recursively closed marked-state construction. The full-future predictive state is established prior art; this note does not claim to invent it.
+
+### 7.4 Literature and novelty status
+
+The cross-literature review was run with Consensus (62,003 records retrieved, 102 eligible, 20 included; 20 papers read at abstract level) and followed by direct inspection of the strongest matching preprints. Relevant antecedents include:
+- Wang and Dai, predictive-state sufficiency/minimality and full-future recursive closure: https://arxiv.org/abs/2609.01131
+- Alvarez, exact continuation-memory requirements for cumulative learning and ridge regression: https://arxiv.org/abs/2610.13881
+- Kim, sequential Wyner–Ziv/KV-cache bounds for suffix-only compression, with general propagating summaries left open: https://arxiv.org/abs/2605.25085
+- Xu, closure-preserving rate-distortion for reversible logging: https://arxiv.org/abs/2606.16592
+- Armstrong, source-side sufficient-statistic reduction for the information bottleneck: https://arxiv.org/abs/2604.26744
+
+The Consensus source-by-source synthesis, including cited quotations, is preserved in [CONSENSUS-RQ03-1-RESEARCH.md](CONSENSUS-RQ03-1-RESEARCH.md).
+
+**Novelty verdict:** the restricted results are direct specializations of predictive sufficiency, conditional rate-distortion, and information chain rules. No new coupled operational converse/achievability theorem has been established. The arbitrary recurrent-encoder/query-switching/exact-evolving-provenance problem remains open. This is not presented as a novelty claim.
+
+### 7.5 Verification of the research addendum
+
+Verified branch head for this update series: `15e8dfa12bd42b618c5d28f24173a00488beb079`.
+
+- [Phase 03 workflow run #70](https://github.com/uzairjaved-prog/RAIA/actions/runs/47356966539): Python exact checks (including RQ03-1), figure generation, Lean 4 marked-state proof, and SageMath exact checks — all passed.
+- [Repository math workflow run #128](https://github.com/uzairjaved-prog/RAIA/actions/runs/47356966487): Python, Lean 4, and SageMath repository regressions — all passed.
+
+Lean proves the exact marked-state structure; it does not formalize the conditional rate-distortion or sequential chain-rule arguments. Those are written proofs. Finite exact checks validate the examples and information identities but do not prove the general operational theorem.
