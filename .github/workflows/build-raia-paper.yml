@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   build-and-commit-pdf:
+    if: github.ref_name == 'research/phase-01-02-separability-provenance'
     runs-on: ubuntu-latest
     steps:
       - name: Check out research branch
@@ -42,8 +43,7 @@ jobs:
           test -s "$pdf"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$source" "$pdf"
-          git add -u
+          git add "$pdf"
           if git diff --cached --quiet; then
             echo "Compiled PDF is already up to date."
             exit 0
@@ -93,7 +93,8 @@ jobs:
           rm math/papers/derivations-part-*.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$pdf"
+          git add "$source" "$pdf"
+          git add -u
           if git diff --cached --quiet; then
             echo "Detailed derivations PDF is already up to date."
             exit 0
