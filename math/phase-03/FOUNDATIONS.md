@@ -160,11 +160,79 @@ Equal immediate expected reward is weaker than equal future outcome laws. Two hi
 
 ## 8. Persistence and transformations
 
-An experience transformation is an abstract map C:E to E' with an explicit contract stating which coordinates may change. Predictive compression must satisfy (3.1) or its approximate version. Lineage-preserving compression must keep its sidecar exactly recoverable or state a separate approximation guarantee.
+The mathematical object being persisted is not just a serialized trajectory. It is a versioned experience record whose predictive content, registered lineage, evidential status, and interpretation context remain distinguishable.
 
-A persistence record should distinguish episode identifier, time/horizon, model/environment version, query-class version, predictive-representation version, provenance version, uncertainty/evidence status, and transformation identifier. These are mathematical identity fields, not an implementation prescription.
+### 8.1 Versioned persistent record
 
-Serialization alone proves no persistence property. Deletion, replacement, and downstream dependency handling belong to later phases.
+Define a persistent experience record by
+
+\[
+R=(\mathrm{id}_e, E, v_{\mathrm{env}},v_{\mathrm{model}},
+v_Q,v_\phi,v_L,\eta,\xi,\mathrm{id}_{\mathrm{parent}}),
+\tag{3.5}
+\]
+
+where \(E=(\tau,C,\Pi,U,L)\) is the typed experience package; the \(v\)-coordinates identify the environment, model, future-query class, predictive representation, and provenance schema versions; \(\eta\) is the evidence/validation status; \(\xi\) identifies the transformation that produced this record; and the parent identifier records the prior version when one exists. The episode identifier is stable across revisions of the same episode, while the record/parent identifiers distinguish snapshots.
+
+The query-class version is semantically necessary. A representation certified for \(Q_v\) need not remain sufficient for a later query class \(Q_{v'}\). Reuse under a changed model, environment, reward convention, or query class therefore requires an explicit compatibility argument or a new validation. A version label records which semantics were used; it does not itself prove compatibility.
+
+### 8.2 Exact persistence contract
+
+Let \(\mathcal B\) be an abstract storage space, \(\mathrm{enc}:\mathcal R\to\mathcal B\) an encoding, and \(\mathrm{dec}:\mathcal B\to\mathcal R\) a decoder. Persistence is lossless for the declared record type exactly when
+
+\[
+\forall R\in\mathcal R,\qquad \mathrm{dec}(\mathrm{enc}(R))=R.
+\tag{3.6}
+\]
+
+This round-trip property preserves all declared fields, including registered lineage and version metadata. A weaker storage format may preserve only selected semantics, but it must state those semantics separately; successful serialization alone is not a mathematical guarantee of predictive sufficiency or provenance preservation.
+
+### 8.3 Transformation contracts
+
+A transformation is a typed map \(T:\mathcal R\to\mathcal R'\) together with a contract specifying the fields it may modify and the invariants it must retain. Write \(K_q^R\) for the conditional law of the future outcome under query \(q\) represented by \(R\), and \(L(R)\) for its registered lineage.
+
+An **exact predictive-and-lineage-preserving transformation** satisfies
+
+\[
+K_q^{T(R)}=K_q^R\quad(\forall q\in Q),
+\qquad L(T(R))=L(R).
+\tag{3.7}
+\]
+
+An **\(\varepsilon\)-approximate predictive-and-lineage-preserving transformation** satisfies, for all \(q\) in the same versioned query class \(Q\),
+
+\[
+\operatorname{TV}(K_q^{T(R)},K_q^R)\leq\varepsilon,
+\qquad L(T(R))=L(R).
+\tag{3.8}
+\]
+
+The exact lineage condition concerns registered identifiers only. It does not assert that the registered set contains every real-world source. A transformation may update evidence status or representation versions, but it must record that change rather than silently treating the new record as the old one.
+
+### Proposition 3.4 — Composition of approximate transformations
+
+Suppose \(R_0\to R_1\to R_2\) are two transformations evaluated against the same query class and common measurable outcome spaces. If their per-query total-variation errors are bounded by \(\varepsilon_1\) and \(\varepsilon_2\), respectively, and each preserves registered lineage exactly, then
+
+\[
+\sup_{q\in Q}\operatorname{TV}(K_q^{R_2},K_q^{R_0})
+\leq\min\{1,\varepsilon_1+\varepsilon_2\},
+\qquad L(R_2)=L(R_0).
+\tag{3.9}
+\]
+
+**Proof.** For each \(q\), apply the triangle inequality for total variation:
+\[
+\operatorname{TV}(K_q^{R_2},K_q^{R_0})
+\leq\operatorname{TV}(K_q^{R_2},K_q^{R_1})
++\operatorname{TV}(K_q^{R_1},K_q^{R_0})
+\leq\varepsilon_2+\varepsilon_1.
+\]
+Total variation between probability measures is at most 1, giving the minimum. Exact lineage preservation is transitive:
+\(L(R_2)=L(R_1)=L(R_0)\). Taking the supremum over \(q\) preserves the bound. QED.
+
+For a chain of \(n\) transformations, the same argument gives an error bound \(\min\{1,\sum_i\varepsilon_i\}\), provided every stage uses the same query semantics and common outcome spaces. If query semantics change between stages, this composition statement does not apply until a compatibility map is supplied.
+
+The propositions above define mathematical preservation contracts. They do not prescribe a storage engine, prove that an implementation satisfies the contracts, or solve deletion/replacement of downstream dependencies; those topics belong to later phases.
 
 ## 9. Assumptions and limitations
 
