@@ -41,3 +41,12 @@ This acceptance is limited to the Phase 03 mathematical-foundation deliverable a
 ## Acceptance decision
 
 **Phase 03 is complete at its declared mathematical-foundation scope. C03-1 is retained as a valid synthesis/specification but not as a novel theorem.** Its definitions, proofs, and verification artifacts remain available for downstream phases.
+
+
+## RQ03-2 follow-up and final completion interpretation
+
+The second focused novelty audit is recorded in [RQ03-2-NOVELTY-AUDIT.md](RQ03-2-NOVELTY-AUDIT.md). It found no defensible new coupled operational theorem. It also gives a finite counterexample to the proposed criterion that a switching surcharge must be positive whenever the query family has more than one member: two queries returning (X) and (1-X) can both be answered from the same stored bit when the query identifier is known.
+
+The roadmap's Phase 03 **Required result** is a formal mathematical model of experience, representation, persistence, and transformation. The sufficient-experience representation theorem is labelled a **Candidate novel result**, not a separate hard Phase 03 completion gate. The wider Phase I workflow still requires a documented investigation of novelty across the mathematical programme; this audit records a negative result for Phase 03 and does not close Phase I as a whole.
+
+**Final disposition:** Phase 03 is complete as a mathematical-foundation deliverable. No novel theorem contribution is claimed. The general operational converse/achievability problem for recursive predictive compression with switching queries and exact evolving lineage remains open and is carried forward explicitly.
