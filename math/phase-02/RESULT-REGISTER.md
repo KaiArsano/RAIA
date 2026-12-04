@@ -49,7 +49,7 @@ Python and SageMath independently exhaust all 256 source subsets over the eight-
 | O02-07 | Cycles and non-derivational relations handled by versioning and typed traversal policy | Genuine feedback cycles remain allowed |
 | O02-08 | External services/caches/replicas handled through traceable or opaque boundary nodes | No completeness claim across opaque nodes |
 | O02-09 | Closure equality proved conditionally; broad C02-1 novelty claim withdrawn | Soundness + coverage hypotheses |
-| O02-10 | Conditional bridge from graph closure to behavioral error bounds established | DAG/Lipschitz/residual assumptions |
+| O02-10 | DAG sensitivity theorem established; cyclic fixed-point residual estimate clarified | DAG: local residual/Lipschitz assumptions; cycle: complete metric space, self-map, contraction q<1, and residual d(x,F(x))<=rho; map-comparison variant needs a uniform operator perturbation bound |
 
 Detailed statements and assumptions: [Phase 01–02 Open-Problem Resolution Dossier](../phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md).
 
