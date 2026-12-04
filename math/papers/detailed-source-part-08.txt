@@ -1,0 +1,102 @@
+A finite graph with a cycle still has a well-defined reachability closure. However, a cyclic computation is not generally handled by topological induction because no topological ordering exists within a directed cycle. One possible mathematical treatment is to model the cyclic subsystem as a fixed-point equation.
+
+\begin{assumption}[Contraction setting]
+Let \((X,d)\) be a complete metric space. Let \(F:X\to X\) be a self-map and assume there is a constant \(q\) with \(0\le q<1\) such that
+\begin{equation}
+ d(F(x),F(y))\le qd(x,y)\qquad\text{for all }x,y\in X.
+ \label{eq:contraction}
+\end{equation}
+Completeness, the self-map property, and the contraction inequality are all required for the Banach fixed-point theorem.
+\end{assumption}
+
+By the Banach fixed-point theorem, there exists a unique \(x^*\in X\) with \(F(x^*)=x^*\).
+
+\begin{theorem}[Approximate fixed-point residual bound]
+If an approximate state \(x\in X\) has residual
+\begin{equation}
+ d(x,F(x))\le\rho,
+ \label{eq:fixed-residual}
+\end{equation}
+then
+\begin{equation}
+ \boxed{d(x,x^*)\le\frac{\rho}{1-q}.}
+ \label{eq:fixed-residual-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+Start with the triangle inequality and insert \(F(x)\):
+\begin{align*}
+ d(x,x^*)
+ &\le d(x,F(x))+d(F(x),x^*).
+\end{align*}
+Because \(x^*\) is a fixed point, \(F(x^*)=x^*\), so the second term is
+\[
+ d(F(x),x^*)=d(F(x),F(x^*)).
+\]
+Apply the contraction inequality:
+\[
+ d(F(x),F(x^*))\le qd(x,x^*).
+\]
+Apply the residual assumption to the first term. Combining the two bounds gives
+\begin{align*}
+ d(x,x^*)&\le\rho+qd(x,x^*).
+\end{align*}
+Subtract \(qd(x,x^*)\) from both sides:
+\[
+ (1-q)d(x,x^*)\le\rho.
+\]
+Since \(q<1\), the number \(1-q\) is strictly positive. Dividing by it preserves the inequality and yields
+\[
+ d(x,x^*)\le\frac{\rho}{1-q}.
+\]
+This is \cref{eq:fixed-residual-bound}.
+\end{proof}
+
+\subsubsection*{Alternative: comparing fixed points of two different maps}
+Sometimes the desired claim compares the fixed points of a reference map \(F\) and an altered map \(G\), rather than the residual of one approximate fixed point. Suppose both have fixed points \(x_F\) and \(x_G\), the map \(F\) is a contraction with factor \(q<1\), and
+\begin{equation}
+ \sup_{z\in X}d(F(z),G(z))\le\eta.
+ \label{eq:uniform-map-perturbation}
+\end{equation}
+Then
+\begin{align*}
+ d(x_F,x_G)
+ &=d(F(x_F),G(x_G))\\
+ &\le d(F(x_F),F(x_G))+d(F(x_G),G(x_G))\\
+ &\le qd(x_F,x_G)+\eta.
+\end{align*}
+Rearranging exactly as above gives
+\begin{equation}
+ d(x_F,x_G)\le\frac{\eta}{1-q}.
+\end{equation}
+The two estimates have different premises: \(\rho\) is a residual at a point for one map, while \(\eta\) is a uniform operator perturbation between two maps. They must not be interchanged.
+
+\section{Verification evidence and what it establishes}
+
+\subsection{Lean 4 formalization}
+
+The repository formalizes selected logical and graph-theoretic statements, including the equivalence between exact invariance on a declared domain and absence of a counterexample witness, refutation by a counterexample, and monotonicity of dependency reachability as the dependency relation is enlarged. The relevant Phase 01--02 definitions and lemmas include names such as \texttt{exactInvariantOn\_iff\_noCounterexample}, \texttt{counterexample\_witness\_refutes\_exactInvariantOn}, and \texttt{reachableBy\_mono}. These machine-checked statements establish the proposition encoded in Lean with its encoded assumptions; they do not establish that a future physical system satisfies those assumptions.
+
+The corrected feed-forward inequality is derived in full in this paper. The targeted final-layer and non-final-layer regression cases are included in both repository verification implementations. Pull-request workflow run \href{https://github.com/uzairjaved-prog/RAIA/actions/runs/47267144678}{47267144678} passed the Python, Lean 4, and SageMath jobs on branch revision \texttt{44e3b494d9340082b6df478b37f9577e44157363}.
+
+\subsection{Python and SageMath finite checks}
+
+The finite verification fixtures use exact rational arithmetic for two-state Markov kernels, finite dependency graphs, closure envelopes, weighted review costs, and a finite DAG sensitivity example. The audit's missing O01-04 regression coverage has now been added to both the Python and SageMath verification implementations. The targeted cases include the one-layer scalar example \(\sigma(z)=2z\), \(W=1\), \(W'=0\), \(h_0=1\), where the actual difference is \(2\), the old bound is \(1\), and the corrected bound is \(2\). They cover both \(i=L\), where the downstream product is empty and equals one, and a non-final changed layer. Pull-request workflow run \href{https://github.com/uzairjaved-prog/RAIA/actions/runs/47263428234}{47263428234} completed successfully: the Python, Lean 4, and SageMath jobs all passed on the corrected branch revision \texttt{8c63b98c06794e81b1ac59988aaa1a508b288467}.
+
+\subsection{Verification boundaries}
+
+A finite test is evidence that a specific implementation handles a specific fixture. It does not replace the general proof. A Lean theorem proves its encoded statement, not the truth of a future instrumentation claim. A successful workflow run proves that configured jobs passed on the tested revision, not that the research assumptions are true in production. Cross-method verification is not external human peer review.
+
+\section{Research limitations and remaining system obligations}
+
+The following obligations remain outside the mathematical closure of Phases 01 and 02:
+\begin{enumerate}
+  \item instantiate the state boundary and sensitivity constants for an actual RAIA architecture;
+  \item demonstrate soundness and coverage completeness of a production provenance recorder over the declared boundary;
+  \item obtain provider/cache/replica lineage or explicitly carry opaque-boundary uncertainty;
+  \item measure local reprocessing residuals and downstream edge sensitivities on a real system;
+  \item define and test a source-free counterfactual and retained-capability criteria before claiming machine unlearning;
+  \item perform a systematic literature comparison and independent review before making a novelty claim.
+\end{enumerate}
+
