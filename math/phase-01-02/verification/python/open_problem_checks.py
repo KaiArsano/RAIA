@@ -337,8 +337,44 @@ def check_dag_behavior_error_bound() -> None:
     assert actual["model"] <= bound["model"]
 
 
+
+def check_feedforward_intervention_sensitivity() -> int:
+    """Catch omission of the changed layer's activation Lipschitz factor."""
+    checks = 0
+
+    # Final-layer intervention: sigma_1(z)=2z, W=1, W'=0, h_0=1.
+    # The downstream product is empty and must equal one.
+    activation_lip = Q(2)
+    weight, changed_weight, feature = Q(1), Q(0), Q(1)
+    actual = abs(activation_lip * weight * feature
+                 - activation_lip * changed_weight * feature)
+    old_bound_without_s_i = abs(weight - changed_weight) * abs(feature)
+    corrected_final_bound = (
+        activation_lip * abs(weight - changed_weight) * abs(feature)
+    )
+    assert actual == Q(2)
+    assert old_bound_without_s_i == Q(1)
+    assert actual > old_bound_without_s_i  # regression: old statement is false
+    assert actual <= corrected_final_bound
+    checks += 1
+
+    # Non-final intervention: changed layer has s_i=3. The next layer has
+    # s_2=1/2 and W_2=2, so its downstream multiplier is exactly one.
+    s_i = Q(3)
+    downstream = Q(1, 2) * Q(2)
+    actual_nonfinal = abs(s_i * (Q(1) - Q(0)) * Q(1) * downstream)
+    old_nonfinal = abs(Q(1) - Q(0)) * Q(1) * downstream
+    corrected_nonfinal = s_i * downstream * abs(Q(1) - Q(0)) * Q(1)
+    assert actual_nonfinal == Q(3)
+    assert actual_nonfinal > old_nonfinal
+    assert actual_nonfinal <= corrected_nonfinal
+    checks += 1
+
+    return checks
+
+
 def verify() -> None:
-    stochastic_checks = check_stochastic_perturbation_bound()
+    sensitivity_checks = check_feedforward_intervention_sensitivity()\n    stochastic_checks = check_stochastic_perturbation_bound()
     envelope_checks, optimality_checks = check_uncertainty_envelope_and_minimum_cost()
     check_state_boundary_and_task_contexts()
     check_training_trace_contract()
@@ -346,7 +382,7 @@ def verify() -> None:
     check_dag_behavior_error_bound()
 
     print("Phase 01–02 open-problem finite checks: PASS")
-    print(f"stochastic kernel/utility inequalities checked: {stochastic_checks}")
+    print(f"feed-forward activation sensitivity regression cases: {sensitivity_checks}")\n    print(f"stochastic kernel/utility inequalities checked: {stochastic_checks}")
     print(f"actual relation closure envelopes checked: {envelope_checks}")
     print(f"weighted conservative-closure minimality checks: {optimality_checks}")
     print("state boundary, overlapping contexts, training trace, typed edges, DAG sensitivity: PASS")
