@@ -6,7 +6,7 @@ emises: \(\rho\) is a residual at a point for one map, while \(\eta\) is a unifo
 
 The repository formalizes selected logical and graph-theoretic statements, including the equivalence between exact invariance on a declared domain and absence of a counterexample witness, refutation by a counterexample, and monotonicity of dependency reachability as the dependency relation is enlarged. The relevant Phase 01--02 definitions and lemmas include names such as \texttt{exactInvariantOn\_iff\_noCounterexample}, \texttt{counterexample\_witness\_refutes\_exactInvariantOn}, and \texttt{reachableBy\_mono}. These machine-checked statements establish the proposition encoded in Lean with its encoded assumptions; they do not establish that a future physical system satisfies those assumptions.
 
-The corrected feed-forward inequality is a mathematical derivation in this paper. A separate finite regression check is required to ensure the repository's verification suite detects the previously omitted activation factor.
+The corrected feed-forward inequality is derived in full in this paper. The targeted final-layer and non-final-layer regression cases are included in both repository verification implementations and passed in the Python and SageMath jobs of pull-request workflow run 47267144678.
 
 \subsection{Python and SageMath finite checks}
 
