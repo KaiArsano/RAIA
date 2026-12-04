@@ -20,6 +20,7 @@
 13. Reproducible SVG figure and generator.
 14. Targeted literature comparison and a formal novelty disposition for C03-1.
 15. RQ03-1 research addendum with corrected conditional rate formula, sequential chain-rule identity, query-switching counterexample, and exact finite verification fixtures.
+16. Update-closed marked continuation quotient with a well-defined deterministic update, formalized in Lean 4.
 
 ## C03-1 novelty decision
 
@@ -27,7 +28,7 @@
 
 See [NOVELTY-ASSESSMENT.md](NOVELTY-ASSESSMENT.md) for the detailed prior-art comparison and [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md) for sources.
 
-RQ03-1 has now been explored in a separate research addendum. A minimal exact marked predictive/lineage representation, a one-shot conditional rate-distortion identity, and a causal lineage-innovation chain-rule identity are proved. These are established-mathematics specializations, not novelty claims. The general operational theorem for arbitrary recursively propagating encoders, changing query families, and exact evolving provenance remains open.
+RQ03-1 has now been explored in a separate research addendum. A minimal exact marked predictive/lineage representation, a one-shot conditional rate-distortion identity, and a causal lineage-innovation chain-rule identity are proved. These are established-mathematics specializations, not novelty claims. The deterministic continuation-quotient component is directly covered by Selvitella's contextual-transducer/Myhill–Nerode result, published 2026-12-03; adding lineage as a marked output is a direct extension and is not claimed as novel. The general stochastic operational theorem for arbitrary recurrent encoders, changing query families, and exact evolving provenance remains open.
 
 ## Verification
 
