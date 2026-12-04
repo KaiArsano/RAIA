@@ -203,3 +203,13 @@ Final source/documentation head at the time of this check: `97f2e7571645cf59bd75
 - [Repository mathematical workflow run #138](https://github.com/uzairjaved-prog/RAIA/actions/runs/47358758186): Python, Lean 4, and SageMath regression jobs — all passed.
 
 The latest checks include the direct Selvitella prior-art update, the marked continuation-quotient formalization, and the corrected RQ03-1 novelty disposition. These checks verify the stated formal/code fixtures; they do not establish novelty or an operational compression benefit.
+
+## 8. RQ03-2 follow-up novelty and completion audit
+
+The second, focused Consensus Pro search and direct source checks are documented in [RQ03-2-NOVELTY-AUDIT.md](RQ03-2-NOVELTY-AUDIT.md). The search did not establish a new operational theorem coupling causal predictive compression, switching future-query schedules, and exact evolving lineage. Relevant additional prior art includes Wang et al. (arXiv:2610.04303) on local predictive sufficiency under recursive computation, Liu (arXiv:2605.05029) on a predictive-causal impossibility gap, and Bafarassat (arXiv:2609.25020) on the distinction between direct compressibility and receiver-constrained random access. These preprints constrain the space for a new result but do not, on the inspected material, state the full RAIA three-way operational theorem.
+
+A finite counterexample was added to reject the candidate assertion that any query family with more than one member must incur a positive switching penalty: with a uniform bit (X), queries (q_0(X)=X) and (q_1(X)=1-X) are both answered from the same stored bit for every switching schedule when the query identifier is known. A penalty theorem must depend on the detailed source/query/encoder/decoder model, not merely on query-family cardinality.
+
+The Math-Plan's Phase 03 required result is the formal mathematical experience model with representation, persistence, and transformation. The sufficient-experience theorem is listed separately as a candidate novel result. The Phase I workflow additionally requires a documented novelty investigation. On that reading, Phase 03 meets its declared foundation deliverable and its novelty investigation is complete with a negative disposition; no new theorem is claimed. This does not certify all of Phase I, whose remaining mathematical phases and global consistency gate are still outstanding.
+
+This is a documentary/literature update. The counterexample is a finite mathematical fixture; it does not constitute an operational rate-distortion theorem or proof of novelty.
