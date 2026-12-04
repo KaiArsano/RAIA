@@ -132,3 +132,17 @@ This direction is **open and novelty-unestablished**. Predictive rate-distortion
 ## 6. Conclusion
 
 Phase 03's mathematical foundation remains intact. C03-1 as currently stated is not a supported novelty claim and is withdrawn as such. The possible sequential, lineage-constrained rate-distortion problem is recorded only as a future research question; no novelty is asserted for it.
+
+
+## 7. Follow-on RQ03-1: direct prior art for recursive history quotients
+
+A further close work was published one day before this assessment: Alessandro Maria Selvitella, *A contextual transducer Model of AI projects with persistent state*, **Discover Computing** 29, article 967, version of record published 2026-12-03.
+
+- Publisher article: https://link.springer.com/article/10.1007/s10791-026-10905-4
+- DOI: https://doi.org/10.1007/s10791-026-10905-4
+
+The paper models persistent LLM applications as deterministic contextual transducers. It defines history behavioral equivalence by equality of future input-output behavior across all continuations; under a full context-separation assumption, the project context is the minimal sufficient quotient of histories. The article explicitly identifies Proposition 8 as the transducer analogue of Myhill–Nerode and Proposition 10 as a minimal predictive representation.
+
+This directly overlaps the deterministic recursive-quotient component formalized in the RQ03-1 addendum. The RAIA construction marks the future behavior with an additional exact lineage output and uses query-law notation, but this is a direct marked-output augmentation of the same behavioral-equivalence construction. It does not establish theorem-level novelty.
+
+The current RQ03-1 results are consequently retained as a correct specification and formalization. The remaining stochastic/operational problem—tight coding converse and achievability for recurrent encoders with changing queries and exact evolving provenance—remains open. No novelty claim is made for that unresolved problem.
