@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{csquotes}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.7em}
+\emergencystretch=3em
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{RAIA: Detailed Mathematical Derivations}
+\fancyhead[R]{Phases 00--02 | Audit-informed revision 0.2}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}[definition]{Assumption}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{example}[definition]{Example}
+
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Pred}{Pred}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\set}[1]{\left\{#1\right\}}
+
+\title{\textbf{Detailed Mathematical Derivations for Modular Separability and Provenance-Aware Revocation}\\[0.45em]
+\large An audit-informed technical paper on the RAIA mathematical foundations, Phases 00--02}
+\author{RAIA Research Project}
+\date{Revision 0.2 \\ 4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper gives a detailed, step-by-step derivation of the principal mathematical results developed in the RAIA research programme through Phases 00--02. It treats modular separability and provenance-aware revocation as distinct but composable questions. Phase 01 asks how an intervention to one state or parameter block can affect task behaviour. Phase 02 asks which downstream artifacts must be inspected when a source is revoked. The paper defines the relevant state spaces, task contexts, metrics, dependency relations, and conditional assumptions, then derives the principal results without suppressing intermediate algebraic steps. In particular, it corrects a sensitivity inequality identified by an independent audit: when the perturbed weight matrix is followed by its own activation, the activation Lipschitz factor at the perturbed layer must appear in the bound. The paper also states the precise complete-metric-space and contraction assumptions needed for the cyclic fixed-point residual estimate. The resulting statements remain conditional mathematical results. They do not demonstrate that a future RAIA implementation has complete provenance capture, that a particular architecture satisfies the required constants, or that machine unlearning has been achieved. Broad novelty claims for the Phase 01 and Phase 02 candidate results are not made.
+\end{abstract}
+
+\textbf{Keywords:} modular separability; behavioural non-interference; Lipschitz sensitivity; Markov kernels; data provenance; directed hypergraphs; dependency closure; fixed-point stability; machine unlearning.
+
+\tableofcontents
+\clearpage
+
+\section{Purpose, scope, and audit-informed status}
+
+\subsection{Why this paper is written in derivation form}
+
+A mathematical claim should not be presented as a final formula alone when the correctness of that formula depends on intermediate transformations. Each major result below therefore includes: (i) the definitions and assumptions being used, (ii) the starting expression, (iii) each inequality or algebraic substitution, (iv) the justification for that step, and (v) the final conclusion. Empty products, boundary cases, and the precise scope of each claim are stated where they matter.
+
+\subsection{Research scope}
+
+The scope is the mathematical foundation represented by RAIA Phases 00--02: typed system state and events; modular parameter structure; behavioural interference; non-interference; sensitivity; stochastic transitions; typed provenance; directed hypergraphs; dependency closure; uncertainty envelopes; and conditional propagation of reprocessing error. The paper does not present an implemented RAIA system. No production model was trained, no production provenance recorder was instrumented, and no real machine-unlearning operation was performed as part of these phases.
+
+\subsection{Independent audit findings incorporated}
+
+The independent mathematical audit supplied for this revision identified two targeted changes:
+\begin{enumerate}
+  \item \textbf{Phase 01, O01-04:} the feed-forward weight-intervention inequality omitted the activation Lipschitz constant of the perturbed layer itself. The corrected inequality includes this factor. The repository regression suite now tests both a final-layer and a non-final-layer intervention with an activation Lipschitz factor greater than one.
+  \item \textbf{Phase 02, O02-10:} the cyclic fixed-point estimate must state the underlying assumptions. For the residual estimate, the relevant space must be complete, the update must be a self-map and a contraction with factor strictly below one, and the residual must be measured as \(d(x,F(x))\).
+\end{enumerate}
+
+The audit found the core Phase 02 graph-theoretic results sound at their conditional scope. It found the Phase 01 foundation substantially sound but withheld clean sign-off until O01-04 was corrected and covered by a finite regression test. The correction and the targeted final-layer and non-final-layer regression cases have since been added to the repository branch; the Python, Lean 4, and SageMath jobs passed in pull-request workflow run 47267144678. That verification does not establish architecture-specific constants or production behaviour.
+
+\subsection{Status terminology}
+
+\begin{description}[style=nextline]
