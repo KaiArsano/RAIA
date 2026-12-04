@@ -48,3 +48,8 @@ No claim is made that C03-1 is novel. RQ03-1 is only a future research question.
 - Added Lean structural proof, Python exact-rational finite checks, SageMath checks, and CI jobs for these artifacts.
 - Novelty conclusion: the restricted identities are established-mathematics specializations; no genuinely new coupled operational converse/achievability theorem has been proved. The full recurrent-encoder/query-switching/evolving-provenance problem remains open.
 - See [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md) and [CONSENSUS-RQ03-1-RESEARCH.md](CONSENSUS-RQ03-1-RESEARCH.md).
+
+- Added a continuation-closed marked-history equivalence: histories are identified only if all permitted future input continuations preserve every future query-response law and the exact lineage output.
+- Proved that this equivalence is right-invariant under appending the same next input, so the quotient has a well-defined deterministic update; any exact encoder preserving all future marked behavior refines it. Formalized the relation, quotient, update, and minimality in Lean.
+- Discovered direct prior art published 2026-12-03: Selvitella, *A contextual transducer Model of AI projects with persistent state*, Discover Computing 29, article 967, DOI 10.1007/s10791-026-10905-4. Its history behavioral quotient, minimal context, and explicit Myhill–Nerode analogy directly cover the deterministic recursive quotient core. The RAIA result remains a useful marked-output specification, not a novel theorem.
+- Updated the novelty disposition accordingly: no novel claim is made for the continuation quotient or its direct lineage-coordinate augmentation. The general stochastic operational rate-distortion theorem remains open.
