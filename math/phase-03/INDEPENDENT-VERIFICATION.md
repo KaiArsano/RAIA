@@ -185,3 +185,13 @@ Verified branch head for this update series: `15e8dfa12bd42b618c5d28f24173a00488
 - [Repository math workflow run #128](https://github.com/uzairjaved-prog/RAIA/actions/runs/47356966487): Python, Lean 4, and SageMath repository regressions — all passed.
 
 Lean proves the exact marked-state structure; it does not formalize the conditional rate-distortion or sequential chain-rule arguments. Those are written proofs. Finite exact checks validate the examples and information identities but do not prove the general operational theorem.
+### 7.6 Direct prior art for the continuation quotient
+
+Alessandro Maria Selvitella, *A contextual transducer Model of AI projects with persistent state*, Discover Computing 29, article 967, was published as the version of record on 2026-12-03.
+
+- Publisher article: https://link.springer.com/article/10.1007/s10791-026-10905-4
+- DOI: https://doi.org/10.1007/s10791-026-10905-4
+
+The article models persistent LLM projects as deterministic contextual transducers. It defines behavioral equivalence of input histories by equality of all future input-output behavior, proves a minimal quotient/context characterization, explicitly identifies Proposition 8 as a Myhill–Nerode analogue, and presents context as a minimal predictive representation of history (Proposition 10). This directly covers the deterministic core of the RQ03-1 continuation-quotient construction. The RAIA formalization marks the output with an exact lineage coordinate; adding that coordinate is a direct marked-output augmentation and is not, on its own, a novelty contribution.
+
+The RQ03-1 update-closed quotient Lean build and both finite verification suites passed in [Phase 03 run #76](https://github.com/uzairjaved-prog/RAIA/actions/runs/47357720164); the repository-wide math regression passed in [run #131](https://github.com/uzairjaved-prog/RAIA/actions/runs/47357720042). The later source/documentation changes are being rechecked on the final branch head.
