@@ -209,17 +209,71 @@ Let two histories \(h_0,h_1\) have the same lineage and the same answer law for 
 
 The fix is to define the predictive profile over the **entire declared continuation/query family**, not just today's subset. For a stochastic stream with future query identifiers and lineage increments included in the future trace, the full-future conditional law updates by conditioning on the next marked observation (regular conditional disintegration). This is the known full-future predictive-state construction; it can be infinite-dimensional and does not guarantee a compact state.
 
+## 7.1 The update-closed marked continuation quotient
+
+The one-shot pair (S,L) is not by itself enough to guarantee recursive updates if its predictive profile covers only the current query set. The exact deterministic solution is to compare histories by **all future continuations**, with both future query laws and future lineage outputs included.
+
+Let the input alphabet X include every event that can affect the future: observations, actions, and any permitted query-switch command. Histories are finite words h in X*. For each completed history h, let K_q(h) be the response law for a declared query q, and let L(h) be the registered lineage state. Define
+
+\[
+h \\equiv_{\\mathrm{mark}}h'
+\\quad\\Longleftrightarrow\\quad
+\\forall u\\in\\mathcal X^*,\\ \\forall q\\in\\mathcal Q:
+\\begin{cases}
+K_q(hu)=K_q(h'u),\\\\
+L(hu)=L(h'u).
+\\end{cases}
+\\tag{7.1}
+\]
+
+Here u ranges over every permitted finite continuation, so a future query-family switch is represented by a continuation input rather than silently excluded.
+
+**Theorem 3 (minimal recursively updateable marked state).** The relation ≡mark is an equivalence relation and a right congruence:
+
+\[
+h\\equiv_{\\mathrm{mark}}h'
+\\implies
+hx\\equiv_{\\mathrm{mark}}h'x
+\\quad\\text{for every }x\\in\\mathcal X.
+\\tag{7.2}
+\]
+
+Consequently, the quotient state space X*/≡mark admits a well-defined deterministic update
+
+\[
+\\delta([h],x)=[hx].
+\\tag{7.3}
+\]
+
+The current response-law and lineage readouts are well-defined on this quotient. Moreover, every deterministic representation that preserves both response laws and lineage for every permitted future continuation must refine this quotient. Thus it is the coarsest exact recursively updateable marked representation for the specified input and query semantics.
+
+**Proof.** Reflexivity, symmetry, and transitivity follow coordinatewise from equality of the response laws and lineage values for every pair (u,q).
+
+For right congruence, suppose h ≡mark h'. Fix an input x, continuation u, and query q. By (7.1), applied to the continuation xu,
+\[
+K_q(h(xu))=K_q(h'(xu)),\\qquad L(h(xu))=L(h'(xu)).
+\]
+Associativity of word concatenation gives h(xu)=(hx)u and h'(xu)=(h'x)u. These are precisely the conditions (hx) ≡mark (h'x), proving (7.2).
+
+If [h]=[h'], then h ≡mark h', and (7.2) shows [hx]=[h'x]. Hence (7.3) is independent of the chosen representative and defines a valid quotient update. Taking the empty continuation in (7.1) proves that the current response laws and lineage are constant on each quotient class, so the readouts are well-defined.
+
+Finally, let Z(h) be any deterministic encoding exact for all future response-law and lineage outputs. If Z(h)=Z(h'), exactness says that every permitted continuation u and query q yield equal response laws and lineage after the same continuation. Therefore h ≡mark h'. Each fibre of Z is contained in one ≡mark-class, so every exact representation refines the quotient. □
+
+This theorem gives a rigorous recursive-state construction under a strong but explicit specification: the full set of permitted future input sequences and query switches must be declared. It does not guarantee that the quotient is finite, computable, or compact. The Lean module RAIA.RQ03_1 formalizes the equivalence, quotient, well-defined appending update, and minimal refinement property.
+
+**Novelty status:** the deterministic continuation-quotient theorem is a Myhill–Nerode-style behavioral minimization result. It is not claimed as novel; see the direct prior-art comparison in Section 8.
 ## 8. Closest literature and what remains open
 
 | Work | Established result relevant here | Boundary relative to RQ03-1 |
 |---|---|---|
+| Selvitella, 2026-12-03, [DOI:10.1007/s10791-026-10905-4](https://doi.org/10.1007/s10791-026-10905-4) | Models persistent LLM projects as contextual transducers; proves context/history behavioral equivalence under all future inputs gives a minimal sufficient context state, and identifies the result as a Myhill–Nerode analogue | Directly covers the deterministic recursive history-quotient core. It does not explicitly add an exact provenance coordinate or stochastic rate-distortion objective; lineage as a marked output is a direct extension, not on its own a novelty result |
 | Wang & Dai, 2026, [arXiv:2609.01131](https://arxiv.org/abs/2609.01131) | Source-induced predictive state is minimal for exact prediction; fixed-horizon states may fail under horizon shift; full-future state is recursively closed | No exact lineage coding or joint lineage/prediction rate theorem |
 | Alvarez, 2026, [arXiv:2610.13881](https://arxiv.org/abs/2610.13881) | Current readout can omit evidence needed by future updates; exact continuation-state dimensions are derived for ridge regression, polynomial losses, and attention | No dynamic provenance or query-family lineage constraint |
 | Kim, 2026, [arXiv:2605.25085](https://arxiv.org/abs/2605.25085) | Sequential Wyner–Ziv/KV-cache bounds and a tight scaling result for suffix-only policies under additional assumptions | The paper explicitly leaves open whether general recurrent/propagating summaries can beat its suffix-only scaling |
 | Xu, 2026, [arXiv:2606.16592](https://arxiv.org/abs/2606.16592) | Closure-preserving rate-distortion and a core/hypergraph-entropy characterization for reversible logging | Static finite fact-base closure semantics, not sequential predictive query laws |
 | Armstrong, 2026, [arXiv:2604.26744](https://arxiv.org/abs/2604.26744) | Source-side sufficiency can reduce an information-bottleneck problem exactly, with a rate reduction from within-fibre variation | Static task-conditioned information bottleneck, not recursive lineage |
 
-These are arXiv preprints unless the linked records identify a peer-reviewed venue. They are prior-art evidence, not external peer review of this RAIA note.
+The cited works include arXiv preprints and the peer-reviewed Selvitella article in Discover Computing (published 2026-12-03). Selvitella's contextual-transducer result is especially close to Theorem 3: its article defines behavioral equivalence over all future input-output continuations and identifies the project context as a minimal quotient, explicitly relating it to Myhill–Nerode. These are prior-art sources, not external peer review of this RAIA note.
 
 The strongest remaining question is:
 
@@ -237,7 +291,7 @@ The finite tests validate examples and identities; they do not prove the general
 
 ## 10. Final disposition
 
-- **Proved:** exact minimal marked predictive/lineage statistic; one-shot conditional rate-distortion identity; sequential lineage-innovation chain-rule identity.
+- **Proved:** exact minimal marked predictive/lineage statistic; one-shot conditional rate-distortion identity; sequential lineage-innovation chain-rule identity; and an update-closed marked continuation quotient.
 - **Refuted:** a general additive rate formula based only on \(L\perp F\mid S\).
 - **Not proved:** a new coupled operational rate-distortion theorem for arbitrary recurrent encoders with switching queries and exact evolving provenance.
-- **Novelty:** **not established**. The proved statements are standard consequences/specializations of predictive sufficiency, conditional rate-distortion, and information chain rules. RQ03-1 remains open as a potentially useful research direction, not a claimed contribution.
+- **Novelty:** **not established**. The continuation-quotient theorem is directly covered in its deterministic core by Selvitella's 2026 contextual-transducer/Myhill–Nerode result; adding exact lineage as a marked output is a direct output augmentation. The rate and chain-rule identities are standard conditional rate-distortion and information identities. The full stochastic operational theorem for arbitrary recurrent encoders with switching queries and exact evolving provenance remains open.
