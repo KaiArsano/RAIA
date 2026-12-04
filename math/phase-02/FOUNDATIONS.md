@@ -231,6 +231,40 @@ All ten Phase 02 questions have a mathematical or specification-level dispositio
 
 C02-1 is withdrawn as a novelty claim in its current broad form. Cross-layer provenance categories and reachability are established concepts. The resulting capture contract is retained as a future architecture/specification requirement, not as a claim that a real RAIA recorder already has complete lineage.
 
+### 10.1 Precise cyclic fixed-point qualification
+
+The DAG sensitivity theorem is proved by topological induction and does not require a fixed-point argument. A cyclic component requires a separate model. For the residual estimate, specify a complete metric space \((X,d)\), a self-map \(F:X\to X\), and a contraction factor \(q\in[0,1)\):
+\[
+d(F(x),F(y))\le qd(x,y)\quad\text{for all }x,y\in X.
+\]
+Banach's fixed-point theorem then supplies a unique \(x^*\) satisfying \(F(x^*)=x^*\). The residual must be measured at the approximate point:
+\[
+d(x,F(x))\le\rho.
+\]
+Using the triangle inequality and the contraction property,
+\[
+\begin{aligned}
+d(x,x^*)
+&\le d(x,F(x))+d(F(x),F(x^*))\\
+&\le\rho+qd(x,x^*).
+\end{aligned}
+\]
+Hence \((1-q)d(x,x^*)\le\rho\), and because \(1-q>0\),
+\[
+d(x,x^*)\le\frac{\rho}{1-q}.
+\]
+
+A different statement compares fixed points of two maps. If \(F\) has contraction factor \(q<1\), \(x_F=F(x_F)\), \(x_G=G(x_G)\), and \(\sup_z d(F(z),G(z))\le\eta\), then
+\[
+\begin{aligned}
+d(x_F,x_G)
+&=d(F(x_F),G(x_G))\\
+&\le d(F(x_F),F(x_G))+d(F(x_G),G(x_G))\\
+&\le qd(x_F,x_G)+\eta,
+\end{aligned}
+\]
+so \(d(x_F,x_G)\le\eta/(1-q)\). Here \(\eta\) is a uniform operator perturbation, not an approximate fixed-point residual. These two hypotheses must not be conflated. No fixed-point guarantee follows from graph closure by itself.
+
 ## 11. Phase 02 acceptance boundary
 
 The Phase 02 mathematical requirement is satisfied: the graph-level theory includes provenance evidence semantics, batch-transition lineage, versioned state/randomness lineage, artifact/activity schemas, uncertainty envelopes, cost-minimal conservative closure, cycle and relation-type policies, opaque external boundaries, and a conditional bridge from closure to behavioral error bounds.
