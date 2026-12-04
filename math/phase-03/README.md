@@ -4,6 +4,7 @@
 - [Literature review and novelty audit](LITERATURE-REVIEW.md)
 - [Result register](RESULT-REGISTER.md)
 - [Status and acceptance record](PHASE-03-STATUS.md)
+- [Independent verification report](INDEPENDENT-VERIFICATION.md)
 - [Execution log](EXECUTION-LOG.md)
 - [Lean 4 structural proof](verification/lean/RAIA/Phase03.lean)
 - [Python exact finite checks](verification/python/experience_sufficiency.py)
