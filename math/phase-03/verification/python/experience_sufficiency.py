@@ -1,11 +1,13 @@
 """Exact finite checks for RAIA Phase 03.
 
-Checks finite predictive signatures, quotient minimality, provenance sidecars,
-a reward-only counterexample, and the TV expectation bound using Fraction only.
-This is a mathematical fixture, not a RAIA implementation or benchmark.
+Checks predictive quotient construction/refinement, provenance sidecars,
+versioned persistence round-tripping, a reward-only counterexample, and
+TV inequalities using exact fractions. This is a mathematical fixture,
+not a RAIA implementation or benchmark.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from fractions import Fraction as Q
 from itertools import combinations, product
 
@@ -28,14 +30,33 @@ LINEAGE = {
 }
 
 
+@dataclass(frozen=True)
+class ExperienceSnapshot:
+    episode_id: str
+    episode_payload: tuple[str, ...]
+    registered_lineage: tuple[str, ...]
+    environment_version: str
+    model_version: str
+    query_class_version: str
+    representation_version: str
+    provenance_version: str
+    evidence_status: str
+    transformation_id: str
+
+
 def signature(history: str) -> tuple[tuple[Q, ...], ...]:
     return tuple(HISTORIES[history][q] for q in sorted(HISTORIES[history]))
+
+
+def is_probability_distribution(values: tuple[Q, ...]) -> bool:
+    return all(value >= 0 for value in values) and sum(values) == 1
 
 
 def tv(p: tuple[Q, ...], q: tuple[Q, ...]) -> Q:
     """TV for finite distributions: one half of the L1 distance."""
     assert len(p) == len(q)
-    assert sum(p) == sum(q) == 1
+    assert is_probability_distribution(p)
+    assert is_probability_distribution(q)
     return sum(abs(x - y) for x, y in zip(p, q)) / 2
 
 
@@ -53,7 +74,80 @@ def compositions(total: int, n: int):
             yield (first,) + rest
 
 
-def verify_tv_bound_exhaustively() -> int:
+def is_exact_encoding(code: dict[str, object]) -> bool:
+    histories = tuple(HISTORIES)
+    return all(
+        code[h] != code[h2] or signature(h) == signature(h2)
+        for h, h2 in product(histories, repeat=2)
+    )
+
+
+def verify_quotient_and_lineage() -> tuple[int, int]:
+    histories = tuple(HISTORIES)
+    signatures = {h: signature(h) for h in histories}
+    for query_laws in signatures.values():
+        assert all(is_probability_distribution(law) for law in query_laws)
+
+    classes: dict[tuple, set[str]] = {}
+    for history, sig in signatures.items():
+        classes.setdefault(sig, set()).add(history)
+    assert len(classes) == 3
+    assert sorted(len(group) for group in classes.values()) == [2, 2, 2]
+
+    class_number = {sig: index for index, sig in enumerate(classes)}
+    quotient_code = {h: class_number[signatures[h]] for h in histories}
+    for h, h2 in product(histories, repeat=2):
+        assert (quotient_code[h] == quotient_code[h2]) == (
+            signatures[h] == signatures[h2]
+        )
+    assert is_exact_encoding(quotient_code)
+
+    # An exact refinement may split an equivalence class, but cannot merge
+    # histories whose future-query laws differ.
+    refinement = {h: (quotient_code[h], h) for h in histories}
+    assert is_exact_encoding(refinement)
+
+    # This deliberately lossy code merges two distinguishable histories.
+    bad_code = {h: index for index, h in enumerate(histories)}
+    bad_code["h2"] = bad_code["h0"]
+    assert not is_exact_encoding(bad_code)
+
+    sidecar = {h: (quotient_code[h], LINEAGE[h]) for h in histories}
+    sidecar_classes = set(sidecar.values())
+    assert len(sidecar_classes) == 4
+    for h, h2 in product(histories, repeat=2):
+        if sidecar[h] == sidecar[h2]:
+            assert signatures[h] == signatures[h2]
+            assert LINEAGE[h] == LINEAGE[h2]
+    # Equal predictive laws with distinct registered lineage must remain
+    # distinct in the paired predictive/lineage representation.
+    assert signatures["h2"] == signatures["h3"]
+    assert LINEAGE["h2"] != LINEAGE["h3"]
+    assert sidecar["h2"] != sidecar["h3"]
+    return len(classes), len(sidecar_classes)
+
+
+def verify_persistence_round_trip() -> None:
+    record = ExperienceSnapshot(
+        episode_id="episode-17",
+        episode_payload=("s0", "a0", "o1", "y1", "s1"),
+        registered_lineage=("src-a", "src-c"),
+        environment_version="env-v2",
+        model_version="model-v4",
+        query_class_version="queries-v3",
+        representation_version="repr-v2",
+        provenance_version="lineage-v1",
+        evidence_status="unvalidated",
+        transformation_id="capture-001",
+    )
+    # Abstract codec fixture: encoding/decoding must preserve every field,
+    # including the query semantics and registered lineage.
+    encoded = tuple(record.__dict__.values())
+    restored = ExperienceSnapshot(*encoded)
+    assert restored == record
+
+
+def verify_tv_bound_and_triangle() -> tuple[int, int]:
     checked = 0
     distributions = [
         tuple(Q(x, 4) for x in xs) for xs in compositions(4, 3)
@@ -71,30 +165,18 @@ def verify_tv_bound_exhaustively() -> int:
     utility = (Q(-2), Q(1), Q(4))
     gap = abs(expectation(p, utility) - expectation(q, utility))
     assert gap <= (Q(4) - Q(-2)) * tv(p, q)
-    return checked + 1
+    checked += 1
+
+    triangle_checks = 0
+    for p, q, r in product(distributions, repeat=3):
+        assert tv(p, r) <= tv(p, q) + tv(q, r)
+        triangle_checks += 1
+    return checked, triangle_checks
 
 
 def verify() -> None:
-    histories = tuple(HISTORIES)
-    signatures = {h: signature(h) for h in histories}
-    classes: dict[tuple, set[str]] = {}
-    for history, sig in signatures.items():
-        classes.setdefault(sig, set()).add(history)
-
-    for h, other in product(histories, repeat=2):
-        equivalent = signatures[h] == signatures[other]
-        assert equivalent == (signature(h) == signature(other))
-        if not equivalent:
-            assert signatures[h] != signatures[other]
-
-    assert len(classes) == 3
-    assert sorted(len(group) for group in classes.values()) == [2, 2, 2]
-
-    carried = {h: (signatures[h], LINEAGE[h]) for h in histories}
-    for h, other in product(histories, repeat=2):
-        if carried[h] == carried[other]:
-            assert signatures[h] == signatures[other]
-            assert LINEAGE[h] == LINEAGE[other]
+    quotient_count, sidecar_count = verify_quotient_and_lineage()
+    verify_persistence_round_trip()
 
     # Equal immediate expected reward does not preserve future outcome laws.
     immediate_reward = {"left": Q(0), "right": Q(0)}
@@ -105,13 +187,14 @@ def verify() -> None:
     assert immediate_reward["left"] == immediate_reward["right"]
     assert future_law["left"] != future_law["right"]
 
-    checked = verify_tv_bound_exhaustively()
+    tv_checks, triangle_checks = verify_tv_bound_and_triangle()
     print("Phase 03 Python exact finite checks: PASS")
-    print(f"histories: {len(histories)}")
-    print(f"predictive quotient classes: {len(classes)}")
-    print(f"predictive compression ratio: {Q(len(classes), len(histories))}")
-    print(f"TV/utility inequalities checked: {checked}")
-    print("quotient, sidecar, reward-only counterexample: PASS")
+    print(f"histories: {len(HISTORIES)}")
+    print(f"predictive quotient classes: {quotient_count}")
+    print(f"predictive + lineage classes: {sidecar_count}")
+    print(f"TV/utility inequalities checked: {tv_checks}")
+    print(f"TV triangle cases checked: {triangle_checks}")
+    print("persistence round-trip, exact encoding, refinement, and counterexamples: PASS")
 
 
 if __name__ == "__main__":
