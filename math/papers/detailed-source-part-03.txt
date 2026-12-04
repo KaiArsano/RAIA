@@ -1,0 +1,135 @@
+A syntactic dependency path is a conservative warning that a component may influence an output. It is not necessarily proof of semantic dependence because a function may be constant along that path. Conversely, a proof from a pure expression tree that a module coordinate is never read is valid only when all mutable reads are explicit and the represented operations are pure. Hidden side effects and unmodelled state are outside that theorem.
+\end{remark}
+
+\subsection{Multi-module Lipschitz bound: full derivation}
+
+\begin{assumption}[Coordinate-wise Lipschitz condition]
+Fix a task domain \(X_j\). For each affected module \(i\) in a finite set \(S\), assume there is a constant \(L_{i,j}\ge0\) such that the same constant works uniformly over all admissible values of the other parameter coordinates and every input \(x\in X_j\). In particular, when all other coordinates are held fixed,
+\begin{equation}
+ d_Y\!\left(f_x(\theta_{-i},z_i),f_x(\theta_{-i},z_i')\right)
+ \le L_{i,j}\norm{z_i-z_i'}_i.
+ \label{eq:coordinate-lip}
+\end{equation}
+The notation \(\norm{\cdot}_i\) denotes the declared norm on module \(i\)'s parameter space.
+\end{assumption}
+
+\begin{theorem}[Additive bound for finitely many changed modules]
+If two states share the same core coordinate and differ only on a finite set \(S\), then
+\begin{equation}
+  \sup_{x\in X_j}d_Y(f_\theta(x),f_{\theta'}(x))
+  \le \sum_{i\in S}L_{i,j}\norm{\theta_i-\theta_i'}_i.
+  \label{eq:multi-lip}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation]
+Write the changed coordinates in some fixed order as
+\[
+  S=\{i_1,i_2,\ldots,i_m\}.
+\]
+Construct intermediate states \(\theta^{(0)},\theta^{(1)},\ldots,\theta^{(m)}\) as follows:
+\begin{itemize}
+  \item \(\theta^{(0)}=\theta\), the original state;
+  \item at step \(r\), replace only coordinate \(i_r\) by its value in \(\theta'\);
+  \item after all \(m\) replacements, \(\theta^{(m)}=\theta'\).
+\end{itemize}
+For a fixed input \(x\), the triangle inequality gives
+\begin{align*}
+ d_Y(f_{\theta^{(0)}}(x),f_{\theta^{(m)}}(x))
+ &\le \sum_{r=1}^{m}
+ d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x)).
+\end{align*}
+At the transition from \(\theta^{(r-1)}\) to \(\theta^{(r)}\), exactly coordinate \(i_r\) changes. Every other coordinate is held fixed. The coordinate-wise Lipschitz assumption therefore gives
+\[
+ d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x))
+ \le L_{i_r,j}\norm{\theta_{i_r}-\theta'_{i_r}}_{i_r}.
+\]
+Substitute each of these \(m\) bounds into the triangle-inequality sum:
+\begin{align*}
+ d_Y(f_{\theta}(x),f_{\theta'}(x))
+ &\le \sum_{r=1}^{m}L_{i_r,j}
+       \norm{\theta_{i_r}-\theta'_{i_r}}_{i_r}\\
+ &=\sum_{i\in S}L_{i,j}\norm{\theta_i-\theta_i'}_i.
+\end{align*}
+The right-hand side does not depend on \(x\). Thus the inequality holds for every \(x\in X_j\), and taking the supremum over \(X_j\) yields \cref{eq:multi-lip}.
+\end{proof}
+
+If the shared core also changes and has its own uniform Lipschitz constant \(L_{c,j}\), include it as one further coordinate in the replacement chain. First replace the core while keeping all module coordinates fixed, then replace modules \(i_1,\ldots,i_m\) one at a time. The triangle inequality gives
+\begin{align*}
+ d_Y(f_\theta(x),f_{\theta'}(x))
+ &\le d_Y(f_{(\theta_c,\theta_1,\ldots)}(x),f_{(\theta_c',\theta_1,\ldots)}(x))\\
+ &\quad+\sum_{r=1}^{m}d_Y(f_{\theta^{(r-1)}}(x),f_{\theta^{(r)}}(x))\\
+ &\le L_{c,j}\|\theta_c-\theta_c'\|_c
+       +\sum_{i\in S}L_{i,j}\|\theta_i-\theta_i'\|_i.
+\end{align*}
+The first term is bounded by the core Lipschitz assumption; each term in the sum is bounded by the corresponding module Lipschitz assumption. Since the right-hand side is uniform over \(x\in X_j\), taking the supremum over the task domain yields the shared-core-plus-module certificate.
+
+\subsection{Feed-forward sensitivity: corrected full derivation}
+
+This subsection gives the correction required by the independent audit. It is important because a sensitivity certificate that omits an activation factor can underestimate the effect of an intervention.
+
+\begin{assumption}[Feed-forward model and single-layer intervention]
+Consider a feed-forward network with layers \(1,\ldots,L\):
+\begin{equation}
+  h_\ell=\sigma_\ell(W_\ell h_{\ell-1}+b_\ell),
+  \qquad \ell=1,\ldots,L.
+  \label{eq:network}
+\end{equation}
+Assume each activation \(\sigma_\ell\) is \(s_\ell\)-Lipschitz in the stated vector norm:
+\begin{equation}
+  \norm{\sigma_\ell(a)-\sigma_\ell(b)}
+  \le s_\ell\norm{a-b}.
+  \label{eq:activation-lip}
+\end{equation}
+Only the weight matrix at layer \(i\) changes from \(W_i\) to \(W_i'\). All biases and every other layer parameter remain fixed. The input and all layers before \(i\) are unchanged.
+\end{assumption}
+
+\begin{theorem}[Corrected single-layer weight sensitivity]
+Under the assumptions above,
+\begin{equation}
+\boxed{
+\begin{aligned}
+ \norm{f_W(x)-f_{W'}(x)}
+ \le {}&s_i
+ \left(\prod_{\ell=i+1}^{L}s_\ell\norm{W_\ell}_2\right)\\
+ &\quad\cdot\norm{W_i-W_i'}_2\,\norm{h_{i-1}(x)}.
+\end{aligned}}
+\label{eq:corrected-layer-bound}
+\end{equation}
+The product over \(\ell=i+1,\ldots,L\) is defined to equal \(1\) when \(i=L\). Thus the final-layer case is
+\begin{equation}
+ \norm{f_W(x)-f_{W'}(x)}
+ \le s_L\norm{W_L-W_L'}_2\norm{h_{L-1}(x)}.
+ \label{eq:final-layer-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Full derivation with no intermediate layer omitted]
+Let \(h_\ell'\) denote the activation at layer \(\ell\) in the network with \(W_i\) replaced by \(W_i'\). Since the input and every layer before \(i\) are unchanged,
+\begin{equation}
+ h_{i-1}'=h_{i-1}.
+ \label{eq:prelayer-same}
+\end{equation}
+
+\textbf{Step 1: write both pre-activation vectors at the changed layer.}
+The original layer has pre-activation
+\[
+ z_i=W_i h_{i-1}+b_i,
+\]
+while the intervened layer has pre-activation
+\[
+ z_i'=W_i'h_{i-1}'+b_i.
+\]
+Using \cref{eq:prelayer-same}, subtract the two vectors:
+\begin{align*}
+ z_i-z_i'
+ &=W_i h_{i-1}+b_i-(W_i'h_{i-1}+b_i)\\
+ &=W_i h_{i-1}-W_i'h_{i-1}\\
+ &=(W_i-W_i')h_{i-1}.
+\end{align*}
+The shared bias cancels because it is unchanged.
+
+\textbf{Step 2: apply the activation Lipschitz condition at the changed layer.}
+By the network definition,
+\[
+ h_i=\sigma_i(z_i),\qquad h_i'=\sigma_i(z_i').
