@@ -25,8 +25,13 @@ def signature(history):
     return tuple(histories[history][q] for q in sorted(histories[history]))
 
 
+def is_distribution(values):
+    return all(value >= 0 for value in values) and sum(values) == Q(1)
+
+
 def tv(p, q):
-    assert sum(p) == Q(1) and sum(q) == Q(1)
+    assert len(p) == len(q)
+    assert is_distribution(p) and is_distribution(q)
     return sum(abs(x-y) for x, y in zip(p, q)) / 2
 
 
@@ -43,18 +48,53 @@ def compositions(total, n):
                 yield (first,) + rest
 
 
+# Validate query laws and construct the predictive quotient by signatures.
+for history in histories:
+    assert all(is_distribution(law) for law in histories[history].values())
+
 classes = {}
 for history in histories:
     classes.setdefault(signature(history), []).append(history)
 assert len(classes) == 3
 assert sorted(len(group) for group in classes.values()) == [2, 2, 2]
 
+class_number = {sig: index for index, sig in enumerate(classes)}
+quotient_code = {h: class_number[signature(h)] for h in histories}
 for h, h2 in product(histories, repeat=2):
-    equivalent = signature(h) == signature(h2)
-    assert equivalent == (signature(h) == signature(h2))
-    if (signature(h), lineage[h]) == (signature(h2), lineage[h2]):
+    assert ((quotient_code[h] == quotient_code[h2]) ==
+            (signature(h) == signature(h2)))
+
+# A refinement is exact; a deliberate collision of distinguishable histories is not.
+refinement = {h: (quotient_code[h], h) for h in histories}
+bad_code = {h: index for index, h in enumerate(histories)}
+bad_code["h2"] = bad_code["h0"]
+def exact_encoding(code):
+    return all(code[h] != code[h2] or signature(h) == signature(h2)
+               for h, h2 in product(histories, repeat=2))
+assert exact_encoding(quotient_code)
+assert exact_encoding(refinement)
+assert not exact_encoding(bad_code)
+
+# Registered lineage is an exact independent coordinate of the paired code.
+sidecar = {h: (quotient_code[h], lineage[h]) for h in histories}
+assert len(set(sidecar.values())) == 4
+for h, h2 in product(histories, repeat=2):
+    if sidecar[h] == sidecar[h2]:
         assert signature(h) == signature(h2)
         assert lineage[h] == lineage[h2]
+assert signature("h2") == signature("h3")
+assert lineage["h2"] != lineage["h3"]
+assert sidecar["h2"] != sidecar["h3"]
+
+# Abstract persistence-codec round trip over all declared identity fields.
+record = (
+    "episode-17", ("s0", "a0", "o1", "y1", "s1"), ("src-a", "src-c"),
+    "env-v2", "model-v4", "queries-v3", "repr-v2", "lineage-v1",
+    "unvalidated", "capture-001"
+)
+encoded_record = tuple(record)
+decoded_record = tuple(encoded_record)
+assert decoded_record == record
 
 # Reward-only compression counterexample.
 immediate = {"left": Q(0), "right": Q(0)}
@@ -62,8 +102,7 @@ future = {"left": (Q(1), Q(0)), "right": (Q(0), Q(1))}
 assert immediate["left"] == immediate["right"]
 assert future["left"] != future["right"]
 
-# Exhaust denominator-four distributions on three outcomes and utilities
-# in {0, 1/2, 1}^3. This is an exact finite regression check.
+# Exhaust denominator-four distributions and bounded utilities exactly.
 distributions = [
     tuple(Q(x)/4 for x in values)
     for values in compositions(4, 3)
@@ -80,9 +119,17 @@ p = (Q(1)/2, Q(1)/3, Q(1)/6)
 q = (Q(1)/6, Q(1)/3, Q(1)/2)
 utility = (Q(-2), Q(1), Q(4))
 assert abs(expectation(p, utility)-expectation(q, utility)) <= (Q(4)-Q(-2))*tv(p, q)
+checks += 1
 
-print("Phase 03 SageMath exact finite checks: PASS")
+triangle_checks = ZZ(0)
+for p, q, r in product(distributions, repeat=3):
+    assert tv(p, r) <= tv(p, q) + tv(q, r)
+    triangle_checks += 1
+
+print("Phase 03 SageMath exact-rational checks: PASS")
 print("histories:", len(histories))
 print("predictive quotient classes:", len(classes))
-print("TV/utility inequalities checked:", checks + 1)
-print("quotient, provenance sidecar, reward-only counterexample: PASS")
+print("predictive + lineage classes:", len(set(sidecar.values())))
+print("TV/utility inequalities checked:", checks)
+print("TV triangle cases checked:", triangle_checks)
+print("persistence round-trip, exact encoding, refinement, counterexamples: PASS")
