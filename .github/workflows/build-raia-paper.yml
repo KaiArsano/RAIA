@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/phase-01-02-separability-provenance
+      - research/phase-01-02-audit-corrections
     paths:
       - "math/papers/*.tex"
       - ".github/workflows/build-raia-paper.yml"
@@ -46,4 +47,37 @@ jobs:
             exit 0
           fi
           git commit -m "docs(paper): add compiled RAIA mathematical foundations PDF"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+  build-and-commit-detailed-pdf:
+    if: github.ref_name == 'research/phase-01-02-audit-corrections'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out audit-correction branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compile detailed derivations paper
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: RAIA_Phase_00_02_Detailed_Mathematical_Derivations.tex
+          working_directory: math/papers
+          compiler: latexmk
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Commit detailed derivations PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          pdf="math/papers/RAIA_Phase_00_02_Detailed_Mathematical_Derivations.pdf"
+          test -s "$pdf"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$pdf"
+          if git diff --cached --quiet; then
+            echo "Detailed derivations PDF is already up to date."
+            exit 0
+          fi
+          git commit -m "docs(paper): add detailed Phase 00-02 derivations PDF"
           git push origin "HEAD:${{ github.ref_name }}"
