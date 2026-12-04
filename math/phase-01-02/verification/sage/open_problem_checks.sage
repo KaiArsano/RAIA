@@ -123,13 +123,38 @@ def check_dag_error_bound():
     assert abs(new_model - old_model) <= bound_model
 
 
+
+def check_feedforward_intervention_sensitivity():
+    # Final-layer intervention with s_i > 1. Empty downstream product = 1.
+    s_i = QQ(2)
+    weight, changed_weight, feature = QQ(1), QQ(0), QQ(1)
+    actual = abs(s_i * weight * feature - s_i * changed_weight * feature)
+    old_bound = abs(weight - changed_weight) * abs(feature)
+    corrected = s_i * abs(weight - changed_weight) * abs(feature)
+    assert actual == QQ(2)
+    assert old_bound == QQ(1)
+    assert actual > old_bound
+    assert actual <= corrected
+
+    # Non-final intervention, with a later layer multiplier (1/2)*2 = 1.
+    s_i_nonfinal = QQ(3)
+    downstream = (QQ(1) / QQ(2)) * QQ(2)
+    actual_nonfinal = abs(s_i_nonfinal * (QQ(1) - QQ(0)) * downstream)
+    old_nonfinal = abs(QQ(1) - QQ(0)) * downstream
+    corrected_nonfinal = s_i_nonfinal * abs(QQ(1) - QQ(0)) * downstream
+    assert actual_nonfinal == QQ(3)
+    assert actual_nonfinal > old_nonfinal
+    assert actual_nonfinal <= corrected_nonfinal
+    return 2
+
+
 def verify():
-    markov = check_markov_perturbation()
+    sensitivity = check_feedforward_intervention_sensitivity()\n    markov = check_markov_perturbation()
     envelopes, minima = check_closure_envelopes_and_cost()
     check_dag_error_bound()
 
     print("Phase 01–02 SageMath open-problem checks: PASS")
-    print("Markov kernel perturbation inequalities:", markov)
+    print("feed-forward activation sensitivity regression cases:", sensitivity)\n    print("Markov kernel perturbation inequalities:", markov)
     print("uncertain-edge closure envelopes:", envelopes)
     print("weighted closure minimality checks:", minima)
     print("DAG output-error propagation bound: PASS")
