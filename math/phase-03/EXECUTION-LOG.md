@@ -37,3 +37,14 @@ The Phase 03 exact-rational Python/SageMath fixtures and Lean 4 formalization pa
 Lean formalizes quotient structure, exact refinement, sidecar coordinates, and a generic persistence-codec contract. It does not formalize POMDP filtering, the general measure-theoretic TV expectation inequality, or the TV-composition proof. Python and SageMath provide exact finite regression checks, not universal proofs.
 
 No claim is made that C03-1 is novel. RQ03-1 is only a future research question.
+
+
+## RQ03-1 follow-on investigation
+
+- Commissioned a cross-literature synthesis through Consensus and checked the strongest related arXiv papers, including full text for predictive-state, continuation-memory, and sequential KV-cache results.
+- Rejected a proposed additive rate formula: \(L\perp F\mid S\) is automatic when \(S=P(F\mid H)\) and \(L\) is a function of history, but it does not imply \(S\perp L\). The finite counterexample \(S=L=F\sim\mathrm{Bernoulli}(1/2)\) has one bit of joint state, not two.
+- Proved the minimal exact marked statistic \((S,L)\), a one-shot conditional rate-distortion identity \(H(L)+R_{S\mid L}(D)\), and a causal lineage-innovation chain-rule identity for cumulative lineage.
+- Added a full-future query-switching counterexample, explaining why a statistic sufficient only for the current query subset may fail after a permitted query change.
+- Added Lean structural proof, Python exact-rational finite checks, SageMath checks, and CI jobs for these artifacts.
+- Novelty conclusion: the restricted identities are established-mathematics specializations; no genuinely new coupled operational converse/achievability theorem has been proved. The full recurrent-encoder/query-switching/evolving-provenance problem remains open.
+- See [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md) and [CONSENSUS-RQ03-1-RESEARCH.md](CONSENSUS-RQ03-1-RESEARCH.md).
