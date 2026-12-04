@@ -39,6 +39,8 @@ jobs:
           python-version: "3.12"
       - name: Run exact finite mathematical checks
         run: python3 math/phase-03/verification/python/experience_sufficiency.py
+      - name: Run RQ03-1 lineage-prediction finite checks
+        run: python3 math/phase-03/verification/python/rq03_1_lineage_predictive.py
       - name: Regenerate explanatory SVG
         run: python3 math/phase-03/verification/python/plot_phase03.py
       - name: Check generated figure is non-empty
@@ -68,3 +70,9 @@ jobs:
       - name: Run SageMath Phase 03 verification
         run: |
           docker run --rm             --entrypoint /home/sage/sage/src/bin/sage             --volume "$GITHUB_WORKSPACE:/workspace:ro"             --workdir /workspace             sagemath/sagemath:10.10             -python math/phase-03/verification/sage/experience_sufficiency.sage
+          docker run --rm \\
+            --entrypoint /home/sage/sage/src/bin/sage \\
+            --volume "$GITHUB_WORKSPACE:/workspace:ro" \\
+            --workdir /workspace \\
+            sagemath/sagemath:10.10 \\
+            -python math/phase-03/verification/sage/rq03_1_lineage_predictive.sage
