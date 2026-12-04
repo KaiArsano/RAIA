@@ -249,7 +249,17 @@ The propositions above define mathematical preservation contracts. They do not p
 
 **Candidate C03-1:** A provenance-carrying, query-relative predictive quotient for experience records, with an explicit bounded-utility degradation guarantee under approximate predictive equivalence.
 
-**Disposition:** mathematically characterized; novelty **unestablished**. Exact sufficient statistics, belief states, predictive-state representations, bisimulation/state abstraction, and TV expectation bounds are established areas. Packaging them with a provenance sidecar is not by itself a novel theorem. A contribution would require a sharper result or useful minimality/complexity theorem not already covered by the literature.
+**Novelty decision:** C03-1, as currently stated, is **withdrawn as a novelty claim**. Its mathematics remains valid as a synthesis/specification. The predictive statistic and minimality principle have direct antecedents in predictive-state representations, causal states, and exact predictive sufficiency. The total-variation utility bound is standard. Adding registered lineage as a separate coordinate is a direct product construction: equality of the pair preserves equality of each coordinate. The transformation-composition bound follows from the standard total-variation triangle inequality.
+
+The current candidate does not prove a coupled rate lower bound, a nontrivial trade-off between lineage retention and predictive distortion, or a recursive optimality property beyond the direct product construction. The absence of an identical paper title or notation is not evidence of theorem-level novelty.
+
+See [NOVELTY-ASSESSMENT.md](NOVELTY-ASSESSMENT.md) and [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md) for the targeted comparison.
+
+### Separate future research question RQ03-1
+
+Investigate a lineage-constrained sequential predictive rate-distortion problem with a time-varying future-query family and a recursively updated compressed memory. The desired output would be a coupled converse/lower bound or necessary-and-sufficient recursive-closure theorem for minimum memory/rate subject to exact recovery of registered lineage and a predictive-distortion bound across evolving queries.
+
+This is **only an open research question**. No novelty is claimed. It must be compared with existing predictive rate-distortion, causal rate-distortion, sequential source coding, recursive predictive-state, and side-information results before any contribution is asserted.
 
 ## 11. Acceptance boundary
 
