@@ -5,6 +5,17 @@ open scoped BigOperators
 
 namespace RAIA.Phase03Formal
 
+/-- Finite sums commute when their index types are finite. -/
+private theorem fintype_sum_comm'
+    {α β : Type*} [Fintype α] [Fintype β]
+    (f : α → β → ℝ) :
+    (∑ a : α, ∑ b : β, f a b) = ∑ b : β, ∑ a : α, f a b := by
+  classical
+  exact Finset.sum_comm
+    (s := (Finset.univ : Finset α))
+    (t := (Finset.univ : Finset β))
+    (f := f)
+
 /-- A probability distribution on a finite type, represented by real masses. -/
 structure FiniteDistribution (α : Type*) [Fintype α] where
   mass : α → ℝ
@@ -101,39 +112,37 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
       ∑ s, ∑ s', ∑ o, ∑ y,
         b.mass s * m.transition s a s' *
           m.observationOutcome s s' a o y := by
+    let f : S → S → O → Y → ℝ :=
+      fun s s' o y =>
+        b.mass s * m.transition s a s' *
+          m.observationOutcome s s' a o y
+    change (∑ o, ∑ y, ∑ s', ∑ s, f s s' o y) =
+      ∑ s, ∑ s', ∑ o, ∑ y, f s s' o y
     calc
-      _ = ∑ o, ∑ y, ∑ s, ∑ s',
-            b.mass s * m.transition s a s' *
-              m.observationOutcome s s' a o y := by
-            apply Finset.sum_congr rfl
-            intro o ho
-            apply Finset.sum_congr rfl
-            intro y hy
-            exact Finset.sum_comm
-      _ = ∑ o, ∑ s, ∑ y, ∑ s',
-            b.mass s * m.transition s a s' *
-              m.observationOutcome s s' a o y := by
-            apply Finset.sum_congr rfl
-            intro o ho
-            exact Finset.sum_comm
-      _ = ∑ s, ∑ o, ∑ y, ∑ s',
-            b.mass s * m.transition s a s' *
-              m.observationOutcome s s' a o y := by
-            exact Finset.sum_comm
-      _ = ∑ s, ∑ o, ∑ s', ∑ y,
-            b.mass s * m.transition s a s' *
-              m.observationOutcome s s' a o y := by
-            apply Finset.sum_congr rfl
-            intro s hs
-            apply Finset.sum_congr rfl
-            intro o ho
-            exact Finset.sum_comm
-      _ = ∑ s, ∑ s', ∑ o, ∑ y,
-            b.mass s * m.transition s a s' *
-              m.observationOutcome s s' a o y := by
-            apply Finset.sum_congr rfl
-            intro s hs
-            exact Finset.sum_comm
+      (∑ o, ∑ y, ∑ s', ∑ s, f s s' o y)
+          = ∑ o, ∑ y, ∑ s, ∑ s', f s s' o y := by
+              apply Finset.sum_congr rfl
+              intro o ho
+              apply Finset.sum_congr rfl
+              intro y hy
+              exact fintype_sum_comm' (fun s' s => f s s' o y)
+      _ = ∑ o, ∑ s, ∑ y, ∑ s', f s s' o y := by
+              apply Finset.sum_congr rfl
+              intro o ho
+              exact fintype_sum_comm' (fun y s => ∑ s', f s s' o y)
+      _ = ∑ s, ∑ o, ∑ y, ∑ s', f s s' o y :=
+              fintype_sum_comm' (fun o s => ∑ y, ∑ s', f s s' o y)
+      _ = ∑ s, ∑ o, ∑ s', ∑ y, f s s' o y := by
+              apply Finset.sum_congr rfl
+              intro s hs
+              apply Finset.sum_congr rfl
+              intro o ho
+              exact fintype_sum_comm' (fun s' y => f s s' o y)
+      _ = ∑ s, ∑ s', ∑ o, ∑ y, f s s' o y := by
+              apply Finset.sum_congr rfl
+              intro s hs
+              exact fintype_sum_comm' (fun o s' => ∑ y, f s s' o y)
+
   calc
     _ = ∑ s, ∑ s', ∑ o, ∑ y,
           b.mass s * m.transition s a s' *
@@ -456,14 +465,10 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · calc
-        -max |m| |M| ≤ -|m| := neg_le_neg (le_max_left _ _)
-        _ ≤ m := neg_abs_le m
-        _ ≤ f x := hlo x
-    · calc
-        f x ≤ M := hhi x
-        _ ≤ |M| := le_abs_self M
-        _ ≤ max |m| |M| := le_max_right _ _
+    · exact le_trans (neg_le_neg (le_max_left |m| |M|))
+        (le_trans (neg_abs_le m) (hlo x))
+    · exact le_trans (hhi x)
+        (le_trans (le_abs_self M) (le_max_right |m| |M|))
   have hνf : Integrable f ν := by
     apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
     filter_upwards [] with x
@@ -481,7 +486,8 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Filter.Eventually.of_forall hgBound
+    filter_upwards [] with x
+    exact hgBound x
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
@@ -522,7 +528,9 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     calc
       (∫ x, ‖g x‖ ∂σ.variation) ≤
           ∫ x, ((M - m) / 2) ∂σ.variation :=
-        integral_mono_ae hσ.norm (integrable_const _) (Filter.Eventually.of_forall hgBound)
+        integral_mono_ae hσ.norm (integrable_const _) (by
+          filter_upwards [] with x
+          exact hgBound x)
       _ = ((M - m) / 2) * σ.variation.real Set.univ := by
         simp [smul_eq_mul, mul_comm]
   have hvarTV : σ.variation.real Set.univ = MeasureTheory.tvDist μ ν := by
