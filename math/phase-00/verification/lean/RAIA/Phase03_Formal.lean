@@ -475,14 +475,10 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · calc
-        -max |m| |M| ≤ -|m| := neg_le_neg (le_max_left _ _)
-        _ ≤ m := neg_abs_le m
-        _ ≤ f x := hlo x
-    · calc
-        f x ≤ M := hhi x
-        _ ≤ |M| := le_abs_self M
-        _ ≤ max |m| |M| := le_max_right _ _
+    · exact le_trans (neg_le_neg (le_max_left |m| |M|))
+        (le_trans (neg_abs_le m) (hlo x))
+    · exact le_trans (hhi x)
+        (le_trans (le_abs_self M) (le_max_right |m| |M|))
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
@@ -491,7 +487,8 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Filter.Eventually.of_forall hgBound
+    filter_upwards [] with x
+    exact hgBound x
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
