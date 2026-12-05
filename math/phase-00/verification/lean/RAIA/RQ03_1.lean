@@ -1,3 +1,5 @@
+import Mathlib
+
 namespace RAIA.RQ03_1
 
 /-- Two histories are equivalent when they have the same full future-query
