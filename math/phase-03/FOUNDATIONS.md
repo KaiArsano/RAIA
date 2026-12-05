@@ -141,6 +141,8 @@ If measurable u:Y_q to [m,M], then merged histories satisfy
 
 This is for a fixed query and bounded utility. It does not imply policy optimality for unbounded rewards, omitted queries, or an uncertified estimated TV error.
 
+**Lean 4 formalization:** The arbitrary-measurable-space theorem bounded_utility_tvDist proves the integral inequality using Mathlib's full variation distance (maximum 2 on probability measures). The event-supremum normalization is represented by eventTotalVariation = tvDist/2, and bounded_utility_eventTotalVariation proves exactly (3.3). See [Phase03_Formal.lean](../phase-00/verification/lean/RAIA/Phase03_Formal.lean).
+
 ## 6. Provenance-preserving compression
 
 Let L:H to finite subsets of source identifiers assign each history its registered sources. Define
@@ -242,6 +244,8 @@ Total variation between probability measures is at most 1, giving the minimum. E
 \(L(R_2)=L(R_1)=L(R_0)\). Taking the supremum over \(q\) preserves the bound. QED.
 
 For a chain of \(n\) transformations, the same argument gives an error bound \(\min\{1,\sum_i\varepsilon_i\}\), provided every stage uses the same query semantics and common outcome spaces. If query semantics change between stages, this composition statement does not apply until a compatibility map is supplied.
+
+**Lean 4 formalization:** approximate_transformation_composition_all_queries proves the capped bound for every query in a fixed query family, for any finite prefix of a sequence of transformations, and proves exact lineage preservation over the same sequence. The formal theorem assumes probability measures on a common measurable space and a per-stage bound for each query. See [Phase03_Formal.lean](../phase-00/verification/lean/RAIA/Phase03_Formal.lean).
 
 The propositions above define mathematical preservation contracts. They do not prescribe a storage engine, prove that an implementation satisfies the contracts, or solve deletion/replacement of downstream dependencies; those topics belong to later phases.
 
