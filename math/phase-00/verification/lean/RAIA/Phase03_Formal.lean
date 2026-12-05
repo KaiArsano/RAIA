@@ -50,12 +50,12 @@ noncomputable def bayesFilter {S A O Y : Type*}
     · unfold bayesNumerator
       apply Finset.sum_nonneg
       intro s hs
-      exact mul_nonneg (b.mass_nonneg s)
-        (mul_nonneg (m.transition_nonneg s a s')
-          (m.observationOutcome_nonneg s s' a o y))
+      exact mul_nonneg
+        (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
+        (m.observationOutcome_nonneg s s' a o y)
     · exact le_of_lt hevidence
   mass_sum_one := by
-    rw [Finset.sum_div]
+    rw [← Finset.sum_div]
     unfold bayesEvidence
     exact div_self (ne_of_gt hevidence)
 
@@ -81,9 +81,9 @@ theorem bayesEvidence_nonneg {S A O Y : Type*}
   intro s' hs'
   apply Finset.sum_nonneg
   intro s hs
-  exact mul_nonneg (b.mass_nonneg s)
-    (mul_nonneg (m.transition_nonneg s a s')
-      (m.observationOutcome_nonneg s s' a o y))
+  exact mul_nonneg
+    (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
+    (m.observationOutcome_nonneg s s' a o y)
 
 /-- The predictive evidence probabilities over all observation/outcome
 pairs sum to one. This uses normalization of the prior and both POMDP
@@ -102,13 +102,14 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
         b.mass s * m.transition s a s' *
           m.observationOutcome s s' a o y := by
     calc
-      _ = ∑ z : O × Y, ∑ x : S × S',
+      _ = ∑ z : O × Y, ∑ x : S × S,
             b.mass x.1 * m.transition x.1 a x.2 *
               m.observationOutcome x.1 x.2 a z.1 z.2 := by
             rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type_right']
-      _ = ∑ x : S × S', ∑ z : O × Y,
+      _ = ∑ x : S × S, ∑ z : O × Y,
             b.mass x.1 * m.transition x.1 a x.2 *
-              m.observationOutcome x.1 x.2 a z.1 z.2 := Fintype.sum_comm
+              m.observationOutcome x.1 x.2 a z.1 z.2 := by
+            exact Finset.sum_comm
       _ = _ := by
             rw [Fintype.sum_prod_type', Fintype.sum_prod_type']
   calc
@@ -301,17 +302,20 @@ theorem sInf_image_add_const (s : Set ℝ) (c : ℝ)
   have hbdd' : BddBelow ((fun x : ℝ => c + x) '' s) := by
     refine ⟨c + sInf s, ?_⟩
     rintro y ⟨x, hx, rfl⟩
-    exact add_le_add_left (csInf_le hbdd hx) c
+    have hxinf := csInf_le hbdd hx
+    linarith
   apply le_antisymm
-  · apply le_csInf hne'
-    rintro y ⟨x, hx, rfl⟩
-    exact add_le_add_left (csInf_le hbdd hx) c
   · have hlow : sInf ((fun x : ℝ => c + x) '' s) - c ≤ sInf s := by
       apply le_csInf hne
       intro x hx
       have hmem : c + x ∈ (fun x : ℝ => c + x) '' s := ⟨x, hx, rfl⟩
-      have hle := csInf_le hbdd' hmem
+      have hle : sInf ((fun x : ℝ => c + x) '' s) ≤ c + x :=
+        csInf_le hbdd' hmem
       linarith
+    linarith
+  · apply le_csInf hne'
+    rintro y ⟨x, hx, rfl⟩
+    have hxinf := csInf_le hbdd hx
     linarith
 
 /-- Conditional rate-distortion identity for finite alphabets. The nonempty
@@ -331,10 +335,12 @@ theorem conditional_rate_distortion_identity {S L A : Type*}
     constructor
     · rintro ⟨q, hq, hr⟩
       refine ⟨testChannelConditionalMI q, ⟨q, hq, rfl⟩, ?_⟩
+      change sourceLineageEntropy p + testChannelConditionalMI q = r
       rw [← conditional_rate_objective_decomposition p q hq.1]
       exact hr
     · rintro ⟨r', ⟨q, hq, hr'⟩, rfl⟩
       refine ⟨q, hq, ?_⟩
+      change markedTestChannelRate p q = sourceLineageEntropy p + r'
       rw [conditional_rate_objective_decomposition p q hq.1, hr']
   unfold markedRateDistortion conditionalRateDistortion
   rw [hsets, sInf_image_add_const _ _ hne hbdd]
@@ -421,10 +427,14 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · have hm : -|m| ≤ m := neg_abs_le m
-      linarith [hlo x]
-    · have hM : M ≤ |M| := le_abs_self M
-      linarith [hhi x]
+    · calc
+        -max |m| |M| ≤ -|m| := neg_le_neg (le_max_left _ _)
+        _ ≤ m := neg_abs_le m
+        _ ≤ f x := hlo x
+    · calc
+        f x ≤ M := hhi x
+        _ ≤ |M| := le_abs_self M
+        _ ≤ max |m| |M| := le_max_right _ _
   have hνf : Integrable f ν := by
     apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
     filter_upwards [] with x
@@ -438,7 +448,7 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Eventually.of_forall hgBound
+    exact Filter.Eventually.of_forall hgBound
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
@@ -446,9 +456,11 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
+    dsimp [σ]
     calc
-      σ.variation ≤ μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
-        VectorMeasure.variation_sub_le _ _
+      (μ.toSignedMeasure - ν.toSignedMeasure).variation ≤
+          μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
+        VectorMeasure.variation_sub_le
       _ = μ + ν := by simp
   have hσ : σ.Integrable g := hsum.mono_measure hvar
   have hμs : μ.toSignedMeasure.Integrable g := by
@@ -477,7 +489,7 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     calc
       (∫ x, ‖g x‖ ∂σ.variation) ≤
           ∫ x, ((M - m) / 2) ∂σ.variation :=
-        integral_mono_ae hσ.norm (integrable_const _) (Eventually.of_forall hgBound)
+        integral_mono_ae hσ.norm (integrable_const _) (Filter.Eventually.of_forall hgBound)
       _ = ((M - m) / 2) * σ.variation.real Set.univ := by
         simp [smul_eq_mul, mul_comm]
   have hvarTV : σ.variation.real Set.univ = MeasureTheory.tvDist μ ν := by
@@ -515,7 +527,7 @@ theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     eventTotalVariation μ ν ≤ 1 := by
   unfold eventTotalVariation
-  have h := MeasureTheory.tvDist_le_add μ ν
+  have h := MeasureTheory.tvDist_le_add (μ := μ) (ν := ν)
   have hμ : μ.real Set.univ = 1 := by simp
   have hν : ν.real Set.univ = 1 := by simp
   rw [hμ, hν] at h
@@ -549,7 +561,7 @@ theorem eventTV_iterate_bound {α : Type*} [MeasurableSpace α]
   have hhalf :
       MeasureTheory.tvDist (μ n) (μ 0) / 2 ≤
         (∑ k ∈ Finset.range n, (2 * ε k)) / 2 := by
-    have h := hraw n
+    have h := hraw
     linarith
   have herror :
       eventTotalVariation (μ n) (μ 0) ≤
