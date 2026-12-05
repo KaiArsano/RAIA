@@ -360,10 +360,6 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let c : ℝ := (m + M) / 2
   let g : α → ℝ := fun x => f x - c
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
-  have hC : 0 ≤ (M - m) / 2 := by
-    have h := hlo (Classical.choice (inferInstance : Nonempty α))
-    have h' := hhi (Classical.choice (inferInstance : Nonempty α))
-    linarith
   have hgBound (x : α) : ‖g x‖ ≤ (M - m) / 2 := by
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> dsimp [g, c] <;> linarith [hlo x, hhi x]
