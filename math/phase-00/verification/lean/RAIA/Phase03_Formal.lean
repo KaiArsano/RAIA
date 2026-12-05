@@ -493,14 +493,18 @@ theorem eventTV_iterate_bound {α : Type*} [MeasurableSpace α]
   have hsum :
       (∑ k ∈ Finset.range n, (2 * ε k)) =
         2 * (∑ k ∈ Finset.range n, ε k) := by
-    rw [Finset.mul_sum]
+    rw [← Finset.mul_sum]
+  have hhalf :
+      MeasureTheory.tvDist (μ n) (μ 0) / 2 ≤
+        (∑ k ∈ Finset.range n, (2 * ε k)) / 2 := by
+    have h := hraw n
+    linarith
   have herror :
       eventTotalVariation (μ n) (μ 0) ≤
         ∑ k ∈ Finset.range n, ε k := by
     unfold eventTotalVariation
-    rw [hsum]
-    have := hraw n
-    linarith
+    rw [hsum] at hhalf
+    simpa using hhalf
   have hcap : eventTotalVariation (μ n) (μ 0) ≤ 1 := by
     letI : IsProbabilityMeasure (μ n) := hprob n
     letI : IsProbabilityMeasure (μ 0) := hprob 0
