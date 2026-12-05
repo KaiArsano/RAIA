@@ -167,12 +167,12 @@ The mathematical object being persisted is not just a serialized trajectory. It 
 Define a persistent experience record by
 
 \[
-R=(\mathrm{id}_e, E, v_{\mathrm{env}},v_{\mathrm{model}},
+R=(\mathrm{id}_e,\mathrm{id}_r,E, v_{\mathrm{env}},v_{\mathrm{model}},
 v_Q,v_\phi,v_L,\eta,\xi,\mathrm{id}_{\mathrm{parent}}),
 \tag{3.5}
 \]
 
-where \(E=(\tau,C,\Pi,U,L)\) is the typed experience package; the \(v\)-coordinates identify the environment, model, future-query class, predictive representation, and provenance schema versions; \(\eta\) is the evidence/validation status; \(\xi\) identifies the transformation that produced this record; and the parent identifier records the prior version when one exists. The episode identifier is stable across revisions of the same episode, while the record/parent identifiers distinguish snapshots.
+where \(E=(\tau,C,\Pi,U,L)\) is the typed experience package; \(\mathrm{id}_e\) is stable across revisions of one episode; \(\mathrm{id}_r\) uniquely identifies this persisted record/snapshot; the \(v\)-coordinates identify the environment, model, future-query class, predictive representation, and provenance schema versions; \(\eta\) is the evidence/validation status; \(\xi\) identifies the transformation that produced this record; and the optional parent identifier records the prior snapshot when one exists. Distinct record identifiers are required even when two snapshots belong to the same episode.
 
 The query-class version is semantically necessary. A representation certified for \(Q_v\) need not remain sufficient for a later query class \(Q_{v'}\). Reuse under a changed model, environment, reward convention, or query class therefore requires an explicit compatibility argument or a new validation. A version label records which semantics were used; it does not itself prove compatibility.
 
