@@ -69,6 +69,58 @@ theorem bayesFilter_formula {S A O Y : Type*}
     (bayesFilter m b a o y hevidence).mass s' =
       (∑ s, b.mass s * m.transition s a s' *
         m.observationOutcome s s' a o y) / bayesEvidence m b a o y := rfl
+ 
+/-- Predictive evidence is nonnegative for every observed pair. -/
+theorem bayesEvidence_nonneg {S A O Y : Type*}
+    [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
+    (m : FinitePOMDP S A O Y) (b : FiniteDistribution S)
+    (a : A) (o : O) (y : Y) :
+    0 ≤ bayesEvidence m b a o y := by
+  unfold bayesEvidence bayesNumerator
+  apply Finset.sum_nonneg
+  intro s' hs'
+  apply Finset.sum_nonneg
+  intro s hs
+  exact mul_nonneg (b.mass_nonneg s)
+    (mul_nonneg (m.transition_nonneg s a s')
+      (m.observationOutcome_nonneg s s' a o y))
+
+/-- The predictive evidence probabilities over all observation/outcome
+pairs sum to one. This uses normalization of the prior and both POMDP
+kernels, so the Bayesian numerator comes from a genuine joint law. -/
+theorem bayesEvidence_total_one {S A O Y : Type*}
+    [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
+    (m : FinitePOMDP S A O Y) (b : FiniteDistribution S) (a : A) :
+    (∑ o, ∑ y, bayesEvidence m b a o y) = 1 := by
+  classical
+  unfold bayesEvidence bayesNumerator
+  have hreorder :
+      (∑ o, ∑ y, ∑ s', ∑ s,
+        b.mass s * m.transition s a s' *
+          m.observationOutcome s s' a o y) =
+      ∑ s, ∑ s', ∑ o, ∑ y,
+        b.mass s * m.transition s a s' *
+          m.observationOutcome s s' a o y := by
+    calc
+      _ = ∑ z : O × Y, ∑ x : S × S',
+            b.mass x.1 * m.transition x.1 a x.2 *
+              m.observationOutcome x.1 x.2 a z.1 z.2 := by
+            rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type_right']
+      _ = ∑ x : S × S', ∑ z : O × Y,
+            b.mass x.1 * m.transition x.1 a x.2 *
+              m.observationOutcome x.1 x.2 a z.1 z.2 := Fintype.sum_comm
+      _ = _ := by
+            rw [Fintype.sum_prod_type', Fintype.sum_prod_type']
+  calc
+    _ = ∑ s, ∑ s', ∑ o, ∑ y,
+          b.mass s * m.transition s a s' *
+            m.observationOutcome s s' a o y := hreorder
+    _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
+          simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
+    _ = ∑ s, b.mass s := by
+          simp_rw [← Finset.mul_sum, m.transition_sum_one, mul_one]
+    _ = 1 := b.mass_sum_one
+
 
 /-! Finite Shannon entropy and conditional information. -/
 
