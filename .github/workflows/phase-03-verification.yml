@@ -52,6 +52,17 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-00/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Resolve pinned Lake dependencies
+        working-directory: math/phase-00/verification/lean
+        run: lake update
       - name: Build Phase 00–03 formalization
         uses: leanprover/lean-action@v1
         with:
