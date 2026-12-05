@@ -50,3 +50,12 @@ The second focused novelty audit is recorded in [RQ03-2-NOVELTY-AUDIT.md](RQ03-2
 The roadmap's Phase 03 **Required result** is a formal mathematical model of experience, representation, persistence, and transformation. The sufficient-experience representation theorem is labelled a **Candidate novel result**, not a separate hard Phase 03 completion gate. The wider Phase I workflow still requires a documented investigation of novelty across the mathematical programme; this audit records a negative result for Phase 03 and does not close Phase I as a whole.
 
 **Final disposition:** Phase 03 is complete as a mathematical-foundation deliverable. No novel theorem contribution is claimed. The general operational converse/achievability problem for recursive predictive compression with switching queries and exact evolving lineage remains open and is carried forward explicitly.
+
+
+## Independent review corrections and machine verification
+
+The independent review's Findings 1 and 2 have been addressed in the source materials. The POMDP filter now includes the separately observed outcome through a joint observation/outcome likelihood, and the proposed lineage–prediction separation theorem is marked refuted in the Consensus research record, with its invalid future-input counterexample withdrawn. The persistent record and Lean snapshot distinguish episode ID, record ID, and parent ID; the Python persistence check is labelled as an in-memory fixture only.
+
+The five requested formal proofs are now supplied in [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md) and [`RAIA.Phase03Formal`](../phase-00/verification/lean/RAIA/Phase03_Formal.lean). Their assumptions and limits are explicit: finite POMDP filtering; arbitrary-measurable-space TV utility inequality for bounded utilities; probability-measure capped transformation composition; finite-alphabet conditional test-channel rate-distortion over the predictive/lineage summary; and finite-variable sequential information chain rule.
+
+The machine-verification source is pinned to Mathlib v4.36.0. The Phase 03 CI passed all three jobs on head `1753c155d91e7bac1f0dc476bb4e69385f12e21a`; the final CI must be rerun after this report update and the POMDP foundation synchronization before an unconditional sign-off. The PR remains a draft and no changes are made directly to `main`.
