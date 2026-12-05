@@ -81,7 +81,7 @@ The Phase 00–03 library builds with the pinned Lean toolchain. Phase 03 formal
 - predictive-plus-lineage sidecar preservation;
 - a generic persistence-codec round-trip contract and versioned snapshot type.
 
-It does not formalize POMDP filtering, the measure-theoretic TV expectation inequality, or the approximate-transformation TV triangle proof. These remain written mathematical proofs with finite exact-arithmetic regression fixtures.
+At the original review snapshot, the Lean library did not formalize POMDP filtering, the measure-theoretic TV expectation inequality, or the approximate-transformation TV composition proof. **That limitation is superseded by the follow-up formalization described in Section 9 and in [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md).**
 
 ## 4. CI evidence
 
@@ -213,3 +213,47 @@ A finite counterexample was added to reject the candidate assertion that any que
 The Math-Plan's Phase 03 required result is the formal mathematical experience model with representation, persistence, and transformation. The sufficient-experience theorem is listed separately as a candidate novel result. The Phase I workflow additionally requires a documented novelty investigation. On that reading, Phase 03 meets its declared foundation deliverable and its novelty investigation is complete with a negative disposition; no new theorem is claimed. This does not certify all of Phase I, whose remaining mathematical phases and global consistency gate are still outstanding.
 
 This is a documentary/literature update. The counterexample is a finite mathematical fixture; it does not constitute an operational rate-distortion theorem or proof of novelty.
+
+
+## 9. Formalization of the five independently requested results
+
+The independent review explicitly requested machine proofs of the POMDP Bayesian filter, the measure-theoretic TV utility inequality, approximate-transformation composition, conditional rate-distortion, and the sequential information chain rule. These have now been formalized in the new module [`RAIA.Phase03Formal`](../phase-00/verification/lean/RAIA/Phase03_Formal.lean), which is imported by the central Lean root module.
+
+### 9.1 POMDP Bayesian filter — corrected and formalized
+
+The foundations now model a **joint** likelihood (W(o,y\mid s,s',a)) for the separately recorded observation and outcome. The finite Lean model has normalized transition and joint observation/outcome kernels. Given positive predictive probability of the observed pair, `bayesFilter` constructs a normalized probability distribution, and `bayesFilter_formula` proves its state mass is the corresponding joint-likelihood numerator divided by the evidence probability. This corrects Finding 1; the separately logged outcome is no longer omitted.
+
+### 9.2 Measure-theoretic TV utility inequality
+
+`bounded_utility_tvDist` proves the inequality on an arbitrary measurable space for probability measures and a measurable utility bounded pointwise in ([m,M]). It uses signed-measure subtraction and Mathlib's vector-measure integral norm bound, including the half-range factor. `bounded_utility_eventTotalVariation` states the same result under the probability-normalized convention (d_{TV}=tvDist_{Mathlib}/2).
+
+### 9.3 Approximate-transformation composition
+
+`tvDist_iterate_bound` proves additive accumulation in Mathlib's full variation convention. `approximate_transformation_composition` combines this with exact lineage equality. For probability measures, `eventTV_iterate_bound` and `approximate_transformation_composition_eventTV` prove the normalized error bound
+[
+d_{TV}(\mu_n,\mu_0)\leq\min\left(1,\sum_{k<n}\varepsilon_k\right)
+]
+together with unchanged registered lineage.
+
+### 9.4 Conditional rate-distortion identity
+
+The module defines finite Shannon entropy from `Real.negMulLog`, finite joint-law test channels, the source-marginal constraint, expected distortion, and marked/conditional rate functionals. `conditional_rate_objective_decomposition` proves the per-channel objective decomposition; `conditional_rate_distortion_identity` proves the corresponding infimum identity, assuming the conditional feasible-rate set is nonempty and bounded below.
+
+The machine-checked statement is the finite-alphabet test-channel formulation over the reduced predictive/lineage source pair ((S,L)). The message contains the exact lineage coordinate (L). This does not claim a prefix-code theorem or general operational achievability for arbitrary raw histories.
+
+### 9.5 Sequential information chain rule
+
+`sequential_information_chain_rule` proves the finite-variable identity
+[
+I((S,L);(\widehat S,L)\mid Z)
+=H(L\mid Z)+I(S;\widehat S\mid L,Z),
+]
+where (L) is the full cumulative lineage state and (Z) the previous decoder state. Finite entropy, conditional entropy, and conditional mutual information are defined locally; the theorem is discharged by expanding the definitions and exact algebra. This is an information identity, not an operational coding theorem.
+
+### 9.6 Pinned dependency and build scope
+
+The Lake project now pins Mathlib `v4.36.0`. Both the Phase 03 workflow and the repository-wide mathematical workflow resolve that pinned dependency before building. The new Lean module contains no `sorry`, `admit`, or user-added axioms. The Python persistence fixture is explicitly an in-memory tuple reconstruction test, not an actual storage serializer; the Lean persistence codec remains an abstract contract. The snapshot type and foundations now align on episode ID, distinct record ID, and optional parent ID.
+
+The exact theorem statements, assumptions, conventions, and limitations are collected in [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md).
+
+**Verification:** Phase 03 workflow run [#47518369288](https://github.com/uzairjaved-prog/RAIA/actions/runs/47518369288) passed Lean 4, Python/figure generation, and SageMath on head `1753c155d91e7bac1f0dc476bb4e69385f12e21a`. This is an intermediate verified head; the documentation and POMDP-foundations synchronization in the current update is being rechecked on the new head. No external GitHub review is claimed.
