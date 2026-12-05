@@ -152,8 +152,10 @@ theorem persistence_codec_restores_record
 /-- Mathematical identity fields carried by a persisted experience snapshot.
     Version labels identify semantics; they do not prove compatibility. -/
 structure ExperienceSnapshot
-    (EpisodeId Payload Lineage Version EvidenceStatus TransformId : Type) where
+    (EpisodeId RecordId ParentId Payload Lineage Version EvidenceStatus TransformId : Type) where
   episodeId : EpisodeId
+  recordId : RecordId
+  parentId : Option ParentId
   payload : Payload
   registeredLineage : Lineage
   environmentVersion : Version
