@@ -32,21 +32,32 @@ An episode is not itself a causal explanation, reusable policy, or confidence es
 
 A finite MDP is M=(S,A,P,r,gamma), with transition kernel P(s'|s,a), reward r(s,a,s'), and gamma in [0,1) for discounted infinite-horizon statements. Finite-horizon results may instead use a fixed horizon.
 
-A finite POMDP adds an observation kernel Z(o|s',a) and initial belief b_0 in Delta(S). Its observable history is generally not Markov. Under the standard known finite-model assumptions, the posterior belief
+A finite POMDP adds a joint observation/outcome kernel
+\[
+W(o,y\mid s,s',a)
+\]
+and initial belief \(b_0\in\Delta(S)\). The kernel is normalized jointly over \((o,y)\) for each \((s,s',a)\). This matches the observable-history convention above, which records both \(o_{t+1}\) and \(y_{t+1}\) as separate fields. An alternative model may combine both into a single observation variable, but then the observation alphabet and likelihood must include the outcome information.
 
+Its observable history is generally not Markov. Under the standard known finite-model assumptions, the posterior belief
 \[
 b_t(s)=\Pr(s_t=s\mid h_t)
 \]
-
-is a sufficient information state for the usual expected-return control problem. Whenever the conditioning observation has positive probability, the Bayes update is
-
+is a sufficient information state for the usual expected-return control problem. Whenever the observed pair has positive predictive probability, the Bayesian filtering update is
 \[
 b_{t+1}(s')=
-\frac{Z(o_{t+1}|s',a_t)\sum_sP(s'|s,a_t)b_t(s)}
-{\sum_u Z(o_{t+1}|u,a_t)\sum_sP(u|s,a_t)b_t(s)}.
+\frac{
+\sum_s b_t(s)P(s'\mid s,a_t)
+W(o_{t+1},y_{t+1}\mid s,s',a_t)}
+{
+\sum_{\bar s}\sum_s b_t(s)P(\bar s\mid s,a_t)
+W(o_{t+1},y_{t+1}\mid s,\bar s,a_t)
+}.
 \]
+The denominator is the predictive probability of the observed pair \((o_{t+1},y_{t+1})\). A posterior is defined by this formula only when that probability is positive. In particular, an outcome that contains information about the next state must update the belief; it cannot be omitted while the history still records it separately.
 
 Belief sufficiency is conditional on the declared model and decision criterion. It does not automatically cover unknown model parameters, omitted reward signals, or arbitrary future tasks. If model uncertainty matters, the information state may need a posterior over model parameters.
+
+**Formal verification:** The finite-alphabet Bayesian filter with this joint likelihood is defined and proved in [RAIA.Phase03Formal](../phase-00/verification/lean/RAIA/Phase03_Formal.lean). The Lean theorem proves that the normalized posterior is a probability distribution and that its state mass is exactly the joint-likelihood numerator divided by the predictive probability of the observed pair.
 
 ## 3. Four distinct experience-derived objects
 
