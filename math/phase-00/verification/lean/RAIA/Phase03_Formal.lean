@@ -470,4 +470,57 @@ theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
   linarith
 
 
+/-- Capped composition in the paper's event-supremum normalization for
+probability measures. Since event total variation is at most one, the
+accumulated bound is capped at one. -/
+theorem eventTV_iterate_bound {α : Type*} [MeasurableSpace α]
+    (μ : ℕ → Measure α) (ε : ℕ → ℝ)
+    (hprob : ∀ n, IsProbabilityMeasure (μ n))
+    (hstep : ∀ n, eventTotalVariation (μ (n + 1)) (μ n) ≤ ε n) :
+    ∀ n, eventTotalVariation (μ n) (μ 0) ≤
+      min 1 (∑ k ∈ Finset.range n, ε k) := by
+  intro n
+  have hfinite : ∀ k, IsFiniteMeasure (μ k) := by
+    intro k
+    letI : IsProbabilityMeasure (μ k) := hprob k
+    infer_instance
+  have hfull : ∀ k, MeasureTheory.tvDist (μ (k + 1)) (μ k) ≤ 2 * ε k := by
+    intro k
+    have hk := hstep k
+    unfold eventTotalVariation at hk
+    linarith
+  have hraw := tvDist_iterate_bound μ (fun k => 2 * ε k) hfinite hfull n
+  have hsum :
+      (∑ k ∈ Finset.range n, (2 * ε k)) =
+        2 * (∑ k ∈ Finset.range n, ε k) := by
+    rw [Finset.mul_sum]
+  have herror :
+      eventTotalVariation (μ n) (μ 0) ≤
+        ∑ k ∈ Finset.range n, ε k := by
+    unfold eventTotalVariation
+    rw [hsum]
+    have := hraw n
+    linarith
+  have hcap : eventTotalVariation (μ n) (μ 0) ≤ 1 := by
+    letI : IsProbabilityMeasure (μ n) := hprob n
+    letI : IsProbabilityMeasure (μ 0) := hprob 0
+    exact eventTotalVariation_le_one (μ n) (μ 0)
+  exact le_min hcap herror
+
+/-- The full approximate-transformation composition theorem in the
+probability/event-TV convention: accumulated predictive error is capped at
+one, and exact registered lineage is unchanged. -/
+theorem approximate_transformation_composition_eventTV {α L : Type*}
+    [MeasurableSpace α]
+    (μ : ℕ → Measure α) (lineage : ℕ → L) (ε : ℕ → ℝ)
+    (hprob : ∀ n, IsProbabilityMeasure (μ n))
+    (hstep : ∀ n, eventTotalVariation (μ (n + 1)) (μ n) ≤ ε n)
+    (hlineage : ∀ n, lineage (n + 1) = lineage n) :
+    ∀ n, eventTotalVariation (μ n) (μ 0) ≤
+      min 1 (∑ k ∈ Finset.range n, ε k) ∧ lineage n = lineage 0 := by
+  intro n
+  exact ⟨eventTV_iterate_bound μ ε hprob hstep n,
+    lineage_iterate_eq lineage hlineage n⟩
+
+
 end RAIA.Phase03Formal
