@@ -63,14 +63,17 @@ jobs:
       - name: Resolve pinned Lake dependencies
         working-directory: math/phase-00/verification/lean
         run: lake update
-      - name: Build Phase 00–03 formalization
+      - name: Download pinned Mathlib cache
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: math/phase-00/verification/lean
-          build: true
+          build: false
           test: false
           lint: false
           use-mathlib-cache: true
+      - name: Build Phase 00–03 Lean library explicitly
+        working-directory: math/phase-00/verification/lean
+        run: lake build RAIA
 
   sagemath-exact-checks:
     name: SageMath exact finite checks
