@@ -527,4 +527,23 @@ theorem approximate_transformation_composition_eventTV {α L : Type*}
     lineage_iterate_eq lineage hlineage n⟩
 
 
+/-- Query-family form of approximate transformation composition. Every query
+in a fixed declared family receives the same accumulated TV-error bound,
+while the registered lineage sidecar remains exactly unchanged. -/
+theorem approximate_transformation_composition_all_queries
+    {Q α L : Type*} [MeasurableSpace α]
+    (μ : Q → ℕ → Measure α) (lineage : ℕ → L) (ε : ℕ → ℝ)
+    (hprob : ∀ q n, IsProbabilityMeasure (μ q n))
+    (hstep : ∀ q n,
+      eventTotalVariation (μ q (n + 1)) (μ q n) ≤ ε n)
+    (hlineage : ∀ n, lineage (n + 1) = lineage n) :
+    ∀ q n,
+      eventTotalVariation (μ q n) (μ q 0) ≤
+        min 1 (∑ k ∈ Finset.range n, ε k) ∧ lineage n = lineage 0 := by
+  intro q n
+  exact ⟨eventTV_iterate_bound (fun t => μ q t) ε
+      (fun t => hprob q t) (fun t => hstep q t) n,
+    lineage_iterate_eq lineage hlineage n⟩
+
+
 end RAIA.Phase03Formal
