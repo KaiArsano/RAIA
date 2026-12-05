@@ -102,24 +102,53 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
         b.mass s * m.transition s a s' *
           m.observationOutcome s s' a o y := by
     calc
-      _ = ∑ z : O × Y, ∑ x : S × S,
-            b.mass x.1 * m.transition x.1 a x.2 *
-              m.observationOutcome x.1 x.2 a z.1 z.2 := by
-            rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type_right']
-      _ = ∑ x : S × S, ∑ z : O × Y,
-            b.mass x.1 * m.transition x.1 a x.2 *
-              m.observationOutcome x.1 x.2 a z.1 z.2 := by
+      _ = ∑ o, ∑ y, ∑ s, ∑ s',
+            b.mass s * m.transition s a s' *
+              m.observationOutcome s s' a o y := by
+            apply Finset.sum_congr rfl
+            intro o ho
+            apply Finset.sum_congr rfl
+            intro y hy
             exact Finset.sum_comm
-      _ = _ := by
-            rw [Fintype.sum_prod_type', Fintype.sum_prod_type']
+      _ = ∑ o, ∑ s, ∑ y, ∑ s',
+            b.mass s * m.transition s a s' *
+              m.observationOutcome s s' a o y := by
+            apply Finset.sum_congr rfl
+            intro o ho
+            exact Finset.sum_comm
+      _ = ∑ s, ∑ o, ∑ y, ∑ s',
+            b.mass s * m.transition s a s' *
+              m.observationOutcome s s' a o y := by
+            exact Finset.sum_comm
+      _ = ∑ s, ∑ o, ∑ s', ∑ y,
+            b.mass s * m.transition s a s' *
+              m.observationOutcome s s' a o y := by
+            apply Finset.sum_congr rfl
+            intro s hs
+            apply Finset.sum_congr rfl
+            intro o ho
+            exact Finset.sum_comm
+      _ = ∑ s, ∑ s', ∑ o, ∑ y,
+            b.mass s * m.transition s a s' *
+              m.observationOutcome s s' a o y := by
+            apply Finset.sum_congr rfl
+            intro s hs
+            exact Finset.sum_comm
   calc
     _ = ∑ s, ∑ s', ∑ o, ∑ y,
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := hreorder
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
-          simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
+          apply Finset.sum_congr rfl
+          intro s hs
+          apply Finset.sum_congr rfl
+          intro s' hs'
+          rw [← Finset.mul_sum, ← Finset.mul_sum,
+            m.observationOutcome_sum_one s s' a, mul_one]
     _ = ∑ s, b.mass s := by
-          simp_rw [← Finset.mul_sum, m.transition_sum_one, mul_one]
+          apply Finset.sum_congr rfl
+          intro s hs
+          rw [← Finset.mul_sum, m.transition_sum_one s a, mul_one]
     _ = 1 := b.mass_sum_one
 
 
@@ -441,10 +470,14 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · have hm : -|m| ≤ m := neg_abs_le m
-      linarith [hlo x]
-    · have hM : M ≤ |M| := le_abs_self M
-      linarith [hhi x]
+    · calc
+        -max |m| |M| ≤ -|m| := neg_le_neg (le_max_left _ _)
+        _ ≤ m := neg_abs_le m
+        _ ≤ f x := hlo x
+    · calc
+        f x ≤ M := hhi x
+        _ ≤ |M| := le_abs_self M
+        _ ≤ max |m| |M| := le_max_right _ _
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
@@ -452,7 +485,7 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Eventually.of_forall hgBound
+    exact Filter.Eventually.of_forall hgBound
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
