@@ -1,3 +1,4 @@
+import Mathlib
 import RAIA.Phase00
 
 namespace RAIA.Phase01
@@ -283,7 +284,8 @@ theorem closure_forward_closed
     (hEdge : DirectDependency graph source target) :
     InClosure graph sources target := by
   rcases hSource with ⟨root, hRoot, hPath⟩
-  exact ⟨root, hRoot, Reachable.step hEdge hPath⟩
+  exact ⟨root, hRoot,
+    reachable_transitive graph hPath (Reachable.step hEdge (Reachable.refl target))⟩
 
 /-- Least-closed-superset theorem:
     every forward-closed predicate containing the sources contains the
