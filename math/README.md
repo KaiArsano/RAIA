@@ -68,6 +68,8 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Result register](phase-03/RESULT-REGISTER.md)
 - [Status and acceptance record](phase-03/PHASE-03-STATUS.md)
 - [Independent verification report](phase-03/INDEPENDENT-VERIFICATION.md)
+- [Lean 4 machine-verification report for the five review findings](phase-03/LEAN-FORMAL-VERIFICATION.md)
+- [Lean 4 finite and measure-theory proof module](phase-00/verification/lean/RAIA/Phase03_Formal.lean)
 - [Execution log](phase-03/EXECUTION-LOG.md)
 - [Lean 4 structural proof](phase-03/verification/lean/RAIA/Phase03.lean)
 - [Python exact finite checks](phase-03/verification/python/experience_sufficiency.py)
@@ -75,7 +77,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Figure generator](phase-03/verification/python/plot_phase03.py)
 - [Generated predictive-quotient figure](phase-03/figures/phase03_predictive_quotient.svg)
 
-Phase 03 is complete as a mathematical-foundation deliverable, without a novel theorem contribution. C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn. RQ03-1's restricted identities and continuation quotient are recorded as established-mathematics specializations; the general recurrent operational problem remains open. The second audit and roadmap-based acceptance decision are in [RQ03-2-NOVELTY-AUDIT.md](phase-03/RQ03-2-NOVELTY-AUDIT.md). This does not complete the wider Phase I mathematical programme.
+Phase 03 is complete as a mathematical-foundation deliverable, without a novel theorem contribution. Its five independent-review proof requests are now formalized in Lean 4; see [the machine-verification report](phase-03/LEAN-FORMAL-VERIFICATION.md). C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn. RQ03-1's restricted identities and continuation quotient are recorded as established-mathematics specializations; the general recurrent operational problem remains open. The second audit and roadmap-based acceptance decision are in [RQ03-2-NOVELTY-AUDIT.md](phase-03/RQ03-2-NOVELTY-AUDIT.md). This does not complete the wider Phase I mathematical programme.
 
 ## Research paper draft — Phases 00–02
 
