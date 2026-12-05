@@ -137,7 +137,7 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
               intro s hs
               apply Finset.sum_congr rfl
               intro o ho
-              exact fintype_sum_comm' (fun s' y => f s s' o y)
+              exact fintype_sum_comm' (fun y s' => f s s' o y)
       _ = ∑ s, ∑ s', ∑ o, ∑ y, f s s' o y := by
               apply Finset.sum_congr rfl
               intro s hs
