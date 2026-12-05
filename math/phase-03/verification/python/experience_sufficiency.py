@@ -33,6 +33,8 @@ LINEAGE = {
 @dataclass(frozen=True)
 class ExperienceSnapshot:
     episode_id: str
+    record_id: str
+    parent_id: str | None
     episode_payload: tuple[str, ...]
     registered_lineage: tuple[str, ...]
     environment_version: str
@@ -130,6 +132,8 @@ def verify_quotient_and_lineage() -> tuple[int, int]:
 def verify_persistence_round_trip() -> None:
     record = ExperienceSnapshot(
         episode_id="episode-17",
+        record_id="record-17-v2",
+        parent_id="record-17-v1",
         episode_payload=("s0", "a0", "o1", "y1", "s1"),
         registered_lineage=("src-a", "src-c"),
         environment_version="env-v2",
@@ -140,8 +144,9 @@ def verify_persistence_round_trip() -> None:
         evidence_status="unvalidated",
         transformation_id="capture-001",
     )
-    # Abstract codec fixture: encoding/decoding must preserve every field,
-    # including the query semantics and registered lineage.
+    # Abstract in-memory fixture only: tuple construction/reconstruction
+    # preserves every declared field. This is not a byte codec, storage-engine,
+    # corruption, or schema-migration test.
     encoded = tuple(record.__dict__.values())
     restored = ExperienceSnapshot(*encoded)
     assert restored == record
