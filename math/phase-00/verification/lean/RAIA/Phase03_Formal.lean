@@ -339,4 +339,139 @@ theorem approximate_transformation_composition {α L : Type*}
   exact ⟨tvDist_iterate_bound μ ε hfinite hstep n,
     lineage_iterate_eq lineage hlineage n⟩
 
+/-! ## Measure-theoretic bounded-utility total-variation inequality
+
+Mathlib's `tvDist` uses the full variation convention, with maximum value
+2 for probability measures.  The event-supremum convention used in the
+mathematical foundations is `tvDist / 2`.  The theorem below is stated in
+Mathlib's convention, so its right-hand side contains the factor 1/2.
+-/
+
+/-- For probability measures and a measurable bounded utility, the
+difference of expectations is bounded by the half-total-variation distance
+times the utility range.  This is the measure-theoretic statement on an
+arbitrary measurable space, not merely a finite-alphabet check. -/
+theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
+    (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
+    (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
+    |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
+      ((M - m) / 2) * MeasureTheory.tvDist μ ν := by
+  let c : ℝ := (m + M) / 2
+  let g : α → ℝ := fun x => f x - c
+  let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
+  have hC : 0 ≤ (M - m) / 2 := by
+    have h := hlo (Classical.choice (inferInstance : Nonempty α))
+    have h' := hhi (Classical.choice (inferInstance : Nonempty α))
+    linarith
+  have hgBound (x : α) : ‖g x‖ ≤ (M - m) / 2 := by
+    rw [Real.norm_eq_abs, abs_le]
+    constructor <;> dsimp [g, c] <;> linarith [hlo x, hhi x]
+  have hμf : Integrable f μ := by
+    apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
+    filter_upwards [] with x
+    rw [Real.norm_eq_abs]
+    apply abs_le.mpr
+    constructor
+    · have hm : -|m| ≤ m := neg_abs_le m
+      linarith [hlo x]
+    · have hM : M ≤ |M| := le_abs_self M
+      linarith [hhi x]
+  have hνf : Integrable f ν := by
+    apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
+    filter_upwards [] with x
+    rw [Real.norm_eq_abs]
+    apply abs_le.mpr
+    constructor
+    · have hm : -|m| ≤ m := neg_abs_le m
+      linarith [hlo x]
+    · have hM : M ≤ |M| := le_abs_self M
+      linarith [hhi x]
+  have hμg : Integrable g μ := by
+    apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
+      ((M - m) / 2)
+    exact Eventually.of_forall hgBound
+  have hνg : Integrable g ν := by
+    apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
+      ((M - m) / 2)
+    exact Eventually.of_forall hgBound
+  have hsum : Integrable g (μ + ν) :=
+    integrable_add_measure.2 ⟨hμg, hνg⟩
+  have hvar : σ.variation ≤ μ + ν := by
+    calc
+      σ.variation ≤ μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
+        VectorMeasure.variation_sub_le _ _
+      _ = μ + ν := by simp
+  have hσ : σ.Integrable g := hsum.mono_measure hvar
+  have hμs : μ.toSignedMeasure.Integrable g := by
+    simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using hμg
+  have hνs : ν.toSignedMeasure.Integrable g := by
+    simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using hνg
+  have hSigned :
+      ∫ᵛ x, g x ∂<•σ = (∫ x, g x ∂μ) - (∫ x, g x ∂ν) := by
+    simpa [σ] using
+      (VectorMeasure.integral_sub_vectorMeasure
+        (μ := μ.toSignedMeasure) (ν := ν.toSignedMeasure)
+        (B := (ContinuousLinearMap.lsmul ℝ ℝ).flip) hμs hνs)
+  have hCenter :
+      (∫ x, g x ∂μ) - (∫ x, g x ∂ν) =
+        (∫ x, f x ∂μ) - (∫ x, f x ∂ν) := by
+    dsimp [g]
+    rw [integral_sub hμf (integrable_const c),
+      integral_sub hνf (integrable_const c)]
+    simp [c]
+  have hvarFinite : IsFiniteMeasure σ.variation :=
+    isFiniteMeasure_of_le (μ + ν) hvar
+  letI : IsFiniteMeasure σ.variation := hvarFinite
+  have hBoundIntegral :
+      (∫ x, ‖g x‖ ∂σ.variation) ≤
+        ((M - m) / 2) * σ.variation.real Set.univ := by
+    calc
+      (∫ x, ‖g x‖ ∂σ.variation) ≤
+          ∫ x, ((M - m) / 2) ∂σ.variation :=
+        integral_mono_ae hσ.norm (integrable_const _) (Eventually.of_forall hgBound)
+      _ = ((M - m) / 2) * σ.variation.real Set.univ := by
+        simp [smul_eq_mul, mul_comm]
+  have hvarTV : σ.variation.real Set.univ = MeasureTheory.tvDist μ ν := by
+    change (σ.variation Set.univ).toReal = MeasureTheory.tvDist μ ν
+    rw [tvDist, etvDist_eq_etvDist_toSignedMeasure]
+    rfl
+  calc
+    |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| =
+        ‖∫ᵛ x, g x ∂<•σ‖ := by
+          rw [← hCenter, ← hSigned, Real.norm_eq_abs]
+    _ ≤ ∫ x, ‖g x‖ ∂σ.variation := by
+      simpa using
+        (VectorMeasure.norm_integral_le_integral_norm
+          (μ := σ) (B := (ContinuousLinearMap.lsmul ℝ ℝ).flip) (f := g))
+    _ ≤ ((M - m) / 2) * σ.variation.real Set.univ := hBoundIntegral
+    _ = ((M - m) / 2) * MeasureTheory.tvDist μ ν := by rw [hvarTV]
+
+/-- The same utility inequality in the common event-supremum convention
+TV(P,Q) = tvDist(P,Q)/2, whose range on probability measures is [0,1]. -/
+noncomputable def eventTotalVariation {α : Type*} [MeasurableSpace α]
+    (μ ν : Measure α) : ℝ :=
+  MeasureTheory.tvDist μ ν / 2
+
+theorem bounded_utility_eventTotalVariation {α : Type*} [MeasurableSpace α]
+    (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
+    (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
+    |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
+      (M - m) * eventTotalVariation μ ν := by
+  simpa [eventTotalVariation, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using
+    (bounded_utility_tvDist μ ν f hf m M hlo hhi)
+
+/-- Event-supremum total variation of probability measures is at most one. -/
+theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
+    (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+    eventTotalVariation μ ν ≤ 1 := by
+  unfold eventTotalVariation
+  have h := MeasureTheory.tvDist_le_add μ ν
+  have hμ : μ.real Set.univ = 1 := by simp
+  have hν : ν.real Set.univ = 1 := by simp
+  rw [hμ, hν] at h
+  linarith
+
+
 end RAIA.Phase03Formal
