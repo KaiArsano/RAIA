@@ -152,8 +152,41 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           intro s hs
           apply Finset.sum_congr rfl
           intro s' hs'
-          rw [← Finset.mul_sum, ← Finset.mul_sum,
-            m.observationOutcome_sum_one s s' a, mul_one]
+          calc
+            (∑ o : O, ∑ y : Y,
+                b.mass s * m.transition s a s' *
+                  m.observationOutcome s s' a o y) =
+              ∑ o : O, (b.mass s * m.transition s a s') *
+                (∑ y : Y, m.observationOutcome s s' a o y) := by
+                  apply Finset.sum_congr rfl
+                  intro o ho
+                  change
+                    (∑ y ∈ Finset.univ,
+                      (b.mass s * m.transition s a s') *
+                        m.observationOutcome s s' a o y) =
+                    (b.mass s * m.transition s a s') *
+                      (∑ y ∈ Finset.univ,
+                        m.observationOutcome s s' a o y)
+                  exact (Finset.mul_sum Finset.univ
+                    (fun y : Y => m.observationOutcome s s' a o y)
+                    (b.mass s * m.transition s a s')).symm
+            _ = (b.mass s * m.transition s a s') *
+                (∑ o : O, ∑ y : Y,
+                  m.observationOutcome s s' a o y) := by
+                  change
+                    (∑ o ∈ Finset.univ,
+                      (b.mass s * m.transition s a s') *
+                        (∑ y ∈ Finset.univ,
+                          m.observationOutcome s s' a o y)) =
+                    (b.mass s * m.transition s a s') *
+                      (∑ o ∈ Finset.univ, ∑ y ∈ Finset.univ,
+                        m.observationOutcome s s' a o y)
+                  exact (Finset.mul_sum Finset.univ
+                    (fun o : O => ∑ y : Y,
+                      m.observationOutcome s s' a o y)
+                    (b.mass s * m.transition s a s')).symm
+            _ = b.mass s * m.transition s a s' := by
+                  rw [m.observationOutcome_sum_one s s' a, mul_one]
     _ = ∑ s, b.mass s := by
           apply Finset.sum_congr rfl
           intro s hs
