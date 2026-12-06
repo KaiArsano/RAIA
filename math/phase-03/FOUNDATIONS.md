@@ -1,6 +1,6 @@
 # Phase 03 — Mathematical Representation of Experience
 
-**Programme:** RAIA · **Phase:** 03 of 11 · **Status:** Foundation deliverable complete at the declared scope; theorem-level novelty unestablished.
+**Programme:** RAIA · **Phase:** 03 of 11 · **Status:** Mathematical foundation drafted; novelty unestablished.
 
 ## 1. Purpose and boundary
 
@@ -32,17 +32,11 @@ An episode is not itself a causal explanation, reusable policy, or confidence es
 
 A finite MDP is M=(S,A,P,r,gamma), with transition kernel P(s'|s,a), reward r(s,a,s'), and gamma in [0,1) for discounted infinite-horizon statements. Finite-horizon results may instead use a fixed horizon.
 
-A finite POMDP adds a joint observation/outcome kernel
+A finite POMDP adds an observation/outcome kernel
 \[
 W(o,y\mid s,s',a)
 \]
-and initial belief \(b_0\in\Delta(S)\). The kernel is normalized jointly over \((o,y)\) for each \((s,s',a)\). This matches the observable-history convention above, which records both \(o_{t+1}\) and \(y_{t+1}\) as separate fields. An alternative model may combine both into a single observation variable, but then the observation alphabet and likelihood must include the outcome information.
-
-If the recorded outcome \(y\) is the reward signal used by the expected-return criterion, specify a reward map \(\rho:Y\to\mathbb R\) and require
-\[
-r(s,a,s')=\sum_{o,y}W(o,y\mid s,s',a)\rho(y).
-\]
-If \(r\) is instead supplied as a deterministic transition reward and \(y\) is an additional outcome, keep those meanings distinct. Any reward or outcome signal actually observed by the agent that carries information about the state must be included in the joint observation/outcome likelihood.
+and an initial belief \(b_0\in\Delta(S)\). The kernel is normalized jointly over the pair \((o,y)\) for each \((s,s',a)\). This convention matters because the observable history above records both \(o_{t+1}\) and \(y_{t+1}\) separately. A model may instead absorb \(y\) into the observation alphabet, but it must not condition on a smaller observation than the one actually recorded.
 
 Its observable history is generally not Markov. Under the standard known finite-model assumptions, the posterior belief
 \[
@@ -59,11 +53,11 @@ W(o_{t+1},y_{t+1}\mid s,s',a_t)}
 W(o_{t+1},y_{t+1}\mid s,\bar s,a_t)
 }.
 \]
-The denominator is the predictive probability of the observed pair \((o_{t+1},y_{t+1})\). A posterior is defined by this formula only when that probability is positive. In particular, an outcome that contains information about the next state must update the belief; it cannot be omitted while the history still records it separately.
+The denominator is the predictive probability of the observed pair \((o_{t+1},y_{t+1})\) under the current belief and action. This update is undefined when that probability is zero; such a zero-probability event is not assigned an arbitrary posterior.
 
 Belief sufficiency is conditional on the declared model and decision criterion. It does not automatically cover unknown model parameters, omitted reward signals, or arbitrary future tasks. If model uncertainty matters, the information state may need a posterior over model parameters.
 
-**Formal verification:** The finite-alphabet Bayesian filter with this joint likelihood is defined and proved in [RAIA.Phase03Formal](../phase-00/verification/lean/RAIA/Phase03_Formal.lean). The Lean theorem proves that the normalized posterior is a probability distribution and that its state mass is exactly the joint-likelihood numerator divided by the predictive probability of the observed pair.
+**Formal verification:** The finite-alphabet update is formalized in [RAIA.Phase03_Formal](../phase-00/verification/lean/RAIA/Phase03_Formal.lean). The theorem assumes nonnegative normalized transition and joint observation/outcome kernels and positive evidence probability; it proves the normalized posterior mass and its exact joint-likelihood formula.
 
 ## 3. Four distinct experience-derived objects
 
@@ -147,8 +141,6 @@ If measurable u:Y_q to [m,M], then merged histories satisfy
 
 This is for a fixed query and bounded utility. It does not imply policy optimality for unbounded rewards, omitted queries, or an uncertified estimated TV error.
 
-**Lean 4 formalization:** The arbitrary-measurable-space theorem bounded_utility_tvDist proves the integral inequality using Mathlib's full variation distance (maximum 2 on probability measures). The event-supremum normalization is represented by eventTotalVariation = tvDist/2, and bounded_utility_eventTotalVariation proves exactly (3.3). See [Phase03_Formal.lean](../phase-00/verification/lean/RAIA/Phase03_Formal.lean).
-
 ## 6. Provenance-preserving compression
 
 Let L:H to finite subsets of source identifiers assign each history its registered sources. Define
@@ -186,12 +178,12 @@ The mathematical object being persisted is not just a serialized trajectory. It 
 Define a persistent experience record by
 
 \[
-R=(\mathrm{id}_e,\mathrm{id}_r,E, v_{\mathrm{env}},v_{\mathrm{model}},
+R=(\mathrm{id}_e, E, v_{\mathrm{env}},v_{\mathrm{model}},
 v_Q,v_\phi,v_L,\eta,\xi,\mathrm{id}_{\mathrm{parent}}),
 \tag{3.5}
 \]
 
-where \(E=(\tau,C,\Pi,U,L)\) is the typed experience package; \(\mathrm{id}_e\) is stable across revisions of one episode; \(\mathrm{id}_r\) uniquely identifies this persisted record/snapshot; the \(v\)-coordinates identify the environment, model, future-query class, predictive representation, and provenance schema versions; \(\eta\) is the evidence/validation status; \(\xi\) identifies the transformation that produced this record; and the optional parent identifier records the prior snapshot when one exists. Distinct record identifiers are required even when two snapshots belong to the same episode.
+where \(E=(\tau,C,\Pi,U,L)\) is the typed experience package; the \(v\)-coordinates identify the environment, model, future-query class, predictive representation, and provenance schema versions; \(\eta\) is the evidence/validation status; \(\xi\) identifies the transformation that produced this record; and the parent identifier records the prior version when one exists. The episode identifier is stable across revisions of the same episode, while the record/parent identifiers distinguish snapshots.
 
 The query-class version is semantically necessary. A representation certified for \(Q_v\) need not remain sufficient for a later query class \(Q_{v'}\). Reuse under a changed model, environment, reward convention, or query class therefore requires an explicit compatibility argument or a new validation. A version label records which semantics were used; it does not itself prove compatibility.
 
@@ -250,8 +242,6 @@ Total variation between probability measures is at most 1, giving the minimum. E
 \(L(R_2)=L(R_1)=L(R_0)\). Taking the supremum over \(q\) preserves the bound. QED.
 
 For a chain of \(n\) transformations, the same argument gives an error bound \(\min\{1,\sum_i\varepsilon_i\}\), provided every stage uses the same query semantics and common outcome spaces. If query semantics change between stages, this composition statement does not apply until a compatibility map is supplied.
-
-**Lean 4 formalization:** approximate_transformation_composition_all_queries proves the capped bound for every query in a fixed query family, for any finite prefix of a sequence of transformations, and proves exact lineage preservation over the same sequence. The formal theorem assumes probability measures on a common measurable space and a per-stage bound for each query. See [Phase03_Formal.lean](../phase-00/verification/lean/RAIA/Phase03_Formal.lean).
 
 The propositions above define mathematical preservation contracts. They do not prescribe a storage engine, prove that an implementation satisfies the contracts, or solve deletion/replacement of downstream dependencies; those topics belong to later phases.
 

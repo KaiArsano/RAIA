@@ -5,17 +5,6 @@ open scoped BigOperators
 
 namespace RAIA.Phase03Formal
 
-/-- Finite sums commute when their index types are finite. -/
-private theorem fintype_sum_comm'
-    {α β : Type*} [Fintype α] [Fintype β]
-    (f : α → β → ℝ) :
-    (∑ a : α, ∑ b : β, f a b) = ∑ b : β, ∑ a : α, f a b := by
-  classical
-  exact Finset.sum_comm
-    (s := (Finset.univ : Finset α))
-    (t := (Finset.univ : Finset β))
-    (f := f)
-
 /-- A probability distribution on a finite type, represented by real masses. -/
 structure FiniteDistribution (α : Type*) [Fintype α] where
   mass : α → ℝ
@@ -50,7 +39,7 @@ def bayesEvidence {S A O Y : Type*}
 
 /-- Bayesian filtering update, defined when the joint evidence has positive
 predictive probability. -/
-noncomputable def bayesFilter {S A O Y : Type*}
+def bayesFilter {S A O Y : Type*}
     [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
     (m : FinitePOMDP S A O Y) (b : FiniteDistribution S)
     (a : A) (o : O) (y : Y)
@@ -61,12 +50,12 @@ noncomputable def bayesFilter {S A O Y : Type*}
     · unfold bayesNumerator
       apply Finset.sum_nonneg
       intro s hs
-      exact mul_nonneg
-        (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
-        (m.observationOutcome_nonneg s s' a o y)
+      exact mul_nonneg (b.mass_nonneg s)
+        (mul_nonneg (m.transition_nonneg s a s')
+          (m.observationOutcome_nonneg s s' a o y))
     · exact le_of_lt hevidence
   mass_sum_one := by
-    rw [← Finset.sum_div]
+    rw [Finset.sum_div]
     unfold bayesEvidence
     exact div_self (ne_of_gt hevidence)
 
@@ -80,8 +69,10 @@ theorem bayesFilter_formula {S A O Y : Type*}
     (bayesFilter m b a o y hevidence).mass s' =
       (∑ s, b.mass s * m.transition s a s' *
         m.observationOutcome s s' a o y) / bayesEvidence m b a o y := rfl
- 
-/-- Predictive evidence is nonnegative for every observed pair. -/
+
+
+
+/-- The predictive probability of the observed pair (o,y) is nonnegative. -/
 theorem bayesEvidence_nonneg {S A O Y : Type*}
     [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
     (m : FinitePOMDP S A O Y) (b : FiniteDistribution S)
@@ -92,107 +83,35 @@ theorem bayesEvidence_nonneg {S A O Y : Type*}
   intro s' hs'
   apply Finset.sum_nonneg
   intro s hs
-  exact mul_nonneg
-    (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
-    (m.observationOutcome_nonneg s s' a o y)
+  exact mul_nonneg (b.mass_nonneg s)
+    (mul_nonneg (m.transition_nonneg s a s')
+      (m.observationOutcome_nonneg s s' a o y))
 
-/-- The predictive evidence probabilities over all observation/outcome
-pairs sum to one. This uses normalization of the prior and both POMDP
-kernels, so the Bayesian numerator comes from a genuine joint law. -/
+/-- Before conditioning on the observed pair, the evidence probabilities
+form a normalized distribution over all observation/outcome pairs. This
+uses the prior normalization and both POMDP kernel normalizations. -/
 theorem bayesEvidence_total_one {S A O Y : Type*}
     [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
     (m : FinitePOMDP S A O Y) (b : FiniteDistribution S) (a : A) :
     (∑ o, ∑ y, bayesEvidence m b a o y) = 1 := by
   classical
   unfold bayesEvidence bayesNumerator
-  have hreorder :
-      (∑ o, ∑ y, ∑ s', ∑ s,
-        b.mass s * m.transition s a s' *
-          m.observationOutcome s s' a o y) =
-      ∑ s, ∑ s', ∑ o, ∑ y,
-        b.mass s * m.transition s a s' *
-          m.observationOutcome s s' a o y := by
-    let f : S → S → O → Y → ℝ :=
-      fun s s' o y =>
-        b.mass s * m.transition s a s' *
-          m.observationOutcome s s' a o y
-    change (∑ o, ∑ y, ∑ s', ∑ s, f s s' o y) =
-      ∑ s, ∑ s', ∑ o, ∑ y, f s s' o y
-    calc
-      (∑ o, ∑ y, ∑ s', ∑ s, f s s' o y)
-          = ∑ o, ∑ y, ∑ s, ∑ s', f s s' o y := by
-              apply Finset.sum_congr rfl
-              intro o ho
-              apply Finset.sum_congr rfl
-              intro y hy
-              exact fintype_sum_comm' (fun s' s => f s s' o y)
-      _ = ∑ o, ∑ s, ∑ y, ∑ s', f s s' o y := by
-              apply Finset.sum_congr rfl
-              intro o ho
-              exact fintype_sum_comm' (fun y s => ∑ s', f s s' o y)
-      _ = ∑ s, ∑ o, ∑ y, ∑ s', f s s' o y :=
-              fintype_sum_comm' (fun o s => ∑ y, ∑ s', f s s' o y)
-      _ = ∑ s, ∑ o, ∑ s', ∑ y, f s s' o y := by
-              apply Finset.sum_congr rfl
-              intro s hs
-              apply Finset.sum_congr rfl
-              intro o ho
-              exact fintype_sum_comm' (fun y s' => f s s' o y)
-      _ = ∑ s, ∑ s', ∑ o, ∑ y, f s s' o y := by
-              apply Finset.sum_congr rfl
-              intro s hs
-              exact fintype_sum_comm' (fun o s' => ∑ y, f s s' o y)
-
   calc
-    _ = ∑ s, ∑ s', ∑ o, ∑ y,
+    (∑ o, ∑ y, ∑ s', ∑ s,
+        b.mass s * m.transition s a s' *
+          m.observationOutcome s s' a o y)
+      =
+        ∑ s, ∑ s', ∑ o, ∑ y,
           b.mass s * m.transition s a s' *
-            m.observationOutcome s s' a o y := hreorder
+            m.observationOutcome s s' a o y := by
+              simp_rw [← Fintype.sum_prod_type']
+              rw [Fintype.sum_comm]
+              simp_rw [Fintype.sum_prod_type]
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
-          apply Finset.sum_congr rfl
-          intro s hs
-          apply Finset.sum_congr rfl
-          intro s' hs'
-          calc
-            (∑ o : O, ∑ y : Y,
-                b.mass s * m.transition s a s' *
-                  m.observationOutcome s s' a o y) =
-              ∑ o : O, (b.mass s * m.transition s a s') *
-                (∑ y : Y, m.observationOutcome s s' a o y) := by
-                  apply Finset.sum_congr rfl
-                  intro o ho
-                  change
-                    (∑ y ∈ Finset.univ,
-                      (b.mass s * m.transition s a s') *
-                        m.observationOutcome s s' a o y) =
-                    (b.mass s * m.transition s a s') *
-                      (∑ y ∈ Finset.univ,
-                        m.observationOutcome s s' a o y)
-                  exact (Finset.mul_sum Finset.univ
-                    (fun y : Y => m.observationOutcome s s' a o y)
-                    (b.mass s * m.transition s a s')).symm
-            _ = (b.mass s * m.transition s a s') *
-                (∑ o : O, ∑ y : Y,
-                  m.observationOutcome s s' a o y) := by
-                  change
-                    (∑ o ∈ Finset.univ,
-                      (b.mass s * m.transition s a s') *
-                        (∑ y ∈ Finset.univ,
-                          m.observationOutcome s s' a o y)) =
-                    (b.mass s * m.transition s a s') *
-                      (∑ o ∈ Finset.univ, ∑ y ∈ Finset.univ,
-                        m.observationOutcome s s' a o y)
-                  exact (Finset.mul_sum Finset.univ
-                    (fun o : O => ∑ y : Y,
-                      m.observationOutcome s s' a o y)
-                    (b.mass s * m.transition s a s')).symm
-            _ = b.mass s * m.transition s a s' := by
-                  rw [m.observationOutcome_sum_one s s' a, mul_one]
+          simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
     _ = ∑ s, b.mass s := by
-          apply Finset.sum_congr rfl
-          intro s hs
-          rw [← Finset.mul_sum, m.transition_sum_one s a, mul_one]
+          simp_rw [← Finset.mul_sum, m.transition_sum_one, mul_one]
     _ = 1 := b.mass_sum_one
-
 
 /-! Finite Shannon entropy and conditional information. -/
 
@@ -373,20 +292,17 @@ theorem sInf_image_add_const (s : Set ℝ) (c : ℝ)
   have hbdd' : BddBelow ((fun x : ℝ => c + x) '' s) := by
     refine ⟨c + sInf s, ?_⟩
     rintro y ⟨x, hx, rfl⟩
-    have hxinf := csInf_le hbdd hx
-    linarith
+    exact add_le_add_left (csInf_le hbdd hx) c
   apply le_antisymm
+  · apply le_csInf hne'
+    rintro y ⟨x, hx, rfl⟩
+    exact add_le_add_left (csInf_le hbdd hx) c
   · have hlow : sInf ((fun x : ℝ => c + x) '' s) - c ≤ sInf s := by
       apply le_csInf hne
       intro x hx
       have hmem : c + x ∈ (fun x : ℝ => c + x) '' s := ⟨x, hx, rfl⟩
-      have hle : sInf ((fun x : ℝ => c + x) '' s) ≤ c + x :=
-        csInf_le hbdd' hmem
+      have hle := csInf_le hbdd' hmem
       linarith
-    linarith
-  · apply le_csInf hne'
-    rintro y ⟨x, hx, rfl⟩
-    have hxinf := csInf_le hbdd hx
     linarith
 
 /-- Conditional rate-distortion identity for finite alphabets. The nonempty
@@ -406,12 +322,10 @@ theorem conditional_rate_distortion_identity {S L A : Type*}
     constructor
     · rintro ⟨q, hq, hr⟩
       refine ⟨testChannelConditionalMI q, ⟨q, hq, rfl⟩, ?_⟩
-      change sourceLineageEntropy p + testChannelConditionalMI q = r
       rw [← conditional_rate_objective_decomposition p q hq.1]
       exact hr
     · rintro ⟨r', ⟨q, hq, hr'⟩, rfl⟩
       refine ⟨q, hq, ?_⟩
-      change markedTestChannelRate p q = sourceLineageEntropy p + r'
       rw [conditional_rate_objective_decomposition p q hq.1, hr']
   unfold markedRateDistortion conditionalRateDistortion
   rw [hsets, sInf_image_add_const _ _ hne hbdd]
@@ -498,38 +412,34 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · exact le_trans (neg_le_neg (le_max_left |m| |M|))
-        (le_trans (neg_abs_le m) (hlo x))
-    · exact le_trans (hhi x)
-        (le_trans (le_abs_self M) (le_max_right |m| |M|))
+    · have hm : -|m| ≤ m := neg_abs_le m
+      linarith [hlo x]
+    · have hM : M ≤ |M| := le_abs_self M
+      linarith [hhi x]
   have hνf : Integrable f ν := by
     apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
     filter_upwards [] with x
     rw [Real.norm_eq_abs]
     apply abs_le.mpr
     constructor
-    · exact le_trans (neg_le_neg (le_max_left |m| |M|))
-        (le_trans (neg_abs_le m) (hlo x))
-    · exact le_trans (hhi x)
-        (le_trans (le_abs_self M) (le_max_right |m| |M|))
+    · have hm : -|m| ≤ m := neg_abs_le m
+      linarith [hlo x]
+    · have hM : M ≤ |M| := le_abs_self M
+      linarith [hhi x]
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    filter_upwards [] with x
-    exact hgBound x
+    exact Eventually.of_forall hgBound
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    filter_upwards [] with x
-    exact hgBound x
+    exact Eventually.of_forall hgBound
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
-    dsimp [σ]
     calc
-      (μ.toSignedMeasure - ν.toSignedMeasure).variation ≤
-          μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
-        VectorMeasure.variation_sub_le
+      σ.variation ≤ μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
+        VectorMeasure.variation_sub_le _ _
       _ = μ + ν := by simp
   have hσ : σ.Integrable g := hsum.mono_measure hvar
   have hμs : μ.toSignedMeasure.Integrable g := by
@@ -558,9 +468,7 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     calc
       (∫ x, ‖g x‖ ∂σ.variation) ≤
           ∫ x, ((M - m) / 2) ∂σ.variation :=
-        integral_mono_ae hσ.norm (integrable_const _) (by
-          filter_upwards [] with x
-          exact hgBound x)
+        integral_mono_ae hσ.norm (integrable_const _) (Eventually.of_forall hgBound)
       _ = ((M - m) / 2) * σ.variation.real Set.univ := by
         simp [smul_eq_mul, mul_comm]
   have hvarTV : σ.variation.real Set.univ = MeasureTheory.tvDist μ ν := by
@@ -598,7 +506,7 @@ theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     eventTotalVariation μ ν ≤ 1 := by
   unfold eventTotalVariation
-  have h := MeasureTheory.tvDist_le_add (μ := μ) (ν := ν)
+  have h := MeasureTheory.tvDist_le_add μ ν
   have hμ : μ.real Set.univ = 1 := by simp
   have hν : ν.real Set.univ = 1 := by simp
   rw [hμ, hν] at h
@@ -632,7 +540,7 @@ theorem eventTV_iterate_bound {α : Type*} [MeasurableSpace α]
   have hhalf :
       MeasureTheory.tvDist (μ n) (μ 0) / 2 ≤
         (∑ k ∈ Finset.range n, (2 * ε k)) / 2 := by
-    have h := hraw
+    have h := hraw n
     linarith
   have herror :
       eventTotalVariation (μ n) (μ 0) ≤
@@ -662,9 +570,10 @@ theorem approximate_transformation_composition_eventTV {α L : Type*}
     lineage_iterate_eq lineage hlineage n⟩
 
 
-/-- Query-family form of approximate transformation composition. Every query
-in a fixed declared family receives the same accumulated TV-error bound,
-while the registered lineage sidecar remains exactly unchanged. -/
+
+/-- Query-family form of approximate transformation composition. Every
+query in a fixed declared family is preserved with the same accumulated
+error bound, and the registered lineage sidecar is unchanged. -/
 theorem approximate_transformation_composition_all_queries
     {Q α L : Type*} [MeasurableSpace α]
     (μ : Q → ℕ → Measure α) (lineage : ℕ → L) (ε : ℕ → ℝ)
