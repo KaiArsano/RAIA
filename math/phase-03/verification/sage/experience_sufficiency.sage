@@ -48,6 +48,55 @@ def compositions(total, n):
                 yield (first,) + rest
 
 
+def finite_bayes_update(prior, transition, observed_pair_likelihood):
+    """Exact finite Bayesian update for a joint observation/outcome event."""
+    n = len(prior)
+    assert n > 0 and len(transition) == n
+    assert len(observed_pair_likelihood) == n
+    assert all(len(row) == n for row in transition)
+    assert all(len(row) == n for row in observed_pair_likelihood)
+    assert all(value >= 0 for value in prior) and sum(prior) == Q(1)
+    assert all(all(value >= 0 for value in row) and sum(row) == Q(1)
+               for row in transition)
+    assert all(value >= 0 for row in observed_pair_likelihood for value in row)
+
+    numerators = tuple(
+        sum(prior[s] * transition[s][next_state]
+            * observed_pair_likelihood[s][next_state] for s in range(n))
+        for next_state in range(n)
+    )
+    evidence = sum(numerators)
+    assert evidence > 0
+    posterior = tuple(value / evidence for value in numerators)
+    assert all(value >= 0 for value in posterior) and sum(posterior) == Q(1)
+    return posterior
+
+
+def verify_pomdp_outcome_updates_belief():
+    prior = (Q(1)/2, Q(1)/2)
+    identity_transition = ((Q(1), Q(0)), (Q(0), Q(1)))
+    outcome_zero = ((Q(1), Q(0)), (Q(1), Q(0)))
+    outcome_one = ((Q(0), Q(1)), (Q(0), Q(1)))
+
+    # The joint outcome kernel is normalized for each state transition.
+    for s in range(2):
+        for next_state in range(2):
+            assert outcome_zero[s][next_state] + outcome_one[s][next_state] == Q(1)
+
+    posterior_with_outcome = finite_bayes_update(
+        prior, identity_transition, outcome_zero
+    )
+    observation_only_likelihood = tuple(
+        tuple(outcome_zero[s][n] + outcome_one[s][n] for n in range(2))
+        for s in range(2)
+    )
+    posterior_without_outcome = finite_bayes_update(
+        prior, identity_transition, observation_only_likelihood
+    )
+    assert posterior_with_outcome == (Q(1), Q(0))
+    assert posterior_without_outcome == prior
+
+
 # Validate query laws and construct the predictive quotient by signatures.
 for history in histories:
     assert all(is_distribution(law) for law in histories[history].values())
@@ -86,9 +135,10 @@ assert signature("h2") == signature("h3")
 assert lineage["h2"] != lineage["h3"]
 assert sidecar["h2"] != sidecar["h3"]
 
-# Abstract persistence-codec round trip over all declared identity fields.
+# Abstract in-memory record-field round trip; this is not a byte serializer.
 record = (
-    "episode-17", ("s0", "a0", "o1", "y1", "s1"), ("src-a", "src-c"),
+    "episode-17", "record-17-v2", "record-17-v1",
+    ("s0", "a0", "o1", "y1", "s1"), ("src-a", "src-c"),
     "env-v2", "model-v4", "queries-v3", "repr-v2", "lineage-v1",
     "unvalidated", "capture-001"
 )
@@ -126,7 +176,9 @@ for p, q, r in product(distributions, repeat=3):
     assert tv(p, r) <= tv(p, q) + tv(q, r)
     triangle_checks += 1
 
+verify_pomdp_outcome_updates_belief()
 print("Phase 03 SageMath exact-rational checks: PASS")
+print("POMDP outcome-sensitive Bayesian update: PASS")
 print("histories:", len(histories))
 print("predictive quotient classes:", len(classes))
 print("predictive + lineage classes:", len(set(sidecar.values())))
