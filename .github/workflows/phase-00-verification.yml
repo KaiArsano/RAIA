@@ -9,6 +9,7 @@ on:
     branches:
       - "phase-00/**"
       - "research/phase-01-02-*"
+      - "research/phase-03-*"
     paths:
       - "math/phase-00/**"
       - "!math/phase-00/EXECUTION-LOG.md"
@@ -17,6 +18,7 @@ on:
       - "math/phase-02/**"
       - "!math/phase-02/EXECUTION-LOG.md"
       - "math/phase-01-02/**"
+      - "math/phase-03/**"
       - "math/README.md"
       - ".github/workflows/phase-00-verification.yml"
   pull_request:
@@ -31,6 +33,7 @@ on:
       - "math/phase-02/**"
       - "!math/phase-02/EXECUTION-LOG.md"
       - "math/phase-01-02/**"
+      - "math/phase-03/**"
       - "math/README.md"
       - ".github/workflows/phase-00-verification.yml"
   workflow_dispatch:
