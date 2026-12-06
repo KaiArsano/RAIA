@@ -67,6 +67,78 @@ def expectation(p: tuple[Q, ...], utility: tuple[Q, ...]) -> Q:
     return sum(x * u for x, u in zip(p, utility))
 
 
+def finite_bayes_update(
+    prior: tuple[Q, ...],
+    transition: tuple[tuple[Q, ...], ...],
+    observed_pair_likelihood: tuple[tuple[Q, ...], ...],
+) -> tuple[Q, ...]:
+    """Exact finite Bayesian update for a joint observation/outcome event."""
+    n = len(prior)
+    assert n > 0 and len(transition) == n
+    assert len(observed_pair_likelihood) == n
+    assert all(len(row) == n for row in transition)
+    assert all(len(row) == n for row in observed_pair_likelihood)
+    assert all(value >= 0 for value in prior)
+    assert sum(prior) == 1
+    assert all(all(value >= 0 for value in row) and sum(row) == 1
+               for row in transition)
+    assert all(value >= 0 for row in observed_pair_likelihood for value in row)
+
+    numerators = tuple(
+        sum(
+            prior[s] * transition[s][next_state]
+            * observed_pair_likelihood[s][next_state]
+            for s in range(n)
+        )
+        for next_state in range(n)
+    )
+    evidence = sum(numerators)
+    if evidence <= 0:
+        raise ValueError("The observed observation/outcome pair has zero probability.")
+    posterior = tuple(value / evidence for value in numerators)
+    assert all(value >= 0 for value in posterior)
+    assert sum(posterior) == 1
+    return posterior
+
+
+def verify_pomdp_outcome_updates_belief() -> None:
+    # Two states, a single uninformative observation, and identity state
+    # transitions. The recorded outcome y=0 occurs only in next state 0,
+    # so conditioning on y=0 must change the 50/50 prior to (1,0).
+    prior = (Q(1, 2), Q(1, 2))
+    identity_transition = (
+        (Q(1), Q(0)),
+        (Q(0), Q(1)),
+    )
+    outcome_zero = (
+        (Q(1), Q(0)),
+        (Q(1), Q(0)),
+    )
+    outcome_one = (
+        (Q(0), Q(1)),
+        (Q(0), Q(1)),
+    )
+    # For each previous/next state pair, the two outcome likelihoods sum to 1.
+    for s in range(2):
+        for next_state in range(2):
+            assert outcome_zero[s][next_state] + outcome_one[s][next_state] == 1
+
+    posterior_with_outcome = finite_bayes_update(
+        prior, identity_transition, outcome_zero
+    )
+    # Marginalising over the outcome gives likelihood 1 for observation alone;
+    # an observation-only update therefore leaves the prior unchanged.
+    observation_only_likelihood = tuple(
+        tuple(outcome_zero[s][n] + outcome_one[s][n] for n in range(2))
+        for s in range(2)
+    )
+    posterior_without_outcome = finite_bayes_update(
+        prior, identity_transition, observation_only_likelihood
+    )
+    assert posterior_with_outcome == (Q(1), Q(0))
+    assert posterior_without_outcome == prior
+
+
 def compositions(total: int, n: int):
     if n == 1:
         yield (total,)
@@ -182,6 +254,7 @@ def verify_tv_bound_and_triangle() -> tuple[int, int]:
 def verify() -> None:
     quotient_count, sidecar_count = verify_quotient_and_lineage()
     verify_persistence_round_trip()
+    verify_pomdp_outcome_updates_belief()
 
     # Equal immediate expected reward does not preserve future outcome laws.
     immediate_reward = {"left": Q(0), "right": Q(0)}
@@ -199,6 +272,7 @@ def verify() -> None:
     print(f"predictive + lineage classes: {sidecar_count}")
     print(f"TV/utility inequalities checked: {tv_checks}")
     print(f"TV triangle cases checked: {triangle_checks}")
+    print("POMDP outcome-sensitive Bayesian update: PASS")
     print("persistence round-trip, exact encoding, refinement, and counterexamples: PASS")
 
 
