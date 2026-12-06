@@ -18,9 +18,9 @@ Please do the following in order:
 6. Recommend a feasible theorem candidate that can be incorporated into RAIA math/phase-03 as a research extension. Provide a research note with definitions, theorem, full derivation/proof, counterexamples, finite exact test plan and Lean/Python/Sage verification strategy. Do not claim empirical memory savings or production implementation.
 Important: prioritize correctness over novelty. If no defensible novel theorem emerges, say so clearly, prove what can be proved, and give the precise unresolved gap.
 
-# No Fully Novel Coupled Theorem Survives; a **Restricted Zero-Error Lineage–Prediction Separation Theorem** Does
+# RQ03-1: No New Coupled Theorem Established
 
-The literature already contains the pieces RQ03-1 needs: predictive-state sufficiency and its failure under target shift, nonanticipative sequential rate-distortion, zero-error side-information coding, and closure/core-decomposition rate-distortion. What is *not* covered is a theorem that couples **exact lineage recovery** to **predictive distortion under a switching query family** with a **recursive memory constraint**. The defensible result is a separation/penalty theorem, not a joint-coding-gain theorem.
+The literature already contains important components of RQ03-1: predictive-state sufficiency, recursive predictive representations, nonanticipative rate-distortion, lossless side-information coding, and closure-preserving provenance compression. The proposed zero-error lineage–prediction separation theorem investigated below is **refuted**, not a surviving result. The remaining operational problem—causal recursive compression with changing future queries and exact evolving provenance—has not been solved in this note. Its novelty is unestablished; absence of a matching result in a targeted search is not proof of novelty.
 
 ## What Prior Art Already Covers
 
@@ -71,20 +71,21 @@ H(S,L)=1,\qquad H(S)+H(L)=2.
 \]
 The predictive and lineage fields are the same bit. Coding their marginal rates separately double-counts the shared information. Thus conditional independence of lineage and future given the predictive state cannot justify the proposed additive rate formula. The correct one-shot joint entropy is \(H(S,L)=H(L)+H(S\mid L)\), and the rate-distortion decomposition must retain the conditional information term.
 
-**Conclusion.** The proposed separation theorem and its proof sketch are refuted. The alleged hypergraph-entropy-plus-predictive-rate achievability argument has not been established under the stated assumptions. The only valid replacement is the corrected conditional rate-distortion identity in [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md), whose novelty status remains "established-mathematics specialization". No theorem-level novelty claim follows from this rejected separation route.
+**Conclusion.** The proposed separation theorem and its proof sketch are refuted. The alleged hypergraph-entropy-plus-predictive-rate achievability argument has not been established under the stated assumptions. The corrected one-shot conditional rate-distortion identity in [RQ03-1-RESEARCH-NOTE.md](RQ03-1-RESEARCH-NOTE.md) is an established-mathematics specialization, not a novel theorem. No theorem-level novelty claim follows from this rejected separation route.
 
- code with a sequential predictive code; the two operate on conditionally independent coordinates, so rates add.
+## Surviving results and novelty disposition
 
-**Counterexample to any universal gain claim.** Take a source where L_t is a deterministic function of the *future* (e.g. L_t = X_{t+1}). Then lineage and prediction are perfectly correlated, the non-informativeness hypothesis fails, and the separation bound is **not** tight — the joint problem can beat the sum. This is the minimal counterexample and it is exactly the regime where a genuine joint-coding theorem would have to live.
+The following statements remain in the RQ03-1 research note, with their scope limited to the definitions and assumptions stated there:
 
-## Novelty Assessment and Verification Plan
+1. **Exact marked predictive state.** Pairing the full declared future-query profile with the exact registered lineage gives the coarsest deterministic representation preserving both coordinates. This is a direct marked-statistic construction.
+2. **One-shot conditional rate-distortion identity.** The lossless-lineage expression \(H(L)+R_{S\mid L}(D)\) is the standard conditional rate-distortion identity for the reduced source pair \((S,L)\). It is not a prefix-code theorem or an operational coding theorem for arbitrary raw histories.
+3. **Sequential information identity.** The lineage-innovation decomposition follows from the finite-variable mutual-information chain rule. It does not prove operational achievability.
+4. **Deterministic continuation quotient.** The all-continuations history quotient is a Myhill–Nerode-style behavioral minimization. Its deterministic core has direct prior art in the contextual-transducer result discussed in [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md); adding lineage as a marked output is not, by itself, a new theorem.
 
-Line-by-line, the separation theorem is a **specialization**, not a new principle: it composes the closure/core decomposition [[7.1]](https://consensus.app/papers/xu-ratedistortion-theory-for-deductive-sources-under/w:d0fe585d-083d-4543-83e4-bb624a39ff14/) with the nonanticipative RDF [[3.1]](https://consensus.app/papers/he-charalambous-a-new-finitehorizon-dynamic-programming-analysis/w:a5e69328-b2ec-4e20-9fbc-c6037ebaf9aa/) under a sufficiency hypothesis [[11.1]](https://consensus.app/papers/armstrong-sourceside-sufficiency-for-the-information/w:1dfcb5dd-677e-4ed8-b017-c6da08392183/). The genuinely open statement is the **converse in the informative regime**: whether a propagating recursive summary can beat suffix-only scaling [[12.1]](https://consensus.app/papers/kim-polynomial-contexttruncation-sensitivity-in/w:a822136e-df3c-4056-9815-9d3cca17209d/) [[12.2]](https://consensus.app/papers/kim-polynomial-contexttruncation-sensitivity-in/w:a822136e-df3c-4056-9815-9d3cca17209d/), and whether the polynomial truncation-sensitivity law [[12.3]](https://consensus.app/papers/kim-polynomial-contexttruncation-sensitivity-in/w:a822136e-df3c-4056-9815-9d3cca17209d/) extends to lineage-coupled queries. That is the precise unresolved gap.
+**Open problem:** determine an operational converse and a matching achievability (or a rigorous impossibility boundary) for a causal, recursively updated encoder that supports a changing family of future queries while recovering evolving provenance exactly. The source process, query-schedule knowledge at each terminal, update timing, lineage semantics, rate measure, and distortion criterion must be fixed before any theorem can be stated. The literature review found relevant partial results but did not establish a single theorem covering this complete combination. The result is therefore **not found in the targeted search; novelty remains unestablished**.
 
-For verification: encode the finite-alphabet separation theorem in Lean 4 (hypergraph-entropy lower bound as a `Finset` cardinality argument, additivity as a `Finset.sum` lemma); check the counterexample and small-instance rate curves in Python via Blahut–Arimoto [[10.2]](https://consensus.app/papers/xu-closurepreserving-ratedistortion-for-reversible/w:3ee66493-5429-434a-a539-81828dc1c8d6/); and use Sage for the Körner graph-entropy computation on confusable cores [[7.4]](https://consensus.app/papers/xu-ratedistortion-theory-for-deductive-sources-under/w:d0fe585d-083d-4543-83e4-bb624a39ff14/). No empirical memory savings are claimed.
- 
-_These search results were found and analyzed using Consensus, an AI-powered search engine for research. Try it at https://consensus.app. © 2026 Consensus NLP, Inc. Personal, non-commercial use only; redistribution requires copyright holders’ consent._
- 
+The refuted separation claim is not included in the Lean development and must not be listed in the result register as proved, restricted, or verified. The Lean proofs and finite checks apply only to the surviving quotient, persistence, Bayesian-filter, total-variation, conditional-rate, and information-identity statements under their encoded assumptions.
+
 ## References
  
 `1.` Wang Y, Dai L. From Source Reconstruction to Predictive State Preservation: An Information-Theoretic Framework for AI-Native Communication. *arXiv.* 2026;abs/2609.01131. doi:10.48550/arxiv.2609.01131
