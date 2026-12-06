@@ -96,11 +96,11 @@ The final equality holds because \(S_q(A)\) is a coordinate of \(S\). Thus condi
 A correct information-rate formula must condition the predictive code on lineage rather than add two independently optimized marginal rates.
 
 **Theorem 2 (lossless-lineage conditional rate-distortion identity).**  
-Let \(H,S,L\) be finite random variables with \(S=s(H)\) and \(L=\lambda(H)\). Let the message alphabet \(M\) be finite. For a declared distortion \(d\) and threshold \(D\), define
+Let \(H,S,L\) be finite random variables with \(S=s(H)\) and \(L=\lambda(H)\). Fix a finite reconstruction alphabet \(\widehat{\mathcal S}\), a distortion function \(d:\mathcal S\times\widehat{\mathcal S}\to\mathbb R\), and a threshold \(D\). Let the message alphabet \(M\) range over all finite alphabets. Define
 \[
 R(D):=\inf I(H;M),
 \]
-where the infimum ranges over all stochastic encoders \(P(M\mid H)\) and deterministic decoders \(\delta_L,\delta_S\) satisfying
+where the infimum ranges over all finite-message stochastic encoders \(P(M\mid H)\) and deterministic decoders \(\delta_L,\delta_S\), with \(\delta_L:M\to\mathcal L\) and \(\delta_S:M\to\widehat{\mathcal S}\), satisfying
 \[
 \delta_L(M)=L\quad\text{almost surely},\qquad
 \widehat S:=\delta_S(M),\qquad
@@ -110,7 +110,7 @@ Assume this feasible encoder/decoder class is nonempty. Then
 \[
 \boxed{
 R(D)=H(L)+
-\inf_{\substack{P(\widehat S\mid S,L)\\
+\inf_{\substack{P(\widehat S\mid S,L),\ \widehat S\in\widehat{\mathcal S}\\
                  \mathbb E d(S,\widehat S)\leq D}}
        I(S;\widehat S\mid L).
 }
@@ -138,7 +138,7 @@ I(H;M)=I(S,L;M)
 \]
 Taking the infimum gives the reverse inequality. \(\square\)
 
-For the zero-distortion corollary, additionally assume \(d(s,\widehat s)\geq0\) and \(d(s,\widehat s)=0\) only when \(s=\widehat s\). Then \(D=0\) forces \(\widehat S=S\) almost surely, and
+For the zero-distortion corollary, additionally take \(\widehat{\mathcal S}=\mathcal S\) and assume \(d(s,\widehat s)\geq0\), with \(d(s,\widehat s)=0\) only when \(s=\widehat s\). Then \(D=0\) forces \(\widehat S=S\) almost surely, and
 \[
 R(0)=H(L)+H(S\mid L)
 =H(S,L)

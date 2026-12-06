@@ -58,4 +58,13 @@ The independent review's Findings 1 and 2 have been addressed in the source mate
 
 The five requested formal proofs are now supplied in [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md) and [`RAIA.Phase03Formal`](../phase-00/verification/lean/RAIA/Phase03_Formal.lean). Their assumptions and limits are explicit: finite POMDP filtering; arbitrary-measurable-space TV utility inequality for bounded utilities; probability-measure capped transformation composition; finite-alphabet conditional test-channel rate-distortion over the predictive/lineage summary; and finite-variable sequential information chain rule.
 
-The machine-verification source is pinned to Mathlib v4.36.0. The Phase 03 CI passed all three jobs on head `1753c155d91e7bac1f0dc476bb4e69385f12e21a`; the final CI must be rerun after this report update and the POMDP foundation synchronization before an unconditional sign-off. The PR remains a draft and no changes are made directly to `main`.
+The machine-verification source is pinned to Mathlib v4.36.0. The earlier successful runs documented above are historical and predate the current re-audit. The final sign-off depends on successful Python, SageMath, and Lean workflows whose head SHA matches the PR's final current head; cancelled attempts do not count. The PR remains a draft and main is unchanged.
+
+
+## Final independent re-audit interpretation — 2026-12-06
+
+The controlling roadmap and foundations now share the same trajectory indexing. The written POMDP posterior conditions on the joint observation/outcome pair, and reward semantics are explicitly distinguished. Exact Python/SageMath outcome-sensitive fixtures and the repository-wide Phase 03 workflow triggers are in place. The obsolete additive lineage–prediction separation claim has been removed from the surviving research conclusion; it remains recorded only as a refuted hypothesis.
+
+The conditional rate-distortion note now matches the finite-alphabet Lean test-channel model by fixing the reconstruction alphabet and stating the additional zero-distortion identity assumptions. Its result remains a standard conditional rate-distortion specialization, not a new theorem.
+
+**Acceptance boundary:** Phase 03 is a mathematical-foundation deliverable only. C03-1 and the deterministic continuation quotient are not claimed as novel; RQ03-1's broader stochastic operational problem remains open. The global Phase I gate, practical RAIA implementation, and external peer review are not completed by this Phase 03 acceptance. Final verification requires all matching-head Python, SageMath, and Lean workflows to pass.

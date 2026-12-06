@@ -257,3 +257,24 @@ The Lake project now pins Mathlib `v4.36.0`. Both the Phase 03 workflow and the 
 The exact theorem statements, assumptions, conventions, and limitations are collected in [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md).
 
 **Verification:** Phase 03 workflow run [#47518369288](https://github.com/uzairjaved-prog/RAIA/actions/runs/47518369288) passed Lean 4, Python/figure generation, and SageMath on head `1753c155d91e7bac1f0dc476bb4e69385f12e21a`. This is an intermediate verified head; the documentation and POMDP-foundations synchronization in the current update is being rechecked on the new head. No external GitHub review is claimed.
+
+
+## 10. Independent re-audit and correction record — 2026-12-06
+
+The re-audit compared the controlling roadmap, Phase 03 foundations, research notes, Lean module, Python/SageMath fixtures, and GitHub workflows. The following corrections were applied to the PR branch:
+
+1. **Episode semantics:** Math-Plan.md now uses the same state/action/observation/outcome indexing as FOUNDATIONS.md.
+2. **POMDP filtering:** the observation and separately recorded outcome are included in the joint likelihood. The foundations also distinguish the expected reward represented by the outcome from a separately specified deterministic transition reward.
+3. **Regression evidence:** exact-rational Python and SageMath tests exercise a two-state case in which the recorded outcome changes the posterior. The tests are finite fixtures, not proofs of the general filter.
+4. **Persistence identity:** the SageMath in-memory fixture now carries episode ID, distinct record ID, and parent ID, consistently with the Python fixture and the persistent-record specification. Neither fixture is presented as a byte-level serializer.
+5. **Rejected separation claim:** the Consensus research record no longer leaves an old additive-rate conclusion or future-dependent lineage example after the refutation. It clearly distinguishes the refuted claim from the surviving conditional rate identity.
+6. **Rate identity scope:** the RQ03-1 note explicitly fixes a finite reconstruction alphabet, finite message alphabets, decoder maps, and the zero-distortion condition. This agrees with the finite test-channel formulation formalized in Lean.
+7. **Workflow coverage:** Phase 03 changes now trigger the repository-wide Phase 00–02 Python/SageMath regression jobs and the central Phase 00–03 Lean build.
+
+### Verification boundary
+
+The historical CI runs listed earlier in this report predate the present re-audit and do not, by themselves, certify these edits. Only successful Actions runs whose head SHA matches the PR's current branch head certify the current revision. A cancelled Lean job is not a pass. The current PR's Checks tab and linked run metadata are the source of truth for the final repair verification.
+
+### Final interpretation
+
+The mathematical foundation can be accepted at its declared Phase 03 scope without a novel theorem contribution, provided the final matching-head Python, SageMath, and Lean workflows pass. C03-1 remains withdrawn as a novelty claim; the complete stochastic operational converse/achievability problem remains open and novelty-unestablished. This does not complete the global Phase I gate or constitute external peer review.
