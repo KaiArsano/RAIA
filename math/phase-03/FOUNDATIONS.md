@@ -1,6 +1,6 @@
 # Phase 03 — Mathematical Representation of Experience
 
-**Programme:** RAIA · **Phase:** 03 of 11 · **Status:** Mathematical foundation drafted; novelty unestablished.
+**Programme:** RAIA · **Phase:** 03 of 11 · **Status:** Foundation deliverable complete at the declared scope; theorem-level novelty unestablished.
 
 ## 1. Purpose and boundary
 
