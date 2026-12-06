@@ -284,16 +284,21 @@ This phase is essential because experience must not be reduced to ordinary store
 
 ### **What this phase must establish**
 
-Represent an episode as:
+Represent a finite episode of horizon \(T\) as:
 
-\\[ \tau = (s_0,a_0,o_1, s_1,a_1,o_2,\ldots,s_T) \\]
+\\[
+\\tau_T=(s_0,a_0,o_1,y_1,s_1,\\ldots,a_{T-1},o_T,y_T,s_T).
+\\]
 
 Where:
 
-- \\(s_t\\) represents the system or environment state.
-- \\(a_t\\) represents an action.
-- \\(o_t\\) represents an observation or outcome.
+- \\(s_t\\) represents the system or environment state (which may be latent).
+- \\(a_t\\) represents the action selected at time \\(t\\).
+- \\(o_{t+1}\\) represents the observation received after action \\(a_t\\).
+- \\(y_{t+1}\\) represents the separately recorded outcome or reward signal associated with that step.
 - \\(T\\) represents the episode horizon.
+ 
+The observation and outcome are distinct fields in this convention. When both are recorded separately, both must be included in the joint likelihood used for Bayesian belief updates. A model may instead combine them into one observation variable, but it must not omit information carried by a separately recorded outcome.
 
 We must distinguish the following mathematically:
 

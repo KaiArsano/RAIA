@@ -9,9 +9,9 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | Phase | Subject | Status |
 |---|---|---|
 | 00 | Mathematical universe and formal preliminaries | Foundational deliverable merged and CI-verified |
-| 01 | Modular intelligence and mathematical separability | Audit correction applied on PR #3; conditional foundation and regression suite pass; architecture-specific validation remains open |
-| 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; cyclic fixed-point assumptions clarified on PR #3; real-world capture validation open |
-| 03 | Mathematical representation of experience | Not started |
+| 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
+| 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
+| 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
 | 04 | Causal attribution and experience validation | Not started |
 | 05 | Skill formation and cross-task generalization | Not started |
 | 06 | Continual learning and knowledge stability | Not started |
@@ -52,12 +52,32 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 ## Phase 01–02 independent verification
 
 - [Independent verification report](phase-01-02/INDEPENDENT-VERIFICATION.md): Lean proofs, exhaustive finite cross-checks, literature audit, and explicit limitations.
-
-## Phase 01–02 open-problem resolutions
-
 - [Open-problem resolution dossier](phase-01-02/OPEN-PROBLEM-RESOLUTIONS.md): all 18 numbered resolutions, assumptions, and later validation obligations.
 - [Python finite checks](phase-01-02/verification/python/open_problem_checks.py)
 - [SageMath finite checks](phase-01-02/verification/sage/open_problem_checks.sage)
+
+## Phase 03 — Mathematical Representation of Experience
+
+- [Phase 03 overview](phase-03/README.md)
+- [Foundations and theorem statements](phase-03/FOUNDATIONS.md)
+- [Literature review and novelty audit](phase-03/LITERATURE-REVIEW.md)
+- [C03-1 novelty assessment](phase-03/NOVELTY-ASSESSMENT.md)
+- [RQ03-1 corrected theorem note and audit](phase-03/RQ03-1-RESEARCH-NOTE.md)
+- [Consensus RQ03-1 literature synthesis](phase-03/CONSENSUS-RQ03-1-RESEARCH.md)
+- [RQ03-2 focused novelty audit and Phase 03 completion decision](phase-03/RQ03-2-NOVELTY-AUDIT.md)
+- [Result register](phase-03/RESULT-REGISTER.md)
+- [Status and acceptance record](phase-03/PHASE-03-STATUS.md)
+- [Independent verification report](phase-03/INDEPENDENT-VERIFICATION.md)
+- [Lean 4 machine-verification report for the five review findings](phase-03/LEAN-FORMAL-VERIFICATION.md)
+- [Lean 4 finite and measure-theory proof module](phase-00/verification/lean/RAIA/Phase03_Formal.lean)
+- [Execution log](phase-03/EXECUTION-LOG.md)
+- [Lean 4 structural proof](phase-03/verification/lean/RAIA/Phase03.lean)
+- [Python exact finite checks](phase-03/verification/python/experience_sufficiency.py)
+- [SageMath exact finite checks](phase-03/verification/sage/experience_sufficiency.sage)
+- [Figure generator](phase-03/verification/python/plot_phase03.py)
+- [Generated predictive-quotient figure](phase-03/figures/phase03_predictive_quotient.svg)
+
+Phase 03 is complete as a mathematical-foundation deliverable, without a novel theorem contribution. Its five independent-review proof requests are now formalized in Lean 4; see [the machine-verification report](phase-03/LEAN-FORMAL-VERIFICATION.md). C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn. RQ03-1's restricted identities and continuation quotient are recorded as established-mathematics specializations; the general recurrent operational problem remains open. The second audit and roadmap-based acceptance decision are in [RQ03-2-NOVELTY-AUDIT.md](phase-03/RQ03-2-NOVELTY-AUDIT.md). This does not complete the wider Phase I mathematical programme.
 
 ## Research paper draft — Phases 00–02
 
