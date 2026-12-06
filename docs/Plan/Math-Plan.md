@@ -299,6 +299,7 @@ Where:
 - \\(T\\) represents the episode horizon.
  
 The observation and outcome are distinct fields in this convention. When both are recorded separately, both must be included in the joint likelihood used for Bayesian belief updates. A model may instead combine them into one observation variable, but it must not omit information carried by a separately recorded outcome.
+
 We must distinguish the following mathematically:
 
 | Object                  | Mathematical meaning                                                              |
