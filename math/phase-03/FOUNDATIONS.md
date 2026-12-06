@@ -38,6 +38,12 @@ W(o,y\mid s,s',a)
 \]
 and initial belief \(b_0\in\Delta(S)\). The kernel is normalized jointly over \((o,y)\) for each \((s,s',a)\). This matches the observable-history convention above, which records both \(o_{t+1}\) and \(y_{t+1}\) as separate fields. An alternative model may combine both into a single observation variable, but then the observation alphabet and likelihood must include the outcome information.
 
+If the recorded outcome \(y\) is the reward signal used by the expected-return criterion, specify a reward map \(\rho:Y\to\mathbb R\) and require
+\[
+r(s,a,s')=\sum_{o,y}W(o,y\mid s,s',a)\rho(y).
+\]
+If \(r\) is instead supplied as a deterministic transition reward and \(y\) is an additional outcome, keep those meanings distinct. Any reward or outcome signal actually observed by the agent that carries information about the state must be included in the joint observation/outcome likelihood.
+
 Its observable history is generally not Markov. Under the standard known finite-model assumptions, the posterior belief
 \[
 b_t(s)=\Pr(s_t=s\mid h_t)
