@@ -8,7 +8,7 @@
 
 The follow-on question was whether exact lineage retention, a changing future-query family, and recursive predictive-memory updates yield a genuinely new coupled theorem.
 
-The investigation produced three valid results:
+The investigation produced four valid results:
 
 1. The coarsest exact representation preserving a full future-query profile and an exact lineage record is the paired state \((S,L)\). This is a direct extension/product of predictive sufficiency and is not claimed as novel.
 2. When lineage must be losslessly recovered and predictive state may be compressed, the one-shot information cost is
@@ -18,6 +18,8 @@ The investigation produced three valid results:
    \]
    This is conditional rate-distortion with a lossless component, not a new rate-distortion principle.
 3. In the causal sequential information objective, the exact lineage contribution at time \(t\) is the *unpredicted lineage innovation* \(H(L_t\mid\widehat S^{t-1},L^{t-1})\), plus a predictive-information term conditioned on the full lineage history. This is a chain-rule identity; it is not an operational achievability theorem.
+
+4. The deterministic all-continuations quotient that preserves every declared future-query law and future lineage output is right-invariant under appending a common input, so it admits a well-defined deterministic update. This is a Myhill–Nerode-style behavioral minimization and is not claimed as novel.
 
 A proposed additive formula \(R_{\rm lineage}+R_{\rm predictive}\), using independent marginal rates, is false in general. Predictive and lineage information can overlap substantially. The correct conditional expression accounts for that overlap.
 
@@ -94,7 +96,17 @@ The final equality holds because \(S_q(A)\) is a coordinate of \(S\). Thus condi
 A correct information-rate formula must condition the predictive code on lineage rather than add two independently optimized marginal rates.
 
 **Theorem 2 (lossless-lineage conditional rate-distortion identity).**  
-Let \(H\) be finite, with deterministic summaries \(S=s(H)\) and \(L=\lambda(H)\). A stochastic encoder produces a message \(M\). The decoder must recover \(L\) exactly and reconstruct \(\widehat S\), a function of \(M\). Measure rate by \(I(H;M)\) and impose the expected distortion constraint \(\mathbb E[d(S,\widehat S)]\leq D\). Then
+Let \(H,S,L\) be finite random variables with \(S=s(H)\) and \(L=\lambda(H)\). Let the message alphabet \(M\) be finite. For a declared distortion \(d\) and threshold \(D\), define
+\[
+R(D):=\inf I(H;M),
+\]
+where the infimum ranges over all stochastic encoders \(P(M\mid H)\) and deterministic decoders \(\delta_L,\delta_S\) satisfying
+\[
+\delta_L(M)=L\quad\text{almost surely},\qquad
+\widehat S:=\delta_S(M),\qquad
+\mathbb E[d(S,\widehat S)]\leq D.
+\]
+Assume this feasible encoder/decoder class is nonempty. Then
 \[
 \boxed{
 R(D)=H(L)+
@@ -126,7 +138,7 @@ I(H;M)=I(S,L;M)
 \]
 Taking the infimum gives the reverse inequality. \(\square\)
 
-At zero predictive distortion, \(\widehat S=S\), so
+For the zero-distortion corollary, additionally assume \(d(s,\widehat s)\geq0\) and \(d(s,\widehat s)=0\) only when \(s=\widehat s\). Then \(D=0\) forces \(\widehat S=S\) almost surely, and
 \[
 R(0)=H(L)+H(S\mid L)
 =H(S,L)
