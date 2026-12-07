@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace RAIA
 
-universe u v w x
+universe u v w x y
 
 /-- The four separately typed coordinates of a RAIA system state. -/
 structure SystemState
@@ -24,7 +24,8 @@ structure SystemState
 
 /-- The disjoint event alternatives that may trigger a state transition. -/
 inductive SystemEvent
-    (Data Experience Validation Revocation Replacement : Type u) where
+    (Data : Type u) (Experience : Type v) (Validation : Type w)
+    (Revocation : Type x) (Replacement : Type y) where
   | data : Data → SystemEvent Data Experience Validation Revocation Replacement
   | experience : Experience → SystemEvent Data Experience Validation Revocation Replacement
   | validation : Validation → SystemEvent Data Experience Validation Revocation Replacement
@@ -32,7 +33,8 @@ inductive SystemEvent
   | replacement : Replacement → SystemEvent Data Experience Validation Revocation Replacement
 
 /-- A deterministic event-driven transition is a total state-and-event function. -/
-abbrev DeterministicTransition (State Event : Type u) := State → Event → State
+abbrev DeterministicTransition (State : Type u) (Event : Type v) :=
+  State → Event → State
 
 /-- A directed derivation hyperedge records a nonempty finite input set,
 an activity, and one derived output artifact. -/
@@ -88,5 +90,19 @@ theorem no_directed_cycle_of_rank
   intro hCycle
   have hStrict := rank_strict_along_path rank hRank hCycle
   exact (Nat.lt_irrefl (rank vertex)) hStrict
+
+/-- A concrete inhabitant showing that the four-coordinate state type is nonempty. -/
+def exampleSystemState : SystemState Nat Nat Nat Nat :=
+  { parameters := 1
+    memories := 2
+    skills := 3
+    provenance := 4 }
+
+/-- A concrete one-input derivation hyperedge. -/
+def exampleDerivationHyperedge : DerivationHyperedge (Fin 2) Unit :=
+  { inputs := {0}
+    input_nonempty := ⟨0, by simp⟩
+    activity := ()
+    output := 1 }
 
 end RAIA

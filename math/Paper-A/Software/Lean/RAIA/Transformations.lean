@@ -15,6 +15,8 @@ open scoped BigOperators
 
 namespace RAIA
 
+universe u v
+
 /-- Uniform query-wise semantic error accumulates by at most the sum of
 the per-stage errors, and is capped by the unit diameter of the distance. -/
 theorem transformation_semantics_bound
