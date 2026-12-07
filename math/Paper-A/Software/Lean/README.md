@@ -5,23 +5,22 @@ This Lake project contains the formalization of mathematical claims in **Paper-A
 ## Toolchain
 
 - Lean: **leanprover/lean4:v4.36.0**
-- Mathlib: tag **v4.36.0**
+- Mathlib: **v4.36.0**, pinned to commit **fc4f59e577feb1a4956671bc04ac18aaaf8cd842**
 - Project root: this directory
 
-The project deliberately lives inside **math/Paper-A**. No repository-level Lake configuration is needed.
+The project deliberately lives inside **math/Paper-A**. No repository-level Lake configuration is needed. The manifest also pins the transitive Mathlib dependencies.
 
 ## Build
 
 From this directory:
 
 ```sh
-lake update
 lake exe cache get
 lake build
 lake env lean AxiomAudit.lean
 ```
 
-The first dependency resolution creates lake-manifest.json; commit the generated manifest here after the initial build so the transitive Mathlib dependencies are locked. The final command prints the axiom dependencies of the headline theorems.
+The final command prints the axiom dependencies of the headline theorems.
 
 ## Formalized modules
 
