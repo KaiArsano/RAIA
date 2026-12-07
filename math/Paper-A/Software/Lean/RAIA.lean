@@ -10,3 +10,4 @@ import RAIA.Bounds
 import RAIA.Provenance
 import RAIA.Predictive
 import RAIA.Transformations
+import RAIA.POMDP

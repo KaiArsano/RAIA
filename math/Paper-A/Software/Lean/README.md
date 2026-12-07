@@ -1,6 +1,6 @@
 # Lean 4 formalization
 
-This Lake project contains the machine-checkable formalization of the mathematical claims in **Paper-A**.
+This Lake project contains the formalization of mathematical claims in **Paper-A**.
 
 ## Toolchain
 
@@ -18,9 +18,10 @@ From this directory:
 lake update
 lake exe cache get
 lake build
+lake env lean AxiomAudit.lean
 ```
 
-The first dependency resolution creates lake-manifest.json; commit the generated manifest here after the initial build so the transitive Mathlib dependencies are locked.
+The first dependency resolution creates lake-manifest.json; commit the generated manifest here after the initial build so the transitive Mathlib dependencies are locked. The final command prints the axiom dependencies of the headline theorems.
 
 ## Formalized modules
 
@@ -32,6 +33,7 @@ The first dependency resolution creates lake-manifest.json; commit the generated
 | RAIA.Provenance | Reachability, least forward-closed inspection closure, monotonicity, and idempotence |
 | RAIA.Predictive | Query-relative predictive equivalence, its quotient, the coarseness property, and a separate lineage coordinate |
 | RAIA.Transformations | Approximate semantic-error composition and exact lineage preservation across a finite chain |
+| RAIA.POMDP | Finite transition and joint evidence kernels, positive-mass Bayesian update, and posterior nonnegativity/normalization |
 
 ## Fidelity and scope
 
@@ -42,10 +44,11 @@ The formalization follows the paper's conditional character. In particular:
 - The fixed-point residual estimate assumes a fixed point is already supplied; the existence theorem has separate completeness and contraction requirements.
 - Provenance closure is an inspection set, not an erase command or a proof of causal influence.
 - Predictive sufficiency is relative to the declared query-law family. Registered lineage remains a separate coordinate and is not presumed complete.
+- The POMDP update keeps observation and outcome as a joint evidence pair and is defined only for strictly positive evidence mass. The derivation of the conditional factorization from the paper's history-independence assumptions remains a separate semantic obligation.
 - A semantic distance capped at one is explicit in the transformation-composition result; this matches the paper's event-supremum total-variation normalization.
 
-The finite Bayesian filter, Dobrushin contraction and routing recurrence, feed-forward sensitivity, gradient remainder, finite-DAG residual propagation, bounded-utility inequality, and finite-alphabet rate-distortion/information identities remain to be formalized. They are not represented by placeholder theorems.
+The Dobrushin contraction and routing recurrence, feed-forward sensitivity, gradient remainder, finite-DAG residual propagation, bounded-utility inequality, and finite-alphabet rate-distortion/information identities remain to be formalized. They are not represented by placeholder theorems.
 
 ## Verification status
 
-The files in this first formalization pass have not yet been compiled in a Lean environment. Do not treat them as kernel-verified until lake build succeeds and the headline declarations have been audited with #print axioms.
+The files in this pass have not yet been compiled in a Lean environment. Do not treat them as kernel-verified until lake build succeeds and the AxiomAudit output has been inspected.
