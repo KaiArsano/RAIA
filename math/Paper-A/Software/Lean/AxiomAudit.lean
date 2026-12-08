@@ -30,3 +30,13 @@ import RAIA
 #print axioms RAIA.FinitePOMDP.predictiveWeight_nonnegative
 #print axioms RAIA.FinitePOMDP.bayesPosterior_nonnegative
 #print axioms RAIA.FinitePOMDP.bayesPosterior_sum_one
+
+#print axioms RAIA.positiveVariation_eq_negative_of_equal_mass
+#print axioms RAIA.finiteTotalVariation_eq_positive_of_equal_mass
+#print axioms RAIA.abs_expectationDifference_le_totalVariation
+#print axioms RAIA.abs_expectationDifference_le_positiveVariation
+#print axioms RAIA.dag_residual_le_majorant
+#print axioms RAIA.no_cycle_of_strict_topological_rank
+#print axioms RAIA.conditional_rate_distortion_variational_identity
+#print axioms RAIA.zero_distortion_implies_exact_reconstruction
+#print axioms RAIA.sequential_conditional_information_identity
