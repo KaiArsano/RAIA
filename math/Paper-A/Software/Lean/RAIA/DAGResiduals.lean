@@ -8,12 +8,15 @@ are separate from this acyclic propagation result.
 -/
 
 import Mathlib
+import RAIA.State
 
 set_option autoImplicit false
 
 open scoped BigOperators
 
 namespace RAIA
+
+universe u
 
 /-- Comparison theorem for a finite-DAG residual recurrence. Every
 predecessor has strictly smaller natural rank, so strong induction
