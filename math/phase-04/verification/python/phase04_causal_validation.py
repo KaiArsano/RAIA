@@ -120,6 +120,19 @@ def check_uniform_range_width() -> None:
     print("[PASS] propensity-bounded score range width is below 1/(eta(1-eta))")
 
 
+def check_bayesian_posterior_invariance() -> None:
+    # For three observed units (0,0), (1,1), (1,1), both SCMs have likelihood 1/8.
+    prior_one, prior_two = Q(2, 5), Q(3, 5)
+    likelihood_one = likelihood_two = Q(1, 8)
+    normalizer = prior_one * likelihood_one + prior_two * likelihood_two
+    posterior_one = prior_one * likelihood_one / normalizer
+    posterior_two = prior_two * likelihood_two / normalizer
+    assert posterior_one == prior_one
+    assert posterior_two == prior_two
+    assert posterior_one / posterior_two == prior_one / prior_two
+    print("[PASS] observationally equivalent SCMs leave posterior odds at prior odds")
+
+
 def check_error_budget() -> None:
     budgets = (Q(1, 100), Q(2, 100), Q(2, 100))
     total = sum(budgets, Q(0))
@@ -134,6 +147,7 @@ def main() -> None:
     check_unit_ht_identity()
     check_joint_design_unbiasedness()
     check_uniform_range_width()
+    check_bayesian_posterior_invariance()
     check_error_budget()
     print("All Phase 04 Python exact-rational checks passed.")
 
