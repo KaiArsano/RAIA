@@ -53,10 +53,14 @@ def check_confounding_fixture() -> None:
     mean_y_do_a0 = p_x1
     causal_effect = mean_y_do_a1 - mean_y_do_a0
 
-    # Compute the g-formula adjustment by summing within-X contrasts.
-    conditional_contrasts = {x: Q(x) - Q(x) for x in (0, 1)}
+    # Under Y=X, both treatment-specific conditional means equal x.
+    mean_y_a1_given_x = {x: Q(x) for x in (0, 1)}
+    mean_y_a0_given_x = {x: Q(x) for x in (0, 1)}
     adjusted_effect = sum(
-        (Q(1, 2) * conditional_contrasts[x] for x in (0, 1)),
+        (
+            Q(1, 2) * (mean_y_a1_given_x[x] - mean_y_a0_given_x[x])
+            for x in (0, 1)
+        ),
         Q(0),
     )
 
