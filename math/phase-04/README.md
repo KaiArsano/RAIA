@@ -18,7 +18,7 @@ A mathematical theory of causal attribution and evidence-based experience accept
 - potential outcomes and counterfactual quantities;
 - confounding, adjustment, positivity, consistency, and identifiability;
 - explicit non-identifiability counterexamples;
-- uncertainty bounds and an abstention rule;
+- uncertainty bounds, statistical hypothesis tests, Bayesian model comparison, and an abstention rule;
 - a typed causal-lesson record with assumptions, scope, provenance, and evidence status.
 
 ## Files
