@@ -70,4 +70,18 @@ theorem ht_score_expectation_unbiased
   field_simp [hp0, hq]
   ring
 
+/-- Posterior odds after observing data under two candidate models. -/
+def posteriorOdds (priorOne priorTwo likelihoodOne likelihoodTwo : ℝ) : ℝ :=
+  (priorOne * likelihoodOne) / (priorTwo * likelihoodTwo)
+
+/-- Equal observational likelihoods leave posterior odds equal to prior odds. -/
+theorem posterior_odds_unchanged_by_equal_likelihood
+    (priorOne priorTwo likelihood : ℝ)
+    (hprior : priorTwo ≠ 0)
+    (hlikelihood : likelihood ≠ 0) :
+    posteriorOdds priorOne priorTwo likelihood likelihood = priorOne / priorTwo := by
+  unfold posteriorOdds
+  field_simp [hprior, hlikelihood]
+  ring
+
 end RAIA.Phase04
