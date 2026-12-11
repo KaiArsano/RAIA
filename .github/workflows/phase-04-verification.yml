@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: raia-phase-04-verification
+  group: raia-phase-04-verification-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
