@@ -351,7 +351,7 @@ Under the assumptions of Theorem 7.3, rejecting \(H_{0,j}\) when
 
 Failure to reject \(H_{0,j}\) is not proof that \(H_{0,j}\) is true. It may reflect a small effect, high noise, weak overlap, or insufficient sample size. In the RAIA acceptance protocol, the appropriate state is therefore *inconclusive/abstain* unless a valid upper confidence bound also establishes that the effect does not exceed the threshold. This is why rejection and abstention are separate validation states.
 
-For a Bayesian model comparison, let \(\mathfrak M\) be a finite collection of candidate SCMs with prior mass \(\pi(M)>0\). For an observational dataset \(D\), Bayes' rule gives
+For a Bayesian model comparison, let \(\mathfrak M\) be a finite collection of candidate SCMs with a normalized prior \(\sum_{M\in\mathfrak M}\pi(M)=1\), and suppose the two models being compared have strictly positive prior mass. To avoid pointwise-density ambiguities, take the observed-data sample space to be discrete (or fix a common dominating measure and likelihood versions at the observed data). For an observational dataset \(D\), write \(P_M(D)\) for its likelihood/mass and use Bayes' rule:
 
 \[
 \pi(M\mid D)
@@ -364,7 +364,7 @@ whenever the denominator is positive.
 
 ### Proposition 7.5 — Observational equivalence preserves posterior odds
 
-If two candidate SCMs \(M_1,M_2\) induce the same observational sampling distribution, then for every observational dataset \(D\) having positive likelihood under them,
+If two candidate SCMs \(M_1,M_2\) induce the same observational sampling distribution, then \(P_{M_1}(D)=P_{M_2}(D)>0\) for each dataset \(D\) under consideration, and
 
 \[
 \frac{\pi(M_1\mid D)}{\pi(M_2\mid D)}
@@ -453,7 +453,7 @@ A procedure that accepts a causal lesson solely because \(P(Y\mid A=1)\) differs
 
 ### Rule 8.4 — Abstention rule
 
-A causal lesson must remain unaccepted (association-only, not identified, partially identified, or abstain as appropriate) whenever any required identifying premise is unsupported, the target estimand or population is ambiguous, positivity fails on relevant target strata, the uncertainty bound does not clear the declared threshold, or provenance does not identify the actual independent evidence units.
+A causal lesson must remain unaccepted (association-only, not identified, partially identified, or abstain as appropriate) whenever any required identifying premise is unsupported, the target estimand or population is ambiguous, the positivity/overlap condition required by the chosen identification strategy fails on relevant target strata, the uncertainty bound does not clear the declared threshold, or provenance does not identify the actual independent evidence units. Failure of one adjustment strategy does not by itself rule out a different valid identification strategy.
 
 Passing a statistical threshold does not repair a failed identification premise. Conversely, a correctly identified effect need not be accepted as practically meaningful if its uncertainty interval does not clear the chosen threshold.
 
