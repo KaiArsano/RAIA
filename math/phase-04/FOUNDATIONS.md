@@ -336,6 +336,72 @@ P\!\left(
 
 This result controls false acceptance only for the declared family of average-effect claims and only when their individual design assumptions and confidence procedures are valid. It does not account for selecting hypotheses after viewing the same data, graph misspecification in observational studies, unknown treatment probabilities, interference, unbounded outcomes, or distribution shift.
 
+### 7.5 — Hypothesis testing and Bayesian evidence
+
+For a pre-specified lesson \(j\), the frequentist hypotheses are
+
+\[
+H_{0,j}:\tau_j\le\delta_j,
+\qquad
+H_{1,j}:\tau_j>\delta_j.
+\]
+
+Under the assumptions of Theorem 7.3, rejecting \(H_{0,j}\) when
+\(\operatorname{LCB}_{j,\alpha_j}>\delta_j\) is a one-sided level-\(\alpha_j\) test. Theorem 7.3 supplies the type-I error bound under every parameter value in \(H_{0,j}\). Corollary 7.4 extends this to a pre-specified finite family.
+
+Failure to reject \(H_{0,j}\) is not proof that \(H_{0,j}\) is true. It may reflect a small effect, high noise, weak overlap, or insufficient sample size. In the RAIA acceptance protocol, the appropriate state is therefore *inconclusive/abstain* unless a valid upper confidence bound also establishes that the effect does not exceed the threshold. This is why rejection and abstention are separate validation states.
+
+For a Bayesian model comparison, let \(\mathfrak M\) be a finite collection of candidate SCMs with prior mass \(\pi(M)>0\). For an observational dataset \(D\), Bayes' rule gives
+
+\[
+\pi(M\mid D)
+=
+\frac{P_M(D)\pi(M)}
+{\sum_{M'\in\mathfrak M}P_{M'}(D)\pi(M')},
+\]
+
+whenever the denominator is positive.
+
+### Proposition 7.5 — Observational equivalence preserves posterior odds
+
+If two candidate SCMs \(M_1,M_2\) induce the same observational sampling distribution, then for every observational dataset \(D\) having positive likelihood under them,
+
+\[
+\frac{\pi(M_1\mid D)}{\pi(M_2\mid D)}
+=
+\frac{\pi(M_1)}{\pi(M_2)}.
+\]
+
+**Proof.** Bayes' rule gives the posterior odds as
+
+\[
+\frac{\pi(M_1\mid D)}{\pi(M_2\mid D)}
+=
+\frac{P_{M_1}(D)\pi(M_1)}
+{P_{M_2}(D)\pi(M_2)}.
+\]
+
+The observational-equivalence premise gives \(P_{M_1}(D)=P_{M_2}(D)>0\), so the likelihood ratio is one and cancels. \(\square\)
+
+Applying Proposition 7.5 to the pair in Theorem 6.1 shows that observational data alone cannot move the posterior odds between those two explanations. A Bayesian system can still produce a posterior causal belief because it has a prior, but in this example the relative odds come entirely from that prior, not from the observational evidence.
+
+A posterior threshold such as \(\pi(H_1\mid D)\ge 1-\beta\) is a Bayesian decision rule conditional on the chosen prior and model class. It is not the same guarantee as the frequentist false-acceptance bound in Corollary 7.4. Neither approach repairs an omitted confounder or an incorrect model class. A useful RAIA record must store which uncertainty interpretation and prior/likelihood assumptions were used.
+
+### 7.6 — Candidate explanations for an observed failure
+
+A failure record can distinguish the following candidate mechanisms without prematurely selecting one:
+
+- **Action effect:** the contrast between interventions on \(A\), under a declared target population and context.
+- **Incorrect assumption:** an assumed precondition or mechanism that is itself represented in the causal model or identified as an unverified model premise.
+- **Environmental condition:** a contextual variable \(X\) or exogenous disturbance \(U\) that changes the mechanism or outcome.
+- **Incomplete information:** a missing observation or latent variable that may invalidate exchangeability, positivity, or the committed graph.
+- **Unrelated event:** an event with no causal path to the outcome in the committed model. Calling an event unrelated is itself conditional on the adequacy of that model.
+
+A simple structural equation such as \(Y=f_Y(A,X,U)\) makes clear that the outcome may depend on the action, measured context, and exogenous factors. If a later action is affected by \(A\), it may mediate part of the total effect; conditioning on it can change the estimand or introduce bias. The relevant causal question must therefore specify whether it concerns a total effect, a direct effect, or a dynamic treatment regime.
+
+The recorded causal conclusion should remain unresolved when the variables required to distinguish these explanations are missing or when multiple plausible SCMs remain observationally equivalent.
+
+
 ## 8. Evidence-based experience validation
 
 A causal lesson must identify what is being claimed and why the evidence is permitted to support it.
