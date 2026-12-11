@@ -15,7 +15,9 @@ The Lean source formalises a finite binary SCM pair:
 
 It proves that the observed pair \((A,Y)\) is equal in both models for every \(U\), while their finite-population intervention effects are respectively 1 and 0.
 
-It also proves the algebraic per-unit Horvitz–Thompson expectation identity
+It also proves that equal observational likelihoods leave the posterior odds between two candidate models equal to their prior odds.
+
+Finally, it proves the algebraic per-unit Horvitz–Thompson expectation identity
 
 \[
 p\frac{y_1}{p}+(1-p)\frac{-y_0}{1-p}=y_1-y_0
