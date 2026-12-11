@@ -65,7 +65,7 @@ jobs:
           test: false
           lint: false
           use-mathlib-cache: true
-      - name: Build Phase 00–04 Lean library explicitly
+      - name: Build Phase 04 Lean module explicitly
         working-directory: math/phase-00/verification/lean
         run: lake build RAIA.Phase04
 
