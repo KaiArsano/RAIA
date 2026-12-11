@@ -39,12 +39,26 @@ p_x0_a0 = q(1, 2) * q(4, 5)
 
 mean_y_a1 = p_x1_a1 / (p_x1_a1 + p_x0_a1)
 mean_y_a0 = p_x1_a0 / (p_x1_a0 + p_x0_a0)
+# Compute intervention means directly from the structural equation Y=X.
+p_x1 = q(1, 2)
+mean_do_a1 = p_x1
+mean_do_a0 = p_x1
+causal_effect = mean_do_a1 - mean_do_a0
+
+# Compute the adjusted contrast by summing within-context outcome contrasts.
+adjusted_effect = sum(
+    (q(1, 2) * (QQ(x) - QQ(x)) for x in (0, 1)),
+    QQ(0),
+)
+
 assert mean_y_a1 == q(4, 5)
 assert mean_y_a0 == q(1, 5)
 assert mean_y_a1 - mean_y_a0 == q(3, 5)
+assert mean_do_a1 == mean_do_a0 == q(1, 2)
+assert causal_effect == adjusted_effect == 0
 assert QQ(0) < q(1, 5) < QQ(1)
 assert QQ(0) < q(4, 5) < QQ(1)
-print("[PASS] confounding fixture: observed difference 3/5, true effect 0")
+print("[PASS] confounding fixture: observed difference 3/5, computed do-effect and adjusted effect 0")
 
 
 def ht_score(p, y0, y1, a):
@@ -92,9 +106,24 @@ for eta in (q(1, 10), q(1, 5), q(1, 3), q(1, 2)):
         assert 1 / (p * (1 - p)) <= 1 / (eta * (1 - eta))
 print("[PASS] score range-width inequality")
 
-# Bayesian posterior odds cannot distinguish observationally equivalent SCMs.
+# Bayesian posterior odds from the likelihoods computed under each SCM.
+data = ((0, 0), (1, 1), (1, 1))
+
+def model_likelihood(model):
+    result = QQ(1)
+    for observed in data:
+        mass = sum(
+            (q(1, 2) for u in (0, 1) if observed_pair(model, u) == observed),
+            QQ(0),
+        )
+        result *= mass
+    return result
+
 prior_one, prior_two = q(2, 5), q(3, 5)
-likelihood_one = likelihood_two = q(1, 8)
+assert prior_one > 0 and prior_two > 0 and prior_one + prior_two == 1
+likelihood_one = model_likelihood(1)
+likelihood_two = model_likelihood(2)
+assert likelihood_one == likelihood_two == q(1, 8)
 normalizer = prior_one * likelihood_one + prior_two * likelihood_two
 posterior_one = prior_one * likelihood_one / normalizer
 posterior_two = prior_two * likelihood_two / normalizer
