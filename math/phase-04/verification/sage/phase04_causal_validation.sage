@@ -6,6 +6,10 @@ from sage.all import QQ, prod
 from itertools import product
 
 
+def q(numerator, denominator):
+    return QQ(numerator) / QQ(denominator)
+
+
 def observed_pair(model, u):
     a = u
     y = a if model == 1 else u
@@ -28,18 +32,18 @@ assert effect(2) == QQ(0)
 print("[PASS] observationally equivalent SCM fixture")
 
 # Confounding example
-p_x1_a1 = QQ(1, 2) * QQ(4, 5)
-p_x0_a1 = QQ(1, 2) * QQ(1, 5)
-p_x1_a0 = QQ(1, 2) * QQ(1, 5)
-p_x0_a0 = QQ(1, 2) * QQ(4, 5)
+p_x1_a1 = q(1, 2) * q(4, 5)
+p_x0_a1 = q(1, 2) * q(1, 5)
+p_x1_a0 = q(1, 2) * q(1, 5)
+p_x0_a0 = q(1, 2) * q(4, 5)
 
 mean_y_a1 = p_x1_a1 / (p_x1_a1 + p_x0_a1)
 mean_y_a0 = p_x1_a0 / (p_x1_a0 + p_x0_a0)
-assert mean_y_a1 == QQ(4, 5)
-assert mean_y_a0 == QQ(1, 5)
-assert mean_y_a1 - mean_y_a0 == QQ(3, 5)
-assert QQ(0) < QQ(1, 5) < QQ(1)
-assert QQ(0) < QQ(4, 5) < QQ(1)
+assert mean_y_a1 == q(4, 5)
+assert mean_y_a0 == q(1, 5)
+assert mean_y_a1 - mean_y_a0 == q(3, 5)
+assert QQ(0) < q(1, 5) < QQ(1)
+assert QQ(0) < q(4, 5) < QQ(1)
 print("[PASS] confounding fixture: observed difference 3/5, true effect 0")
 
 
@@ -51,8 +55,8 @@ def ht_score(p, y0, y1, a):
     raise ValueError("assignment must be binary")
 
 
-for p in (QQ(1, 5), QQ(1, 3), QQ(1, 2), QQ(2, 3), QQ(4, 5)):
-    for y0, y1 in product((QQ(0), QQ(1, 3), QQ(1)), repeat=2):
+for p in (q(1, 5), q(1, 3), q(1, 2), q(2, 3), q(4, 5)):
+    for y0, y1 in product((QQ(0), q(1, 3), QQ(1)), repeat=2):
         expected = p * ht_score(p, y0, y1, 1) + (1 - p) * ht_score(p, y0, y1, 0)
         assert expected == y1 - y0
 print("[PASS] exact Horvitz–Thompson identity")
@@ -60,11 +64,11 @@ print("[PASS] exact Horvitz–Thompson identity")
 # Exhaustive joint assignment expectation for four units
 potential = (
     (QQ(0), QQ(1)),
-    (QQ(1, 3), QQ(1)),
+    (q(1, 3), QQ(1)),
     (QQ(1), QQ(0)),
-    (QQ(1, 4), QQ(3, 4)),
+    (q(1, 4), q(3, 4)),
 )
-ps = (QQ(1, 3), QQ(1, 2), QQ(2, 3), QQ(3, 4))
+ps = (q(1, 3), q(1, 2), q(2, 3), q(3, 4))
 n = len(potential)
 target = sum((b - a for a, b in potential), QQ(0)) / n
 mean_estimate = QQ(0)
@@ -83,14 +87,14 @@ assert mass == 1
 assert mean_estimate == target
 print("[PASS] exhaustive 16-assignment expected HT estimate equals SATE")
 
-for eta in (QQ(1, 10), QQ(1, 5), QQ(1, 3), QQ(1, 2)):
+for eta in (q(1, 10), q(1, 5), q(1, 3), q(1, 2)):
     for p in (eta, (eta + (1 - eta)) / 2, 1 - eta):
         assert 1 / (p * (1 - p)) <= 1 / (eta * (1 - eta))
 print("[PASS] score range-width inequality")
 
 # Bayesian posterior odds cannot distinguish observationally equivalent SCMs.
-prior_one, prior_two = QQ(2, 5), QQ(3, 5)
-likelihood_one = likelihood_two = QQ(1, 8)
+prior_one, prior_two = q(2, 5), q(3, 5)
+likelihood_one = likelihood_two = q(1, 8)
 normalizer = prior_one * likelihood_one + prior_two * likelihood_two
 posterior_one = prior_one * likelihood_one / normalizer
 posterior_two = prior_two * likelihood_two / normalizer
@@ -99,6 +103,6 @@ assert posterior_two == prior_two
 assert posterior_one / posterior_two == prior_one / prior_two
 print("[PASS] observational equivalence preserves prior odds in the posterior")
 
-assert QQ(1, 100) + QQ(2, 100) + QQ(2, 100) <= QQ(1, 10)
+assert q(1, 100) + q(2, 100) + q(2, 100) <= q(1, 10)
 print("[PASS] family-wise error allocation arithmetic")
 print("All Phase 04 SageMath exact-rational checks passed.")
