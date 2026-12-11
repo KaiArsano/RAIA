@@ -1,0 +1,32 @@
+# Phase 04 — Result Register
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| D04-01 | Finite acyclic SCM and intervention semantics | Defined | Exogenous variables may be dependent; intervention replaces one structural assignment |
+| D04-02 | Observational law versus interventional law | Defined | They need not agree |
+| D04-03 | Potential outcomes, SATE, and individual effects | Defined | Only the realised potential outcome is observed for a unit |
+| A04-01 | Consistency, no interference, no multiple treatment versions | Assumptions stated | Substantive assumptions; not inferred from logs |
+| A04-02 | Conditional exchangeability and positivity | Assumptions stated | Needed for the observational adjustment formula |
+| P04-01 | Observational adjustment identifies the average potential outcome under consistency, exchangeability, and positivity | Proved on paper | Standard g-formula; estimator and finite-sample uncertainty are separate |
+| C04-01 | Confounding fixture with positive observed association and zero causal effect | Counterexample established | Exact finite rational fixture |
+| P04-02 | Two observationally equivalent SCMs with different ATEs | Proved on paper; Lean source formalizes finite construction | Shows non-identifiability without restrictions |
+| P04-03 | No estimator based only on observational samples is universally consistent over the unrestricted pair of SCMs | Proved on paper | Follows from equality of sampling laws and unequal targets |
+| P04-04 | Horvitz–Thompson score is design-unbiased for each unit's potential-outcome contrast | Proved on paper; algebraic Lean lemma supplied | Known independent Bernoulli assignment probabilities |
+| P04-05 | One-sided Hoeffding lower confidence bound for the finite-population SATE | Proved on paper | Fixed potential outcomes in [0,1], independent Bernoulli assignments, known propensities bounded away from 0 and 1, consistency, no interference |
+| P04-06 | Bonferroni family-wise false-acceptance bound for pre-specified finite lesson family | Proved on paper | Marginal validity of every lesson bound; no cross-lesson independence needed |
+| D04-04 | Typed causal lesson record and validation statuses | Defined | Association, identification, partial identification, statistical support, rejection, and abstention separated |
+| R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Open | No general theorem established |
+| N04-01 | Confidence-controlled acceptance theorem as a novel contribution | Not claimed | Restricted Hoeffding + union-bound specialization; direct prior art exists |
+
+## Counterexamples and boundaries
+
+- The observed association can be nonzero when the causal effect is zero.
+- Two SCMs can induce the same observational joint distribution while having different intervention effects.
+- A population-average causal effect does not reveal both potential outcomes for an individual episode.
+- A confidence interval conditional on a graph or exchangeability assumption does not validate that graph or assumption.
+- A provenance artifact identifier is not necessarily an independent randomised unit.
+- Statistical significance does not imply practical importance; thresholds must be predeclared.
+
+## Acceptance disposition
+
+The required mathematical foundation is drafted and the restricted claims are proved on paper. Machine-checking covers only the finite observational-equivalence construction and the algebraic Horvitz–Thompson identity. Python and SageMath fixtures check exact finite examples. The Hoeffding and union-bound arguments remain paper proofs unless a matching formal proof is added. Phase 04 must not be marked complete until the final head's CI and independent audit have been reviewed.
