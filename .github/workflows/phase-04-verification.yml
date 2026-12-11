@@ -67,7 +67,7 @@ jobs:
           use-mathlib-cache: true
       - name: Build Phase 00–04 Lean library explicitly
         working-directory: math/phase-00/verification/lean
-        run: lake build RAIA
+        run: lake build RAIA.Phase04
 
   sagemath-exact-checks:
     name: SageMath exact-rational checks
