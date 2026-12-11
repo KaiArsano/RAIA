@@ -76,10 +76,14 @@ noncomputable def posteriorOdds (priorOne priorTwo likelihoodOne likelihoodTwo :
 /-- Equal observational likelihoods leave posterior odds equal to prior odds. -/
 theorem posterior_odds_unchanged_by_equal_likelihood
     (priorOne priorTwo likelihood : ℝ)
-    (hprior : priorTwo ≠ 0)
-    (hlikelihood : likelihood ≠ 0) :
+    (hpriorOne : 0 < priorOne)
+    (hpriorTwo : 0 < priorTwo)
+    (hlikelihood : 0 < likelihood) :
     posteriorOdds priorOne priorTwo likelihood likelihood = priorOne / priorTwo := by
+  have hprior : priorTwo ≠ 0 := ne_of_gt hpriorTwo
+  have hlike : likelihood ≠ 0 := ne_of_gt hlikelihood
+  have _hpriorOne : priorOne ≠ 0 := ne_of_gt hpriorOne
   unfold posteriorOdds
-  field_simp [hprior, hlikelihood]
+  field_simp [hprior, hlike]
 
 end RAIA.Phase04
