@@ -88,6 +88,17 @@ for eta in (QQ(1, 10), QQ(1, 5), QQ(1, 3), QQ(1, 2)):
         assert 1 / (p * (1 - p)) <= 1 / (eta * (1 - eta))
 print("[PASS] score range-width inequality")
 
+# Bayesian posterior odds cannot distinguish observationally equivalent SCMs.
+prior_one, prior_two = QQ(2, 5), QQ(3, 5)
+likelihood_one = likelihood_two = QQ(1, 8)
+normalizer = prior_one * likelihood_one + prior_two * likelihood_two
+posterior_one = prior_one * likelihood_one / normalizer
+posterior_two = prior_two * likelihood_two / normalizer
+assert posterior_one == prior_one
+assert posterior_two == prior_two
+assert posterior_one / posterior_two == prior_one / prior_two
+print("[PASS] observational equivalence preserves prior odds in the posterior")
+
 assert QQ(1, 100) + QQ(2, 100) + QQ(2, 100) <= QQ(1, 10)
 print("[PASS] family-wise error allocation arithmetic")
 print("All Phase 04 SageMath exact-rational checks passed.")
