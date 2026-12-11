@@ -374,8 +374,8 @@ At minimum, the evidence status is one of:
 - **Partially identified:** the evidence determines a set or interval of possible causal values, not a point.
 - **Identified, not yet estimated:** the assumptions identify the estimand, but a valid estimate/uncertainty analysis is not yet available.
 - **Supported for declared scope:** an identified estimand satisfies its predeclared evidence threshold under its recorded uncertainty procedure.
-- **Rejected for declared scope:** the evidence contradicts the predeclared threshold or required condition.
-- **Abstain:** the assumptions, overlap, evidence quality, or uncertainty are insufficient to support a causal conclusion.
+- **Rejected for declared scope:** under a valid identification and inference contract, a valid upper confidence bound lies at or below the predeclared minimum-effect threshold. A confidence interval that merely crosses the threshold is inconclusive, not a rejection.
+- **Abstain:** the assumptions, overlap, evidence quality, causal graph, or uncertainty are insufficient to support a causal conclusion.
 
 These are evidential statuses, not claims about metaphysical certainty. “Supported” is always relative to an estimand, target population, model, assumptions, threshold, and uncertainty procedure.
 
