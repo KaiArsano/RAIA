@@ -47,13 +47,23 @@ def check_confounding_fixture() -> None:
     mean_y_a0 = p_x1_a0 / p_a0
     observed_difference = mean_y_a1 - mean_y_a0
 
-    # Under do(A=a), Y=X for either a; adjustment within X also gives zero.
-    causal_effect = Q(0)
-    adjusted_effect = Q(0)
+    # Under do(A=a), Y=X for either a. Compute both intervention means.
+    p_x1 = Q(1, 2)
+    mean_y_do_a1 = p_x1
+    mean_y_do_a0 = p_x1
+    causal_effect = mean_y_do_a1 - mean_y_do_a0
+
+    # Compute the g-formula adjustment by summing within-X contrasts.
+    conditional_contrasts = {x: Q(x) - Q(x) for x in (0, 1)}
+    adjusted_effect = sum(
+        (Q(1, 2) * conditional_contrasts[x] for x in (0, 1)),
+        Q(0),
+    )
 
     assert mean_y_a1 == Q(4, 5)
     assert mean_y_a0 == Q(1, 5)
     assert observed_difference == Q(3, 5)
+    assert mean_y_do_a1 == mean_y_do_a0 == Q(1, 2)
     assert causal_effect == adjusted_effect == 0
     assert Q(0) < Q(1, 5) < Q(1)
     assert Q(0) < Q(4, 5) < Q(1)
@@ -120,10 +130,26 @@ def check_uniform_range_width() -> None:
     print("[PASS] propensity-bounded score range width is below 1/(eta(1-eta))")
 
 
+def model_likelihood(model: int, data: tuple[tuple[int, int], ...]) -> Q:
+    # Each unit has U ~ Bernoulli(1/2), then emits observed_pair(model, U).
+    likelihood = Q(1)
+    for observed in data:
+        pair_probability = sum(
+            (Q(1, 2) for u in (0, 1) if observed_pair(model, u) == observed),
+            Q(0),
+        )
+        likelihood *= pair_probability
+    return likelihood
+
+
 def check_bayesian_posterior_invariance() -> None:
-    # For three observed units (0,0), (1,1), (1,1), both SCMs have likelihood 1/8.
+    # Compute likelihoods from the two SCMs for three observed units.
+    data = ((0, 0), (1, 1), (1, 1))
     prior_one, prior_two = Q(2, 5), Q(3, 5)
-    likelihood_one = likelihood_two = Q(1, 8)
+    assert prior_one > 0 and prior_two > 0 and prior_one + prior_two == 1
+    likelihood_one = model_likelihood(1, data)
+    likelihood_two = model_likelihood(2, data)
+    assert likelihood_one == likelihood_two == Q(1, 8)
     normalizer = prior_one * likelihood_one + prior_two * likelihood_two
     posterior_one = prior_one * likelihood_one / normalizer
     posterior_two = prior_two * likelihood_two / normalizer
