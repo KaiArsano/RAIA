@@ -68,6 +68,7 @@ theorem ht_score_expectation_unbiased
     linarith
   unfold htScoreExpectation
   field_simp [hp0, hq]
+  simp [sub_eq_add_neg]
 
 /-- Posterior odds after observing data under two candidate models. -/
 noncomputable def posteriorOdds (priorOne priorTwo likelihoodOne likelihoodTwo : ℝ) : ℝ :=
