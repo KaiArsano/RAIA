@@ -28,7 +28,7 @@ The Python and SageMath programs independently use exact rational arithmetic to 
 - the uniform range-width calculation used by the Hoeffding argument;
 - the arithmetic of preallocated family-wise error budgets.
 
-These fixtures verify finite identities and worked examples. They do not prove Hoeffding's inequality, causal graph correctness, or any universal result.
+These fixtures verify finite identities and worked examples. An independent local exact-arithmetic harness also passed the same core constructions and all 16 assignment configurations for the four-unit fixture. The repository's Python workflow job has now passed on head c6bfe050d3c30363e9877af5c7194cd2631931e1. These checks do not prove Hoeffding's inequality, causal graph correctness, or any universal result.
 
 ## 3. Lean 4 scope
 
@@ -43,7 +43,7 @@ It does not formalise the general measure-theoretic g-formula or Hoeffding's ine
 
 A successful local run is recorded only for tools actually available. If Lean or SageMath are unavailable locally, the report must say so and use the repository's pinned GitHub Actions workflows as the machine-verification route. A cancelled, stale, or different-head workflow is not evidence for the final commit.
 
-**Final-head CI status:** Pending until the Phase 04 workflow completes on the final branch head.
+**Current-head CI status:** Python exact-rational job passed on c6bfe050d3c30363e9877af5c7194cd2631931e1. SageMath and Lean 4 jobs were still running when this record was updated. The matching run is https://github.com/uzairjaved-prog/RAIA/actions/runs/48822581363. This is not yet a complete CI pass.
 
 ## 5. Acceptance boundary
 
