@@ -45,9 +45,14 @@ mean_do_a1 = p_x1
 mean_do_a0 = p_x1
 causal_effect = mean_do_a1 - mean_do_a0
 
-# Compute the adjusted contrast by summing within-context outcome contrasts.
+# Under Y=X, both treatment-specific conditional means equal x.
+mean_y_a1_given_x = {x: QQ(x) for x in (0, 1)}
+mean_y_a0_given_x = {x: QQ(x) for x in (0, 1)}
 adjusted_effect = sum(
-    (q(1, 2) * (QQ(x) - QQ(x)) for x in (0, 1)),
+    (
+        q(1, 2) * (mean_y_a1_given_x[x] - mean_y_a0_given_x[x])
+        for x in (0, 1)
+    ),
     QQ(0),
 )
 
