@@ -28,7 +28,7 @@ theorem observational_pair_equal (u : Bit) :
 def bitValue (b : Bit) : ℝ := if b then 1 else 0
 
 /-- Finite-population average effect over the two equally weighted exogenous states. -/
-def finiteAverageEffect (outcome : Bit → Bit → Bit) : ℝ :=
+noncomputable def finiteAverageEffect (outcome : Bit → Bit → Bit) : ℝ :=
   ((bitValue (outcome true false) - bitValue (outcome false false)) +
    (bitValue (outcome true true) - bitValue (outcome false true))) / 2
 
@@ -53,7 +53,7 @@ theorem observational_data_do_not_determine_effect :
     norm_num
 
 /-- Algebraic expectation of the one-unit Horvitz–Thompson score. -/
-def htScoreExpectation (p y0 y1 : ℝ) : ℝ :=
+noncomputable def htScoreExpectation (p y0 y1 : ℝ) : ℝ :=
   p * (y1 / p) + (1 - p) * (-y0 / (1 - p))
 
 /-- The design expectation equals the unit's potential-outcome contrast. -/
@@ -68,10 +68,9 @@ theorem ht_score_expectation_unbiased
     linarith
   unfold htScoreExpectation
   field_simp [hp0, hq]
-  ring
 
 /-- Posterior odds after observing data under two candidate models. -/
-def posteriorOdds (priorOne priorTwo likelihoodOne likelihoodTwo : ℝ) : ℝ :=
+noncomputable def posteriorOdds (priorOne priorTwo likelihoodOne likelihoodTwo : ℝ) : ℝ :=
   (priorOne * likelihoodOne) / (priorTwo * likelihoodTwo)
 
 /-- Equal observational likelihoods leave posterior odds equal to prior odds. -/
@@ -82,6 +81,5 @@ theorem posterior_odds_unchanged_by_equal_likelihood
     posteriorOdds priorOne priorTwo likelihood likelihood = priorOne / priorTwo := by
   unfold posteriorOdds
   field_simp [hprior, hlikelihood]
-  ring
 
 end RAIA.Phase04
