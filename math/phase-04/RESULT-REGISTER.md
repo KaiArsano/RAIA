@@ -14,7 +14,9 @@
 | P04-04 | Horvitz–Thompson score is design-unbiased for each unit's potential-outcome contrast | Proved on paper; algebraic Lean lemma supplied | Known independent Bernoulli assignment probabilities |
 | P04-05 | One-sided Hoeffding lower confidence bound for the finite-population SATE | Proved on paper | Fixed potential outcomes in [0,1], independent Bernoulli assignments, known propensities bounded away from 0 and 1, consistency, no interference |
 | P04-06 | Bonferroni family-wise false-acceptance bound for pre-specified finite lesson family | Proved on paper | Marginal validity of every lesson bound; no cross-lesson independence needed |
+| P04-07 | Posterior odds are unchanged by observational data when two candidate SCMs induce the same observational law | Proved on paper; Lean algebra lemma and exact finite fixture supplied | Relative posterior odds between observationally equivalent models remain the prior odds |
 | D04-04 | Typed causal lesson record and validation statuses | Defined | Association, identification, partial identification, statistical support, rejection, and abstention separated |
+| D04-05 | Bayesian posterior and frequentist hypothesis-testing interpretations | Defined | A posterior threshold is not a frequentist error guarantee; non-rejection is not acceptance of the null |
 | R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Open | No general theorem established |
 | N04-01 | Confidence-controlled acceptance theorem as a novel contribution | Not claimed | Restricted Hoeffding + union-bound specialization; direct prior art exists |
 
