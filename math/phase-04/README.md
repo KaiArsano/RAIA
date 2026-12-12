@@ -1,6 +1,6 @@
 # Phase 04 — Causal Attribution and Experience Validation
 
-**Programme:** RAIA · **Phase:** 04 of 11 · **Status:** Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed on head `4dd9ac3`. The broader RAIA Lean build remains blocked by the separate Phase 03 formal module.
+**Programme:** RAIA · **Phase:** 04 of 11 · **Status:** Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed on audited source head `e51a802`. The broader RAIA Lean build remains blocked by the separate Phase 03 formal module.
 
 Phase 04 extends the typed experience model from Phase 03 by formalising when an observed action can be credited with an outcome. Its governing distinction is:
 
