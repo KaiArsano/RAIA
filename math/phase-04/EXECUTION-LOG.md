@@ -20,3 +20,31 @@
 | Lean 4 finite model and algebraic identity | Added; pinned CI pending |
 | Final-head workflow verification | Pending |
 | Literature comparison | Targeted review completed; not exhaustive |
+
+
+## 2026-12-12 — Independent verification completed
+
+- Re-derived the observational adjustment formula and checked its consistency, exchangeability, and positivity assumptions.
+- Recomputed the confounding fixture: observed risk difference (3/5), intervention effect zero, adjusted effect zero.
+- Rechecked the two-SCM observational-equivalence construction and its distinct intervention effects.
+- Re-derived the Horvitz–Thompson design-unbiasedness identity, score range width, Hoeffding radius, and finite-family union-bound implication.
+- Rechecked the Bayesian posterior-odds statement under an explicit discrete-data/positive-likelihood scope.
+- Tightened the SCM definition by specifying variable value spaces and exogenous parent sets.
+- Improved the Python and SageMath fixtures to calculate the adjusted contrast and Bayesian likelihoods from the model rather than hard-code outcomes.
+- Dedicated Phase 04 CI passed on head `4dd9ac333e87cf00a19b2f6269142f32e40abb93`: PR run 48827825599 and push run 48827812064 (Python, Lean, SageMath all green).
+- Full Phase 00–04 Lean regression remains blocked by compilation errors in the unchanged Phase 03 file `RAIA.Phase03_Formal`; this is not attributed to Phase 04 and is documented in INDEPENDENT-VERIFICATION.md.
+- Targeted literature review supports a conservative novelty decision: no novel theorem claimed.
+- Phase 04 independent verdict: PASS with the full-library Phase 03 limitation disclosed. PR #6 remains draft and unmerged.
+
+## Final verification ledger
+
+| Check | Status |
+|---|---|
+| Roadmap coverage | Reviewed; required Phase 04 topics covered |
+| Paper proofs and assumptions | Independently re-derived; pass within stated scope |
+| Python exact-rational fixtures | Passed in PR and push CI |
+| SageMath exact-rational fixtures | Passed in PR and push CI |
+| Lean Phase 04 module | Passed in PR and push CI |
+| Whole RAIA Phase 00–04 Lean library | Blocked by Phase 03 formal-module errors |
+| Literature comparison | Targeted review; novelty not claimed |
+| Real-system causal validation | Not in scope; not claimed |
