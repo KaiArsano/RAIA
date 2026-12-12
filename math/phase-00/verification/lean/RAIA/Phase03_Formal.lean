@@ -117,14 +117,14 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              let e : O × Y × S' × S ≃ S × S' × O × Y :=
-                (Equiv.prodAssoc O Y (S' × S)).symm.trans
-                  ((Equiv.prodComm (O × Y) (S' × S)).trans
-                    ((Equiv.prodCongr (Equiv.prodComm S' S)
+              refine Fintype.sum_equiv
+                (((Equiv.prodAssoc O Y (S × S)).symm).trans
+                  ((Equiv.prodComm (O × Y) (S × S)).trans
+                    ((Equiv.prodCongr (Equiv.prodComm S S)
                       (Equiv.refl (O × Y))).trans
-                      (Equiv.prodAssoc S S' (O × Y)))
-              exact Fintype.sum_equiv e _ _ fun x => by
-                simp [e]
+                      (Equiv.prodAssoc S S (O × Y)))) _ _ ?_
+              intro x
+              simp
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
           simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
     _ = ∑ s, b.mass s := by
@@ -425,13 +425,14 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let c : ℝ := (m + M) / 2
   let g : α → ℝ := fun x => f x - c
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
+  have hwidth : 0 ≤ M - m := sub_nonneg.mpr h_range
   have hgBound (x : α) : ‖g x‖ ≤ (M - m) / 2 := by
     rw [Real.norm_eq_abs, abs_le]
     constructor
     · dsimp [g, c]
-      linarith [hlo x, hhi x, h_range]
+      linarith [hlo x, hhi x, hwidth]
     · dsimp [g, c]
-      linarith [hlo x, hhi x, h_range]
+      linarith [hlo x, hhi x, hwidth]
   have hfBound (x : α) : ‖f x‖ ≤ |m| + |M| := by
     rw [Real.norm_eq_abs, abs_le]
     constructor
@@ -512,6 +513,8 @@ noncomputable def eventTotalVariation {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) : ℝ :=
   MeasureTheory.tvDist μ ν / 2
 
+/-- Event-TV form of the bounded-utility expectation inequality, using the
+normalization eventTotalVariation = tvDist / 2. -/
 theorem bounded_utility_eventTotalVariation {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (f : α → ℝ) (hf : Measurable f) (m M : ℝ) (h_range : m ≤ M)
