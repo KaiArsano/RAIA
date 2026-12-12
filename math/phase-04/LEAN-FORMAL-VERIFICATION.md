@@ -38,4 +38,4 @@ Those results are supplied as paper proofs or finite exact checks only. A Lean d
 
 ## Build
 
-The dedicated workflow builds the central RAIA library using the repository's pinned Lean/Mathlib versions. The final status is determined by the workflow run attached to the exact branch head, not by this source file alone.
+The dedicated Phase 04 workflow builds the target `RAIA.Phase04` under the repository's pinned Lean/Mathlib versions. It does not import or build `RAIA.Phase03_Formal`; that separate module currently has compilation failures and is tracked as a Phase 03 repository issue. The Phase 04 module build passed on source head `4dd9ac333e87cf00a19b2f6269142f32e40abb93` in [PR run 48827825599](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827825599) and [push run 48827812064](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827812064). The entire RAIA Phase 00–04 Lean library is not currently passing because of the separate Phase 03 module failure.
