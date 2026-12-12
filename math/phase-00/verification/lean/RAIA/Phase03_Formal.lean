@@ -120,8 +120,10 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
               let e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) where
-                toFun x := (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
-                invFun x := (x.2.2.1, (x.2.2.2, (x.2.1, x.1)))
+                toFun (x : O × (Y × (S × S))) :=
+                  (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
+                invFun (x : S × (S × (O × Y))) :=
+                  (x.2.2.1, (x.2.2.2, (x.2.1, x.1))
                 left_inv x := by rcases x with ⟨o, y, s', s⟩; rfl
                 right_inv x := by rcases x with ⟨s, s', o, y⟩; rfl
               exact Fintype.sum_equiv e _ _ (by
@@ -436,10 +438,12 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
   have h_nonempty : Nonempty α := by
     by_contra hα
-    haveI : IsEmpty α := hα
+    haveI : IsEmpty α := not_nonempty_iff.mp hα
+    have h_univ_empty : (Set.univ : Set α) = ∅ := by
+      exact Set.eq_empty_iff_forall_notMem.mpr (fun x _ => isEmptyElim x)
     have hμ_univ : μ Set.univ = 1 := by simp
-    have hμ_zero : μ Set.univ = 0 := by simp
-    linarith
+    rw [h_univ_empty] at hμ_univ
+    simp at hμ_univ
   obtain ⟨x₀⟩ := h_nonempty
   have h_range : m ≤ M := (hlo x₀).trans (hhi x₀)
   have hwidth : 0 ≤ M - m := sub_nonneg.mpr h_range
