@@ -119,13 +119,13 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              let e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) where
-                toFun (x : O × (Y × (S × S))) :=
-                  (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
-                invFun (x : S × (S × (O × Y))) :=
-                  (x.2.2.1, (x.2.2.2, (x.2.1, x.1)))
-                left_inv x := by rcases x with ⟨o, y, s', s⟩; rfl
-                right_inv x := by rcases x with ⟨s, s', o, y⟩; rfl
+              let e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) :=
+                { toFun := fun x =>
+                    (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
+                  invFun := fun x =>
+                    (x.2.2.1, (x.2.2.2, (x.2.1, x.1)))
+                  left_inv := by rintro ⟨o, y, s', s⟩; rfl
+                  right_inv := by rintro ⟨s, s', o, y⟩; rfl }
               exact Fintype.sum_equiv e _ _ (by
                 rintro ⟨o, y, s', s⟩
                 rfl)
