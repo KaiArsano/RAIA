@@ -1,3 +1,5 @@
+module
+
 import Mathlib
 
 /-!
@@ -117,14 +119,19 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              refine Fintype.sum_equiv
-                (((Equiv.prodAssoc O Y (S × S)).symm).trans
-                  ((Equiv.prodComm (O × Y) (S × S)).trans
-                    ((Equiv.prodCongr (Equiv.prodComm S S)
-                      (Equiv.refl (O × Y))).trans
-                      (Equiv.prodAssoc S S (O × Y)))) _ _ ?_
-              intro x
-              simp
+              let e₁ : O × (Y × (S × S)) ≃ (O × Y) × (S × S) :=
+                (Equiv.prodAssoc O Y (S × S)).symm
+              let e₂ : (O × Y) × (S × S) ≃ (S × S) × (O × Y) :=
+                Equiv.prodComm (O × Y) (S × S)
+              let e₃ : (S × S) × (O × Y) ≃ (S × S) × (O × Y) :=
+                Equiv.prodCongr (Equiv.prodComm S S) (Equiv.refl (O × Y))
+              let e₄ : (S × S) × (O × Y) ≃ S × (S × (O × Y)) :=
+                Equiv.prodAssoc S S (O × Y)
+              have e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) :=
+                e₁.trans (e₂.trans (e₃.trans e₄))
+              exact Fintype.sum_equiv e _ _ (by
+                rintro ⟨o, y, s', s⟩
+                simp [e, e₁, e₂, e₃, e₄])
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
           simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
     _ = ∑ s, b.mass s := by
@@ -418,13 +425,22 @@ times the utility range.  This is the measure-theoretic statement on an
 arbitrary measurable space, not merely a finite-alphabet check. -/
 theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : α → ℝ) (hf : Measurable f) (m M : ℝ) (h_range : m ≤ M)
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
     (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
     |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
       ((M - m) / 2) * MeasureTheory.tvDist μ ν := by
   let c : ℝ := (m + M) / 2
   let g : α → ℝ := fun x => f x - c
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
+  have h_nonempty : Nonempty α := by
+    by_contra hα
+    have h_univ_empty : (Set.univ : Set α) = ∅ :=
+      Set.not_nonempty_iff_eq_empty.mp (by simpa using hα)
+    have hμ_univ : μ Set.univ = 1 := by simp
+    rw [h_univ_empty] at hμ_univ
+    simp at hμ_univ
+  obtain ⟨x₀⟩ := h_nonempty
+  have h_range : m ≤ M := (hlo x₀).trans (hhi x₀)
   have hwidth : 0 ≤ M - m := sub_nonneg.mpr h_range
   have hgBound (x : α) : ‖g x‖ ≤ (M - m) / 2 := by
     rw [Real.norm_eq_abs, abs_le]
@@ -517,12 +533,12 @@ noncomputable def eventTotalVariation {α : Type*} [MeasurableSpace α]
 normalization eventTotalVariation = tvDist / 2. -/
 theorem bounded_utility_eventTotalVariation {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : α → ℝ) (hf : Measurable f) (m M : ℝ) (h_range : m ≤ M)
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
     (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
     |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
       (M - m) * eventTotalVariation μ ν := by
   simpa [eventTotalVariation, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using
-    (bounded_utility_tvDist μ ν f hf m M h_range hlo hhi)
+    (bounded_utility_tvDist μ ν f hf m M hlo hhi)
 
 /-- Event-supremum total variation of probability measures is at most one. -/
 theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
