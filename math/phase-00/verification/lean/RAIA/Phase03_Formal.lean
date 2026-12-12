@@ -123,7 +123,7 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
                 toFun (x : O × (Y × (S × S))) :=
                   (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
                 invFun (x : S × (S × (O × Y))) :=
-                  (x.2.2.1, (x.2.2.2, (x.2.1, x.1))
+                  (x.2.2.1, (x.2.2.2, (x.2.1, x.1)))
                 left_inv x := by rcases x with ⟨o, y, s', s⟩; rfl
                 right_inv x := by rcases x with ⟨s, s', o, y⟩; rfl
               exact Fintype.sum_equiv e _ _ (by
