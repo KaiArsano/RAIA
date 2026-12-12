@@ -2,7 +2,7 @@
 
 **Independent audit verdict:** PASS for the Phase 04 mathematical scope and its dedicated verification target, with an explicit repository-wide caveat below.  
 **Audited branch:** `research/phase-04-causal-attribution`  
-**Audited source head:** `4dd9ac333e87cf00a19b2f6269142f32e40abb93`  
+**Audited mathematical/code source head:** `e51a8023b6b62fc8667ce2e78d02be94b6785471`  
 **Pull request:** [#6 — research(math): begin Phase 04](https://github.com/uzairjaved-prog/RAIA/pull/6) (draft, open, not merged)
 
 ## 1. Scope checked against the roadmap
