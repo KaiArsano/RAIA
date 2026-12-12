@@ -117,8 +117,14 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              rw [Finset.sum_comm]
-              simp_rw [Fintype.sum_prod_type]
+              let e : O × Y × S' × S ≃ S × S' × O × Y :=
+                (Equiv.prodAssoc O Y (S' × S)).symm.trans
+                  ((Equiv.prodComm (O × Y) (S' × S)).trans
+                    ((Equiv.prodCongr (Equiv.prodComm S' S)
+                      (Equiv.refl (O × Y))).trans
+                      (Equiv.prodAssoc S S' (O × Y)))
+              exact Fintype.sum_equiv e _ _ fun x => by
+                simp [e]
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
           simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
     _ = ∑ s, b.mass s := by
@@ -304,10 +310,8 @@ theorem sInf_image_add_const (s : Set ℝ) (c : ℝ)
   have hbdd' : BddBelow ((fun x : ℝ => c + x) '' s) := by
     refine ⟨c + sInf s, ?_⟩
     rintro y ⟨x, hx, rfl⟩
-    calc
-      c + sInf s = sInf s + c := by ring
-      _ ≤ x + c := add_le_add_right (csInf_le hbdd hx) c
-      _ = c + x := by ring
+    have hle := csInf_le hbdd hx
+    linarith
   apply le_antisymm
   · have hlow :
         sInf ((fun x : ℝ => c + x) '' s) - c ≤ sInf s := by
@@ -319,10 +323,8 @@ theorem sInf_image_add_const (s : Set ℝ) (c : ℝ)
     linarith
   · apply le_csInf hne'
     rintro y ⟨x, hx, rfl⟩
-    calc
-      c + sInf s = sInf s + c := by ring
-      _ ≤ x + c := add_le_add_right (csInf_le hbdd hx) c
-      _ = c + x := by ring
+    have hle := csInf_le hbdd hx
+    linarith
 
 /-- Conditional rate-distortion identity for finite alphabets. The nonempty
 and bounded-below assumptions are exactly what is needed for the infima over
@@ -456,9 +458,9 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
-    change (μ.toSignedMeasure - ν.toSignedMeasure).variation ≤
-      μ.toSignedMeasure.variation + ν.toSignedMeasure.variation
-    exact VectorMeasure.variation_sub_le
+    simpa [σ, Measure.variation_toSignedMeasure] using
+      (VectorMeasure.variation_sub_le
+        (μ := μ.toSignedMeasure) (ν := ν.toSignedMeasure))
   have hσ : σ.Integrable g := hsum.mono_measure hvar
   have hμs : μ.toSignedMeasure.Integrable g := by
     simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using hμg
