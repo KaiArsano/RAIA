@@ -12,7 +12,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
 | 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
-| 04 | Causal attribution and experience validation | Foundation drafted; exact fixtures and Lean/SageMath CI verification pending; no novelty claim |
+| 04 | Causal attribution and experience validation | Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed; Phase 03 full-library Lean blocker disclosed; no novelty claim |
 | 05 | Skill formation and cross-task generalization | Not started |
 | 06 | Continual learning and knowledge stability | Not started |
 | 07 | Selective forgetting and mathematical unlearning | Not started |
@@ -94,7 +94,7 @@ Phase 03 is complete as a mathematical-foundation deliverable, without a novel t
 - [SageMath exact-rational checks](phase-04/verification/sage/phase04_causal_validation.sage)
 - [Lean 4 finite SCM and Horvitz–Thompson identity](phase-00/verification/lean/RAIA/Phase04.lean)
 
-Phase 04 is in progress on `research/phase-04-causal-attribution`. The foundation distinguishes observational association from intervention effects, proves a restricted randomized finite-population confidence bound on paper, and records explicit abstention conditions. Its confidence-control ingredients are not claimed as novel. Final acceptance requires final-head CI and independent audit.
+Phase 04's mathematical scope has passed independent review on `research/phase-04-causal-attribution`. The dedicated Python, SageMath, and Lean Phase 04 jobs pass on the audited mathematical/code source head `e51a8023b6b62fc8667ce2e78d02be94b6785471`. The foundation distinguishes observational association from intervention effects, proves a restricted randomized finite-population confidence bound on paper, and records explicit abstention conditions. Its confidence-control ingredients are not claimed as novel. The broader root Lean build remains blocked by compilation errors in the separate `RAIA.Phase03_Formal` module; Phase 04 does not claim a whole-library build pass. See [the independent verification record](phase-04/INDEPENDENT-VERIFICATION.md).
 
 ## Research paper draft — Phases 00–02
 
