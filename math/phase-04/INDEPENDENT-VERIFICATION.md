@@ -21,52 +21,52 @@ The intervention replaces the assignment mechanism for the intervened variable w
 
 ### 2.2 Observational identification
 
-For a binary treatment, the stated conditions are consistency, conditional exchangeability (Y(a)\perp A\mid X), positivity on the target population's covariate support, and existence of the relevant expectations.
+For a binary treatment, the stated conditions are consistency, conditional exchangeability \(Y(a)\perp A\mid X\), positivity on the target population's covariate support, and existence of the relevant expectations.
 
 The g-formula
-[
+\[
 \mathbb E[Y(a)]
 =
 \mathbb E_X\!\left[\mathbb E[Y\mid A=a,X]\right]
-]
+\]
 follows by iterated expectation, conditional exchangeability, and consistency. Positivity ensures that the conditional outcome mean is defined on the target support. The text correctly distinguishes identification from estimation and finite-sample uncertainty.
 
 ### 2.3 Confounding counterexample
 
-For (X\sim\mathrm{Bernoulli}(1/2)), (P(A=1\mid X=1)=4/5), (P(A=1\mid X=0)=1/5), and (Y=X), direct calculation gives
-[
+For \(X\sim\mathrm{Bernoulli}(1/2)\), \(P(A=1\mid X=1)=4/5\), \(P(A=1\mid X=0)=1/5\), and \(Y=X\), direct calculation gives
+\[
 P(Y=1\mid A=1)=4/5,\qquad
 P(Y=1\mid A=0)=1/5.
-]
-The observational risk difference is (3/5). Under either intervention, (Y=X), so both intervention means are (1/2) and the causal contrast is zero. Both treatment probabilities are positive in both context strata. The Python and SageMath fixtures now compute the intervention and adjusted contrasts from the declared structural equations and conditional means rather than asserting zero as a constant.
+\]
+The observational risk difference is \(3/5\). Under either intervention, \(Y=X\), so both intervention means are \(1/2\) and the causal contrast is zero. Both treatment probabilities are positive in both context strata. The Python and SageMath fixtures now compute the intervention and adjusted contrasts from the declared structural equations and conditional means rather than asserting zero as a constant.
 
 ### 2.4 Non-identifiability
 
-With (U\sim\mathrm{Bernoulli}(1/2)) and (A=U), Model 1 has (Y=A) and Model 2 has (Y=U). Both induce the same observed pair (A=Y=U). Under intervention, Model 1's average effect is one and Model 2's is zero.
+With \(U\sim\mathrm{Bernoulli}(1/2)\) and \(A=U\), Model 1 has \(Y=A\) and Model 2 has \(Y=U\). Both induce the same observed pair \(A=Y=U\). Under intervention, Model 1's average effect is one and Model 2's is zero.
 
 The impossibility corollary is valid: any estimator based only on an i.i.d. observational sample has the same sampling distribution under these two models, so it cannot be consistent for two different ATE values.
 
 ### 2.5 Randomized finite-population confidence theorem
 
-For fixed (y_i(0),y_i(1)\in[0,1]), mutually independent Bernoulli assignments with known (p_i\in[\eta,1-\eta]), consistency, and no interference, the score
-[
+For fixed \(y_i(0),y_i(1)\in[0,1]\), mutually independent Bernoulli assignments with known \(p_i\in[\eta,1-\eta]\), consistency, and no interference, the score
+\[
 Z_i=\frac{A_iY_i}{p_i}
 -\frac{(1-A_i)Y_i}{1-p_i}
-]
-has expectation (y_i(1)-y_i(0)). Therefore its sample average is design-unbiased for the SATE.
+\]
+has expectation \(y_i(1)-y_i(0)\). Therefore its sample average is design-unbiased for the SATE.
 
 The score lies in
-[
+\[
 \left[-\frac1{1-p_i},\frac1{p_i}\right],
-]
-whose width is (1/[p_i(1-p_i)]\le 1/[\eta(1-\eta)]). Independence across units follows from independent assignments and fixed potential outcomes. Applying the one-sided Hoeffding inequality to the average gives the written radius
-[
+\]
+whose width is \(1/[p_i(1-p_i)]\le 1/[\eta(1-\eta)]\). Independence across units follows from independent assignments and fixed potential outcomes. Applying the one-sided Hoeffding inequality to the average gives the written radius
+\[
 r=\frac1{\eta(1-\eta)}
 \sqrt{\frac{\log(1/\alpha)}{2n}}.
-]
-Thus (P(\widehat\tau_n-r>\tau_n)\le\alpha). The constant and direction of the one-sided bound are correct.
+\]
+Thus \(P(\widehat\tau_n-r>\tau_n)\le\alpha\). The constant and direction of the one-sided bound are correct.
 
-For a finite pre-specified family, a false acceptance at lesson (j) implies its lower bound exceeds the true (	au_j) whenever (	au_j\le\delta_j). Applying the individual bound and the union bound gives family-wise false-acceptance probability at most \(\sum_j\alpha_j\le\alpha\). Independence between different lesson tests is not needed. The scope exclusions for adaptive selection, interference, unknown propensities, unbounded outcomes, and misspecified observational graphs are appropriate.
+For a finite pre-specified family, a false acceptance at lesson \(j\) implies its lower bound exceeds the true \(\tau_j\) whenever \(\tau_j\le\delta_j\). Applying the individual bound and the union bound gives family-wise false-acceptance probability at most \(\sum_j\alpha_j\le\alpha\). Independence between different lesson tests is not needed. The scope exclusions for adaptive selection, interference, unknown propensities, unbounded outcomes, and misspecified observational graphs are appropriate.
 
 ### 2.6 Bayesian comparison
 
