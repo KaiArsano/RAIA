@@ -119,23 +119,25 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              let e₁ : O × (Y × (S × S)) ≃ (O × Y) × (S × S) :=
-                (Equiv.prodAssoc O Y (S × S)).symm
-              let e₂ : (O × Y) × (S × S) ≃ (S × S) × (O × Y) :=
-                Equiv.prodComm (O × Y) (S × S)
-              let e₃ : (S × S) × (O × Y) ≃ (S × S) × (O × Y) :=
-                Equiv.prodCongr (Equiv.prodComm S S) (Equiv.refl (O × Y))
-              let e₄ : (S × S) × (O × Y) ≃ S × (S × (O × Y)) :=
-                Equiv.prodAssoc S S (O × Y)
-              have e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) :=
-                e₁.trans (e₂.trans (e₃.trans e₄))
+              let e : O × (Y × (S × S)) ≃ S × (S × (O × Y)) where
+                toFun x := (x.2.2.2, (x.2.2.1, (x.1, x.2.1)))
+                invFun x := (x.2.2.1, (x.2.2.2, (x.2.1, x.1)))
+                left_inv x := by rcases x with ⟨o, y, s', s⟩; rfl
+                right_inv x := by rcases x with ⟨s, s', o, y⟩; rfl
               exact Fintype.sum_equiv e _ _ (by
                 rintro ⟨o, y, s', s⟩
-                simp [e, e₁, e₂, e₃, e₄])
+                rfl)
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
           simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
     _ = ∑ s, b.mass s := by
-          simp_rw [← Finset.mul_sum, m.transition_sum_one, mul_one]
+          apply Finset.sum_congr rfl
+          intro s hs
+          calc
+            (∑ s', b.mass s * m.transition s a s') =
+                b.mass s * (∑ s', m.transition s a s') := by
+                  rw [← Finset.mul_sum]
+            _ = b.mass s := by
+                  rw [m.transition_sum_one s a, mul_one]
     _ = 1 := b.mass_sum_one
 
 /-! Finite Shannon entropy and conditional information. -/
@@ -434,11 +436,10 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
   have h_nonempty : Nonempty α := by
     by_contra hα
-    have h_univ_empty : (Set.univ : Set α) = ∅ :=
-      Set.not_nonempty_iff_eq_empty.mp (by simpa using hα)
+    haveI : IsEmpty α := hα
     have hμ_univ : μ Set.univ = 1 := by simp
-    rw [h_univ_empty] at hμ_univ
-    simp at hμ_univ
+    have hμ_zero : μ Set.univ = 0 := by simp
+    linarith
   obtain ⟨x₀⟩ := h_nonempty
   have h_range : m ≤ M := (hlo x₀).trans (hhi x₀)
   have hwidth : 0 ≤ M - m := sub_nonneg.mpr h_range
