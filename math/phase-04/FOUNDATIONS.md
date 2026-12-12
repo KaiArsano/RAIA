@@ -23,13 +23,20 @@ A finite acyclic structural causal model (SCM) is a tuple
 
 where:
 
-- \(V=(V_1,\ldots,V_m)\) is a finite collection of endogenous variables;
-- \(U=(U_1,\ldots,U_k)\) is a finite collection of exogenous variables;
-- \(F=(f_1,\ldots,f_m)\) is a collection of structural assignments \(V_i=f_i(\operatorname{Pa}_i,U_i)\);
-- \(P_U\) is a joint probability distribution over the exogenous variables;
-- the endogenous parent relation is acyclic, so the structural assignments determine the endogenous variables from \(U\).
+- \(V=(V_1,\ldots,V_m)\) is a finite collection of endogenous variables, with value spaces \(\mathcal V_1,\ldots,\mathcal V_m\);
+- \(U=(U_1,\ldots,U_k)\) is a finite collection of exogenous variables, with value spaces \(\mathcal U_1,\ldots,\mathcal U_k\);
+- for each endogenous variable \(V_i\), \(\operatorname{Pa}_i\) is its set of endogenous parents and \(\operatorname{ExoPa}_i\subseteq U\) is its set of exogenous parents;
+- \(F=(f_1,\ldots,f_m)\) is a collection of structural assignments
+  \[
+  f_i:\left(\prod_{V_j\in\operatorname{Pa}_i}\mathcal V_j\right)
+  \times
+  \left(\prod_{U_\ell\in\operatorname{ExoPa}_i}\mathcal U_\ell\right)
+  \longrightarrow\mathcal V_i;
+  \]
+- \(P_U\) is a joint probability distribution over \(\prod_{\ell=1}^k\mathcal U_\ell\);
+- the endogenous parent relation is acyclic, so the structural assignments determine the endogenous variables from the exogenous variables in topological order.
 
-The exogenous variables need not be mutually independent. Dependence among them can encode latent common causes.
+The word *finite* refers to the number of variables; their value spaces need not be finite in the general definition. The finite binary examples below use two-point value spaces. The exogenous variables need not be mutually independent. Dependence among them can encode latent common causes.
 
 ### Definition 2.2 — Intervention
 
@@ -351,7 +358,7 @@ Under the assumptions of Theorem 7.3, rejecting \(H_{0,j}\) when
 
 Failure to reject \(H_{0,j}\) is not proof that \(H_{0,j}\) is true. It may reflect a small effect, high noise, weak overlap, or insufficient sample size. In the RAIA acceptance protocol, the appropriate state is therefore *inconclusive/abstain* unless a valid upper confidence bound also establishes that the effect does not exceed the threshold. This is why rejection and abstention are separate validation states.
 
-For a Bayesian model comparison, let \(\mathfrak M\) be a finite collection of candidate SCMs with a normalized prior \(\sum_{M\in\mathfrak M}\pi(M)=1\), and suppose the two models being compared have strictly positive prior mass. To avoid pointwise-density ambiguities, take the observed-data sample space to be discrete (or fix a common dominating measure and likelihood versions at the observed data). For an observational dataset \(D\), write \(P_M(D)\) for its likelihood/mass and use Bayes' rule:
+For a Bayesian model comparison, let \(\mathfrak M\) be a finite collection of candidate SCMs with a normalized prior \(\sum_{M\in\mathfrak M}\pi(M)=1\), and suppose the two models being compared have strictly positive prior mass. In this proposition, take the observed-data sample space to be discrete. For an observational dataset \(D\), write \(P_M(D)\) for its probability mass (likelihood) and use Bayes' rule:
 
 \[
 \pi(M\mid D)
