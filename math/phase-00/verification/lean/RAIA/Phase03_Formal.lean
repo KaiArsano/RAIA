@@ -1,4 +1,15 @@
+/-!
+# Phase 03 formal verification: finite experience and measure-theoretic results
+
+This module formalizes finite POMDP filtering, finite information identities,
+conditional rate-distortion, bounded-utility total-variation control, and
+composition of approximate predictive transformations with exact lineage.
+The hypotheses are stated alongside each theorem; see the Phase 03 foundations
+for their mathematical interpretation and scope.
+-/
 import Mathlib
+
+set_option autoImplicit false
 
 open MeasureTheory
 open scoped BigOperators
@@ -39,7 +50,7 @@ def bayesEvidence {S A O Y : Type*}
 
 /-- Bayesian filtering update, defined when the joint evidence has positive
 predictive probability. -/
-def bayesFilter {S A O Y : Type*}
+noncomputable def bayesFilter {S A O Y : Type*
     [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
     (m : FinitePOMDP S A O Y) (b : FiniteDistribution S)
     (a : A) (o : O) (y : Y)
@@ -50,12 +61,12 @@ def bayesFilter {S A O Y : Type*}
     · unfold bayesNumerator
       apply Finset.sum_nonneg
       intro s hs
-      exact mul_nonneg (b.mass_nonneg s)
-        (mul_nonneg (m.transition_nonneg s a s')
-          (m.observationOutcome_nonneg s s' a o y))
+      exact mul_nonneg
+        (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
+        (m.observationOutcome_nonneg s s' a o y)
     · exact le_of_lt hevidence
   mass_sum_one := by
-    rw [Finset.sum_div]
+    rw [← Finset.sum_div]
     unfold bayesEvidence
     exact div_self (ne_of_gt hevidence)
 
@@ -83,9 +94,9 @@ theorem bayesEvidence_nonneg {S A O Y : Type*}
   intro s' hs'
   apply Finset.sum_nonneg
   intro s hs
-  exact mul_nonneg (b.mass_nonneg s)
-    (mul_nonneg (m.transition_nonneg s a s')
-      (m.observationOutcome_nonneg s s' a o y))
+  exact mul_nonneg
+    (mul_nonneg (b.mass_nonneg s) (m.transition_nonneg s a s'))
+    (m.observationOutcome_nonneg s s' a o y)
 
 /-- Before conditioning on the observed pair, the evidence probabilities
 form a normalized distribution over all observation/outcome pairs. This
@@ -105,7 +116,7 @@ theorem bayesEvidence_total_one {S A O Y : Type*}
           b.mass s * m.transition s a s' *
             m.observationOutcome s s' a o y := by
               simp_rw [← Fintype.sum_prod_type']
-              rw [Fintype.sum_comm]
+              rw [Finset.sum_comm]
               simp_rw [Fintype.sum_prod_type]
     _ = ∑ s, ∑ s', b.mass s * m.transition s a s' := by
           simp_rw [← Finset.mul_sum, m.observationOutcome_sum_one, mul_one]
@@ -292,18 +303,25 @@ theorem sInf_image_add_const (s : Set ℝ) (c : ℝ)
   have hbdd' : BddBelow ((fun x : ℝ => c + x) '' s) := by
     refine ⟨c + sInf s, ?_⟩
     rintro y ⟨x, hx, rfl⟩
-    exact add_le_add_left (csInf_le hbdd hx) c
+    calc
+      c + sInf s = sInf s + c := by ring
+      _ ≤ x + c := add_le_add_right (csInf_le hbdd hx) c
+      _ = c + x := by ring
   apply le_antisymm
-  · apply le_csInf hne'
-    rintro y ⟨x, hx, rfl⟩
-    exact add_le_add_left (csInf_le hbdd hx) c
-  · have hlow : sInf ((fun x : ℝ => c + x) '' s) - c ≤ sInf s := by
+  · have hlow :
+        sInf ((fun x : ℝ => c + x) '' s) - c ≤ sInf s := by
       apply le_csInf hne
       intro x hx
       have hmem : c + x ∈ (fun x : ℝ => c + x) '' s := ⟨x, hx, rfl⟩
       have hle := csInf_le hbdd' hmem
       linarith
     linarith
+  · apply le_csInf hne'
+    rintro y ⟨x, hx, rfl⟩
+    calc
+      c + sInf s = sInf s + c := by ring
+      _ ≤ x + c := add_le_add_right (csInf_le hbdd hx) c
+      _ = c + x := by ring
 
 /-- Conditional rate-distortion identity for finite alphabets. The nonempty
 and bounded-below assumptions are exactly what is needed for the infima over
@@ -322,6 +340,7 @@ theorem conditional_rate_distortion_identity {S L A : Type*}
     constructor
     · rintro ⟨q, hq, hr⟩
       refine ⟨testChannelConditionalMI q, ⟨q, hq, rfl⟩, ?_⟩
+      change sourceLineageEntropy p + testChannelConditionalMI q = r
       rw [← conditional_rate_objective_decomposition p q hq.1]
       exact hr
     · rintro ⟨r', ⟨q, hq, hr'⟩, rfl⟩
@@ -396,7 +415,7 @@ times the utility range.  This is the measure-theoretic statement on an
 arbitrary measurable space, not merely a finite-alphabet check. -/
 theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ) (h_range : m ≤ M)
     (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
     |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
       ((M - m) / 2) * MeasureTheory.tvDist μ ν := by
@@ -405,42 +424,40 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
   have hgBound (x : α) : ‖g x‖ ≤ (M - m) / 2 := by
     rw [Real.norm_eq_abs, abs_le]
-    constructor <;> dsimp [g, c] <;> linarith [hlo x, hhi x]
-  have hμf : Integrable f μ := by
-    apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
-    filter_upwards [] with x
-    rw [Real.norm_eq_abs]
-    apply abs_le.mpr
+    constructor
+    · dsimp [g, c]
+      linarith [hlo x, hhi x, h_range]
+    · dsimp [g, c]
+      linarith [hlo x, hhi x, h_range]
+  have hfBound (x : α) : ‖f x‖ ≤ |m| + |M| := by
+    rw [Real.norm_eq_abs, abs_le]
     constructor
     · have hm : -|m| ≤ m := neg_abs_le m
+      have hM : 0 ≤ |M| := abs_nonneg M
       linarith [hlo x]
     · have hM : M ≤ |M| := le_abs_self M
+      have hm : 0 ≤ |m| := abs_nonneg m
       linarith [hhi x]
-  have hνf : Integrable f ν := by
-    apply Integrable.of_bound hf.aestronglyMeasurable (max |m| |M|)
-    filter_upwards [] with x
-    rw [Real.norm_eq_abs]
-    apply abs_le.mpr
-    constructor
-    · have hm : -|m| ≤ m := neg_abs_le m
-      linarith [hlo x]
-    · have hM : M ≤ |M| := le_abs_self M
-      linarith [hhi x]
+  have hμf : Integrable f μ :=
+    Integrable.of_bound hf.aestronglyMeasurable (|m| + |M|)
+      (Filter.Eventually.of_forall hfBound)
+  have hνf : Integrable f ν :=
+    Integrable.of_bound hf.aestronglyMeasurable (|m| + |M|)
+      (Filter.Eventually.of_forall hfBound)
   have hμg : Integrable g μ := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Eventually.of_forall hgBound
+    exact Filter.Eventually.of_forall hgBound
   have hνg : Integrable g ν := by
     apply Integrable.of_bound (hf.sub measurable_const).aestronglyMeasurable
       ((M - m) / 2)
-    exact Eventually.of_forall hgBound
+    exact Filter.Eventually.of_forall hgBound
   have hsum : Integrable g (μ + ν) :=
     integrable_add_measure.2 ⟨hμg, hνg⟩
   have hvar : σ.variation ≤ μ + ν := by
-    calc
-      σ.variation ≤ μ.toSignedMeasure.variation + ν.toSignedMeasure.variation :=
-        VectorMeasure.variation_sub_le _ _
-      _ = μ + ν := by simp
+    change (μ.toSignedMeasure - ν.toSignedMeasure).variation ≤
+      μ.toSignedMeasure.variation + ν.toSignedMeasure.variation
+    exact VectorMeasure.variation_sub_le
   have hσ : σ.Integrable g := hsum.mono_measure hvar
   have hμs : μ.toSignedMeasure.Integrable g := by
     simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using hμg
@@ -468,7 +485,7 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
     calc
       (∫ x, ‖g x‖ ∂σ.variation) ≤
           ∫ x, ((M - m) / 2) ∂σ.variation :=
-        integral_mono_ae hσ.norm (integrable_const _) (Eventually.of_forall hgBound)
+        integral_mono_ae hσ.norm (integrable_const _) (Filter.Eventually.of_forall hgBound)
       _ = ((M - m) / 2) * σ.variation.real Set.univ := by
         simp [smul_eq_mul, mul_comm]
   have hvarTV : σ.variation.real Set.univ = MeasureTheory.tvDist μ ν := by
@@ -494,19 +511,19 @@ noncomputable def eventTotalVariation {α : Type*} [MeasurableSpace α]
 
 theorem bounded_utility_eventTotalVariation {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : α → ℝ) (hf : Measurable f) (m M : ℝ)
+    (f : α → ℝ) (hf : Measurable f) (m M : ℝ) (h_range : m ≤ M)
     (hlo : ∀ x, m ≤ f x) (hhi : ∀ x, f x ≤ M) :
     |(∫ x, f x ∂μ) - (∫ x, f x ∂ν)| ≤
       (M - m) * eventTotalVariation μ ν := by
   simpa [eventTotalVariation, div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using
-    (bounded_utility_tvDist μ ν f hf m M hlo hhi)
+    (bounded_utility_tvDist μ ν f hf m M h_range hlo hhi)
 
 /-- Event-supremum total variation of probability measures is at most one. -/
 theorem eventTotalVariation_le_one {α : Type*} [MeasurableSpace α]
     (μ ν : Measure α) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
     eventTotalVariation μ ν ≤ 1 := by
   unfold eventTotalVariation
-  have h := MeasureTheory.tvDist_le_add μ ν
+  have h := MeasureTheory.tvDist_le_add (μ := μ) (ν := ν)
   have hμ : μ.real Set.univ = 1 := by simp
   have hν : ν.real Set.univ = 1 := by simp
   rw [hμ, hν] at h
@@ -540,7 +557,7 @@ theorem eventTV_iterate_bound {α : Type*} [MeasurableSpace α]
   have hhalf :
       MeasureTheory.tvDist (μ n) (μ 0) / 2 ≤
         (∑ k ∈ Finset.range n, (2 * ε k)) / 2 := by
-    have h := hraw n
+    have h := hraw
     linarith
   have herror :
       eventTotalVariation (μ n) (μ 0) ≤
