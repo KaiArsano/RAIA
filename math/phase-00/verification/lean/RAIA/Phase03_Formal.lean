@@ -1,3 +1,5 @@
+import Mathlib
+
 /-!
 # Phase 03 formal verification: finite experience and measure-theoretic results
 
@@ -7,7 +9,6 @@ composition of approximate predictive transformations with exact lineage.
 The hypotheses are stated alongside each theorem; see the Phase 03 foundations
 for their mathematical interpretation and scope.
 -/
-import Mathlib
 
 set_option autoImplicit false
 
