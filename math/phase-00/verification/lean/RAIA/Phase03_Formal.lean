@@ -436,12 +436,12 @@ theorem bounded_utility_tvDist {α : Type*} [MeasurableSpace α]
   let c : ℝ := (m + M) / 2
   let g : α → ℝ := fun x => f x - c
   let σ : SignedMeasure α := μ.toSignedMeasure - ν.toSignedMeasure
+  have hμ_univ : μ Set.univ = 1 := by simp
   have h_nonempty : Nonempty α := by
     by_contra hα
     haveI : IsEmpty α := not_nonempty_iff.mp hα
     have h_univ_empty : (Set.univ : Set α) = ∅ := by
       exact Set.eq_empty_iff_forall_notMem.mpr (fun x _ => isEmptyElim x)
-    have hμ_univ : μ Set.univ = 1 := by simp
     rw [h_univ_empty] at hμ_univ
     simp at hμ_univ
   obtain ⟨x₀⟩ := h_nonempty
