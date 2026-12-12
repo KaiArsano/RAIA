@@ -50,7 +50,7 @@ def bayesEvidence {S A O Y : Type*}
 
 /-- Bayesian filtering update, defined when the joint evidence has positive
 predictive probability. -/
-noncomputable def bayesFilter {S A O Y : Type*
+noncomputable def bayesFilter {S A O Y : Type*}
     [Fintype S] [Fintype A] [Fintype O] [Fintype Y]
     (m : FinitePOMDP S A O Y) (b : FiniteDistribution S)
     (a : A) (o : O) (y : Y)
