@@ -14,6 +14,8 @@
 \usepackage{lastpage}
 \usepackage{listings}
 \usepackage{csquotes}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
 
 \setlength{\parskip}{0.42em}
 \setlength{\parindent}{0pt}
@@ -93,6 +95,50 @@ The contributions are deliberately limited and should be read as a collection of
   \item A finite-set replacement invariant for protected skills, a capacity limitation, a cumulative drift budget conditional on per-update certificates, and a compatible-scale stability--plasticity accounting inequality.
   \item A traceable verification map distinguishing paper proofs, Lean-checked consequences, and finite computational fixtures.
 \end{enumerate}
+
+The contract-level relationship between the three phases is summarised in
+\Cref{fig:phase-overview}. The arrows denote possible typed hand-offs, not
+automatic theorem composition.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  phase/.style={draw,rounded corners=2mm,fill=gray!8,align=center,
+    font=\small,text width=4.25cm,minimum height=34mm,inner sep=6pt},
+  handoff/.style={-{Latex[length=2mm]},dashed,semithick}
+]
+  \node[phase] (p4) {\textbf{Phase 04: causal lesson}\\[2pt]
+    Estimand and identification assumptions\\
+    Design-based estimate and uncertainty\\
+    Provenance and validation state\\[3pt]
+    \emph{Output: typed causal-evidence record}};
+  \node[phase,right=7mm of p4] (p5) {\textbf{Phase 05: skill transfer}\\[2pt]
+    Common state/action semantics\\
+    Same stationary Markov policy\\
+    Reward and transition discrepancy bounds\\[3pt]
+    \emph{Output: conditional advantage interval}};
+  \node[phase,right=7mm of p5] (p6) {\textbf{Phase 06: bounded memory}\\[2pt]
+    Finite registry and protected subset\\
+    Optional replacement invariant\\
+    Per-update behavioural-drift premises\\[3pt]
+    \emph{Output: record and drift bounds}};
+  \draw[handoff] (p4.east) -- (p5.west);
+  \draw[handoff] (p5.east) -- (p6.west);
+  \node[draw,rounded corners=1.5mm,fill=gray!4,align=center,
+    text width=13.9cm,inner sep=5pt,below=7mm of p5] (scope) {
+    \textbf{Composition boundary:} each hand-off requires additional validation.
+    Causal evidence does not by itself construct a correct policy; a transfer
+    interval does not establish behavioural retention; the three phases do not
+    constitute a machine-checked end-to-end theorem.};
+  \draw[dotted,semithick] (p4.south) -- ++(0,-3mm) -| (scope.north west);
+  \draw[dotted,semithick] (p6.south) -- ++(0,-3mm) -| (scope.north east);
+\end{tikzpicture}
+\caption{Schematic map of the Phase 04--06 mathematical contracts. Dashed arrows
+indicate possible inputs to a later phase, subject to that phase's independent
+assumptions and validation obligations. This is an interface map, not an
+implemented learning pipeline or an end-to-end theorem.}
+\label{fig:phase-overview}
+\end{figure}
 
 The results are established mathematical specialisations. No novelty or priority claim is made. Their value in RAIA is specification discipline: each conclusion carries its assumptions, domain, and non-claims. The rest of the paper is organised as follows. \Cref{sec:prelim} fixes notation. \Cref{sec:causal} develops Phase 04. \Cref{sec:transfer} develops Phase 05. \Cref{sec:continual} develops Phase 06. \Cref{sec:composition} states what can and cannot be composed across phases. \Cref{sec:verification,sec:related,sec:limits} discuss formal verification, prior work, and remaining obligations.
 
@@ -230,6 +276,66 @@ For any false acceptance of lesson $j$, one has $\operatorname{LCB}_{j,\alpha_j}
 
 The result does not cover adaptive hypothesis selection using the same outcomes, unadjusted repeated testing, sequential stopping, unknown propensities, interference, unbounded outcomes, or graph misspecification in observational studies. Failure to reject is not proof of no effect; the appropriate system state is abstention unless an upper bound also supports a negative decision.
 
+\Cref{fig:causal-validation} contrasts the observational identification route
+with the finite-population randomized-design route. Neither route removes the
+need to state its own assumptions.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=1.5mm,fill=gray!7,align=center,
+    text width=58mm,minimum height=11mm,inner sep=5pt},
+  smallbox/.style={draw,circle,fill=gray!10,minimum size=8mm,inner sep=1pt},
+  flow/.style={-{Latex[length=2mm]},semithick},
+  panel/.style={draw,rounded corners=2mm,inner sep=5mm}
+]
+  % Observational identification lane.
+  \node[font=\bfseries] at (0,25mm) {Observational route};
+  \node[smallbox] (x) at (-25mm,0) {$X$};
+  \node[smallbox] (a) at (0mm,0) {$A$};
+  \node[smallbox] (y) at (25mm,0) {$Y$};
+  \draw[flow] (x) -- (a);
+  \draw[flow] (a) -- (y);
+  \draw[flow] (x.north) to[bend left=35] (y.north);
+  \node[box] (obs) at (0,-26mm) {Measured pre-treatment context and
+    observational law; require consistency, conditional exchangeability,
+    and positivity.};
+  \node[box] (gform) at (0,-56mm) {Adjustment identity:
+    $\displaystyle \E_X[\E(Y\mid A=a,X)]$;
+    identifies the stated estimand under those assumptions.};
+  \draw[flow] (a.south) -- ++(0,-6mm) -| (obs.north);
+  \draw[flow] (obs) -- (gform);
+  \begin{scope}[on background layer]
+    \node[panel,fit=(x)(y)(obs)(gform),label={[font=\bfseries]above:}] {};
+  \end{scope}
+
+  % Randomized finite-population lane.
+  \node[font=\bfseries] at (74mm,25mm) {Randomized validation route};
+  \node[box,text width=61mm] (design) at (74mm,0) {Pre-specified lesson family;
+    independent assignments, known propensities bounded away from zero and one,
+    bounded outcomes, and no interference.};
+  \node[box,text width=61mm] (ht) at (74mm,-22mm) {Horvitz--Thompson score
+    $\widehat\tau_n$ and fixed-sample Hoeffding radius.};
+  \node[box,text width=61mm] (lcb) at (74mm,-44mm) {Lower confidence bound and
+    pre-allocated family-wise error budget.};
+  \node[box,text width=61mm,fill=gray!12] (decision) at (74mm,-66mm) {Accept only if
+    $\operatorname{LCB}>\delta_j$; otherwise abstain.};
+  \draw[flow] (design) -- (ht);
+  \draw[flow] (ht) -- (lcb);
+  \draw[flow] (lcb) -- (decision);
+  \begin{scope}[on background layer]
+    \node[panel,fit=(design)(decision)] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two distinct routes for causal lesson evidence. In the left lane,
+$X$ is a measured pre-treatment covariate that may affect both treatment $A$
+and outcome $Y$; the back-door path is addressed only under the stated
+identification assumptions. The right lane depicts the pre-specified
+independent-randomization setting of the finite-population bound. The figure
+does not depict adaptive selection or optional stopping.}
+\label{fig:causal-validation}
+\end{figure}
+
 \subsection{Bayesian evidence and typed causal lessons}
 
 Let $\mathfrak M$ be a finite collection of candidate SCMs with a normalized prior and a discrete observed-data space. If $M_1$ and $M_2$ have positive prior mass and induce the same positive likelihood for observed data $D$, Bayes' rule gives
@@ -341,6 +447,50 @@ The source interval puts $G_M$ in $[\widehat G-\eta,\widehat G+\eta]$. By \cref{
 
 The applicability domain of a skill must therefore be read as a set of tasks for which the declared semantic alignment, reward/transition bounds, initial-law condition, and source-evaluation coverage all hold. A similarity score is not itself a certified upper bound on $\eps_r$ or $\eps_P$. Estimating these quantities from dependent experience data and controlling model misspecification remain separate problems.
 
+\Cref{fig:mdp-transfer} shows the exact comparison structure behind the
+transfer interval: each of the candidate and baseline policies is evaluated
+in both tasks, and the two value shifts are combined before making a sign claim.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  task/.style={draw,rounded corners=1.5mm,fill=gray!7,align=center,
+    text width=43mm,minimum height=15mm,inner sep=5pt},
+  contract/.style={draw,rounded corners=1.5mm,fill=gray!10,align=center,
+    text width=43mm,minimum height=27mm,inner sep=5pt},
+  result/.style={draw,rounded corners=1.5mm,fill=gray!12,align=center,
+    text width=126mm,minimum height=17mm,inner sep=6pt},
+  flow/.style={-{Latex[length=2mm]},semithick}
+]
+  \node[task] (source) at (0,10mm) {Source task $M$\\
+    $(S,A,P_M,r_M,\gamma,\mu)$};
+  \node[task] (target) at (0,-12mm) {Target task $N$\\
+    $(S,A,P_N,r_N,\gamma,\mu)$};
+  \node[contract] (policies) at (54mm,-1mm) {Common comparison contract:\\
+    same finite $S,A$, discount $\gamma$, and initial law $\mu$;\\
+    the same stationary Markov policies $\pi$ and $\beta$ in both tasks};
+  \node[contract] (shift) at (108mm,-1mm) {Per-policy simulation bound:\\
+    $|J_M^\rho-J_N^\rho|\leq\delta$\\
+    for each $\rho\in\{\pi,\beta\}$;\\
+    hence $|G_N-G_M|\leq2\delta$};
+  \draw[flow] (source.east) -- (policies.west);
+  \draw[flow] (target.east) -- (policies.west);
+  \draw[flow] (policies.east) -- (shift.west);
+  \node[result] (interval) at (54mm,-38mm) {On the source-coverage event
+    $|G_M-\widehat G|\leq\eta$, the target interval is
+    $\displaystyle G_N\in[\widehat G-\eta-2\delta,\,
+    \widehat G+\eta+2\delta]$. A positive or negative sign is certified
+    only when the interval lies strictly on that side of zero; otherwise abstain.};
+  \draw[flow] (shift.south) -- ++(0,-6mm) -| (interval.east);
+\end{tikzpicture}
+\caption{Conditional fixed-policy transfer certificate. The discrepancy term is
+$\delta=\varepsilon_r/(1-\gamma)+\gamma R\varepsilon_P/(1-\gamma)^2$.
+A temporally extended or history-dependent skill is outside this diagram's
+contract unless a valid Markov-state augmentation is established or a separate
+semi-MDP/option-level theorem is supplied.}
+\label{fig:mdp-transfer}
+\end{figure}
+
 \subsection{Guarded statewise composition and contradictory evidence}
 
 Let $K$ be a finite skill index set and let $\{\Omega_k\}_{k\in K}$ partition a declared state domain: guards cover the domain and are pairwise disjoint there. A selector $\rho(s)$ chooses the unique skill whose guard contains $s$, and the composed action kernel is $\pi_{\mathrm{comp}}(\cdot\mid s)=\pi_{\rho(s)}(\cdot\mid s)$. This gives a well-defined statewise routing specification. It does not prove a trajectory-level return guarantee for options with duration, stochastic termination, or handoff semantics. Nor does componentwise positive transfer imply that the composition improves global return when routing changes the visited-state distribution.
@@ -420,6 +570,50 @@ Write the endpoint difference as the telescoping sum of successive differences a
 \end{proof}
 
 The theorem is conditional accounting. The unresolved architecture-level problem is to derive valid $\eps_t$ for the complete execution path, including shared dependencies, routing, and any state changed by the update.
+
+The distinction between retained metadata and a justified behavioural-drift budget is illustrated in \Cref{fig:memory-drift}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=1.5mm,fill=gray!7,align=center,
+    text width=64mm,minimum height=13mm,inner sep=5pt},
+  result/.style={draw,rounded corners=1.5mm,fill=gray!12,align=center,
+    text width=64mm,minimum height=15mm,inner sep=5pt},
+  flow/.style={-{Latex[length=2mm]},semithick}
+]
+  % Record-level registry lane.
+  \node[font=\bfseries] at (0,8mm) {Record-level invariant};
+  \node[box] (registry) at (0,-5mm) {$M_t$ has capacity $C$ and contains
+    protected set $P\subseteq M_t$, with $|P|\leq C$.};
+  \node[box] (replace) at (0,-27mm) {Optional replacement removes only
+    $k_{\mathrm{old}}\in M_t\setminus P$ and inserts
+    $k_{\mathrm{new}}\notin M_t$.};
+  \node[result] (preserve) at (0,-49mm) {$P\subseteq M_{t+1}$ and
+    $|M_{t+1}|=|M_t|\leq C$.};
+  \draw[flow] (registry) -- (replace);
+  \draw[flow] (replace) -- (preserve);
+
+  % Behavioural performance lane.
+  \node[font=\bfseries] at (88mm,8mm) {Behavioural-stability obligation};
+  \node[box] (record) at (88mm,-5mm) {Unchanged record fields do not
+    establish unchanged execution behaviour.};
+  \node[box] (step) at (88mm,-27mm) {For the same skill, task distribution,
+    metric, and protocol, justify each bound
+    $|J_D(k,t+1)-J_D(k,t)|\leq\varepsilon_t$.};
+  \node[result] (sum) at (88mm,-49mm) {Only with those per-update premises:
+    $\displaystyle |J_D(k,T)-J_D(k,0)|\leq
+    \sum_{t=0}^{T-1}\varepsilon_t$.};
+  \draw[flow] (record) -- (step);
+  \draw[flow] (step) -- (sum);
+\end{tikzpicture}
+\caption{Two separate Phase 06 guarantees. The left side is a slot-count
+invariant for optional replacement in a finite registry. The right side is a
+conditional behavioural-drift bound that requires a valid per-update
+certificate on a fixed task, metric, and evaluation protocol. Neither side
+proves a general solution to catastrophic forgetting.}
+\label{fig:memory-drift}
+\end{figure}
 
 \subsection{Stability--plasticity and regret accounting}
 
