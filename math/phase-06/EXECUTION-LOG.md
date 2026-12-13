@@ -32,3 +32,11 @@ Pending dedicated Phase 06 CI execution. Phase 00–03 Lean code is neither impo
 - No Phase 00–03 Lean source was imported, modified, or built.
 
 The phase is complete at the conditional scope declared in the foundations and result register. Behavioral non-interference, a concrete algorithmic regret guarantee, and actual model-level memory/performance tests remain outside this phase.
+
+
+## 2026-12-13 — Independent scope confirmation
+
+- Rechecked the replacement invariant, finite-capacity counting boundary, telescoping stability bound, gain/loss accounting, and average-regret implication.
+- No mathematical or Lean defect was found in the declared finite-registry results; no theorem was broadened or weakened.
+- Clarified the acceptance record: per-update behavioural-drift bounds remain assumptions requiring architecture-specific evidence, and average regret remains conditional on an externally established cumulative budget.
+- Record retention is not treated as behavioural isolation; no claim of a general catastrophic-forgetting solution is made.

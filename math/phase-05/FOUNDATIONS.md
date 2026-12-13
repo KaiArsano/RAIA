@@ -84,9 +84,9 @@ A skill k is a tuple
 
 \[ k=(id_k,\pi_k,M_k^{ref},\Omega_k,\mathcal L_k,v_k), \]
 
-where idk is a stable identifier, πk is a policy or temporally extended policy, Mref is its reference task, Ωk is its declared applicability domain, Lk is its source-evidence lineage, and vk is its validation state.
+where idk is a stable identifier, πk is a candidate procedure, Mref is its reference task, Ωk is its declared applicability domain, Lk is its source-evidence lineage, and vk is its validation state.
 
-An applicability domain is a set of target tasks, not a claim that all tasks in that set are identical. A target belongs to Ωk only when the registered discrepancy bounds and evaluation conditions needed by the transfer certificate hold.
+A candidate procedure may be stored as an option or history-dependent skill, but the transfer theorem in this phase applies only when it is represented by a stationary Markov policy kernel on the common state/action spaces. An applicability domain is a set of target tasks, not a claim that all tasks in that set are identical. A target belongs to Ωk only when the registered discrepancy bounds and evaluation conditions needed by the transfer certificate hold.
 
 ### Definition 4.2 — Experience-to-skill extraction
 
@@ -94,11 +94,13 @@ An extraction procedure is a partial map E from a finite, typed set of experienc
 
 The causal-lesson evidence from Phase 04 may be used as a precondition in a later integrated theory, but Phase 05's Lean project deliberately does not import Phase 04 or any earlier Lean module. The present result takes the validated evidence record as an explicit input.
 
+**Transfer applicability restriction.** The fixed-policy simulation theorem and its transfer corollaries compare the same stationary Markov policy kernel in the source and target MDPs. An option, temporally extended action, or policy with internal memory is not covered merely because it can be named as a skill. Such a procedure is covered only if its internal option state, termination state, and relevant history are incorporated into an augmented state space that makes the process Markov, and the common-state/action, reward-discrepancy, transition-discrepancy, initial-law, and policy-correspondence assumptions are then re-established on that augmented MDP. Otherwise a separate semi-MDP/option-level proof is required. The baseline policy must satisfy the same stationary Markov restriction.
+
 ## 5. Transfer certificates
 
 ### Definition 5.1 — Source-task advantage
 
-Fix a baseline policy β. The advantage of skill policy πk on task M is
+Fix a stationary Markov baseline policy β on the same state/action spaces. The advantage of skill policy πk, itself required to be stationary Markov for this theorem, on task M is
 
 \[ G_M(k,\beta)=J_M^{\pi_k}-J_M^\beta. \]
 
@@ -112,7 +114,7 @@ A source evaluation produces an estimate Ĝ and a valid error radius η≥0 such
 
 ### Proposition 5.3 — Advantage shift
 
-If Theorem 3.4 applies to both πk and β with the same δ, then
+If Theorem 3.4 applies to the same stationary Markov skill policy πk and stationary Markov baseline β with the same δ in both tasks, then
 
 \[ |G_N(k,\beta)-G_M(k,\beta)|\leq 2\delta. \]
 
@@ -120,7 +122,7 @@ If Theorem 3.4 applies to both πk and β with the same δ, then
 
 ### Theorem 5.4 — Conditional transfer interval
 
-On the source evaluation coverage event, if the task-shift certificate is valid, the target-task advantage obeys
+On the source evaluation coverage event, if the task-shift certificate is valid for both stationary Markov policies and the common state/action semantics are preserved, the target-task advantage obeys
 
 \[ \widehat G-\eta-2\delta\leq G_N(k,\beta)\leq\widehat G+\eta+2\delta. \]
 
