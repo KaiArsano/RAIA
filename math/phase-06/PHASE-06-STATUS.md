@@ -1,6 +1,10 @@
 # Phase 06 — Status and Acceptance
 
-**Status: COMPLETE at the declared conditional mathematical scope.**
+**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+
+The completed package is the finite-registry and conditional stability
+foundation declared below. It is not yet a full mathematical model of
+continual experience-driven improvement.
 
 - **Mathematical package:** complete.
 - **Lean 4:** passed. The isolated target `RAIA.Phase06` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
@@ -12,6 +16,21 @@
 **Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
 **Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
 **Branch:** `research/phase-05-06-final-verification`
+
+## Programme-level required-result audit
+
+The original roadmap asks for a formal model of continual
+experience-driven improvement, including acquisition of new validated
+capabilities and bounded degradation of retained capabilities, with an
+aspirational relation among capacity and accumulated regret. The current
+package proves finite-registry replacement and capacity statements and gives
+a cumulative drift inequality **conditional on** per-update behavioural
+certificates. It does not specify a learning/update algorithm, derive those
+certificates from its execution dependencies, establish an algorithm-specific
+regret rate, or prove that newly validated capabilities are acquired while
+protected capabilities remain behaviourally stable. Therefore the package is
+complete at its declared finite-registry scope, while the broader
+roadmap-level required result is only partially met.
 
 ## Acceptance boundary
 
