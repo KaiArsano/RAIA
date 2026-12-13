@@ -48,3 +48,14 @@
 | Whole RAIA Phase 00–04 Lean library | Blocked by Phase 03 formal-module errors |
 | Literature comparison | Targeted review; novelty not claimed |
 | Real-system causal validation | Not in scope; not claimed |
+
+
+## 2026-12-13 — Isolate Phase 04 CI from the legacy Phase 00–03 Lean blocker
+
+- Inspected PR #6's two failing aggregate Lean workflows and their complete compiler logs.
+- Both failures run `lake build RAIA` and report 22 diagnostics in `RAIA/Phase03_Formal.lean`; the file has the same blob SHA on the PR base and branch. The dedicated Phase 04 run separately built `RAIA.Phase04` successfully.
+- Changed the Phase 00 aggregate and Phase 03 workflow files so their legacy aggregate Lean jobs are manual opt-in only via `workflow_dispatch` input `run_legacy_phase_00_03_lean=true`. The default for push and pull-request CI is to skip those legacy Lean jobs.
+- Preserved the Phase 00–03 Python and SageMath paper-level checks as automatic jobs. Preserved the dedicated Phase 04 Python, SageMath, and direct Lean module checks.
+- The legacy Lean skip is not a formal-verification pass and does not change the status of the Phase 00–03 Lean source. A complete root-library pass remains outstanding until the existing Phase 03 formalization is repaired and the opt-in regression passes.
+- The first CI rerun exposed doubled shell continuation characters in the edited Phase 00 SageMath commands. Replaced those commands with single-line Docker invocations before the subsequent verification run.
+- No Phase 00–03 mathematical paper, theorem statement, or Lean source was changed as part of this CI isolation.
