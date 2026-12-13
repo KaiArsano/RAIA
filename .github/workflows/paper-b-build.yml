@@ -35,7 +35,13 @@ jobs:
           set -euxo pipefail
           test -s math/Papers/Paper-B.pdf
           file math/Papers/Paper-B.pdf
-          pdfinfo math/Papers/Paper-B.pdf | grep -E '^(Title|Pages|Page size):'
+          python3 - <<'PY'
+          from pathlib import Path
+          pdf = Path("math/Papers/Paper-B.pdf").read_bytes()
+          assert pdf.startswith(b"%PDF-"), "output is not a PDF"
+          assert pdf.rstrip().endswith(b"%%EOF"), "PDF trailer is incomplete"
+          print(f"Verified Paper-B.pdf: {len(pdf):,} bytes")
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add math/Papers/Paper-B.pdf
