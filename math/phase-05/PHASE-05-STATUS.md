@@ -4,7 +4,8 @@
 **Lean formalization:** isolated source added; CI result pending.  
 **Python/SageMath fixtures:** added; CI result pending.  
 **Novelty:** not claimed.  
-**External independent review:** not performed.
+**External independent review:** not performed.  
+**Final isolated verification ref:** `research/phase-05-06-final-verification` (CI triggered by this branch's phase documentation update).
 
 ## Acceptance gate
 
