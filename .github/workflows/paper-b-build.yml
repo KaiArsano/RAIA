@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: paper-b-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
   compile-and-commit:
     runs-on: ubuntu-latest
@@ -49,5 +53,10 @@ jobs:
             echo "Paper-B.pdf is already up to date."
           else
             git commit -m "docs(math): add compiled Paper B PDF"
+            # Rebase the generated-PDF commit onto any documentation-only
+            # commits that landed while the LaTeX job was running. This avoids
+            # a non-fast-forward push race without rewriting branch history.
+            git fetch origin "$TARGET_BRANCH"
+            git rebase "origin/$TARGET_BRANCH"
             git push origin "HEAD:$TARGET_BRANCH"
           fi
