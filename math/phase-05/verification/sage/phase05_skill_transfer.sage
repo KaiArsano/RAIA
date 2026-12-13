@@ -8,7 +8,7 @@ Q = QQ
 def simulation_radius(gamma, reward_error, transition_tv, reward_bound):
     assert Q(0) <= gamma < Q(1)
     assert min(reward_error, transition_tv, reward_bound) >= 0
-    return reward_error / (1 - gamma) + gamma * reward_bound * transition_tv / (1 - gamma)^2
+    return reward_error / (1 - gamma) + gamma * reward_bound * transition_tv / (1 - gamma)**2
 
 def transfer_interval(estimate, eval_error, shift):
     assert eval_error >= 0 and shift >= 0
