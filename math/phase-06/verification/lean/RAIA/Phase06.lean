@@ -12,7 +12,7 @@ theorem replaceOptional_preserves_protected
     {Skill : Type} [DecidableEq Skill]
     (retained protectedSkills : Finset Skill) (candidate victim : Skill)
     (hProtected : protectedSkills ⊆ retained)
-    (hVictim : victim ∉ protected) :
+    (hVictim : victim ∉ protectedSkills) :
     protectedSkills ⊆ replaceOptional retained candidate victim := by
   intro x hx
   have hxne : x ≠ victim := by
