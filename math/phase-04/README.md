@@ -21,6 +21,19 @@ A mathematical theory of causal attribution and evidence-based experience accept
 - uncertainty bounds, statistical hypothesis tests, Bayesian model comparison, and an abstention rule;
 - a typed causal-lesson record with assumptions, scope, provenance, and evidence status.
 
+## Programme-level acceptance boundary
+
+The dedicated mathematical package passed independent review and its named
+Python, SageMath, and Lean targets passed. This acceptance is **scope-limited**:
+the original roadmap-level required result is only **partially met**. The
+current package establishes causal semantics, identification under
+consistency/exchangeability/positivity, a non-identifiability counterexample,
+and a fixed-family finite-population randomized-design confidence result.
+A general confidence-controlled theory for arbitrary observational logs,
+adaptive lesson selection, sequential stopping, unknown assignment
+propensities, and graph misspecification remains open. The phase package
+status must not be read as closing those broader research questions.
+
 ## Files
 
 - [Foundations and theorem statements](FOUNDATIONS.md)
