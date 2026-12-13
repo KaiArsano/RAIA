@@ -1,6 +1,10 @@
 # Phase 05 — Status and Acceptance
 
-**Status: COMPLETE at the declared conditional mathematical scope.**
+**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+
+The completed package is the stationary-Markov-policy transfer foundation
+declared below. It is not yet the full roadmap-level theory of skill
+acquisition, validation, composition, and transfer.
 
 - **Mathematical package:** complete.
 - **Lean 4:** passed. The isolated target `RAIA.Phase05` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
@@ -12,6 +16,20 @@
 **Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
 **Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
 **Branch:** `research/phase-05-06-final-verification`
+
+## Programme-level required-result audit
+
+The original roadmap asks for a mathematical theory of skill acquisition,
+validation, composition, and transfer, including uncertainty about task
+similarity and negative transfer. The current package supplies a typed skill
+record, a fixed-policy finite-MDP simulation bound, a conditional
+source-to-target advantage interval, and a well-defined guarded statewise
+selector. The following remain open: a mathematical account of extracting or
+learning skills from experiences; a method that derives certified reward and
+transition discrepancies from task data; a transfer theorem for temporally
+extended or history-dependent options; and trajectory-level guarantees for
+composed skills. Thus the package is complete at its stated conditional
+scope, but the broader roadmap-level required result is only partially met.
 
 ## Acceptance boundary
 
