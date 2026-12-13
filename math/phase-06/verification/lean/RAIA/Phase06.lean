@@ -32,7 +32,8 @@ theorem replaceOptional_card
     intro h
     exact hCandidate (Finset.mem_erase.mp h).2
   unfold replaceOptional
-  rw [Finset.card_insert_of_notMem hCandidateErase, Finset.card_erase_of_mem hVictim]
+  rw [Finset.card_insert_of_notMem hCandidateErase]
+  rw [Finset.card_erase_add_one hVictim]
 
 /-- The replacement operation always retains its new candidate. -/
 theorem replaceOptional_retains_candidate
@@ -91,7 +92,7 @@ theorem average_regret_bound
     (hRegret : ∑ i : Fin n, regret i ≤ budget)
     (hHorizon : 0 < n) :
     (∑ i : Fin n, regret i) / (n : ℝ) ≤ budget / (n : ℝ) := by
-  have hn : (0 : ℝ) ≤ (n : ℝ) := by positivity
-  exact div_le_div_of_nonneg_right hRegret hn
+  have hn : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hHorizon
+  exact div_le_div_of_nonneg_right hRegret hn.le
 
 end RAIA.Phase06

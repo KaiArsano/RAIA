@@ -5,11 +5,7 @@ namespace RAIA.Phase05
 /-- The Bellman residual inequality for a uniform fixed-policy value gap. -/
 theorem bellman_gap_bound
     (γ rewardError transitionError rewardSpan gap : ℝ)
-    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
-    (hRewardError : 0 ≤ rewardError)
-    (hTransitionError : 0 ≤ transitionError)
-    (hRewardSpan : 0 ≤ rewardSpan)
-    (hGap : 0 ≤ gap)
+    (hγ1 : γ < 1)
     (hResidual : gap ≤ rewardError + γ * (rewardSpan / (1 - γ)) * transitionError + γ * gap) :
     gap ≤ rewardError / (1 - γ) + γ * rewardSpan * transitionError / (1 - γ) ^ 2 := by
   have hden : 0 < 1 - γ := by linarith
