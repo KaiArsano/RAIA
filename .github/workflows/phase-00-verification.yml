@@ -104,26 +104,8 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Run Phase 00 exact-rational check with SageMath
-        run: |
-          docker run --rm \\
-            --entrypoint /home/sage/sage/src/bin/sage \\
-            --volume "$GITHUB_WORKSPACE:/workspace:ro" \\
-            --workdir /workspace \\
-            sagemath/sagemath:10.10 \\
-            -python math/phase-00/verification/sage/finite_markov_tv.sage
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-00/verification/sage/finite_markov_tv.sage
       - name: Run Phase 02 finite closure check with SageMath
-        run: |
-          docker run --rm \\
-            --entrypoint /home/sage/sage/src/bin/sage \\
-            --volume "$GITHUB_WORKSPACE:/workspace:ro" \\
-            --workdir /workspace \\
-            sagemath/sagemath:10.10 \\
-            -python math/phase-02/verification/sage/finite_dependency_closure.sage
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-02/verification/sage/finite_dependency_closure.sage
       - name: Run Phase 01–02 open-problem resolution checks with SageMath
-        run: |
-          docker run --rm \\
-            --entrypoint /home/sage/sage/src/bin/sage \\
-            --volume "$GITHUB_WORKSPACE:/workspace:ro" \\
-            --workdir /workspace \\
-            sagemath/sagemath:10.10 \\
-            -python math/phase-01-02/verification/sage/open_problem_checks.sage
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-01-02/verification/sage/open_problem_checks.sage
