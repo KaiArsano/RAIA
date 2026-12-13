@@ -1,6 +1,8 @@
 #!/usr/bin/env sage
 """SageMath exact-rational cross-checks for RAIA Phase 05."""
 
+from sage.all import QQ
+
 Q = QQ
 
 def simulation_radius(gamma, reward_error, transition_tv, reward_bound):
