@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Exact finite checks for RAIA Phase 04.
+
+Only rational arithmetic is used. These checks verify finite fixtures and
+algebraic identities; they are not proofs of the general causal theorems.
+"""
+
+from fractions import Fraction as Q
+from itertools import product
+
+
+def observed_pair(model: int, u: int) -> tuple[int, int]:
+    """A=U; Model 1 has Y=A; Model 2 has Y=U."""
+    a = u
+    y = a if model == 1 else u
+    return a, y
+
+
+def average_interventional_effect(model: int) -> Q:
+    """Exact average effect over U in {0,1} under interventions A=1 and A=0."""
+    effects = []
+    for u in (0, 1):
+        y1 = 1 if model == 1 else u
+        y0 = 0 if model == 1 else u
+        effects.append(Q(y1 - y0))
+    return sum(effects, Q(0)) / 2
+
+
+def check_nonidentifiability() -> None:
+    for u in (0, 1):
+        assert observed_pair(1, u) == observed_pair(2, u)
+    assert average_interventional_effect(1) == 1
+    assert average_interventional_effect(2) == 0
+    print("[PASS] observationally identical SCMs have different ATEs (1 versus 0)")
+
+
+def check_confounding_fixture() -> None:
+    # X ~ Bernoulli(1/2), P(A=1|X=1)=4/5, P(A=1|X=0)=1/5, and Y=X.
+    p_x1_a1 = Q(1, 2) * Q(4, 5)
+    p_x0_a1 = Q(1, 2) * Q(1, 5)
+    p_x1_a0 = Q(1, 2) * Q(1, 5)
+    p_x0_a0 = Q(1, 2) * Q(4, 5)
+
+    p_a1 = p_x1_a1 + p_x0_a1
+    p_a0 = p_x1_a0 + p_x0_a0
+    mean_y_a1 = p_x1_a1 / p_a1
+    mean_y_a0 = p_x1_a0 / p_a0
+    observed_difference = mean_y_a1 - mean_y_a0
+
+    # Under do(A=a), Y=X for either a. Compute both intervention means.
+    p_x1 = Q(1, 2)
+    mean_y_do_a1 = p_x1
+    mean_y_do_a0 = p_x1
+    causal_effect = mean_y_do_a1 - mean_y_do_a0
+
+    # Under Y=X, both treatment-specific conditional means equal x.
+    mean_y_a1_given_x = {x: Q(x) for x in (0, 1)}
+    mean_y_a0_given_x = {x: Q(x) for x in (0, 1)}
+    adjusted_effect = sum(
+        (
+            Q(1, 2) * (mean_y_a1_given_x[x] - mean_y_a0_given_x[x])
+            for x in (0, 1)
+        ),
+        Q(0),
+    )
+
+    assert mean_y_a1 == Q(4, 5)
+    assert mean_y_a0 == Q(1, 5)
+    assert observed_difference == Q(3, 5)
+    assert mean_y_do_a1 == mean_y_do_a0 == Q(1, 2)
+    assert causal_effect == adjusted_effect == 0
+    assert Q(0) < Q(1, 5) < Q(1)
+    assert Q(0) < Q(4, 5) < Q(1)
+    print("[PASS] confounded association is 3/5 while causal and adjusted effects are 0")
+
+
+def ht_score(p: Q, y0: Q, y1: Q, assignment: int) -> Q:
+    assert Q(0) < p < Q(1)
+    if assignment == 1:
+        return y1 / p
+    if assignment == 0:
+        return -y0 / (1 - p)
+    raise ValueError("assignment must be 0 or 1")
+
+
+def ht_expectation(p: Q, y0: Q, y1: Q) -> Q:
+    return p * ht_score(p, y0, y1, 1) + (1 - p) * ht_score(p, y0, y1, 0)
+
+
+def check_unit_ht_identity() -> None:
+    for p in (Q(1, 5), Q(1, 3), Q(1, 2), Q(2, 3), Q(4, 5)):
+        for y0, y1 in product((Q(0), Q(1, 3), Q(1)), repeat=2):
+            assert ht_expectation(p, y0, y1) == y1 - y0
+    print("[PASS] exact Horvitz–Thompson expectation identity")
+
+
+def check_joint_design_unbiasedness() -> None:
+    potential = (
+        (Q(0), Q(1)),
+        (Q(1, 3), Q(1)),
+        (Q(1), Q(0)),
+        (Q(1, 4), Q(3, 4)),
+    )
+    probabilities = (Q(1, 3), Q(1, 2), Q(2, 3), Q(3, 4))
+    n = len(potential)
+    sate = sum((y1 - y0 for y0, y1 in potential), Q(0)) / n
+
+    expected_estimator = Q(0)
+    assignment_mass = Q(0)
+    for assignments in product((0, 1), repeat=n):
+        probability = Q(1)
+        scores = []
+        for i, assignment in enumerate(assignments):
+            p = probabilities[i]
+            probability *= p if assignment else (1 - p)
+            y0, y1 = potential[i]
+            scores.append(ht_score(p, y0, y1, assignment))
+        estimate = sum(scores, Q(0)) / n
+        expected_estimator += probability * estimate
+        assignment_mass += probability
+
+    assert assignment_mass == 1
+    assert expected_estimator == sate
+    print("[PASS] exhaustive 2^4 assignment enumeration: E[HT estimate] equals finite-population SATE")
+
+
+def check_uniform_range_width() -> None:
+    # For p in [eta, 1-eta], width 1/(p(1-p)) <= 1/(eta(1-eta)).
+    for eta in (Q(1, 10), Q(1, 5), Q(1, 3), Q(1, 2)):
+        for p in (eta, (eta + (1 - eta)) / 2, 1 - eta):
+            width = 1 / (p * (1 - p))
+            uniform_bound = 1 / (eta * (1 - eta))
+            assert width <= uniform_bound
+    print("[PASS] propensity-bounded score range width is below 1/(eta(1-eta))")
+
+
+def model_likelihood(model: int, data: tuple[tuple[int, int], ...]) -> Q:
+    # Each unit has U ~ Bernoulli(1/2), then emits observed_pair(model, U).
+    likelihood = Q(1)
+    for observed in data:
+        pair_probability = sum(
+            (Q(1, 2) for u in (0, 1) if observed_pair(model, u) == observed),
+            Q(0),
+        )
+        likelihood *= pair_probability
+    return likelihood
+
+
+def check_bayesian_posterior_invariance() -> None:
+    # Compute likelihoods from the two SCMs for three observed units.
+    data = ((0, 0), (1, 1), (1, 1))
+    prior_one, prior_two = Q(2, 5), Q(3, 5)
+    assert prior_one > 0 and prior_two > 0 and prior_one + prior_two == 1
+    likelihood_one = model_likelihood(1, data)
+    likelihood_two = model_likelihood(2, data)
+    assert likelihood_one == likelihood_two == Q(1, 8)
+    normalizer = prior_one * likelihood_one + prior_two * likelihood_two
+    posterior_one = prior_one * likelihood_one / normalizer
+    posterior_two = prior_two * likelihood_two / normalizer
+    assert posterior_one == prior_one
+    assert posterior_two == prior_two
+    assert posterior_one / posterior_two == prior_one / prior_two
+    print("[PASS] observationally equivalent SCMs leave posterior odds at prior odds")
+
+
+def check_error_budget() -> None:
+    budgets = (Q(1, 100), Q(2, 100), Q(2, 100))
+    total = sum(budgets, Q(0))
+    assert total == Q(1, 20)
+    assert total <= Q(1, 10)
+    print("[PASS] preallocated family-wise error budgets sum to at most alpha")
+
+
+def main() -> None:
+    check_nonidentifiability()
+    check_confounding_fixture()
+    check_unit_ht_identity()
+    check_joint_design_unbiasedness()
+    check_uniform_range_width()
+    check_bayesian_posterior_invariance()
+    check_error_budget()
+    print("All Phase 04 Python exact-rational checks passed.")
+
+
+if __name__ == "__main__":
+    main()

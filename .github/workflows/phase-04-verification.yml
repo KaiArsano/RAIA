@@ -1,0 +1,85 @@
+name: RAIA Phase 04 Causal Attribution Verification
+
+on:
+  push:
+    branches:
+      - "research/phase-04-*"
+    paths:
+      - "math/phase-04/**"
+      - "math/phase-00/verification/lean/**"
+      - "math/README.md"
+      - ".github/workflows/phase-04-verification.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "math/phase-04/**"
+      - "math/phase-00/verification/lean/**"
+      - "math/README.md"
+      - ".github/workflows/phase-04-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raia-phase-04-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-exact-checks:
+    name: Python exact-rational causal checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Phase 04 exact checks
+        run: python3 math/phase-04/verification/python/phase04_causal_validation.py
+
+  lean-formal-checks:
+    name: Lean 4 formal checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-00/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Resolve pinned Lake dependencies
+        working-directory: math/phase-00/verification/lean
+        run: lake update
+      - name: Download pinned Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-00/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build Phase 04 Lean module explicitly
+        working-directory: math/phase-00/verification/lean
+        run: lake build RAIA.Phase04
+
+  sagemath-exact-checks:
+    name: SageMath exact-rational checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Run Phase 04 SageMath checks
+        run: |
+          docker run --rm \
+            --entrypoint /home/sage/sage/src/bin/sage \
+            --volume "$GITHUB_WORKSPACE:/workspace:ro" \
+            --workdir /workspace \
+            sagemath/sagemath:10.10 \
+            -python math/phase-04/verification/sage/phase04_causal_validation.sage

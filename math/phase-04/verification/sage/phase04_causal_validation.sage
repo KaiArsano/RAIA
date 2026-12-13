@@ -1,0 +1,142 @@
+# Exact independent SageMath checks for RAIA Phase 04.
+# This file recomputes the finite fixtures independently of the Python script.
+# It does not prove the general causal theorems.
+
+from sage.all import QQ, prod
+from itertools import product
+
+
+def q(numerator, denominator):
+    return QQ(numerator) / QQ(denominator)
+
+
+def observed_pair(model, u):
+    a = u
+    y = a if model == 1 else u
+    return (a, y)
+
+
+def effect(model):
+    values = []
+    for u in (0, 1):
+        y1 = 1 if model == 1 else u
+        y0 = 0 if model == 1 else u
+        values.append(QQ(y1 - y0))
+    return sum(values, QQ(0)) / 2
+
+
+for u in (0, 1):
+    assert observed_pair(1, u) == observed_pair(2, u)
+assert effect(1) == QQ(1)
+assert effect(2) == QQ(0)
+print("[PASS] observationally equivalent SCM fixture")
+
+# Confounding example
+p_x1_a1 = q(1, 2) * q(4, 5)
+p_x0_a1 = q(1, 2) * q(1, 5)
+p_x1_a0 = q(1, 2) * q(1, 5)
+p_x0_a0 = q(1, 2) * q(4, 5)
+
+mean_y_a1 = p_x1_a1 / (p_x1_a1 + p_x0_a1)
+mean_y_a0 = p_x1_a0 / (p_x1_a0 + p_x0_a0)
+# Compute intervention means directly from the structural equation Y=X.
+p_x1 = q(1, 2)
+mean_do_a1 = p_x1
+mean_do_a0 = p_x1
+causal_effect = mean_do_a1 - mean_do_a0
+
+# Under Y=X, both treatment-specific conditional means equal x.
+mean_y_a1_given_x = {x: QQ(x) for x in (0, 1)}
+mean_y_a0_given_x = {x: QQ(x) for x in (0, 1)}
+adjusted_effect = sum(
+    (
+        q(1, 2) * (mean_y_a1_given_x[x] - mean_y_a0_given_x[x])
+        for x in (0, 1)
+    ),
+    QQ(0),
+)
+
+assert mean_y_a1 == q(4, 5)
+assert mean_y_a0 == q(1, 5)
+assert mean_y_a1 - mean_y_a0 == q(3, 5)
+assert mean_do_a1 == mean_do_a0 == q(1, 2)
+assert causal_effect == adjusted_effect == 0
+assert QQ(0) < q(1, 5) < QQ(1)
+assert QQ(0) < q(4, 5) < QQ(1)
+print("[PASS] confounding fixture: observed difference 3/5, computed do-effect and adjusted effect 0")
+
+
+def ht_score(p, y0, y1, a):
+    if a == 1:
+        return y1 / p
+    if a == 0:
+        return -y0 / (1 - p)
+    raise ValueError("assignment must be binary")
+
+
+for p in (q(1, 5), q(1, 3), q(1, 2), q(2, 3), q(4, 5)):
+    for y0, y1 in product((QQ(0), q(1, 3), QQ(1)), repeat=2):
+        expected = p * ht_score(p, y0, y1, 1) + (1 - p) * ht_score(p, y0, y1, 0)
+        assert expected == y1 - y0
+print("[PASS] exact Horvitz–Thompson identity")
+
+# Exhaustive joint assignment expectation for four units
+potential = (
+    (QQ(0), QQ(1)),
+    (q(1, 3), QQ(1)),
+    (QQ(1), QQ(0)),
+    (q(1, 4), q(3, 4)),
+)
+ps = (q(1, 3), q(1, 2), q(2, 3), q(3, 4))
+n = len(potential)
+target = sum((b - a for a, b in potential), QQ(0)) / n
+mean_estimate = QQ(0)
+mass = QQ(0)
+
+for assignments in product((0, 1), repeat=n):
+    assignment_prob = prod(ps[i] if assignments[i] else (1 - ps[i]) for i in range(n))
+    estimate = sum(
+        (ht_score(ps[i], potential[i][0], potential[i][1], assignments[i]) for i in range(n)),
+        QQ(0),
+    ) / n
+    mean_estimate += assignment_prob * estimate
+    mass += assignment_prob
+
+assert mass == 1
+assert mean_estimate == target
+print("[PASS] exhaustive 16-assignment expected HT estimate equals SATE")
+
+for eta in (q(1, 10), q(1, 5), q(1, 3), q(1, 2)):
+    for p in (eta, (eta + (1 - eta)) / 2, 1 - eta):
+        assert 1 / (p * (1 - p)) <= 1 / (eta * (1 - eta))
+print("[PASS] score range-width inequality")
+
+# Bayesian posterior odds from the likelihoods computed under each SCM.
+data = ((0, 0), (1, 1), (1, 1))
+
+def model_likelihood(model):
+    result = QQ(1)
+    for observed in data:
+        mass = sum(
+            (q(1, 2) for u in (0, 1) if observed_pair(model, u) == observed),
+            QQ(0),
+        )
+        result *= mass
+    return result
+
+prior_one, prior_two = q(2, 5), q(3, 5)
+assert prior_one > 0 and prior_two > 0 and prior_one + prior_two == 1
+likelihood_one = model_likelihood(1)
+likelihood_two = model_likelihood(2)
+assert likelihood_one == likelihood_two == q(1, 8)
+normalizer = prior_one * likelihood_one + prior_two * likelihood_two
+posterior_one = prior_one * likelihood_one / normalizer
+posterior_two = prior_two * likelihood_two / normalizer
+assert posterior_one == prior_one
+assert posterior_two == prior_two
+assert posterior_one / posterior_two == prior_one / prior_two
+print("[PASS] observational equivalence preserves prior odds in the posterior")
+
+assert q(1, 100) + q(2, 100) + q(2, 100) <= q(1, 10)
+print("[PASS] family-wise error allocation arithmetic")
+print("All Phase 04 SageMath exact-rational checks passed.")

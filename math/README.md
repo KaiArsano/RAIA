@@ -12,7 +12,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
 | 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
-| 04 | Causal attribution and experience validation | Not started |
+| 04 | Causal attribution and experience validation | Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed; Phase 03 full-library Lean blocker disclosed; no novelty claim |
 | 05 | Skill formation and cross-task generalization | Not started |
 | 06 | Continual learning and knowledge stability | Not started |
 | 07 | Selective forgetting and mathematical unlearning | Not started |
@@ -78,6 +78,23 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 - [Generated predictive-quotient figure](phase-03/figures/phase03_predictive_quotient.svg)
 
 Phase 03 is complete as a mathematical-foundation deliverable, without a novel theorem contribution. Its five independent-review proof requests are now formalized in Lean 4; see [the machine-verification report](phase-03/LEAN-FORMAL-VERIFICATION.md). C03-1 is retained as a valid synthesis/specification, but its novelty claim has been withdrawn. RQ03-1's restricted identities and continuation quotient are recorded as established-mathematics specializations; the general recurrent operational problem remains open. The second audit and roadmap-based acceptance decision are in [RQ03-2-NOVELTY-AUDIT.md](phase-03/RQ03-2-NOVELTY-AUDIT.md). This does not complete the wider Phase I mathematical programme.
+
+
+## Phase 04 — Causal Attribution and Experience Validation
+
+- [Phase 04 overview](phase-04/README.md)
+- [Mathematical foundations](phase-04/FOUNDATIONS.md)
+- [Result register](phase-04/RESULT-REGISTER.md)
+- [Targeted literature review](phase-04/LITERATURE-REVIEW.md)
+- [Candidate novelty assessment](phase-04/NOVELTY-ASSESSMENT.md)
+- [Independent verification record](phase-04/INDEPENDENT-VERIFICATION.md)
+- [Lean 4 formal-verification scope](phase-04/LEAN-FORMAL-VERIFICATION.md)
+- [Execution log](phase-04/EXECUTION-LOG.md)
+- [Python exact-rational checks](phase-04/verification/python/phase04_causal_validation.py)
+- [SageMath exact-rational checks](phase-04/verification/sage/phase04_causal_validation.sage)
+- [Lean 4 finite SCM and Horvitz–Thompson identity](phase-00/verification/lean/RAIA/Phase04.lean)
+
+Phase 04's mathematical scope has passed independent review on `research/phase-04-causal-attribution`. The dedicated Python, SageMath, and Lean Phase 04 jobs pass on the audited mathematical/code source head `e51a8023b6b62fc8667ce2e78d02be94b6785471`. The foundation distinguishes observational association from intervention effects, proves a restricted randomized finite-population confidence bound on paper, and records explicit abstention conditions. Its confidence-control ingredients are not claimed as novel. The broader root Lean build remains blocked by compilation errors in the separate `RAIA.Phase03_Formal` module; Phase 04 does not claim a whole-library build pass. See [the independent verification record](phase-04/INDEPENDENT-VERIFICATION.md).
 
 ## Research paper draft — Phases 00–02
 
