@@ -1,0 +1,105 @@
+name: RAIA Phase 05–06 Isolated Mathematical Verification
+
+on:
+  push:
+    branches:
+      - "research/phase-05-*"
+    paths:
+      - "math/phase-05/**"
+      - "math/phase-06/**"
+      - ".github/workflows/phase-05-06-verification.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "math/phase-05/**"
+      - "math/phase-06/**"
+      - ".github/workflows/phase-05-06-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raia-phase-05-06-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-exact-checks:
+    name: Python exact-rational Phase 05–06 checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Phase 05 skill-transfer checks
+        run: python3 math/phase-05/verification/python/phase05_skill_transfer.py
+      - name: Phase 06 memory-stability checks
+        run: python3 math/phase-06/verification/python/phase06_memory_stability.py
+
+  lean-phase-05:
+    name: Standalone Lean 4 Phase 05
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-05/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Resolve Mathlib dependency
+        working-directory: math/phase-05/verification/lean
+        run: lake update
+      - name: Download Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-05/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build only Phase 05 target
+        working-directory: math/phase-05/verification/lean
+        run: lake build RAIA.Phase05
+
+  lean-phase-06:
+    name: Standalone Lean 4 Phase 06
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-06/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+      - name: Resolve Mathlib dependency
+        working-directory: math/phase-06/verification/lean
+        run: lake update
+      - name: Download Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-06/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build only Phase 06 target
+        working-directory: math/phase-06/verification/lean
+        run: lake build RAIA.Phase06
+
+  sagemath-exact-checks:
+    name: SageMath exact-rational Phase 05–06 checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Phase 05 SageMath checks
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-05/verification/sage/phase05_skill_transfer.sage
+      - name: Run Phase 06 SageMath checks
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-06/verification/sage/phase06_memory_stability.sage

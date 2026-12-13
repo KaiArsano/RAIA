@@ -96,6 +96,47 @@ Phase 03 is complete as a mathematical-foundation deliverable, without a novel t
 
 Phase 04's mathematical scope has passed independent review on `research/phase-04-causal-attribution`. The dedicated Python, SageMath, and Lean Phase 04 jobs pass on the audited mathematical/code source head `e51a8023b6b62fc8667ce2e78d02be94b6785471`. The foundation distinguishes observational association from intervention effects, proves a restricted randomized finite-population confidence bound on paper, and records explicit abstention conditions. Its confidence-control ingredients are not claimed as novel. The broader root Lean build remains blocked by compilation errors in the separate `RAIA.Phase03_Formal` module; Phase 04 does not claim a whole-library build pass. See [the independent verification record](phase-04/INDEPENDENT-VERIFICATION.md).
 
+
+
+## Phase 05 — Skill Formation and Cross-Task Generalization
+
+- [Phase 05 overview](phase-05/README.md)
+- [Mathematical foundations](phase-05/FOUNDATIONS.md)
+- [Result register](phase-05/RESULT-REGISTER.md)
+- [Targeted literature review](phase-05/LITERATURE-REVIEW.md)
+- [Novelty assessment](phase-05/NOVELTY-ASSESSMENT.md)
+- [Lean 4 verification scope](phase-05/LEAN-FORMAL-VERIFICATION.md)
+- [Internal verification record](phase-05/INTERNAL-VERIFICATION.md)
+- [Execution log](phase-05/EXECUTION-LOG.md)
+- [Phase status](phase-05/PHASE-05-STATUS.md)
+- [Python exact-rational checks](phase-05/verification/python/phase05_skill_transfer.py)
+- [SageMath exact-rational checks](phase-05/verification/sage/phase05_skill_transfer.sage)
+- [Standalone Lean 4 project](phase-05/verification/lean/)
+
+Phase 05's conditional transfer analysis compares two finite discounted MDPs under common state/action spaces, discount, and initial law. It derives a fixed-policy simulation bound and transfers a source advantage interval to a target task, with separate positive, negative, and abstention decisions. Guarded skill composition is limited to unique state routing. Established ingredients are not claimed as novel. The standalone Lean project is isolated from the legacy Phase 00–03 library.
+
+## Phase 06 — Continual Learning and Knowledge Stability
+
+- [Phase 06 overview](phase-06/README.md)
+- [Mathematical foundations](phase-06/FOUNDATIONS.md)
+- [Result register](phase-06/RESULT-REGISTER.md)
+- [Targeted literature review](phase-06/LITERATURE-REVIEW.md)
+- [Novelty assessment](phase-06/NOVELTY-ASSESSMENT.md)
+- [Lean 4 verification scope](phase-06/LEAN-FORMAL-VERIFICATION.md)
+- [Internal verification record](phase-06/INTERNAL-VERIFICATION.md)
+- [Execution log](phase-06/EXECUTION-LOG.md)
+- [Phase status](phase-06/PHASE-06-STATUS.md)
+- [Python exact-rational checks](phase-06/verification/python/phase06_memory_stability.py)
+- [SageMath exact-rational checks](phase-06/verification/sage/phase06_memory_stability.sage)
+- [Standalone Lean 4 project](phase-06/verification/lean/)
+
+Phase 06 formalizes a finite protected skill registry, one-for-one replacement under a capacity bound, a cumulative stability budget given per-update performance-drift certificates, a plasticity/stability accounting lower bound, and an average-regret identity. It distinguishes record preservation from behavioral non-interference and proves a finite-capacity limitation. These results are not claimed as novel or as a general solution to catastrophic forgetting.
+
+## Phase 05–06 verification isolation
+
+The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. It does not import or build the legacy Phase 00–03 Lean code.
+
+
 ## Research paper draft — Phases 00–02
 
 - [PDF: Mathematical Foundations for Modular Separability and Provenance-Aware Revocation](papers/RAIA_Phase_00_02_Mathematical_Foundations.pdf)
