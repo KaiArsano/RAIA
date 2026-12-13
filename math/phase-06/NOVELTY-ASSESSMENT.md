@@ -1,0 +1,20 @@
+# Phase 06 — Candidate Novelty Assessment
+
+**Candidate:** Bounded-memory stability–plasticity guarantee.  
+**Decision:** formal specification and conditional invariants retained; theorem-level novelty not established; no novelty claim.
+
+## 1. Results retained
+
+The protected-set update invariant, one-for-one capacity preservation, finite-capacity impossibility, cumulative drift budget, and regret bookkeeping theorem are valid conditional results at their declared level.
+
+## 2. Why no novelty claim is made
+
+Memory-constrained continual learning, stability–plasticity, catastrophic forgetting, and regret-aware memory selection have been studied extensively. The formal statements in this phase are elementary structural and arithmetic facts; they do not establish a new algorithmic rate, optimal allocation rule, or general neural-network stability guarantee.
+
+## 3. Differentiating research questions
+
+A later research result would need a specified learning algorithm, a formal notion of memory cost, a task/loss sequence model, a retention metric, and a regret comparator. A genuinely new contribution might be a tight necessary-and-sufficient tradeoff among bounded memory, protected behavior, adaptation gain, and selective revocation. No such result is proved here.
+
+## 4. Final decision
+
+Keep the definitions and verified consequences as an auditable foundation. Do not claim novelty, priority, or general prevention of catastrophic forgetting.

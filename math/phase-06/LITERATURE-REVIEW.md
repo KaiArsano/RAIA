@@ -1,0 +1,39 @@
+# Phase 06 — Targeted Literature Review
+
+**Review date:** 2026-12-13  
+**Disposition:** bounded-memory continual learning, stability–plasticity, catastrophic forgetting, and regret-aware memory allocation have substantial prior art. No novelty claim.
+
+## 1. Continual-learning theory and stability–plasticity
+
+Wang, Zhang, Su, and Zhu provide a broad survey of continual learning and explicitly organize the field around stability–plasticity, task generalization, and resource efficiency. Their review supports treating these as established research dimensions rather than as new RAIA terminology.
+
+- Liyuan Wang, Xingxing Zhang, Hang Su, and Jun Zhu, “A Comprehensive Survey of Continual Learning: Theory, Method and Application,” IEEE Transactions on Pattern Analysis and Machine Intelligence 46(8), 2024, 5362–5383. https://doi.org/10.1109/TPAMI.2024.3367329
+
+## 2. Memory-constrained continual learning
+
+Fini et al. formulate online continual learning under extreme memory constraints and provide an algorithmic approach based on batch-level distillation. This directly overlaps the Phase 06 concern with retaining past task knowledge under limited memory.
+
+- Enrico Fini, Stéphane Lathuilière, Enver Sangineto, Moin Nabi, and Elisa Ricci, “Online Continual Learning under Extreme Memory Constraints,” ECCV 2020. https://doi.org/10.1007/978-3-030-58604-1_43
+- Preprint: https://arxiv.org/abs/2008.01510
+
+Bhattacharjee and Mahajan study a lifelong learner that must select which facts to retain in limited memory and compare it against memory-constrained experts using regret. This is especially relevant to the intersection of a retention policy, finite capacity, and regret.
+
+- Robi Bhattacharjee and Gaurav Mahajan, “Learning what to remember,” Proceedings of the 33rd International Conference on Algorithmic Learning Theory, PMLR 167, 2022, 70–89. https://proceedings.mlr.press/v167/bhattacharjee22a.html
+
+## 3. Catastrophic forgetting versus loss of plasticity
+
+Catastrophic forgetting concerns degradation on previously encountered tasks, while loss of plasticity concerns the learner becoming less capable of acquiring new knowledge. These are related but distinct failure modes. Dohare et al. provide empirical and methodological analysis of loss of plasticity in deep continual learning, reinforcing the need to model retention and acquisition separately.
+
+- Shibhansh Dohare et al., “Loss of plasticity in deep continual learning,” Nature 632, 2024, 768–774. https://doi.org/10.1038/s41586-024-07711-7
+
+## 4. Recent systematic review
+
+Yang, Wang, Wicker, and Dobbie's systematic review, published in March 2026, surveys work from 2010–2025 and discusses causes of catastrophic forgetting and theoretical directions. Its recency makes it a useful map for later novelty review, but not a substitute for examining primary papers relevant to any specific theorem.
+
+- Qinwen Yang, Liyuan Wang, Joerg Wicker, and Gillian Dobbie, “Continual learning: A systematic literature review,” Neural Networks 195 (2026), article 108226. https://doi.org/10.1016/j.neunet.2025.108226
+
+## 5. Novelty decision
+
+Protected-set preservation under a set replacement operation is a direct invariant proof. The finite-capacity lower bound is a counting argument. Cumulative drift is the triangle inequality, and average regret is a normalization identity. These are useful correctness obligations for a formal specification, but they are not claimed as new continual-learning theorems.
+
+Future work could specify a concrete memory-constrained algorithm and derive a nontrivial regret/stability tradeoff under explicit stochastic or adversarial assumptions. That question remains open.
