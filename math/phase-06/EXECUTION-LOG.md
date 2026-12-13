@@ -20,3 +20,15 @@
 ## Verification disposition
 
 Pending dedicated Phase 06 CI execution. Phase 00–03 Lean code is neither imported nor built.
+
+## 2026-12-13 — Final isolated verification
+
+- Verified source commit: `be5dd99a5df52405218913a651f9664046ecfb16`.
+- Dedicated workflow: [run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) — **success**.
+- Standalone Lean 4 build `lake build RAIA.Phase06`: passed.
+- Python exact-rational Phase 05 and Phase 06 checks: passed.
+- SageMath exact-rational Phase 05 and Phase 06 checks: passed.
+- The workflow's separate Phase 05 Lean target also passed on the same source commit.
+- No Phase 00–03 Lean source was imported, modified, or built.
+
+The phase is complete at the conditional scope declared in the foundations and result register. Behavioral non-interference, a concrete algorithmic regret guarantee, and actual model-level memory/performance tests remain outside this phase.

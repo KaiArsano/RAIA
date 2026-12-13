@@ -20,3 +20,7 @@ The Lean source is in its own Lake project and imports Mathlib only. Its workflo
 ## Limitations
 
 The source-evaluation coverage theorem, task-distance estimation, complete finite-MDP simulation proof, and external review remain outside the machine-checked scope. CI success is not evidence that those obligations have been discharged.
+
+## Final CI verification — 2026-12-13
+
+The isolated Phase 05 target passed in [workflow run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) on source commit `be5dd99a5df52405218913a651f9664046ecfb16`. The same run also passed the Phase 06 Lean target, both Python exact-rational scripts, and both SageMath scripts. The legacy Phase 00–03 Lean projects were not included in the workflow. This is a successful machine build of the specifically declared Phase 05 module, not an external peer review or a machine proof of the entire finite-MDP paper derivation.

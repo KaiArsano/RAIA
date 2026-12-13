@@ -13,8 +13,8 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
 | 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
 | 04 | Causal attribution and experience validation | Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed; Phase 03 full-library Lean blocker disclosed; no novelty claim |
-| 05 | Skill formation and cross-task generalization | Not started |
-| 06 | Continual learning and knowledge stability | Not started |
+| 05 | Skill formation and cross-task generalization | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
+| 06 | Continual learning and knowledge stability | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
 | 07 | Selective forgetting and mathematical unlearning | Not started |
 | 08 | Revocation, replacement and compositionality | Not started |
 | 09 | Formal verification and mathematical audit | Not started |
@@ -134,7 +134,7 @@ Phase 06 formalizes a finite protected skill registry, one-for-one replacement u
 
 ## Phase 05–06 verification isolation
 
-The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. It does not import or build the legacy Phase 00–03 Lean code.
+The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. [Verification run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) passed all four jobs on source commit `be5dd99a5df52405218913a651f9664046ecfb16`: Lean Phase 05, Lean Phase 06, Python exact-rational checks, and SageMath exact-rational checks. It did not import or build the legacy Phase 00–03 Lean code. Both phases are complete at their explicitly conditional mathematical scope; the external reviews and empirical/architecture-level obligations described in their status reports remain open.
 
 
 ## Research paper draft — Phases 00–02

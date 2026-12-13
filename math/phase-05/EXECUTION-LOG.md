@@ -19,3 +19,15 @@
 ## Verification disposition
 
 Pending execution of the new Phase 05 CI jobs. No legacy Phase 00–03 Lean build is part of this phase.
+
+## 2026-12-13 — Final isolated verification
+
+- Verified source commit: `be5dd99a5df52405218913a651f9664046ecfb16`.
+- Dedicated workflow: [run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) — **success**.
+- Standalone Lean 4 build `lake build RAIA.Phase05`: passed.
+- Python exact-rational Phase 05 and Phase 06 checks: passed.
+- SageMath exact-rational Phase 05 and Phase 06 checks: passed.
+- The workflow's separate Phase 06 Lean target also passed on the same source commit.
+- No Phase 00–03 Lean source was imported, modified, or built.
+
+The phase is complete at the conditional scope declared in the foundations and result register. External review, empirical task-similarity certification, and production transfer evaluation remain outside this phase.

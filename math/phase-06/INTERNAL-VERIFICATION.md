@@ -20,3 +20,7 @@ The Lean project is independent and imports Mathlib only. The Phase 05–06 work
 ## Limitations
 
 No neural model, optimizer, stream, or actual memory manager is implemented or tested. There is no external independent verification and no novelty claim.
+
+## Final CI verification — 2026-12-13
+
+The isolated Phase 06 target passed in [workflow run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) on source commit `be5dd99a5df52405218913a651f9664046ecfb16`. The same run also passed the Phase 05 Lean target, both Python exact-rational scripts, and both SageMath scripts. The legacy Phase 00–03 Lean projects were not included in the workflow. This establishes the stated finite-set and arithmetic consequences, not behavioral non-interference or an algorithmic continual-learning regret rate.
