@@ -149,3 +149,13 @@ This pass means the Phase 04 mathematical scope has been independently checked, 
 - a novel theorem has been established.
 
 The Phase 04 pull request remains draft and unmerged.
+
+
+## 7. CI scoping change — 2026-12-13
+
+After the PR-attached Phase 03 and repository-wide Lean failures were traced to the unchanged `RAIA.Phase03_Formal` source file (the same Git blob is present on the PR base and head), the legacy aggregate Lean jobs were separated from the Phase 04 verification path.
+
+- The legacy `lake build RAIA` jobs in `.github/workflows/phase-00-verification.yml` and `.github/workflows/phase-03-verification.yml` now run only after a manual `workflow_dispatch` with `run_legacy_phase_00_03_lean=true`.
+- Ordinary push and pull-request runs keep the Phase 00–03 Python and SageMath checks automatic. The legacy Lean job is skipped by default; a skipped job is **not** a passing formal-verification result.
+- The dedicated Phase 04 workflow remains independent and continues to build `RAIA.Phase04` directly with the pinned Lean 4.36.0 / Mathlib v4.36.0 environment.
+- This is a CI-scope change only. It does not repair, remove, weaken, or claim successful formalization of any Phase 00–03 Lean theorem. The full aggregate library remains unverified until `RAIA.Phase03_Formal` is repaired and the manual regression is rerun successfully.
