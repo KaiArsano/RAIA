@@ -1,0 +1,107 @@
+import Mathlib
+
+namespace RAIA.Phase05
+
+/-- The Bellman residual inequality for a uniform fixed-policy value gap. -/
+theorem bellman_gap_bound
+    (γ rewardError transitionError rewardSpan gap : ℝ)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (hRewardError : 0 ≤ rewardError)
+    (hTransitionError : 0 ≤ transitionError)
+    (hRewardSpan : 0 ≤ rewardSpan)
+    (hGap : 0 ≤ gap)
+    (hResidual : gap ≤ rewardError + γ * (rewardSpan / (1 - γ)) * transitionError + γ * gap) :
+    gap ≤ rewardError / (1 - γ) + γ * rewardSpan * transitionError / (1 - γ) ^ 2 := by
+  have hden : 0 < 1 - γ := by linarith
+  have hcontract :
+      (1 - γ) * gap ≤ rewardError + γ * (rewardSpan / (1 - γ)) * transitionError := by
+    calc
+      (1 - γ) * gap = gap - γ * gap := by ring
+      _ ≤ rewardError + γ * (rewardSpan / (1 - γ)) * transitionError := by linarith
+  have hscaled :
+      (1 - γ) ^ 2 * gap ≤ rewardError * (1 - γ) + γ * rewardSpan * transitionError := by
+    calc
+      (1 - γ) ^ 2 * gap = (1 - γ) * ((1 - γ) * gap) := by ring
+      _ ≤ (1 - γ) * (rewardError + γ * (rewardSpan / (1 - γ)) * transitionError) :=
+        mul_le_mul_of_nonneg_left hcontract (le_of_lt hden)
+      _ = rewardError * (1 - γ) + γ * rewardSpan * transitionError := by
+        field_simp [ne_of_gt hden]
+        ring
+  have hden2 : 0 < (1 - γ) ^ 2 := sq_pos_of_pos hden
+  have hquot :
+      (rewardError * (1 - γ) + γ * rewardSpan * transitionError) / (1 - γ) ^ 2 =
+        rewardError / (1 - γ) + γ * rewardSpan * transitionError / (1 - γ) ^ 2 := by
+    field_simp [ne_of_gt hden]
+    ring
+  rw [← hquot]
+  exact (le_div_iff₀ hden2).2 (by simpa [mul_comm] using hscaled)
+
+/-- A source evaluation interval and two-policy shift bound induce a target interval. -/
+theorem target_gain_interval
+    (estimatedSourceGain sourceGain targetGain evaluationError shiftRadius : ℝ)
+    (hSource : |sourceGain - estimatedSourceGain| ≤ evaluationError)
+    (hShift : |targetGain - sourceGain| ≤ 2 * shiftRadius) :
+    estimatedSourceGain - evaluationError - 2 * shiftRadius ≤ targetGain ∧
+      targetGain ≤ estimatedSourceGain + evaluationError + 2 * shiftRadius := by
+  have hs := abs_le.mp hSource
+  have ht := abs_le.mp hShift
+  constructor <;> linarith
+
+/-- A strictly positive lower endpoint certifies positive target-task advantage. -/
+theorem positive_transfer_certified
+    (estimatedSourceGain sourceGain targetGain evaluationError shiftRadius : ℝ)
+    (hSource : |sourceGain - estimatedSourceGain| ≤ evaluationError)
+    (hShift : |targetGain - sourceGain| ≤ 2 * shiftRadius)
+    (hLower : 0 < estimatedSourceGain - evaluationError - 2 * shiftRadius) :
+    0 < targetGain := by
+  have h := (target_gain_interval estimatedSourceGain sourceGain targetGain evaluationError shiftRadius hSource hShift).1
+  linarith
+
+/-- A strictly negative upper endpoint certifies negative target-task advantage. -/
+theorem negative_transfer_certified
+    (estimatedSourceGain sourceGain targetGain evaluationError shiftRadius : ℝ)
+    (hSource : |sourceGain - estimatedSourceGain| ≤ evaluationError)
+    (hShift : |targetGain - sourceGain| ≤ 2 * shiftRadius)
+    (hUpper : estimatedSourceGain + evaluationError + 2 * shiftRadius < 0) :
+    targetGain < 0 := by
+  have h := (target_gain_interval estimatedSourceGain sourceGain targetGain evaluationError shiftRadius hSource hShift).2
+  linarith
+
+/-- A guard partition selects one applicable skill for each state in its domain. -/
+structure SkillPartition (State Skill : Type) where
+  guard : Skill → State → Prop
+  selector : State → Skill
+  covers : ∀ s, guard (selector s) s
+  unique : ∀ s i j, guard i s → guard j s → i = j
+
+/-- Route each state to the policy selected by its unique guard. -/
+def composeSkillPolicies {State Skill Action : Type}
+    (partition : SkillPartition State Skill)
+    (policies : Skill → State → Action) : State → Action :=
+  fun s => policies (partition.selector s) s
+
+/-- The routed policy uses a skill whose guard contains the current state. -/
+theorem composed_skill_is_guarded {State Skill Action : Type}
+    (partition : SkillPartition State Skill)
+    (policies : Skill → State → Action) (s : State) :
+    partition.guard (partition.selector s) s :=
+  partition.covers s
+
+/-- A scalar value cannot lie in two strictly separated evidence intervals. -/
+structure EvidenceInterval where
+  lower : ℝ
+  upper : ℝ
+  ordered : lower ≤ upper
+
+def Contains (interval : EvidenceInterval) (value : ℝ) : Prop :=
+  interval.lower ≤ value ∧ value ≤ interval.upper
+
+theorem disjoint_intervals_have_no_common_value
+    (left right : EvidenceInterval)
+    (hSeparated : left.upper < right.lower) :
+    ∀ value, ¬ (Contains left value ∧ Contains right value) := by
+  intro value h
+  rcases h with ⟨hLeft, hRight⟩
+  exact (not_le_of_gt hSeparated) (le_trans hLeft.2 hRight.1)
+
+end RAIA.Phase05

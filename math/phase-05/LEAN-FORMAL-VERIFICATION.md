@@ -1,0 +1,21 @@
+# Phase 05 — Lean 4 Machine-Verification Scope
+
+**Toolchain:** Lean 4 v4.36.0  
+**Mathlib:** v4.36.0  
+**Project:** math/phase-05/verification/lean  
+**Target:** RAIA.Phase05
+
+## Formalized declarations
+
+- `bellman_gap_bound`: from the explicit Bellman one-step residual inequality d ≤ εr + γ(R/(1−γ))εP + γd, prove d ≤ εr/(1−γ) + γRεP/(1−γ)² for 0≤γ<1.
+- `target_gain_interval`: combine a source-advantage evaluation interval with a two-policy task-shift bound to produce the target-advantage interval.
+- `positive_transfer_certified`: a strictly positive lower endpoint implies positive target advantage.
+- `negative_transfer_certified`: a strictly negative upper endpoint implies negative target advantage.
+- `SkillPartition`, `composeSkillPolicies`, and `composed_skill_is_guarded`: define a guard cover with uniqueness and prove the selected skill is applicable at each state.
+- `disjoint_intervals_have_no_common_value`: incompatible scalar evidence intervals cannot both contain the same value.
+
+## Explicit exclusions
+
+The module does not machine-check the full finite-MDP Bellman derivation from arbitrary transition kernels, the finite total-variation duality lemma, source-evaluation concentration, or sampling-based estimation of reward/transition discrepancies. Those arguments are stated and proved in FOUNDATIONS.md or left as explicit empirical certificate obligations. It does not import Mathlib's or RAIA's previous phase modules except for Mathlib itself; in particular it does not import RAIA.Phase00, RAIA.Phase01_02, RAIA.Phase03, RAIA.Phase03_Formal, or RAIA.Phase04.
+
+No `sorry`, `admit`, or user-added axiom is intended in the source. The workflow builds the Phase 05 target in this standalone project only.
