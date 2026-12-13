@@ -52,7 +52,6 @@
 \newcommand{\Pp}{\mathbb{P}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\N}{\mathbb{N}}
-\newcommand{\eps}{\varepsilon}
 \newcommand{\Cl}{\operatorname{Cl}}
 \newcommand{\Mcal}{\mathcal{M}}
 \newcommand{\Kcal}{\mathcal{K}}
@@ -558,21 +557,41 @@ A causal lesson record should identify at least: treatment/action and outcome; m
 \subsection{Finite discounted MDPs}
 
 \begin{definition}[Finite discounted task]
-A finite discounted MDP is $M=(S,A,P_M,r_M,\gamma,\mu)$, where $S$ and $A$ are finite nonempty sets, $P_M(\cdot\mid s,a)$ is a transition distribution on $S$, $r_M:S\times A\to[0,R]$, $\gamma\in[0,1)$, and $\mu$ is an initial-state law.
+A finite discounted task is
+$\mathsf M=(S,A,P_{\mathsf M},r_{\mathsf M},\gamma,\mu)$, where $S$ and $A$
+are finite nonempty sets, $P_{\mathsf M}(\cdot\mid s,a)$ is a transition
+distribution on $S$, $r_{\mathsf M}:S\times A\to[0,R]$,
+$\gamma\in[0,1)$, and $\mu$ is an initial-state law.
 \end{definition}
 
 \begin{definition}[Stationary Markov policy]
 A stationary Markov policy is a kernel $\pi(\cdot\mid s)$ on $A$ that depends only on the current state. Its induced reward and transition kernels are
 \[
-  r_M^\pi(s)=\sum_a\pi(a\mid s)r_M(s,a),\qquad
-  P_M^\pi(s'\mid s)=\sum_a\pi(a\mid s)P_M(s'\mid s,a).
+  r_{\mathsf M}^\pi(s)
+    =\sum_{a\in A}\pi(a\mid s)r_{\mathsf M}(s,a),\qquad
+  P_{\mathsf M}^\pi(s'\mid s)
+    =\sum_{a\in A}\pi(a\mid s)P_{\mathsf M}(s'\mid s,a).
 \]
-Its value is $V_M^\pi(s)=\E_M^\pi[\sum_{t\geq0}\gamma^t r_M(s_t,a_t)\mid s_0=s]$ and $J_M^\pi=\E_{s_0\sim\mu}[V_M^\pi(s_0)]$.
+Its value function and initial-law return are
+\[
+  V_{\mathsf M}^\pi(s)
+  =\E_{\mathsf M}^{\pi}\!\left[
+       \sum_{t=0}^{\infty}\gamma^t r_{\mathsf M}(s_t,a_t)
+       \,\middle|\,s_0=s\right],
+  \qquad
+  J_{\mathsf M}^\pi
+  =\sum_{s\in S}\mu(s)V_{\mathsf M}^\pi(s).
+\]
 \end{definition}
 
-Since rewards lie in $[0,R]$, $0\leq V_M^\pi(s)\leq R/(1-\gamma)$. For probability distributions $p,q$ on a common finite set and a function $f$ with values in $[0,H]$,
+Since rewards lie in $[0,R]$, the geometric-series bound gives
+\[
+  0\leq V_{\mathsf M}^\pi(s)
+  \leq\sum_{t=0}^{\infty}\gamma^tR
+  =\frac{R}{1-\gamma}.
+\] For probability distributions $p,q$ on a common finite set and a function $f$ with values in $[0,H]$,
 \begin{equation}
-  \abs{\E_p f-\E_q f}\leq H\,d_{\TV}(p,q).
+  \abs{\E_p f-\E_q f}\leq H\,d_{\mathrm{TV}}(p,q).
   \label{eq:tv-dual}
 \end{equation}
 To verify the inequality, write the signed measure $\nu=p-q$ as its Jordan decomposition
@@ -589,10 +608,16 @@ most $H\,d_{\mathrm{TV}}(p,q)$.
 \subsection{Fixed-policy simulation bound}
 
 \begin{assumption}[Comparable MDPs]\label{ass:mdp}
-Tasks $M$ and $N$ have the same finite state and action spaces, common discount $\gamma$, common initial law $\mu$, rewards in $[0,R]$, and uniform discrepancies
+Tasks $\mathsf M$ and $\mathsf N$ have the same finite state and action
+spaces, common discount $\gamma$, common initial law $\mu$, rewards in
+$[0,R]$, and uniform discrepancies
 \[
-  \sup_{s,a}\abs{r_M(s,a)-r_N(s,a)}\leq\eps_r,\qquad
-  \sup_{s,a}d_{\TV}(P_M(\cdot\mid s,a),P_N(\cdot\mid s,a))\leq\eps_P.
+  \sup_{s,a}|r_{\mathsf M}(s,a)-r_{\mathsf N}(s,a)|
+       \leq\varepsilon_r,\qquad
+  \sup_{s,a}d_{\mathrm{TV}}\!\left(
+       P_{\mathsf M}(\cdot\mid s,a),
+       P_{\mathsf N}(\cdot\mid s,a)\right)
+       \leq\varepsilon_P.
 \]
 The same stationary Markov policy kernel is evaluated in both tasks.
 \end{assumption}
@@ -600,10 +625,12 @@ The same stationary Markov policy kernel is evaluated in both tasks.
 \begin{theorem}[Fixed-policy discounted simulation bound]\label{thm:simulation}
 Under \cref{ass:mdp}, for every stationary Markov policy $\pi$,
 \[
-  \abs{J_M^\pi-J_N^\pi}\leq\delta,
+  |J_{\mathsf M}^{\pi}-J_{\mathsf N}^{\pi}|
+  \leq\delta_{\mathrm{MDP}},
   \qquad
-  \delta:=\frac{\eps_r}{1-\gamma}
-  +\frac{\gamma R\eps_P}{(1-\gamma)^2}.
+  \delta_{\mathrm{MDP}}
+  :=\frac{\varepsilon_r}{1-\gamma}
+    +\frac{\gamma R\varepsilon_P}{(1-\gamma)^2}.
 \]
 \end{theorem}
 \begin{proof}
@@ -713,13 +740,16 @@ A registered skill may store an identifier, a candidate procedure, a reference t
 A temporally extended skill can enter this theorem only after its internal option state, termination state, and any history needed to determine future actions/transitions are incorporated into an augmented state space that makes the induced process Markov. The reward and transition discrepancies, common initial law, and policy correspondence must then be established on that augmented MDP. Alternatively, the skill requires a separate semi-MDP or option-level theorem. Simply labelling an option as a policy does not satisfy the present transfer result.
 \end{remark}
 
-Fix a stationary Markov baseline policy $\beta$ on the same state/action spaces. Define the task advantage
+Fix a stationary Markov baseline policy $\beta$ on the same state/action
+spaces. Define the task advantage
 \[
-  G_M(\pi,\beta)=J_M^\pi-J_M^\beta.
+  G_{\mathsf M}(\pi,\beta)
+  :=J_{\mathsf M}^{\pi}-J_{\mathsf M}^{\beta}.
 \]
-Suppose a source evaluation supplies $\widehat G$ and $\eta\geq0$ such that on a declared coverage event,
+Suppose a source evaluation supplies $\widehat G$ and $\eta\geq0$ such that,
+on a declared coverage event,
 \begin{equation}
-  \abs{G_M(\pi,\beta)-\widehat G}\leq\eta.
+  |G_{\mathsf M}(\pi,\beta)-\widehat G|\leq\eta.
   \label{eq:source-interval}
 \end{equation}
 This coverage statement is an input assumption; the theorem does not supply the sampling design or prove that an empirical interval has the asserted coverage.
@@ -795,10 +825,16 @@ source-coverage event and on both policies satisfying the comparable-task
 assumptions.
 \end{theorem}
 \begin{proof}
-The source interval puts $G_M$ in $[\widehat G-\eta,\widehat G+\eta]$. By \cref{prop:adv-shift}, the target advantage differs from the source advantage by at most $2\delta$. Expanding both endpoints proves the interval. The decision rules follow directly from the sign of the interval endpoints.
+The source interval puts $G_{\mathsf M}$ in
+$[\widehat G-\eta,\widehat G+\eta]$. By \cref{prop:adv-shift}, the target
+advantage differs from the source advantage by at most
+$2\delta_{\mathrm{MDP}}$. The endpoint derivation is given explicitly above:
+the lower endpoint subtracts the full source uncertainty $\eta$ and the
+two-policy task-shift allowance $2\delta_{\mathrm{MDP}}$; the upper endpoint
+adds both. The decision rules follow from the strict sign of the endpoints.
 \end{proof}
 
-The applicability domain of a skill must therefore be read as a set of tasks for which the declared semantic alignment, reward/transition bounds, initial-law condition, and source-evaluation coverage all hold. A similarity score is not itself a certified upper bound on $\eps_r$ or $\eps_P$. Estimating these quantities from dependent experience data and controlling model misspecification remain separate problems.
+The applicability domain of a skill must therefore be read as a set of tasks for which the declared semantic alignment, reward/transition bounds, initial-law condition, and source-evaluation coverage all hold. A similarity score is not itself a certified upper bound on $\varepsilon_r$ or $\varepsilon_P$. Estimating these quantities from dependent experience data and controlling model misspecification remain separate problems.
 
 \Cref{fig:mdp-transfer} shows the exact comparison structure behind the
 transfer interval: each of the candidate and baseline policies is evaluated
@@ -815,29 +851,29 @@ in both tasks, and the two value shifts are combined before making a sign claim.
     text width=126mm,minimum height=17mm,inner sep=6pt},
   flow/.style={-{Latex[length=2mm]},semithick}
 ]
-  \node[task] (source) at (0,10mm) {Source task $M$\\
-    $(S,A,P_M,r_M,\gamma,\mu)$};
-  \node[task] (target) at (0,-12mm) {Target task $N$\\
-    $(S,A,P_N,r_N,\gamma,\mu)$};
+  \node[task] (source) at (0,10mm) {Source task $\mathsf M$\\
+    $(S,A,P_{\mathsf M},r_{\mathsf M},\gamma,\mu)$};
+  \node[task] (target) at (0,-12mm) {Target task $\mathsf N$\\
+    $(S,A,P_{\mathsf N},r_{\mathsf N},\gamma,\mu)$};
   \node[contract] (policies) at (54mm,-1mm) {Common comparison contract:\\
     same finite $S,A$, discount $\gamma$, and initial law $\mu$;\\
     the same stationary Markov policies $\pi$ and $\beta$ in both tasks};
   \node[contract] (shift) at (108mm,-1mm) {Per-policy simulation bound:\\
-    $|J_M^\rho-J_N^\rho|\leq\delta$\\
+    $|J_{\mathsf M}^\rho-J_{\mathsf N}^\rho|\leq\delta_{\mathrm{MDP}}$\\
     for each $\rho\in\{\pi,\beta\}$;\\
-    hence $|G_N-G_M|\leq2\delta$};
+    hence $|G_{\mathsf N}-G_{\mathsf M}|\leq2\delta_{\mathrm{MDP}}$};
   \draw[flow] (source.east) -- (policies.west);
   \draw[flow] (target.east) -- (policies.west);
   \draw[flow] (policies.east) -- (shift.west);
   \node[result] (interval) at (54mm,-38mm) {On the source-coverage event
-    $|G_M-\widehat G|\leq\eta$, the target interval is
-    $\displaystyle G_N\in[\widehat G-\eta-2\delta,\,
-    \widehat G+\eta+2\delta]$. A positive or negative sign is certified
+    $|G_{\mathsf M}-\widehat G|\leq\eta$, the target interval is
+    $\displaystyle G_{\mathsf N}\in[\widehat G-\eta-2\delta_{\mathrm{MDP}},\,
+    \widehat G+\eta+2\delta_{\mathrm{MDP}}]$. A positive or negative sign is certified
     only when the interval lies strictly on that side of zero; otherwise abstain.};
   \draw[flow] (shift.south) -- ++(0,-6mm) -| (interval.east);
 \end{tikzpicture}
 \caption{Conditional fixed-policy transfer certificate. The discrepancy term is
-$\delta=\varepsilon_r/(1-\gamma)+\gamma R\varepsilon_P/(1-\gamma)^2$.
+$\delta_{\mathrm{MDP}}=\varepsilon_r/(1-\gamma)+\gamma R\varepsilon_P/(1-\gamma)^2$.
 A temporally extended or history-dependent skill is outside this diagram's
 contract unless a valid Markov-state augmentation is established or a separate
 semi-MDP/option-level theorem is supplied.}
@@ -943,7 +979,7 @@ Record-level preservation does not imply zero behavioural drift when the executi
 \begin{assumption}[Per-update behavioural-drift certificate]\label{ass:drift}
 For each protected skill $k$ and each update $t$, evaluated on the same task distribution, metric, and protocol, there is a justified bound
 \[
-  \abs{J_D(k,t+1)-J_D(k,t)}\leq\eps_t,\qquad \eps_t\geq0.
+  \abs{J_D(k,t+1)-J_D(k,t)}\leq\varepsilon_t,\qquad \varepsilon_t\geq0.
 \]
 The certificate may be derived from exact execution isolation or a quantitative sensitivity argument, but record preservation alone does not establish it.
 \end{assumption}
@@ -951,7 +987,7 @@ The certificate may be derived from exact execution isolation or a quantitative 
 \begin{theorem}[Cumulative stability budget]\label{thm:stability}
 Under \cref{ass:drift}, for every $T\geq0$,
 \[
-  \abs{J_D(k,T)-J_D(k,0)}\leq\sum_{t=0}^{T-1}\eps_t.
+  \abs{J_D(k,T)-J_D(k,0)}\leq\sum_{t=0}^{T-1}\varepsilon_t.
 \]
 \end{theorem}
 \begin{proof}
@@ -960,11 +996,11 @@ Write the endpoint difference as the telescoping sum of successive differences a
 \abs{J_D(k,T)-J_D(k,0)}
 =\abs{\sum_{t=0}^{T-1}(J_D(k,t+1)-J_D(k,t))}
 \leq\sum_{t=0}^{T-1}\abs{J_D(k,t+1)-J_D(k,t)}
-\leq\sum_{t=0}^{T-1}\eps_t.
+\leq\sum_{t=0}^{T-1}\varepsilon_t.
 \]
 \end{proof}
 
-The theorem is conditional accounting. The unresolved architecture-level problem is to derive valid $\eps_t$ for the complete execution path, including shared dependencies, routing, and any state changed by the update.
+The theorem is conditional accounting. The unresolved architecture-level problem is to derive valid $\varepsilon_t$ for the complete execution path, including shared dependencies, routing, and any state changed by the update.
 
 The distinction between retained metadata and a justified behavioural-drift budget is illustrated in \Cref{fig:memory-drift}.
 
@@ -980,11 +1016,11 @@ The distinction between retained metadata and a justified behavioural-drift budg
   % Record-level registry lane.
   \node[font=\bfseries] at (0,8mm) {Record-level invariant};
   \node[box] (registry) at (0,-5mm) {$\mathcal R_t$ has capacity $C$ and contains
-    protected set $P\subseteq M_t$, with $|P|\leq C$.};
+    protected set $\mathcal P\subseteq\mathcal R_t$, with $|\mathcal P|\leq C$.};
   \node[box] (replace) at (0,-27mm) {Optional replacement removes only
     $k_{\mathrm{old}}\in M_t\setminus P$ and inserts
     $k_{\mathrm{new}}\notin M_t$.};
-  \node[result] (preserve) at (0,-49mm) {$P\subseteq M_{t+1}$ and
+  \node[result] (preserve) at (0,-49mm) {$\mathcal P\subseteq\mathcal R_{t+1}$ and
     $|M_{t+1}|=|M_t|\leq C$.};
   \draw[flow] (registry) -- (replace);
   \draw[flow] (replace) -- (preserve);
@@ -1067,7 +1103,7 @@ The intended data flow across the three phases can be stated as a sequence of ty
   \item Phase 06 may retain, version, replace, or protect a registered skill under the finite-set rules. A record-retention invariant is distinct from behavioural stability; the latter requires per-update drift certificates for the complete execution path.
 \end{enumerate}
 
-This sequence is an interface specification, not a proved end-to-end theorem. In particular, the paper does not prove that a causal lesson extractor constructs a correct policy, that empirical task similarity yields valid $\eps_r$ and $\eps_P$, that an option-level skill satisfies the stationary MDP contract, or that a protected registry entry is behaviourally isolated from model updates. A future unified result must formalise the compatibility relations between the three objects and compose their confidence/robustness obligations without double counting dependent evidence.
+This sequence is an interface specification, not a proved end-to-end theorem. In particular, the paper does not prove that a causal lesson extractor constructs a correct policy, that empirical task similarity yields valid $\varepsilon_r$ and $\varepsilon_P$, that an option-level skill satisfies the stationary MDP contract, or that a protected registry entry is behaviourally isolated from model updates. A future unified result must formalise the compatibility relations between the three objects and compose their confidence/robustness obligations without double counting dependent evidence.
 
 \section{Audit against the RAIA programme-level required results}\label{sec:plan-audit}
 
