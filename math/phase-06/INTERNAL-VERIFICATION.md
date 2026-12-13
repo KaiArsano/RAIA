@@ -12,6 +12,8 @@
 6. Record preservation and behavioral preservation are stated separately.
 7. Aggregate gain/loss accounting requires a common utility scale and either additive components or explicit treatment of interaction terms.
 8. Average regret is a normalization result only; no algorithmic regret rate is claimed.
+9. The cumulative stability result is conditional on a per-update drift certificate for the same protected skill, task distribution, metric, and evaluation protocol throughout the update interval. Record identity alone does not establish that certificate.
+10. The stability–plasticity lower bound requires compatible aggregate utility units and additive accounting, or separately controlled interaction terms. The average-regret lemma does not establish that any learner achieves its assumed cumulative budget.
 
 ## Formalization isolation
 

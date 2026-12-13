@@ -18,4 +18,6 @@
 
 The module does not machine-check the full finite-MDP Bellman derivation from arbitrary transition kernels, the finite total-variation duality lemma, source-evaluation concentration, or sampling-based estimation of reward/transition discrepancies. Those arguments are stated and proved in FOUNDATIONS.md or left as explicit empirical certificate obligations. It does not import Mathlib's or RAIA's previous phase modules except for Mathlib itself; in particular it does not import RAIA.Phase00, RAIA.Phase01_02, RAIA.Phase03, RAIA.Phase03_Formal, or RAIA.Phase04.
 
+The Lean declarations consume abstract real-valued residual, source-coverage, and task-shift premises. They do not encode an MDP transition kernel or prove that a policy is stationary Markov. That policy-class restriction and the validity of the external certificates are stated at the paper level in `FOUNDATIONS.md`.
+
 No `sorry`, `admit`, or user-added axiom is intended in the source. The workflow builds the Phase 05 target in this standalone project only.

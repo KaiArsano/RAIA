@@ -12,6 +12,7 @@
 6. The transfer decision is positive only for a strictly positive lower endpoint; a sign-ambiguous interval produces abstention.
 7. Guarded composition proves unique per-state routing only. It does not claim an option-level return theorem.
 8. Disjoint evidence intervals are meaningful only when they refer to the same estimand, task version, and assumptions.
+9. The transfer theorem's policy class is stationary Markov for both the skill and baseline. A stored option or history-dependent policy is excluded unless a Markov-preserving state augmentation and all task-comparison assumptions are re-established; otherwise a semi-MDP proof is required.
 
 ## Formalization and build isolation
 

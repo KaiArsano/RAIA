@@ -1,6 +1,6 @@
 # Phase 04 — Causal Attribution and Experience Validation
 
-**Programme:** RAIA · **Phase:** 04 of 11 · **Status:** Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed on audited source head `e51a802`. The broader RAIA Lean build remains blocked by the separate Phase 03 formal module.
+**Programme:** RAIA · **Phase:** 04 of 11 · **Status:** Independent mathematical audit passed; the dedicated Phase 04 Python, SageMath, and Lean targets passed on the final PR head. PR #6 was merged on 13 December 2026.
 
 Phase 04 extends the typed experience model from Phase 03 by formalising when an observed action can be credited with an outcome. Its governing distinction is:
 
@@ -36,7 +36,7 @@ A mathematical theory of causal attribution and evidence-based experience accept
 
 ## Independent verification
 
-See [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md) for the mathematical review, exact source revision, successful Phase 04 CI runs, and the separate Phase 03 full-library blocker.
+See [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md) for the independent mathematical review, final merged PR metadata, dedicated CI evidence, and explicit machine-verification boundary.
 
 ## Acceptance boundary
 

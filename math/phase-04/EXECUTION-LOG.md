@@ -34,7 +34,7 @@
 - Dedicated Phase 04 CI passed on head `4dd9ac333e87cf00a19b2f6269142f32e40abb93`: PR run 48827825599 and push run 48827812064 (Python, Lean, SageMath all green).
 - Full Phase 00–04 Lean regression remains blocked by compilation errors in the unchanged Phase 03 file `RAIA.Phase03_Formal`; this is not attributed to Phase 04 and is documented in INDEPENDENT-VERIFICATION.md.
 - Targeted literature review supports a conservative novelty decision: no novel theorem claimed.
-- Phase 04 independent verdict: PASS with the full-library Phase 03 limitation disclosed. PR #6 remains draft and unmerged.
+- Phase 04 independent verdict: PASS within the declared scope. At the time of this entry, PR #6 was still open; the subsequent merge and final verification are recorded below.
 
 ## Final verification ledger
 
@@ -59,3 +59,12 @@
 - The legacy Lean skip is not a formal-verification pass and does not change the status of the Phase 00–03 Lean source. A complete root-library pass remains outstanding until the existing Phase 03 formalization is repaired and the opt-in regression passes.
 - The first CI rerun exposed doubled shell continuation characters in the edited Phase 00 SageMath commands. Replaced those commands with single-line Docker invocations before the subsequent verification run.
 - No Phase 00–03 mathematical paper, theorem statement, or Lean source was changed as part of this CI isolation.
+
+
+## 2026-12-13 — Final merge and verification record
+
+- PR [#6](https://github.com/KaiArsano/RAIA/pull/6) was merged on 13 December 2026.
+- Final PR head: `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`; merge commit: `0b5d9f9500946983e902f47bfc350df49bfcdbac`.
+- Final dedicated Phase 04 PR workflow [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push workflow [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed Python, SageMath, and the isolated Lean 4 Phase 04 build.
+- The mathematical source blobs used by the dedicated verification are unchanged on the current `main` branch.
+- Scope remains unchanged: the general adjustment, Hoeffding, and family-wise probability arguments are paper proofs; finite Python/SageMath checks and selected Lean declarations do not turn those arguments into machine-checked theorems.

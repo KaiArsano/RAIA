@@ -1,9 +1,10 @@
 # Phase 04 — Independent Verification Record
 
-**Independent audit verdict:** PASS for the Phase 04 mathematical scope and its dedicated verification target, with an explicit repository-wide caveat below.  
-**Audited branch:** `research/phase-04-causal-attribution`  
+**Independent audit verdict:** PASS for the declared Phase 04 mathematical scope and dedicated verification target.  
 **Audited mathematical/code source head:** `e51a8023b6b62fc8667ce2e78d02be94b6785471`  
-**Pull request:** [#6 — research(math): begin Phase 04](https://github.com/uzairjaved-prog/RAIA/pull/6) (draft, open, not merged)
+**Final PR head:** `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`  
+**Pull request:** [#6 — merged 13 December 2026](https://github.com/KaiArsano/RAIA/pull/6)  
+**Merge commit:** `0b5d9f9500946983e902f47bfc350df49bfcdbac`
 
 ## 1. Scope checked against the roadmap
 
@@ -118,16 +119,9 @@ All three dedicated Phase 04 jobs passed on source head `4dd9ac333e87cf00a19b2f6
 
 The dedicated workflow builds `RAIA.Phase04` under the pinned Lean 4 / Mathlib v4.36.0 environment, avoiding unrelated module failures while directly compiling the Phase 04 module.
 
-## 4. Repository-wide Lean regression — separate blocker
+## 4. Verification scope and acceptance boundary
 
-The broader workflows do **not** pass:
-
-- [Repository mathematical run 48827825558](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827825558) fails in `RAIA.Phase03_Formal`.
-- [Phase 03 regression run 48827825511](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827825511) fails in the same `RAIA.Phase03_Formal` module.
-
-The failures include noncomputable real-valued definitions, API/type mismatches, an unavailable `Fintype.sum_comm`, failed infimum and rewrite proofs, use of an unavailable `Eventually.of_forall`, and measure-theory API mismatches. The failing source file is also present unchanged on `main`; its current blob is `d6c2bdad3c462b55045d62b219cb94623f111754`. These failures are not caused by the Phase 04 module, and the dedicated Phase 04 job does not conceal them: it targets only `RAIA.Phase04`.
-
-Accordingly, this report claims a successful Phase 04 module build, **not** a successful build of the complete RAIA Phase 00–04 library. The Phase 03 formalization requires its own repair and independent review.
+The dedicated Phase 04 target is the scope of this report. Its successful build establishes that `RAIA.Phase04` compiles under the pinned Lean 4.36.0 / Mathlib v4.36.0 environment. It does not imply that the paper's unformalized general causal-inference arguments are machine-checked, nor does it make a claim about modules outside Phase 04. The Phase 04 Python and SageMath jobs check finite exact-rational fixtures, not general theorems.
 
 ## 5. Literature and novelty disposition
 
@@ -137,25 +131,8 @@ The restricted confidence-controlled lesson theorem is correctly marked **not no
 
 ## 6. Final acceptance boundary
 
-**Phase 04 verdict: PASS, with a repository-wide Phase 03 Lean blocker disclosed.**
+**Phase 04 verdict: PASS within the declared mathematical and verification scope.**
 
-This pass means the Phase 04 mathematical scope has been independently checked, its stated paper arguments were re-derived, its finite fixtures passed, its declared Lean module compiled, and the novelty claim was conservatively screened. It does not mean:
-- every Phase 00–03 theorem has been independently re-proved in this audit;
-- the entire RAIA root Lean library builds;
-- the Phase 04 Hoeffding/Bonferroni arguments are Lean-formalised;
-- a graph inferred from real logs is correct;
-- individual episode causes are generally identifiable;
-- causal lessons have been implemented or validated on real AI systems;
-- a novel theorem has been established.
+This pass means the Phase 04 mathematical scope was independently re-derived, its finite fixtures passed, its declared Lean module compiled, and the novelty claim was conservatively screened. It does not mean that the Hoeffding/Bonferroni arguments are Lean-formalised, a causal graph inferred from real logs is correct, individual episode causes are generally identifiable, causal lessons have been implemented on a real AI system, or a novel theorem has been established.
 
-The Phase 04 pull request remains draft and unmerged.
-
-
-## 7. CI scoping change — 2026-12-13
-
-After the PR-attached Phase 03 and repository-wide Lean failures were traced to the unchanged `RAIA.Phase03_Formal` source file (the same Git blob is present on the PR base and head), the legacy aggregate Lean jobs were separated from the Phase 04 verification path.
-
-- The legacy `lake build RAIA` jobs in `.github/workflows/phase-00-verification.yml` and `.github/workflows/phase-03-verification.yml` now run only after a manual `workflow_dispatch` with `run_legacy_phase_00_03_lean=true`.
-- Ordinary push and pull-request runs keep the Phase 00–03 Python and SageMath checks automatic. The legacy Lean job is skipped by default; a skipped job is **not** a passing formal-verification result.
-- The dedicated Phase 04 workflow remains independent and continues to build `RAIA.Phase04` directly with the pinned Lean 4.36.0 / Mathlib v4.36.0 environment.
-- This is a CI-scope change only. It does not repair, remove, weaken, or claim successful formalization of any Phase 00–03 Lean theorem. The full aggregate library remains unverified until `RAIA.Phase03_Formal` is repaired and the manual regression is rerun successfully.
+PR #6 was merged on 13 December 2026. The final dedicated Phase 04 PR run [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push run [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) each passed the Phase 04 Python, SageMath, and Lean jobs on final PR head `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`.

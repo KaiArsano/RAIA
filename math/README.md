@@ -12,7 +12,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
 | 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
-| 04 | Causal attribution and experience validation | Phase 04 independent audit passed; dedicated Python, SageMath, and Lean checks passed; Phase 03 full-library Lean blocker disclosed; no novelty claim |
+| 04 | Causal attribution and experience validation | Independent mathematical audit passed; PR #6 merged; final dedicated Python, SageMath, and Lean checks passed; no novelty claim |
 | 05 | Skill formation and cross-task generalization | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
 | 06 | Continual learning and knowledge stability | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
 | 07 | Selective forgetting and mathematical unlearning | Not started |
@@ -94,7 +94,7 @@ Phase 03 is complete as a mathematical-foundation deliverable, without a novel t
 - [SageMath exact-rational checks](phase-04/verification/sage/phase04_causal_validation.sage)
 - [Lean 4 finite SCM and Horvitz–Thompson identity](phase-00/verification/lean/RAIA/Phase04.lean)
 
-Phase 04's mathematical scope has passed independent review on `research/phase-04-causal-attribution`. The dedicated Python, SageMath, and Lean Phase 04 jobs pass on the audited mathematical/code source head `e51a8023b6b62fc8667ce2e78d02be94b6785471`. The foundation distinguishes observational association from intervention effects, proves a restricted randomized finite-population confidence bound on paper, and records explicit abstention conditions. Its confidence-control ingredients are not claimed as novel. The broader root Lean build remains blocked by compilation errors in the separate `RAIA.Phase03_Formal` module; Phase 04 does not claim a whole-library build pass. See [the independent verification record](phase-04/INDEPENDENT-VERIFICATION.md).
+Phase 04 passed independent mathematical review and PR #6 was merged on 13 December 2026. Final dedicated PR run [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push run [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed the Python, SageMath, and isolated Lean Phase 04 jobs on final PR head `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`. The paper's general adjustment, Hoeffding, and family-wise probability results remain paper proofs; selected finite constructions and identities are Lean-checked. No novelty claim is made. See [the independent verification record](phase-04/INDEPENDENT-VERIFICATION.md).
 
 
 
@@ -113,7 +113,7 @@ Phase 04's mathematical scope has passed independent review on `research/phase-0
 - [SageMath exact-rational checks](phase-05/verification/sage/phase05_skill_transfer.sage)
 - [Standalone Lean 4 project](phase-05/verification/lean/)
 
-Phase 05's conditional transfer analysis compares two finite discounted MDPs under common state/action spaces, discount, and initial law. It derives a fixed-policy simulation bound and transfers a source advantage interval to a target task, with separate positive, negative, and abstention decisions. Guarded skill composition is limited to unique state routing. Established ingredients are not claimed as novel. The standalone Lean project is isolated from the legacy Phase 00–03 library.
+Phase 05's conditional transfer analysis applies the fixed-policy discounted simulation bound to the same stationary Markov skill and baseline policies on aligned state/action spaces, discount, and initial law. The source-advantage interval supports positive, negative, or abstaining decisions when source coverage and discrepancy certificates are valid. Temporally extended or history-dependent skills need a Markov-preserving augmented state with all premises re-established, or a separate semi-MDP proof. Guarded skill composition remains a statewise routing contract, not a trajectory-level return theorem. No novelty claim is made.
 
 ## Phase 06 — Continual Learning and Knowledge Stability
 
@@ -134,7 +134,7 @@ Phase 06 formalizes a finite protected skill registry, one-for-one replacement u
 
 ## Phase 05–06 verification isolation
 
-The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. [Verification run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) passed all four jobs on source commit `be5dd99a5df52405218913a651f9664046ecfb16`: Lean Phase 05, Lean Phase 06, Python exact-rational checks, and SageMath exact-rational checks. It did not import or build the legacy Phase 00–03 Lean code. Both phases are complete at their explicitly conditional mathematical scope; the external reviews and empirical/architecture-level obligations described in their status reports remain open.
+The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. [Verification run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) passed all four jobs on source commit `be5dd99a5df52405218913a651f9664046ecfb16`: Lean Phase 05, Lean Phase 06, Python exact-rational checks, and SageMath exact-rational checks. These checks establish only the declarations and finite fixtures in those projects. Phases 05 and 06 are complete at their explicitly conditional mathematical scope; external review, empirical certificate validity, architecture-level behavioural isolation, and algorithm-specific guarantees remain open.
 
 
 ## Research paper draft — Phases 00–02
@@ -158,3 +158,11 @@ The corresponding audit correction and verification changes are tracked in [PR #
 A computation is not a proof of a general theorem. A Lean-checked lemma establishes only the formal statement under its encoded assumptions. A candidate contribution is not called novel until it has been compared with relevant literature and independently reviewed.
 
 The status of each result is explicit. Failed or inconclusive checks are retained in the execution log rather than silently removed. Later phases must not be marked complete while their mathematical dependencies remain unresolved.
+
+
+## Research paper B — Phases 04–06
+
+- [LaTeX source](Papers/Paper-B.tex)
+- [PDF](Papers/Paper-B.pdf)
+
+Research paper B consolidates the mathematical foundations for causal experience validation, stationary-policy skill transfer, and bounded-memory knowledge stability. It states the proof-assistant boundaries, finite-check scope, and unresolved architectural and empirical obligations explicitly. No novelty or production-system claim is made.

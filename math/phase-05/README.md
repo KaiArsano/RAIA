@@ -29,3 +29,8 @@ If a source-task evaluation gives a valid lower confidence bound L on a skill's 
 The standalone Lean project checks the contraction step, the source-evaluation/task-shift margin theorem, the deterministic guard-partition composition contract, and interval-conflict logic. It does not import the central RAIA Lean library or any Phase 00–04 module. The general finite-MDP simulation argument is also given as a paper proof; the Lean file does not claim a machine-checked development of the complete stochastic-MDP semantics.
 
 No skill-extraction algorithm, empirical transfer experiment, model training, production runtime, or novelty claim is part of this phase.
+
+
+## Transfer theorem applicability
+
+The transfer certificate is proved for stationary Markov skill and baseline policies on common finite state/action spaces, with common discount and initial law. A skill record may refer to a temporally extended procedure, but that does not place it within this theorem. Such a procedure requires a justified Markov-state augmentation with all discrepancy assumptions re-established, or a separate semi-MDP/option-level proof. The guarded-composition result remains a statewise routing contract, not a trajectory-level return guarantee.

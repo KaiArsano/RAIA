@@ -31,3 +31,11 @@ Pending execution of the new Phase 05 CI jobs. No legacy Phase 00–03 Lean buil
 - No Phase 00–03 Lean source was imported, modified, or built.
 
 The phase is complete at the conditional scope declared in the foundations and result register. External review, empirical task-similarity certification, and production transfer evaluation remain outside this phase.
+
+
+## 2026-12-13 — Independent applicability clarification
+
+- Reviewed the transfer theorem's policy-class assumptions against its MDP definition and the Lean abstraction boundary.
+- Clarified that both the transferred skill policy and its baseline must be stationary Markov policies over common state/action semantics.
+- Explicitly excluded arbitrary options and history-dependent policies unless a Markov-preserving state augmentation re-establishes all discrepancy and initial-law conditions, or a separate semi-MDP proof is provided.
+- No theorem constant or formal declaration was changed: the fixed-policy simulation and 2δ derivations remain valid under the stated stationary-policy assumptions.

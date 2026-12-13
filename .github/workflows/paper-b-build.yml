@@ -1,0 +1,43 @@
+name: Build Paper B PDF
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "math/Papers/Paper-B.tex"
+      - ".github/workflows/paper-b-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  compile-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull-request branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compile Paper B
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: math/Papers/Paper-B.tex
+          args: -pdf -file-line-error -interaction=nonstopmode -halt-on-error
+
+      - name: Commit generated PDF to the same branch
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          test -s math/Papers/Paper-B.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add math/Papers/Paper-B.pdf
+          if git diff --cached --quiet; then
+            echo "Paper-B.pdf is already up to date."
+          else
+            git commit -m "docs(math): add compiled Paper B PDF"
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
