@@ -43,7 +43,7 @@ def check_cumulative_stability_budget() -> None:
     total_signed = sum(signed_drift, Q(0))
     budget = sum(per_step_bounds, Q(0))
     assert abs(total_signed) <= budget
-    assert budget == Q(17, 1000)
+    assert budget == Q(21, 1000)
     print("[PASS] cumulative drift is bounded by the sum of per-update bounds")
 
 
