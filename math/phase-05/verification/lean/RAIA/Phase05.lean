@@ -26,13 +26,11 @@ theorem bellman_gap_bound
         mul_le_mul_of_nonneg_left hcontract (le_of_lt hden)
       _ = rewardError * (1 - γ) + γ * rewardSpan * transitionError := by
         field_simp [ne_of_gt hden]
-        ring
   have hden2 : 0 < (1 - γ) ^ 2 := sq_pos_of_pos hden
   have hquot :
       (rewardError * (1 - γ) + γ * rewardSpan * transitionError) / (1 - γ) ^ 2 =
         rewardError / (1 - γ) + γ * rewardSpan * transitionError / (1 - γ) ^ 2 := by
     field_simp [ne_of_gt hden]
-    ring
   rw [← hquot]
   exact (le_div_iff₀ hden2).2 (by simpa [mul_comm] using hscaled)
 
@@ -81,9 +79,8 @@ def composeSkillPolicies {State Skill Action : Type}
   fun s => policies (partition.selector s) s
 
 /-- The routed policy uses a skill whose guard contains the current state. -/
-theorem composed_skill_is_guarded {State Skill Action : Type}
-    (partition : SkillPartition State Skill)
-    (policies : Skill → State → Action) (s : State) :
+theorem composed_skill_is_guarded {State Skill : Type}
+    (partition : SkillPartition State Skill) (s : State) :
     partition.guard (partition.selector s) s :=
   partition.covers s
 
@@ -102,6 +99,6 @@ theorem disjoint_intervals_have_no_common_value
     ∀ value, ¬ (Contains left value ∧ Contains right value) := by
   intro value h
   rcases h with ⟨hLeft, hRight⟩
-  exact (not_le_of_gt hSeparated) (le_trans hLeft.2 hRight.1)
+  exact (not_le_of_gt hSeparated) (le_trans hRight.1 hLeft.2)
 
 end RAIA.Phase05

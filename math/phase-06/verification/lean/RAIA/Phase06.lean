@@ -5,15 +5,15 @@ namespace RAIA.Phase06
 /-- Replacing an optional skill with a new candidate. -/
 def replaceOptional {Skill : Type} [DecidableEq Skill]
     (retained : Finset Skill) (candidate victim : Skill) : Finset Skill :=
-  (retained.erase victim).insert candidate
+  insert candidate (retained.erase victim)
 
 /-- A protected set remains contained after an unprotected victim is replaced. -/
 theorem replaceOptional_preserves_protected
     {Skill : Type} [DecidableEq Skill]
-    (retained protected : Finset Skill) (candidate victim : Skill)
-    (hProtected : protected ⊆ retained)
+    (retained protectedSkills : Finset Skill) (candidate victim : Skill)
+    (hProtected : protectedSkills ⊆ retained)
     (hVictim : victim ∉ protected) :
-    protected ⊆ replaceOptional retained candidate victim := by
+    protectedSkills ⊆ replaceOptional retained candidate victim := by
   intro x hx
   have hxne : x ≠ victim := by
     intro heq
@@ -32,7 +32,7 @@ theorem replaceOptional_card
     intro h
     exact hCandidate (Finset.mem_erase.mp h).2
   unfold replaceOptional
-  rw [Finset.card_insert_of_not_mem hCandidateErase, Finset.card_erase_of_mem hVictim]
+  rw [Finset.card_insert_of_notMem hCandidateErase, Finset.card_erase_of_mem hVictim]
 
 /-- The replacement operation always retains its new candidate. -/
 theorem replaceOptional_retains_candidate
@@ -67,7 +67,7 @@ theorem accumulated_stability_budget
     |∑ i : Fin n, loss i| ≤ ∑ i : Fin n, budget i := by
   calc
     |∑ i : Fin n, loss i| ≤ ∑ i : Fin n, |loss i| :=
-      Finset.abs_sum_le_sum_abs (Finset.univ) loss
+      Finset.abs_sum_le_sum_abs loss Finset.univ
     _ ≤ ∑ i : Fin n, budget i :=
       Finset.sum_le_sum (fun i hi => hStep i)
 
