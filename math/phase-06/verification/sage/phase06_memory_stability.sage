@@ -1,6 +1,7 @@
 #!/usr/bin/env sage
 """SageMath exact checks for RAIA Phase 06."""
 
+from sage.all import QQ
 Q = QQ
 
 retained = {"skill-a", "skill-b", "skill-c", "skill-d"}
@@ -19,7 +20,7 @@ assert len(kept) <= capacity and universe - kept
 
 drifts = (Q(1)/100, -Q(1)/200, Q(1)/500, -Q(1)/250)
 budget = sum(abs(x) for x in drifts)
-assert budget == Q(17)/1000
+assert budget == Q(21)/1000
 assert abs(sum(drifts)) <= budget
 
 gains = (Q(1)/10, Q(1)/20, Q(1)/25)
