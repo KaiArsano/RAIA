@@ -553,13 +553,18 @@ $e^{-\eta L(u)}$ to the total path weight, so
 Combining and rearranging proves the inequality.
 \end{proof}
 
-For $S\in\{1,\ldots,T-1\}$, choose $q=S/(T-1)$ and set
+For $T\geq2$ and $S\in\{0,\ldots,T-1\}$, choose $q=S/(T-1)$.
+The boundary cases $S=0$ and $S=T-1$ use the path-supported updates
+$q=0$ (ordinary Hedge) and $q=1$ (switch at every transition),
+respectively. Interpret the continuous-limit term
+$0\log((T-1)/0)$ as zero, and likewise interpret a zero switch term as zero.
+Set
 \[
 A(K,T,S)=\log K
 +(T-1-S)\log\frac{T-1}{T-1-S}
 +S\log\frac{(K-1)(T-1)}{S}.
 \]
-For $S=0$, define $A(K,T,0)=\log K$ and use ordinary Hedge ($q=0$).
+For $T=1$, only $S=0$ is possible and define $A(K,1,0)=\log K$.
 The choice $\eta=\sqrt{8A(K,T,S)/T}$ gives
 \[
 \mathrm{Regret}_T(u)\leq\sqrt{\frac{T A(K,T,S)}2}.
