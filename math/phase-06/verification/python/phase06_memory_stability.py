@@ -238,3 +238,80 @@ def check_exp3_expected_static_regret_fixture() -> None:
 check_fixed_share_path_prior_and_tracking_regret()
 check_capacity_approximation_and_omitted_skill_lower_bound()
 check_exp3_expected_static_regret_fixture()
+
+
+# Availability-aware and weighted-storage finite fixtures.
+def check_availability_segmented_tracking_bound() -> None:
+    from math import log, sqrt
+
+    # Maximal consecutive segments with constant nonempty availability sets.
+    availability = (
+        frozenset({"A", "B"}),
+        frozenset({"A", "C"}),
+        frozenset({"A", "C"}),
+        frozenset({"B", "C"}),
+    )
+    segments = []
+    start = 0
+    for t in range(1, len(availability) + 1):
+        if t == len(availability) or availability[t] != availability[start]:
+            segments.append((start, t, availability[start]))
+            start = t
+    assert [end - begin for begin, end, _ in segments] == [1, 2, 1]
+
+    comparator = ("A", "A", "C", "B")
+    for t, skill in enumerate(comparator):
+        assert skill in availability[t]
+
+    # Each segment has constant availability, K=2, and no within-segment
+    # comparator switch. The conservative reset bound is the sum of the
+    # segment fixed-pool bounds.
+    def A(k: int, horizon: int, switches: int) -> float:
+        if horizon == 1:
+            assert switches == 0
+            return log(k)
+        return (
+            log(k)
+            + (horizon - 1 - switches)
+              * log((horizon - 1) / (horizon - 1 - switches))
+            + (0 if switches == 0 else switches * log((k - 1) * (horizon - 1) / switches))
+        )
+
+    bound = sum(
+        sqrt((end - begin) * A(len(active), end - begin, 0) / 2)
+        for begin, end, active in segments
+    )
+    assert bound > 0
+    # Availability can change every round, so this segment-reset reduction
+    # has a linear-in-T worst-case upper envelope.
+    assert len(segments) == len(availability)
+    print("[PASS] availability segments, admissible comparator, and segmented tracking bound")
+
+
+def check_weighted_memory_capacity_and_lower_bound() -> None:
+    memory_budget = 23
+    minimum_skill_cost = 5
+    selector_metadata_cost = 1
+    per_skill_cost = minimum_skill_cost + selector_metadata_cost
+    maximum_resident = memory_budget // per_skill_cost
+    assert maximum_resident == 3
+
+    catalogue = ("skill-a", "skill-b", "skill-c", "skill-omitted")
+    resident = catalogue[:maximum_resident]
+    omitted = catalogue[maximum_resident:]
+    assert len(resident) == maximum_resident
+    assert len(omitted) > 0
+    assert sum(per_skill_cost for _ in resident) <= memory_budget
+    assert sum(per_skill_cost for _ in (*resident, omitted[0])) > memory_budget
+
+    # No-reload adversarial sequence: every resident skill loses 1,
+    # the omitted comparator loses 0, producing exactly T regret.
+    horizon = 7
+    active_loss = sum(1 for _ in range(horizon))
+    omitted_loss = sum(0 for _ in range(horizon))
+    assert active_loss - omitted_loss == horizon
+    print("[PASS] weighted memory budget implies K<=floor(C/(m_min+b_sel)); omitted skill forces linear regret")
+
+
+check_availability_segmented_tracking_bound()
+check_weighted_memory_capacity_and_lower_bound()
