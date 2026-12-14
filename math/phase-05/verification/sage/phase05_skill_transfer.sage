@@ -87,3 +87,44 @@ semi_bound = reward_bound/(1-gamma)+gamma*R*q_bound/(1-gamma)**2
 actual_gap = reward_gap/(1-gamma**L)
 assert actual_gap == QQ(1)/10 and actual_gap <= semi_bound == QQ(13)/20
 print("[PASS] SageMath per-decision OPE and bounded-duration option coupling")
+
+
+# Doubly robust OPE, clipping-bias, and effective-sample-size fixtures.
+behavior_true = (QQ(1)/3, QQ(1)/2)
+behavior_wrong = (QQ(1)/2, QQ(1)/2)
+target = (QQ(2)/3, QQ(1)/4)
+gamma = QQ(1)/2
+reward = ((QQ(0),QQ(1)),(QQ(0),QQ(1)))
+dr_mean, mass = QQ(0), QQ(0)
+for actions in product((0,1), repeat=2):
+    probability, weight, score = QQ(1), QQ(1), QQ(0)
+    for t,a in enumerate(actions):
+        b,pi = behavior_true[t],target[t]
+        probability *= b if a else 1-b
+        weight *= (pi/b) if a else ((1-pi)/(1-b))
+        score += gamma**t*weight*reward[t][a]
+    dr_mean += probability*score
+    mass += probability
+target_return = target[0] + gamma*target[1]
+assert mass == 1 and dr_mean == target_return == QQ(19)/24
+
+v1 = target[1]
+q0 = (gamma*v1, 1+gamma*v1)
+v0 = target[0]+gamma*v1
+for actions in product((0,1),repeat=2):
+    score, weight = v0, QQ(1)
+    for t,a in enumerate(actions):
+        b,pi=behavior_wrong[t],target[t]
+        weight *= (pi/b) if a else ((1-pi)/(1-b))
+        residual = (reward[t][a] + gamma*v1 - q0[a]) if t==0 else (reward[t][a]-reward[t][a])
+        score += gamma**t*weight*residual
+    assert score == target_return
+
+clip_expectation = QQ(1)/3*min(QQ(3),QQ(1))
+clip_bias = QQ(1)-clip_expectation
+tail = QQ(1)/3*max(QQ(0),QQ(3)-QQ(1))
+assert clip_bias == tail == QQ(2)/3
+weights=(QQ(1),QQ(3),QQ(0),QQ(2))
+ess=sum(weights)**2/sum(w*w for w in weights)
+assert ess == QQ(18)/7 and 1 <= ess <= len(weights)
+print("[PASS] SageMath DR robustness branches, clipping bias, and ESS")
