@@ -190,3 +190,211 @@ References:
 - Cook, T., Mishler, A., and Ramdas, A. (2024). “Semiparametric Efficient Inference in Adaptive Experiments.” [DOI 10.48550/arXiv.2311.18274](https://doi.org/10.48550/arXiv.2311.18274).
 - Waudby-Smith, I., Wu, L., Ramdas, A., Karampatziakis, N., and Mineiro, P. (2024). “Anytime-valid off-policy inference for contextual bandits.” [DOI 10.1145/3643693](https://doi.org/10.1145/3643693).
 - Cover, T. M., and Thomas, J. A. (2006). *Elements of Information Theory*, 2nd ed. Wiley.
+
+
+---
+
+# 8. Continuous observation spaces and bounded-moment confidence regions
+
+The finite-alphabet method-of-types theorem above is useful for exact finite models, but the causal-observation space in Phase 04 need not be finite. The following construction removes the finite-alphabet and finite-candidate-model requirements. It retains a finite, pre-registered set of bounded test functions; this is an explicit complexity restriction, not a claim of uniform coverage over every measurable set.
+
+## 8.1 Measurable setup
+
+Let \((\mathcal Z,\mathcal A)\) be an arbitrary measurable observable-record space. The record can include context, intervention/action, a separately recorded observation, and a separately recorded outcome. Let \(\mathfrak M\ne\varnothing\) be an arbitrary declared class of candidate SCMs. Each \(M\in\mathfrak M\) induces an observed-data law \(P_M\) on \((\mathcal Z,\mathcal A)\) and a causal estimand \(\psi(M)\in[\psi_-,\psi_+]\), where the finite bounds \(\psi_-,\psi_+\) are declared before the data are examined.
+
+Fix measurable functions
+\[
+\phi_1,\ldots,\phi_m:\mathcal Z\longrightarrow[0,1],
+\qquad m\geq1,
+\]
+before observing the evaluation sample. These functions can be bounded indicators or bounded moments of continuous observations. Define
+\[
+\mu_j(M)=\mathbb E_{P_M}[\phi_j(Z)],\qquad
+\widehat\mu_{j,n}=\frac1n\sum_{i=1}^n\phi_j(Z_i).
+\]
+The finite vector \((\mu_1(M),\ldots,\mu_m(M))\) is a moment signature of model \(M\). Two observationally equivalent models necessarily have the same moment signature.
+
+## 8.2 Theorem — bounded-moment confidence region for an arbitrary SCM class
+
+Assume \(Z_1,\ldots,Z_n\) are IID from an observational law \(P_0=P_{M_0}\) for some \(M_0\in\mathfrak M\). For a preallocated level \(\alpha_n\in(0,1)\), set
+\[
+r_n(\alpha_n,m)
+=\sqrt{\frac{\log(2m/\alpha_n)}{2n}},
+\]
+and define
+\[
+\mathcal C_n
+=\left\{M\in\mathfrak M:
+\max_{1\leq j\leq m}
+|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n(\alpha_n,m)\right\}.
+\]
+If \(\mathcal C_n=\varnothing\), replace it by the full class \(\mathfrak M\). Then
+\[
+\Pr\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n.
+\]
+
+**Proof.** For each fixed \(j\), the variables \(\phi_j(Z_i)\) are IID and lie in \([0,1]\). Hoeffding's inequality gives
+\[
+\Pr\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r\}
+\leq2e^{-2nr^2}.
+\]
+At \(r=r_n(\alpha_n,m)\), the right-hand side is \(\alpha_n/m\). A union bound over the \(m\) pre-registered functions gives
+\[
+\Pr\!\left\{
+\max_j|\widehat\mu_{j,n}-\mu_j(M_0)|>r_n
+\right\}\leq\alpha_n.
+\]
+On the complementary event, \(M_0\in\mathcal C_n\). The empty-set fallback replaces the set by \(\mathfrak M\), which also contains \(M_0\). This proves the coverage statement. \(\square\)
+
+The theorem allows an arbitrary measurable observation space and an infinite or nonparametric candidate SCM class. Its complexity control is the finite, pre-registered moment signature. It does not claim that finitely many moments identify the full observational law.
+
+## 8.3 Corollary — outer confidence interval for a partially identified causal effect
+
+For the exact observational law \(P_0\), define the identified set
+\[
+\Psi(P_0;\mathfrak M)
+=\{\psi(M):M\in\mathfrak M,\ P_M=P_0\}.
+\]
+Define
+\[
+C_n^\psi=
+\left[
+\inf_{M\in\widetilde{\mathcal C}_n}\psi(M),
+\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)
+\right].
+\]
+Then
+\[
+\Pr\{\Psi(P_0;\mathfrak M)\subseteq C_n^\psi\}\geq1-\alpha_n.
+\]
+
+**Proof.** On the coverage event of Theorem 8.2, \(M_0\in\widetilde{\mathcal C}_n\). Every \(M\) with \(P_M=P_0\) has exactly the same expectation of each \(\phi_j\) as \(M_0\); hence it satisfies every defining inequality of \(\mathcal C_n\). Thus every model in the exact observational equivalence class is in the confidence model set. Applying the estimand map and taking its infimum and supremum yields the interval inclusion. The fallback only enlarges the set. \(\square\)
+
+This is an outer interval for the entire identified set, not a point estimator. It may be conservative when the test functions do not distinguish models that imply different effects. Its width is meaningful only relative to the declared model class and test-function family.
+
+## 8.4 Corollary — bounded observational contamination and approximate model classes
+
+Suppose the evaluation records are IID from \(P_{\rm obs}\), not necessarily \(P_0\), and a declared bound satisfies
+\[
+\max_{j\leq m}
+|\mathbb E_{P_{\rm obs}}\phi_j-\mathbb E_{P_0}\phi_j|
+\leq\varepsilon_{\rm obs}.
+\]
+Replace the confidence radius by \(r_n+\varepsilon_{\rm obs}\). The coverage proof above is unchanged after applying the triangle inequality, so the true observational model is included with probability at least \(1-\alpha_n\).
+
+More generally, suppose the true data-generating law has an approximate representative \(M^\star\in\mathfrak M\) satisfying
+\[
+\max_{j\leq m}
+|\mathbb E_{P_{\rm obs}}\phi_j-\mu_j(M^\star)|
+\leq\delta_{\rm model},
+\]
+and the scientific estimand discrepancy is separately calibrated:
+\[
+|\psi(M^\star)-\psi_{\rm true}|\leq\kappa_{\rm model}.
+\]
+Use radius \(r_n+\varepsilon_{\rm obs}+\delta_{\rm model}\), and enlarge the endpoints by \(\kappa_{\rm model}\):
+\[
+C_{n,\rm robust}^\psi
+=\left[
+\inf_{M\in\widetilde{\mathcal C}_n}\psi(M)-\kappa_{\rm model},
+\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)+\kappa_{\rm model}
+\right].
+\]
+Then
+\[
+\Pr\{\psi_{\rm true}\in C_{n,\rm robust}^\psi\}\geq1-\alpha_n.
+\]
+
+**Proof.** Hoeffding controls the empirical moment error relative to \(P_{\rm obs}\) by \(r_n\), simultaneously for all \(m\) functions. The two deterministic moment-discrepancy assumptions add at most \(\varepsilon_{\rm obs}+\delta_{\rm model}\). Thus \(M^\star\) belongs to the enlarged confidence model set on that event. Its estimand differs from the target by at most \(\kappa_{\rm model}\), so the expanded interval contains \(\psi_{\rm true}\). \(\square\)
+
+The calibration terms \(\varepsilon_{\rm obs},\delta_{\rm model},\kappa_{\rm model}\) must be justified independently. No data-only procedure can infer an unrestricted hidden-confounding or model-misspecification bound without additional assumptions. A sensitivity parameter is not made valid by being included in notation.
+
+## 8.5 Repeated looks and multiple causal lessons
+
+For an arbitrary countable set of lesson indices \(j\in\mathbb N\) and sample looks \(n\in\mathbb N\), choose
+\[
+\alpha_{j,n}=\frac{\alpha}{j(j+1)n(n+1)}.
+\]
+Since \(\sum_{j\geq1}1/[j(j+1)]=1\) and \(\sum_{n\geq1}1/[n(n+1)]=1\), the total allocated error is \(\alpha\). Applying Theorem 8.2 to each pre-specified lesson/look and using a countable union bound gives simultaneous coverage at least \(1-\alpha\). A newly selected lesson must receive its error budget before its evaluation outcomes are inspected. If the test functions or candidate class are themselves selected adaptively using the same outcomes, this fixed-family argument does not apply; use a separate holdout or a proved adaptive empirical-process bound.
+
+# 9. Superpopulation ATE under adaptive predictable randomization
+
+The earlier randomized theorem covers a fixed finite population and its running SATE. A different, frequently useful target is a fixed superpopulation average effect.
+
+## 9.1 Assumptions
+
+Let \((X_i,Y_i(0),Y_i(1))_{i\geq1}\) be IID draws from a fixed unit population law, with \(Y_i(a)\in[0,1]\). The next unit is independent of the past filtration \(\mathcal F_{i-1}\). Before treatment, its context \(X_i\) is observed. A propensity \(e_i=e_i(\mathcal F_{i-1},X_i)\) is known, measurable before assignment, and satisfies
+\[
+\eta\leq e_i\leq1-\eta,\qquad 0<\eta\leq\tfrac12.
+\]
+Conditional on the past and \(X_i\), assignment \(A_i\sim\operatorname{Bernoulli}(e_i)\) is randomized independently of the unit's potential outcomes. Assume consistency and no interference. Define the fixed target
+\[
+\tau_{\rm pop}=\mathbb E[Y(1)-Y(0)].
+\]
+
+For observed \(Y_i=Y_i(A_i)\), define
+\[
+W_i=\frac{A_iY_i}{e_i}
+-\frac{(1-A_i)Y_i}{1-e_i}.
+\]
+
+## 9.2 Theorem — anytime-valid confidence sequence for the superpopulation ATE
+
+Let
+\[
+\widehat\tau_n=\frac1n\sum_{i=1}^nW_i,\qquad
+\alpha_n=\frac{\alpha}{n(n+1)},\qquad
+c_\eta=\frac1{\eta(1-\eta)},
+\]
+and
+\[
+r_n=c_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
+\]
+Then
+\[
+\Pr\{\forall n\geq1:
+\tau_{\rm pop}\in[\widehat\tau_n-r_n,\widehat\tau_n+r_n]\}
+\geq1-\alpha.
+\]
+
+**Proof.** Conditional on the pre-assignment context and the unit's potential outcomes, randomized assignment gives
+\[
+\mathbb E[W_i\mid\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)]
+=Y_i(1)-Y_i(0).
+\]
+Taking expectation over the fresh IID unit conditional on the past gives
+\(\mathbb E[W_i\mid\mathcal F_{i-1}]=\tau_{\rm pop}\). Therefore
+\(D_i=W_i-\tau_{\rm pop}\) is a martingale difference. Given the pre-assignment information, \(W_i\) lies in
+\[
+\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right],
+\]
+whose width is at most \(c_\eta\). Conditional Hoeffding--Azuma consequently gives, at each fixed \(n\),
+\[
+\Pr\{|\widehat\tau_n-\tau_{\rm pop}|\geq r\}
+\leq2\exp\!\left(-\frac{2nr^2}{c_\eta^2}\right).
+\]
+At \(r=r_n\), this probability is at most \(\alpha_n\). The union bound over all positive integers \(n\) gives total failure probability at most \(\sum_n\alpha_n=\alpha\). \(\square\)
+
+The target in this theorem is the fixed superpopulation ATE; the earlier theorem targets the running finite-population average \(\bar\tau_n\). They are different estimands and must not be interchanged. Adaptive assignment is permitted because the propensity is predictable and the treatment randomization remains conditionally valid. Interference, outcome-dependent assignment not covered by the stated conditioning, unknown propensities, or a changing unit population require different assumptions or a different estimator.
+
+# 10. Phase 04 decision rule and interpretation
+
+For each lesson, retain the tuple
+\[
+(\kappa,\mathfrak M,\psi,\{\phi_j\}_{j=1}^m,
+C_n^\psi,\mathcal P,\mathsf{state}),
+\]
+where the key \(\kappa\) fixes target population, intervention, outcome, context, horizon and model version, and \(\mathcal P\) stores evidence lineage. Given a pre-specified threshold \(\lambda\), accept only if the robust lower endpoint exceeds \(\lambda\), reject only if the robust upper endpoint is below \(\lambda\), and otherwise abstain. A causal label is not promoted merely because an observational correlation is large.
+
+The confidence results above control statistical error conditional on the declared model/feature/contamination assumptions. They do not prove those assumptions, identify individual counterfactuals from a single observed outcome, or infer arbitrary latent causal structure from observational data alone.
+
+## References added for this extension
+
+- Hoeffding, W. (1963). “Probability inequalities for sums of bounded random variables.” *Journal of the American Statistical Association*, 58(301), 13–30. DOI: https://doi.org/10.1080/01621459.1963.10500830.
+- Canay, I. A., and Shaikh, A. M. (2016). “Practical and theoretical advances in inference for partially identified models.” *Advances in Economics and Econometrics*, Tenth World Congress, Vol. 1. Cambridge University Press. (Finite moment-inequality inference; the present bounded-moment Hoeffding construction is a simple nonasymptotic outer-region specialization.)
+- Frauen, D., Melnychuk, V., and Feuerriegel, S. (2023). “Sharp Bounds for Generalized Causal Sensitivity Analysis.” *NeurIPS 36*. DOI: https://doi.org/10.52202/075280-1765.
+- Dorn, J., Guo, K., and Kallus, N. (2025). “Doubly-Valid/Doubly-Sharp Sensitivity Analysis for Causal Inference with Unmeasured Confounding.” *Journal of the American Statistical Association*, 120(549), 331–342. DOI: https://doi.org/10.1080/01621459.2024.2335588.
+- McClean, A., Branson, Z., and Kennedy, E. H. (2026). “Calibrated sensitivity models.” *Biometrika*, 113(2), asag001. DOI: https://doi.org/10.1093/biomet/asag001.
+- Melnychuk, V., Frauen, D., and Feuerriegel, S. (2023). “Partial Counterfactual Identification of Continuous Outcomes with a Curvature Sensitivity Model.” *NeurIPS 36*. DOI: https://doi.org/10.52202/075280-1390.
+- Howard, S. R., Ramdas, A., McAuliffe, J., and Sekhon, J. (2021). “Time-uniform, nonparametric, nonasymptotic confidence sequences.” *The Annals of Statistics*, 49(2), 1055–1080. DOI: https://doi.org/10.1214/20-AOS1991.
