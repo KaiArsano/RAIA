@@ -247,7 +247,11 @@ w_{t+1,k}
 =(1-q)v_{t,k}
 +\frac{q}{K-1}\sum_{j\ne k}v_{t,j}.
 \]
-The update allocates \(1-q\) of each path weight to staying with its current skill and \(q\) to switching uniformly to a different active skill. It requires \(K\) weights and \(O(K)\) arithmetic per round. If \(K=1\), the single skill is selected and regret is zero.
+The update allocates \(1-q\) of each path weight to staying with its current skill and \(q\) to switching uniformly to a different active skill. To implement the transition in \(O(K)\) arithmetic, first compute \(V_t=\sum_jv_{t,j}\), then use
+\[
+w_{t+1,k}=(1-q)v_{t,k}+\frac{q}{K-1}(V_t-v_{t,k}).
+\]
+It requires \(K\) weights and \(O(K)\) arithmetic per round. If \(K=1\), the single skill is selected and regret is zero.
 
 For a comparator sequence \(u_{1:T}\in\mathcal K^T\), define its number of switches
 \[
