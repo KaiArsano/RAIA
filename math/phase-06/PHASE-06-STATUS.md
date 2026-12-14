@@ -39,3 +39,8 @@ roadmap-level required result is only partially met.
 ## Acceptance boundary
 
 The Lean target verifies the finite-set replacement invariants, finite-capacity limitation, finite-sum stability bound, stability–plasticity arithmetic, and average-regret consequence. The revised paper proves an additional sufficient dependency-sensitivity bound under a complete projection, Lipschitz evaluation, and bounded dependency movement; this result is not Lean-formalized and supplies no verified constants for an implemented system. The original per-update behavioural-drift bounds therefore remain premises unless those additional assumptions are established for the actual execution path. Record preservation does not establish behavioural non-interference. An actual learning algorithm's regret rate and the memory cost of compressed or shared representations remain open obligations. Phase completion is conditional on the declared finite-registry model and does not claim a solution to catastrophic forgetting, a concrete continual-learning algorithm, or an optimal memory policy. External peer review is not a completion claim.
+
+
+## 2026-12-14 extension disposition
+
+The execution branch specifies a deterministic bounded-memory admission policy and proves a two-budget invariant. It adds conditional DAG-derived behavioural sensitivity and a full-information Hedge regret theorem for fixed skill pools within epochs. These results improve the mathematical package but do not establish complete dependency coverage or constants for an actual model, bandit/dynamic regret, optimal memory allocation, or deployed behavioural retention. The isolated Lean declaration checks only scalar bound composition. Do not mark the full programme-level Phase 06 complete.
