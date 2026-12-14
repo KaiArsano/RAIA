@@ -48,7 +48,7 @@ where \(J_H^\pi\) is the expected \(H\)-step discounted return under \(\pi\).
 
 **Proof.** For each trajectory, the likelihood ratio of the target action-selection law relative to the behaviour action-selection law is the product \(W^\pi\). The environment's conditional transition and reward laws are unchanged when the same history and action are fixed. Thus multiplying each behaviour trajectory probability by \(W^\pi\) gives its target-policy probability. Summing weighted returns over trajectories gives the target expectation. Support containment guarantees that the required ratios are defined. \(\square\)
 
-Let \(D_{\rm ext}\) be an extraction dataset and \(D_{\rm val}\) an independent validation dataset of \(n\) episodes. An extraction map outputs a finite candidate set \(\widehat\Pi=\mathcal E(D_{\rm ext})\) with \(|\widehat\Pi|\leq K\). The validation sample must not be used to enlarge that set. Conditional on \(D_{\rm ext}\), the candidate set is fixed.
+Let \(D_{\rm ext}\) be an extraction dataset and \(D_{\rm val}\) an independent validation dataset of \(n\) IID episodes. An extraction map outputs a nonempty finite candidate set \(\widehat\Pi=\mathcal E(D_{\rm ext})\) with \(1\leq|\widehat\Pi|\leq K\). The validation sample must not be used to enlarge that set. Conditional on \(D_{\rm ext}\), the candidate set is fixed.
 
 For \(\pi\in\widehat\Pi\), define
 \[
