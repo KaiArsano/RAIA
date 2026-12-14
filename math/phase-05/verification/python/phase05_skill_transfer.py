@@ -71,3 +71,27 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Extended finite checks: trajectory importance weighting and semi-MDP arithmetic.
+def check_trajectory_importance_sampling_identity() -> None:
+    behavior, target, reward = Q(1, 3), Q(1), Q(3, 4)
+    weighted_mean = behavior * (target / behavior) * reward
+    assert weighted_mean == reward and target / behavior == 3
+    print("[PASS] exact one-step trajectory importance-sampling identity")
+
+
+def check_semi_mdp_bound_and_conflict_rule() -> None:
+    gamma, reward_error, kernel_tv, reward_bound = Q(1, 2), Q(1, 100), Q(1, 200), Q(1)
+    radius = reward_error / (1 - gamma) + reward_bound * kernel_tv / (1 - gamma) ** 2
+    assert radius == Q(1, 25)
+    left, right = (Q(1, 10), Q(2, 5)), (Q(1, 2), Q(4, 5))
+    assert left[1] < right[0]
+    a, b = (Q(1, 10), Q(3, 5)), (Q(2, 5), Q(4, 5))
+    assert (max(a[0], b[0]), min(a[1], b[1])) == (Q(2, 5), Q(3, 5))
+    assert Q(1, 100) + Q(2, 100) <= Q(3, 100)
+    print("[PASS] semi-MDP simulation radius, conflict detection, and joint error budget")
+
+
+check_trajectory_importance_sampling_identity()
+check_semi_mdp_bound_and_conflict_rule()
