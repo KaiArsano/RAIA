@@ -71,7 +71,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A system that learns from experience must distinguish events that merely co-occur from outcomes caused by an action, distinguish reusable capabilities from one-off successful episodes, and distinguish preservation of stored records from preservation of behaviour. This paper consolidates three conditional mathematical foundations developed for the Revocable AI Architecture (RAIA) programme. First, we formalise causal lesson validation using structural causal models, potential outcomes, observational identification, and a finite-population randomisation bound. The bound combines a design-unbiased Horvitz--Thompson score with Hoeffding concentration and a pre-specified family-wise error allocation. Second, we derive a fixed-policy discounted Markov decision process (MDP) simulation bound and use it to construct a conditional source-to-target skill-advantage interval. The theorem is explicitly restricted to stationary Markov policies on common state/action semantics; temporally extended skills require a justified Markov-state augmentation or a separate semi-MDP proof. Third, we formalise protected-skill replacement in a finite registry, a finite-capacity impossibility boundary, conditional cumulative behavioural-drift accounting, and a stability--plasticity lower bound. The regret statement is only a normalization consequence of an assumed cumulative bound, not an algorithmic regret theorem.
+A system that learns from experience must distinguish events that merely co-occur from outcomes caused by an action, distinguish reusable capabilities from one-off successful episodes, and distinguish preservation of stored records from preservation of behaviour. This paper consolidates three conditional mathematical foundations developed for the Revocable AI Architecture (RAIA) programme. First, we formalise causal lesson validation using structural causal models, potential outcomes, observational identification, a generic coverage-set acceptance rule, and a finite-population randomisation bound. The bound combines a design-unbiased Horvitz--Thompson score with Hoeffding concentration and a pre-specified family-wise error allocation. Second, we derive a fixed-policy discounted Markov decision process (MDP) simulation bound and use it to construct a conditional source-to-target skill-advantage interval. The theorem is explicitly restricted to stationary Markov policies on common state/action semantics; temporally extended skills require a justified Markov-state augmentation or a separate semi-MDP proof. Third, we formalise protected-skill replacement in a finite registry, a finite-capacity impossibility boundary, conditional cumulative behavioural-drift accounting, and a stability--plasticity lower bound. The regret statement is only a normalization consequence of an assumed cumulative bound, not an algorithmic regret theorem.
 
 Selected consequences are checked in separate Lean 4 projects and by exact-rational Python and SageMath fixtures. The formalisation boundaries are stated explicitly: the general causal identification and concentration arguments, the full MDP simulation derivation, empirical certificate validity, architecture-level non-interference, and an algorithm-specific regret rate are not all machine-verified or established. The results are intended as an auditable mathematical foundation, not as a claim that RAIA implements causal learning, safe skill transfer, machine unlearning, or prevention of catastrophic forgetting. No theorem-level novelty or priority claim is made.
 \end{abstract}
@@ -372,12 +372,39 @@ Define the Horvitz--Thompson score
 Under \cref{ass:random}, $\E[Z_i]=y_i(1)-y_i(0)$ and $\E[\widehat\tau_n]=\tau_n$.
 \end{lemma}
 \begin{proof}
-Conditioning on the fixed potential outcomes and using the known assignment probability,
+The potential outcomes $y_i(0)$ and $y_i(1)$ are fixed attributes of unit
+$i$ under the finite-population design. By consistency,
+$Y_i=A_i y_i(1)+(1-A_i)y_i(0)$. Evaluating the score in the two possible
+assignment states gives
 \[
-  \E[Z_i]=p_i\frac{y_i(1)}{p_i}+(1-p_i)\frac{-y_i(0)}{1-p_i}
-  =y_i(1)-y_i(0).
+  Z_i=
+  \begin{cases}
+    y_i(1)/p_i,&A_i=1,\\
+    -y_i(0)/(1-p_i),&A_i=0.
+  \end{cases}
 \]
-Averaging over units proves the second equality.
+Because $\Pp(A_i=1)=p_i$ and $\Pp(A_i=0)=1-p_i$, its expectation is
+\[
+\begin{aligned}
+\E[Z_i]
+&=p_i\frac{y_i(1)}{p_i}
+ +(1-p_i)\left(-\frac{y_i(0)}{1-p_i}\right)\\
+&=y_i(1)-y_i(0).
+\end{aligned}
+\]
+The estimator is the arithmetic mean of the unit scores. Linearity of
+expectation therefore yields
+\[
+\begin{aligned}
+\E[\widehat\tau_n]
+&=\E\!\left[\frac1n\sum_{i=1}^nZ_i\right]\\
+&=\frac1n\sum_{i=1}^n\E[Z_i]\\
+&=\frac1n\sum_{i=1}^n\bigl(y_i(1)-y_i(0)\bigr)
+ =\tau_n.
+\end{aligned}
+\]
+No identical-distribution assumption is needed; the unit-specific assignment
+probabilities may differ.
 \end{proof}
 
 \begin{theorem}[One-sided Hoeffding lower confidence bound]\label{thm:hoeffding}
@@ -478,6 +505,85 @@ is $\bigcup_{j=1}^mF_j$. Applying the union bound,
 No independence between lesson-level tests is needed for this final inequality.
 \end{proof}
 
+\begin{assumption}[Coverage-valid causal model set]\label{ass:causal-confset}
+Let $D$ denote the observed data and let $\mathfrak M$ be a declared set of
+causal models. A data-dependent, nonempty set
+$\mathcal C(D)\subseteq\mathfrak M$ is coverage-valid at level $1-\alpha$
+for the true model $\mathcal M_0$ if
+\[
+  \Pp\bigl(\mathcal M_0\in\mathcal C(D)\bigr)\geq1-\alpha.
+\]
+For every $\mathcal M\in\mathfrak M$, let
+$\tau(\mathcal M)$ be the causal estimand under the same declared
+intervention, population, and horizon.
+\end{assumption}
+
+\begin{theorem}[Robust causal acceptance with abstention]\label{thm:robust-causal}
+Under \cref{ass:causal-confset}, define
+\[
+  L(D)=\inf_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M),
+  \qquad
+  U(D)=\sup_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M).
+\]
+For a pre-specified threshold $\lambda$, accept a positive lesson only when
+$L(D)>\lambda$, reject it only when $U(D)<\lambda$, and abstain otherwise.
+Then
+\[
+\begin{aligned}
+\Pp\bigl(\tau(\mathcal M_0)\leq\lambda
+  \text{ and the positive lesson is accepted}\bigr)&\leq\alpha,\\
+\Pp\bigl(\tau(\mathcal M_0)\geq\lambda
+  \text{ and the lesson is rejected}\bigr)&\leq\alpha.
+\end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Consider first the event that the true effect is at or below the threshold
+but the positive lesson is accepted:
+\[
+  F_+=\{\tau(\mathcal M_0)\leq\lambda,\ L(D)>\lambda\}.
+\]
+On the coverage event $\{\mathcal M_0\in\mathcal C(D)\}$, the definition of
+an infimum gives
+\[
+  L(D)
+  =\inf_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M)
+  \leq\tau(\mathcal M_0)
+  \leq\lambda.
+\]
+This contradicts the acceptance condition $L(D)>\lambda$. Therefore
+\[
+  F_+\subseteq\{\mathcal M_0\notin\mathcal C(D)\},
+  \qquad \Pp(F_+)\leq\alpha.
+\]
+
+For a false rejection, define
+\[
+  F_-=\{\tau(\mathcal M_0)\geq\lambda,\ U(D)<\lambda\}.
+\]
+On the coverage event, the definition of a supremum gives
+\[
+  U(D)
+  =\sup_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M)
+  \geq\tau(\mathcal M_0)
+  \geq\lambda.
+\]
+This contradicts the rejection condition $U(D)<\lambda$. Hence
+\[
+  F_-\subseteq\{\mathcal M_0\notin\mathcal C(D)\},
+  \qquad \Pp(F_-)\leq\alpha.
+\]
+Both bounds follow from the same coverage guarantee. The rule makes no
+positive or negative claim when the identified/confidence set crosses the
+threshold; that region is the abstention region.
+\end{proof}
+
+The theorem is a decision principle, not a construction of
+$\mathcal C(D)$. Valid coverage still has to be proved for the chosen
+observation, confounding, noise, and intervention model. It does not convert
+an unrestricted observational distribution into an identified causal effect;
+the non-identifiability result above rules out that general inference.
+
 The result does not cover adaptive hypothesis selection using the same outcomes, unadjusted repeated testing, sequential stopping, unknown propensities, interference, unbounded outcomes, or graph misspecification in observational studies. Failure to reject is not proof of no effect; the appropriate system state is abstention unless an upper bound also supports a negative decision.
 
 \Cref{fig:causal-validation} contrasts the observational identification route
@@ -542,13 +648,33 @@ does not depict adaptive selection or optional stopping.}
 
 \subsection{Bayesian evidence and typed causal lessons}
 
-Let $\mathfrak M$ be a finite collection of candidate SCMs with a normalized prior and a discrete observed-data space. If $M_1$ and $M_2$ have positive prior mass and induce the same positive likelihood for observed data $D$, Bayes' rule gives
+Let $\mathfrak M$ be a finite collection of candidate SCMs with a
+normalized prior $\pi$ and a discrete observed-data space. For observed data
+$D$, Bayes' rule gives, for each candidate model with positive prior mass and
+positive likelihood,
 \[
-  \frac{\pi(M_1\mid D)}{\pi(M_2\mid D)}
-  =\frac{P_{M_1}(D)\pi(M_1)}{P_{M_2}(D)\pi(M_2)}
-  =\frac{\pi(M_1)}{\pi(M_2)}.
+  \pi(\mathcal M\mid D)
+  =\frac{P_{\mathcal M}(D)\pi(\mathcal M)}
+         {\sum_{\mathcal M'\in\mathfrak M}
+             P_{\mathcal M'}(D)\pi(\mathcal M')}.
 \]
-Thus observationally equivalent candidate models retain their prior odds; observational data alone do not discriminate between them. A Bayesian posterior threshold and a frequentist type-I error guarantee are different uncertainty statements.
+Suppose two models $\mathcal M_1,\mathcal M_2$ induce the same positive
+likelihood:
+$P_{\mathcal M_1}(D)=P_{\mathcal M_2}(D)>0$. Dividing their posterior
+probabilities cancels the common normalizing denominator:
+\[
+\begin{aligned}
+\frac{\pi(\mathcal M_1\mid D)}{\pi(\mathcal M_2\mid D)}
+&=
+\frac{P_{\mathcal M_1}(D)\pi(\mathcal M_1)}
+     {P_{\mathcal M_2}(D)\pi(\mathcal M_2)}\\
+&=\frac{\pi(\mathcal M_1)}{\pi(\mathcal M_2)}.
+\end{aligned}
+\]
+Thus observationally equivalent candidate models retain their prior odds;
+the observed data do not discriminate between them. A Bayesian posterior
+threshold and a frequentist type-I error guarantee are different uncertainty
+statements.
 
 A causal lesson record should identify at least: treatment/action and outcome; measured context; target population and horizon; treatment versions; estimand; graph or explicit absence of a graph-based identification argument; identifying assumptions; identification result; estimate; uncertainty method and level; provenance and experimental unit; analysis version; and validation state. Suitable states include association-only, not identified, partially identified, identified-not-estimated, supported, rejected, and abstain. In particular, a statistically inconclusive interval is not a supported or rejected causal lesson. Duplicate records derived from the same randomized unit do not become independent units by being copied or embedded; clustered assignment requires cluster-level inference.
 
@@ -729,6 +855,164 @@ Finally, since both tasks use the same initial law $\mu$,
 This proves the claimed return bound.
 \end{proof}
 
+\subsection{Finite-sample task-distance certification}
+
+The discrepancy parameters in \cref{ass:mdp} are mathematical premises. They
+need not be known in advance. The following restricted result shows how they
+can be upper-bounded from balanced samples in a finite MDP. It assumes
+generative access to each state--action pair; ordinary trajectories with
+unvisited or poorly covered pairs do not satisfy this sampling model.
+
+\begin{assumption}[Balanced finite-MDP samples]\label{ass:balanced-samples}
+Let $s_0=|S|$ and $a_0=|A|$. For each task
+$q\in\{\mathsf M,\mathsf N\}$ and each $(s,a)\in S\times A$, suppose that
+$m\geq1$ independent reward observations
+$R_{q,s,a,1},\ldots,R_{q,s,a,m}\in[0,R]$ have mean $r_q(s,a)$, and
+$m$ independent next-state observations
+$X_{q,s,a,1},\ldots,X_{q,s,a,m}\in S$ have law
+$P_q(\cdot\mid s,a)$. The observations are independent within each sample
+sequence; no independence between reward and next-state observations is
+required for the union-bound conclusion.
+\end{assumption}
+
+Define empirical estimates
+\[
+\begin{aligned}
+\widehat r_q(s,a)
+  &:=\frac1m\sum_{\ell=1}^m R_{q,s,a,\ell},\\
+\widehat P_q(s'\mid s,a)
+  &:=\frac1m\sum_{\ell=1}^m
+      \mathbf 1\{X_{q,s,a,\ell}=s'\}.
+\end{aligned}
+\]
+For $0<\alpha<1$, let
+\[
+\begin{aligned}
+u_r&:=R\sqrt{\frac{\log(8s_0a_0/\alpha)}{2m}},\\
+u_P&:=\sqrt{\frac{\log(8s_0^2a_0/\alpha)}{2m}},\\
+\overline\varepsilon_r
+&:=\max_{s,a}|\widehat r_{\mathsf M}(s,a)
+                  -\widehat r_{\mathsf N}(s,a)|+2u_r,\\
+\overline\varepsilon_P
+&:=\max_{s,a}d_{\mathrm{TV}}\!\left(
+       \widehat P_{\mathsf M}(\cdot\mid s,a),
+       \widehat P_{\mathsf N}(\cdot\mid s,a)\right)
+       +s_0u_P.
+\end{aligned}
+\]
+
+\begin{theorem}[Uniform high-probability task-distance certificate]
+\label{thm:task-distance}
+Under \cref{ass:balanced-samples}, with probability at least $1-\alpha$,
+simultaneously for every $(s,a)\in S\times A$,
+\[
+\begin{aligned}
+|r_{\mathsf M}(s,a)-r_{\mathsf N}(s,a)|
+ &\leq\overline\varepsilon_r,\\
+d_{\mathrm{TV}}\!\left(
+P_{\mathsf M}(\cdot\mid s,a),P_{\mathsf N}(\cdot\mid s,a)\right)
+ &\leq\overline\varepsilon_P.
+\end{aligned}
+\]
+Consequently, on this same event, \cref{thm:simulation} holds
+simultaneously for every stationary Markov policy with
+\[
+  \delta_{\mathrm{MDP}}
+  \leq
+  \overline\delta_{\mathrm{MDP}}
+  :=\frac{\overline\varepsilon_r}{1-\gamma}
+    +\frac{\gamma R\overline\varepsilon_P}{(1-\gamma)^2}.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed task, state, and action, Hoeffding's inequality for the bounded
+reward observations gives
+\[
+\Pp\!\left(
+|\widehat r_q(s,a)-r_q(s,a)|>u_r\right)
+\leq2\exp\!\left(-\frac{2mu_r^2}{R^2}\right).
+\]
+Substituting the definition of $u_r$ yields
+\[
+2\exp\!\left(-\log\frac{8s_0a_0}{\alpha}\right)
+=\frac{\alpha}{4s_0a_0}.
+\]
+There are $2s_0a_0$ task--state--action reward means. By the union bound,
+the probability that any reward estimate violates its radius is at most
+\[
+  2s_0a_0\frac{\alpha}{4s_0a_0}=\frac{\alpha}{2}.
+\]
+
+For transition estimates, fix in addition a next state $s'\in S$. The
+indicator $\mathbf 1\{X_{q,s,a,\ell}=s'\}$ is Bernoulli with mean
+$P_q(s'\mid s,a)$. Hoeffding's inequality gives
+\[
+\Pp\!\left(
+|\widehat P_q(s'\mid s,a)-P_q(s'\mid s,a)|>u_P\right)
+\leq2\exp(-2mu_P^2)
+=\frac{\alpha}{4s_0^2a_0}.
+\]
+There are $2s_0^2a_0$ task--state--action--next-state coordinates. A second
+union bound therefore makes the probability of any coordinate failure at
+most $\alpha/2$. Combining the reward and transition events, the probability
+that either family fails is at most $\alpha/2+\alpha/2=\alpha$.
+
+On the complementary event, every reward mean obeys
+$|\widehat r_q(s,a)-r_q(s,a)|\leq u_r$. The triangle inequality then gives
+\[
+\begin{aligned}
+|r_{\mathsf M}(s,a)-r_{\mathsf N}(s,a)|
+&\leq|r_{\mathsf M}(s,a)-\widehat r_{\mathsf M}(s,a)|\\
+&\quad+|\widehat r_{\mathsf M}(s,a)-\widehat r_{\mathsf N}(s,a)|\\
+&\quad+|\widehat r_{\mathsf N}(s,a)-r_{\mathsf N}(s,a)|\\
+&\leq u_r+
+|\widehat r_{\mathsf M}(s,a)-\widehat r_{\mathsf N}(s,a)|
++u_r\\
+&\leq\overline\varepsilon_r.
+\end{aligned}
+\]
+
+For a transition distribution, the coordinate bounds imply
+\[
+\begin{aligned}
+d_{\mathrm{TV}}\!\left(
+P_q(\cdot\mid s,a),\widehat P_q(\cdot\mid s,a)\right)
+&=\frac12\sum_{s'\in S}
+ |P_q(s'\mid s,a)-\widehat P_q(s'\mid s,a)|\\
+&\leq\frac12\sum_{s'\in S}u_P
+ =\frac{s_0u_P}{2}.
+\end{aligned}
+\]
+Apply the triangle inequality for total variation across the two empirical
+distributions:
+\[
+\begin{aligned}
+d_{\mathrm{TV}}(P_{\mathsf M},P_{\mathsf N})
+&\leq d_{\mathrm{TV}}(P_{\mathsf M},\widehat P_{\mathsf M})\\
+&\quad+d_{\mathrm{TV}}(\widehat P_{\mathsf M},\widehat P_{\mathsf N})\\
+&\quad+d_{\mathrm{TV}}(\widehat P_{\mathsf N},P_{\mathsf N})\\
+&\leq\frac{s_0u_P}{2}
++d_{\mathrm{TV}}(\widehat P_{\mathsf M},\widehat P_{\mathsf N})
++\frac{s_0u_P}{2}\\
+&\leq\overline\varepsilon_P.
+\end{aligned}
+\]
+The bounds are simultaneous for all state--action pairs, so they imply the
+uniform premises of \cref{ass:mdp} on the same event. Substituting the
+certified upper bounds into the fixed-policy simulation expression gives
+$\delta_{\mathrm{MDP}}\leq\overline\delta_{\mathrm{MDP}}$.
+
+The final bound is uniform over stationary Markov policies: the event
+controls every state--action reward and transition discrepancy, and the
+simulation proof uses only convex averaging by a policy. No additional
+union bound over policies is necessary.
+\end{proof}
+
+This theorem is restricted to balanced independent samples from every
+state--action pair in each task. It is not a certificate for arbitrary
+trajectory logs, unobserved state--action pairs, or model misspecification
+outside the finite-MDP class.
+
 The common initial law is essential to the stated return comparison. If initial laws differ, an additional term is required. The theorem compares a fixed policy; it does not establish that an optimal source policy remains optimal in the target task.
 
 \subsection{Skill records and conditional transfer}
@@ -882,7 +1166,52 @@ semi-MDP/option-level theorem is supplied.}
 
 \subsection{Guarded statewise composition and contradictory evidence}
 
-Let $K$ be a finite skill index set and let $\{\Omega_k\}_{k\in K}$ partition a declared state domain: guards cover the domain and are pairwise disjoint there. A selector $\rho(s)$ chooses the unique skill whose guard contains $s$, and the composed action kernel is $\pi_{\mathrm{comp}}(\cdot\mid s)=\pi_{\rho(s)}(\cdot\mid s)$. This gives a well-defined statewise routing specification. It does not prove a trajectory-level return guarantee for options with duration, stochastic termination, or handoff semantics. Nor does componentwise positive transfer imply that the composition improves global return when routing changes the visited-state distribution.
+Let $K$ be a finite skill index set and let $\{\Omega_k\}_{k\in K}$
+be a partition of the finite state space $S$: the guards cover $S$ and are
+pairwise disjoint. For each $k\in K$, let $\pi_k(\cdot\mid s)$ be a
+probability distribution on $A$ for every $s\in\Omega_k$. The unique guard
+selector $\rho:S\to K$ is defined by $s\in\Omega_{\rho(s)}$. Define
+\[
+  \pi_{\mathrm{comp}}(a\mid s)
+  :=\pi_{\rho(s)}(a\mid s).
+\]
+
+\begin{lemma}[A finite guard composition is a stationary Markov policy]
+\label{lem:guard-composition}
+The kernel $\pi_{\mathrm{comp}}$ is a well-defined stationary Markov policy
+on $S$.
+\end{lemma}
+\begin{proof}
+Fix any state $s\in S$. Because the guards form a partition, there exists
+exactly one index $k=\rho(s)$ such that $s\in\Omega_k$. Thus the expression
+$\pi_{\rho(s)}(a\mid s)$ selects one and only one component policy; there is
+no ambiguity caused by overlapping guards or missing states.
+
+For every action $a\in A$, nonnegativity of the component policy gives
+\[
+  \pi_{\mathrm{comp}}(a\mid s)
+  =\pi_{\rho(s)}(a\mid s)\geq0.
+\]
+Since $\pi_{\rho(s)}(\cdot\mid s)$ is a probability distribution,
+\[
+  \sum_{a\in A}\pi_{\mathrm{comp}}(a\mid s)
+  =\sum_{a\in A}\pi_{\rho(s)}(a\mid s)
+  =1.
+\]
+Therefore the selected action kernel is a probability distribution at every
+state. The selector depends only on the current state, and each selected
+component policy is Markov. Hence $\pi_{\mathrm{comp}}$ depends only on
+$s$ and is a stationary Markov policy.
+\end{proof}
+
+The resulting composition may be substituted for $\pi$ in
+\cref{thm:simulation} and the conditional transfer interval, provided the
+same task-comparison assumptions hold for the composed policy and the baseline.
+This establishes a statewise policy kernel, not a trajectory-level guarantee
+for temporally extended options with duration, stochastic termination, or
+handoff semantics. Nor does componentwise positive transfer imply that the
+composition improves global return when routing changes the visited-state
+distribution.
 
 For scalar evidence intervals $I_1=[l_1,u_1]$ and $I_2=[l_2,u_2]$ referring to the same task version, estimand, evaluation protocol, and assumptions, if $u_1<l_2$ (or symmetrically $u_2<l_1$), then $I_1\cap I_2=\varnothing$. Both intervals cannot contain the same true scalar value. The associated skill record should be marked conflicted, stale, versioned, or sent for revalidation; disjoint evidence must not be silently averaged. Overlap alone does not prove compatibility when estimands or assumptions differ.
 
@@ -991,16 +1320,122 @@ Under \cref{ass:drift}, for every $T\geq0$,
 \]
 \end{theorem}
 \begin{proof}
-Write the endpoint difference as the telescoping sum of successive differences and apply the triangle inequality:
+For $T=0$, the left-hand side is
+$|J_D(k,0)-J_D(k,0)|=0$, and the empty sum on the right is zero. Now let
+$T\geq1$. Insert and subtract each intermediate value:
 \[
-\abs{J_D(k,T)-J_D(k,0)}
-=\abs{\sum_{t=0}^{T-1}(J_D(k,t+1)-J_D(k,t))}
-\leq\sum_{t=0}^{T-1}\abs{J_D(k,t+1)-J_D(k,t)}
-\leq\sum_{t=0}^{T-1}\varepsilon_t.
+\begin{aligned}
+J_D(k,T)-J_D(k,0)
+={}&(J_D(k,T)-J_D(k,T-1))\\
+&+(J_D(k,T-1)-J_D(k,T-2))\\
+&+\cdots\\
+&+(J_D(k,1)-J_D(k,0)).
+\end{aligned}
 \]
+Every intermediate term appears once with a positive sign and once with a
+negative sign, so the sum reduces to the endpoint difference. Re-indexing
+the same finite sum gives
+\[
+  J_D(k,T)-J_D(k,0)
+  =\sum_{t=0}^{T-1}
+     \bigl(J_D(k,t+1)-J_D(k,t)\bigr).
+\]
+Taking absolute values and applying the triangle inequality yields
+\[
+\begin{aligned}
+|J_D(k,T)-J_D(k,0)|
+&=\left|\sum_{t=0}^{T-1}
+       (J_D(k,t+1)-J_D(k,t))\right|\\
+&\leq\sum_{t=0}^{T-1}
+       |J_D(k,t+1)-J_D(k,t)|.
+\end{aligned}
+\]
+By the per-update assumption, each summand is at most $\varepsilon_t$.
+Consequently,
+\[
+  |J_D(k,T)-J_D(k,0)|
+  \leq\sum_{t=0}^{T-1}\varepsilon_t,
+\]
+as required.
 \end{proof}
 
 The theorem is conditional accounting. The unresolved architecture-level problem is to derive valid $\varepsilon_t$ for the complete execution path, including shared dependencies, routing, and any state changed by the update.
+
+\begin{definition}[Complete execution-dependency projection]
+Let $z_t$ denote the full execution state at update $t$, including every
+parameter, routing value, normalization statistic, memory item, runtime
+configuration, and other mutable quantity that can affect the execution of a
+protected skill $k$. Let
+$\Pi_k(z_t)\in(\mathcal Z_k,d_k)$ be the projection containing all such
+dependencies for skill $k$.
+\end{definition}
+
+\begin{assumption}[Lipschitz evaluation and bounded dependency movement]
+For a fixed evaluation distribution $D$, metric, and protocol, suppose there
+is a function $F_{D,k}:\mathcal Z_k\to\mathbb R$ and a constant $L_k\geq0$
+such that
+\[
+  J_D(k,t)=F_{D,k}(\Pi_k(z_t))
+\]
+and, for all $u,v\in\mathcal Z_k$,
+\[
+  |F_{D,k}(u)-F_{D,k}(v)|\leq L_k d_k(u,v).
+\]
+Suppose also that the complete dependency projection satisfies
+\[
+  d_k(\Pi_k(z_{t+1}),\Pi_k(z_t))\leq\xi_{k,t},
+  \qquad \xi_{k,t}\geq0.
+\]
+\end{assumption}
+
+\begin{theorem}[Dependency-sensitivity behavioural-drift bound]
+\label{thm:dependency-drift}
+Under these assumptions, each update satisfies
+\[
+  |J_D(k,t+1)-J_D(k,t)|\leq L_k\xi_{k,t}.
+\]
+Consequently, for every $T\geq0$,
+\[
+  |J_D(k,T)-J_D(k,0)|
+  \leq L_k\sum_{t=0}^{T-1}\xi_{k,t}.
+\]
+In particular, exact immutability of the complete execution-dependency
+projection gives zero behavioural drift.
+\end{theorem}
+\begin{proof}
+Use the representation of performance as a function of the complete
+dependency projection at two consecutive updates:
+\[
+\begin{aligned}
+|J_D(k,t+1)-J_D(k,t)|
+&=|F_{D,k}(\Pi_k(z_{t+1}))
+       -F_{D,k}(\Pi_k(z_t))|\\
+&\leq L_k d_k(\Pi_k(z_{t+1}),\Pi_k(z_t))\\
+&\leq L_k\xi_{k,t}.
+\end{aligned}
+\]
+The first inequality is the assumed Lipschitz property, and the second is
+the assumed bound on dependency movement. This proves the per-update
+statement. Applying the cumulative stability theorem with
+$\varepsilon_t=L_k\xi_{k,t}$ gives
+\[
+\begin{aligned}
+|J_D(k,T)-J_D(k,0)|
+&\leq\sum_{t=0}^{T-1}L_k\xi_{k,t}\\
+&=L_k\sum_{t=0}^{T-1}\xi_{k,t},
+\end{aligned}
+\]
+since $L_k$ is fixed across the declared interval. If the complete dependency
+projection is immutable, then
+$\Pi_k(z_{t+1})=\Pi_k(z_t)$, so its distance is zero and the same inequality
+gives zero per-update drift.
+\end{proof}
+
+This is a sufficient condition, not a property proved for an implemented RAIA
+model. The projection must genuinely contain every execution dependency;
+omitting a shared parameter, router, normalization state, or runtime value
+invalidates the premise. A useful numerical guarantee additionally requires
+an independently justified Lipschitz constant and dependency-distance bound.
 
 The distinction between retained metadata and a justified behavioural-drift budget is illustrated in \Cref{fig:memory-drift}.
 
@@ -1018,10 +1453,10 @@ The distinction between retained metadata and a justified behavioural-drift budg
   \node[box] (registry) at (0,-5mm) {$\mathcal R_t$ has capacity $C$ and contains
     protected set $\mathcal P\subseteq\mathcal R_t$, with $|\mathcal P|\leq C$.};
   \node[box] (replace) at (0,-27mm) {Optional replacement removes only
-    $k_{\mathrm{old}}\in M_t\setminus P$ and inserts
-    $k_{\mathrm{new}}\notin M_t$.};
+    $k_{\mathrm{old}}\in\mathcal R_t\setminus\mathcal P$ and inserts
+    $k_{\mathrm{new}}\notin\mathcal R_t$.};
   \node[result] (preserve) at (0,-49mm) {$\mathcal P\subseteq\mathcal R_{t+1}$ and
-    $|M_{t+1}|=|M_t|\leq C$.};
+    $|\mathcal R_{t+1}|=|\mathcal R_t|\leq C$.};
   \draw[flow] (registry) -- (replace);
   \draw[flow] (replace) -- (preserve);
 
@@ -1115,7 +1550,8 @@ mathematics actually established in this paper.
 
 \begin{table}[tbp]
 \centering
-\small
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.12\textwidth}
   >{\raggedright\arraybackslash}p{0.27\textwidth}
   >{\raggedright\arraybackslash}X
