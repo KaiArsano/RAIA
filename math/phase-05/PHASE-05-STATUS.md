@@ -25,9 +25,9 @@ similarity and negative transfer. The current package supplies a typed skill
 record, a fixed-policy finite-MDP simulation bound, a conditional
 source-to-target advantage interval, and a well-defined guarded statewise
 selector. The following remain open: a mathematical account of extracting or
-learning skills from experiences; a theory of skill extraction from experiences; a transfer theorem for
-temporally extended or history-dependent options; and trajectory-level
-guarantees for option composition. The revised Paper B now proves a finite-
+learning skills from experiences; a transfer theorem for temporally extended
+or history-dependent options; and trajectory-level guarantees for option
+composition. The revised Paper B now proves a finite-
 sample reward/transition discrepancy certificate under balanced independent
 generative sampling of every finite-MDP state-action pair, and proves that
 disjoint state guards compose stationary Markov component policies. Those
