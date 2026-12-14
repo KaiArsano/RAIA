@@ -43,3 +43,8 @@ No skill-extraction algorithm, empirical transfer experiment, model training, pr
 ## Transfer theorem applicability
 
 The transfer certificate is proved for stationary Markov skill and baseline policies on common finite state/action spaces, with common discount and initial law. A skill record may refer to a temporally extended procedure, but that does not place it within this theorem. Such a procedure requires a justified Markov-state augmentation with all discrepancy assumptions re-established, or a separate semi-MDP/option-level proof. The guarded-composition result remains a statewise routing contract, not a trajectory-level return guarantee.
+
+
+## 2026-12-14 restricted extensions
+
+The execution branch adds held-out finite-class trajectory OPE, task-comparison intervals from ordinary finite-horizon logs, version-aware evidence conflict handling, and a direct semi-MDP option transfer theorem in EXTENDED-RESULTS.md. These results require known behaviour propensities, target support, bounded weights, independent validation episodes, and direct option-kernel discrepancy assumptions. The Lean extension checks only residual algebra. The programme-level Phase 05 target remains partially met.
