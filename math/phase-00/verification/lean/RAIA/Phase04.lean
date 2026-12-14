@@ -87,4 +87,23 @@ theorem posterior_odds_unchanged_by_equal_likelihood
   unfold posteriorOdds
   field_simp [hprior, hlike]
 
+
+/-- A coverage set containing the true model makes a robust positive decision sound. -/
+theorem covered_confidence_set_positive_decision
+    {Model : Type} (models : Finset Model) (trueModel : Model)
+    (effect : Model → ℝ) (threshold : ℝ)
+    (hCovered : trueModel ∈ models)
+    (hAccept : ∀ model ∈ models, threshold < effect model) :
+    threshold < effect trueModel :=
+  hAccept trueModel hCovered
+
+/-- A coverage set containing the true model makes a robust negative decision sound. -/
+theorem covered_confidence_set_negative_decision
+    {Model : Type} (models : Finset Model) (trueModel : Model)
+    (effect : Model → ℝ) (threshold : ℝ)
+    (hCovered : trueModel ∈ models)
+    (hReject : ∀ model ∈ models, effect model < threshold) :
+    effect trueModel < threshold :=
+  hReject trueModel hCovered
+
 end RAIA.Phase04
