@@ -148,7 +148,7 @@ def check_primitive_to_option_coupling_fixture() -> None:
         Q(0),
     )
     assert actual_reward_gap == Q(3, 40)
-    assert actual_reward_gap <= reward_gap_bound == Q(1, 5)
+    assert actual_reward_gap <= reward_gap_bound == Q(1, 8)
 
     semi_gap_bound = (
         reward_gap_bound / (1 - gamma)
@@ -156,7 +156,7 @@ def check_primitive_to_option_coupling_fixture() -> None:
     )
     actual_value_gap = actual_reward_gap / (1 - gamma**duration)
     assert actual_value_gap == Q(1, 10)
-    assert actual_value_gap <= semi_gap_bound == Q(4, 5)
+    assert actual_value_gap <= semi_gap_bound == Q(13, 20)
     print("[PASS] bounded-duration primitive coupling, reward accumulation, and semi-MDP transfer radius")
 
 
