@@ -216,3 +216,247 @@ References:
 - Cesa-Bianchi, N., and Lugosi, G. (2006). *Prediction, Learning, and Games*. Cambridge University Press.
 - Howard, S. R., Ramdas, A., McAuliffe, J., and Sekhon, J. (2021). “Time-uniform, nonparametric, nonasymptotic confidence sequences.” *Annals of Statistics* 49(2), 1055–1080. [DOI 10.1214/20-AOS1991](https://doi.org/10.1214/20-AOS1991).
 - Sutton, R. S., Precup, D., and Singh, S. (1999). “Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning.” *Artificial Intelligence* 112(1–2), 181–211. [DOI 10.1016/S0004-3702(99)00052-1](https://doi.org/10.1016/S0004-3702(99)00052-1).
+
+
+---
+
+# 7. Tracking validated skills under nonstationary task losses
+
+The preceding fixed-pool Hedge result compares against one fixed skill. A changing task distribution can make the best validated skill change over time. The following fixed-share rule retains only \(O(C)\) selector weights and compares against any skill sequence with a declared switch count.
+
+## 7.1 Online protocol and fixed-share update
+
+Fix one evaluation epoch with a nonempty active pool
+\[
+\mathcal K=\{1,\ldots,K\},\qquad 1\leq K\leq C.
+\]
+At round \(t\), the learner chooses a distribution \(p_t\) using only previous feedback, selects a skill, and then receives the full loss vector
+\[
+\ell_t=(\ell_{t,1},\ldots,\ell_{t,K})\in[0,1]^K.
+\]
+The full-information feedback assumption is explicit.
+
+For \(K\geq2\), choose a share parameter \(q\in[0,1]\) and learning rate \(\eta>0\). Initialize \(w_{1,k}=1/K\), and let
+\[
+p_{t,k}=\frac{w_{t,k}}{\sum_jw_{t,j}},\qquad
+v_{t,k}=w_{t,k}e^{-\eta\ell_{t,k}}.
+\]
+After observing all losses, update
+\[
+w_{t+1,k}
+=(1-q)v_{t,k}
++\frac{q}{K-1}\sum_{j\ne k}v_{t,j}.
+\]
+The update allocates \(1-q\) of each path weight to staying with its current skill and \(q\) to switching uniformly to a different active skill. It requires \(K\) weights and \(O(K)\) arithmetic per round. If \(K=1\), the single skill is selected and regret is zero.
+
+For a comparator sequence \(u_{1:T}\in\mathcal K^T\), define its number of switches
+\[
+S(u)=\sum_{t=2}^T\mathbf 1\{u_t\ne u_{t-1}\}.
+\]
+The learner's expected loss conditional on the revealed loss vectors is
+\(L_{\rm alg}=\sum_{t=1}^T\sum_kp_{t,k}\ell_{t,k}\), and the comparator loss is
+\(L(u)=\sum_{t=1}^T\ell_{t,u_t}\).
+
+## 7.2 Theorem — Fixed-share tracking regret
+
+For \(K\geq2\), any \(q\in(0,1)\), any \(\eta>0\), and every comparator sequence with \(S=S(u)\) switches,
+\[
+L_{\rm alg}-L(u)
+\leq
+\frac{
+\log K+(T-1-S)\log\frac1{1-q}
++S\log\frac{K-1}{q}
+}{\eta}
++\frac{\eta T}{8}.
+\]
+For \(S=0\), take \(q=0\), in which case the same statement reduces to the ordinary Hedge fixed-comparator bound.
+
+**Proof.** Consider the finite family of all skill paths \(k_{1:T}\in\mathcal K^T\) with prior
+\[
+\Pr(k_1,\ldots,k_T)
+=\frac1K\prod_{t=2}^T
+\begin{cases}
+1-q,&k_t=k_{t-1},\\
+q/(K-1),&k_t\ne k_{t-1}.
+\end{cases}
+\]
+The fixed-share recursion above is exactly the marginal-weight recursion of exponential weights over these paths. Let \(W_{T+1}\) be the total unnormalised path weight after all losses. Hoeffding's lemma for a random variable in \([0,1]\) gives
+\[
+\log\frac{W_{t+1}}{W_t}
+\leq-\eta\sum_kp_{t,k}\ell_{t,k}+\frac{\eta^2}{8}.
+\]
+Summing over \(t\), with \(W_1=1\), yields
+\[
+\log W_{T+1}\leq-\eta L_{\rm alg}+\frac{\eta^2T}{8}.
+\]
+The particular comparator path \(u_{1:T}\) contributes its prior mass times \(e^{-\eta L(u)}\) to the total path weight. Hence
+\[
+\log W_{T+1}
+\geq
+-\log K-(T-1-S)\log\frac1{1-q}
+-S\log\frac{K-1}{q}
+-\eta L(u).
+\]
+Combining the upper and lower bounds and rearranging proves the theorem. \(\square\)
+
+For a known switch budget \(S\in\{1,\ldots,T-1\}\), set \(q=S/(T-1)\). With the convention \(0\log0=0\), define
+\[
+A(K,T,S)
+=\log K
++(T-1-S)\log\frac{T-1}{T-1-S}
++S\log\frac{(K-1)(T-1)}{S}.
+\]
+For \(S=0\), define \(A(K,T,0)=\log K\). Choosing
+\[
+\eta=\sqrt{\frac{8A(K,T,S)}{T}}
+\]
+gives the explicit tracking guarantee
+\[
+L_{\rm alg}-L(u)
+\leq\sqrt{\frac{T\,A(K,T,S)}{2}}.
+\]
+Thus memory capacity enters through \(K\leq C\), with a leading complexity term \(\log C\), while nonstationarity enters through the switch-complexity terms involving \(S\) and \(T\).
+
+## 7.3 Pool replacement between epochs and the memory-approximation term
+
+Suppose the registry is changed only between epochs \(e=1,\ldots,E\). In epoch \(e\), the active pool \(\mathcal K_e\) is fixed, \(K_e=|\mathcal K_e|\leq C\), and the fixed-share weights are reset. Let \(T_e\) be the epoch horizon and \(S_e\) the number of switches in a comparator sequence that remains inside \(\mathcal K_e\). Then
+\[
+\sum_{e=1}^E L_{{\rm alg},e}
+-\sum_{e=1}^E L(u_e)
+\leq
+\sum_{e=1}^E
+\sqrt{\frac{T_eA(K_e,T_e,S_e)}{2}}.
+\]
+
+For comparison with a broader skill catalogue \(\mathcal U\), let
+\(u_{e,t}\in\mathcal U\) be a comparator path and choose any projection
+\(\varphi_e:\mathcal U\to\mathcal K_e\). Define its projected switch count
+\[
+S_e^\varphi
+=\sum_{t=2}^{T_e}
+\mathbf 1\{\varphi_e(u_{e,t})\ne\varphi_e(u_{e,t-1})\}
+\]
+and its registry approximation cost
+\[
+\Delta_e^\varphi
+=\sum_{t=1}^{T_e}
+\max\{0,\ell_{e,t,\varphi_e(u_{e,t})}
+-\ell_{e,t,u_{e,t}}\}.
+\]
+Applying the tracking theorem to the projected path and adding the per-round loss difference yields
+\[
+\sum_eL_{{\rm alg},e}-\sum_eL(u_e)
+\leq
+\sum_e\sqrt{\frac{T_eA(K_e,T_e,S_e^\varphi)}{2}}
++\sum_e\Delta_e^\varphi.
+\]
+The first term is the online selection regret inside the active memory. The second is the explicit cost of not retaining the comparator's exact skill. If the active pools contain every comparator skill, choose identity projections and \(\Delta_e^\varphi=0\). A small regret bound against the active pool alone does not imply a small regret bound against skills that the registry cannot represent.
+
+## 7.4 Proposition — a capacity lower bound
+
+Suppose an epoch starts with a fixed active registry \(\mathcal K\) of size at most \(C\), no new skill can be loaded during the epoch, and the global catalogue \(\mathcal U\) has more than \(C\) distinct single-slot skills. For any registry-selection rule made before the loss sequence is known, there is a loss sequence for which every active skill has loss one on every round while some omitted skill has loss zero on every round. The regret relative to that omitted skill is \(T\).
+
+**Proof.** Since \(|\mathcal U|>|\mathcal K|\), choose \(u^\star\in\mathcal U\setminus\mathcal K\). Define \(\ell_{t,k}=1\) for all \(k\in\mathcal K\) and \(\ell_{t,u^\star}=0\) for every \(t\). Any distribution over the active registry incurs loss one each round, for cumulative loss \(T\), while the omitted comparator incurs zero. \(\square\)
+
+This lower bound is specific to the slot-count and no-mid-epoch-loading model. Compression, shared representations, recomputation, external storage, or retrieval during an epoch change the capacity model and require their own memory-cost and fidelity guarantees. It proves that a regret–capacity theorem needs either a comparator restricted to representable skills or an explicit approximation term such as \(\Delta^\varphi\).
+
+## 7.5 Bandit-feedback alternative
+
+When only the selected skill's loss is observed, the full-information fixed-share theorem cannot be reused. A fixed-pool Exp3 alternative is available. For \(K\geq2\), let \(q_{t,k}=w_{t,k}/\sum_jw_{t,j}\), choose exploration \(\gamma=K\eta\leq1/2\), and sample from
+\[
+p_{t,k}=(1-\gamma)q_{t,k}+\frac{\gamma}{K}.
+\]
+After observing only \(\ell_{t,I_t}\), form
+\[
+\widehat\ell_{t,k}
+=\frac{\ell_{t,I_t}\mathbf 1\{I_t=k\}}{p_{t,k}},
+\qquad
+w_{t+1,k}=w_{t,k}e^{-\eta\widehat\ell_{t,k}}.
+\]
+The estimator is conditionally unbiased and \(\eta\widehat\ell_{t,k}\leq1\).
+
+### Theorem 7.5 — Expected Exp3 regret against the best fixed active skill
+
+For \(T\geq 4K\log K/(2e-1)\), choose
+\[
+\eta=\sqrt{\frac{\log K}{(2e-1)KT}},
+\qquad \gamma=K\eta.
+\]
+Then, for losses in \([0,1]\), the expected regret against the best fixed skill in the active pool satisfies
+\[
+\mathbb E[L_{\rm alg}]
+-\min_{k\in\mathcal K}\sum_{t=1}^T\ell_{t,k}
+\leq 2\sqrt{(2e-1)KT\log K}.
+\]
+
+**Proof.** Since \(\eta\widehat\ell_{t,k}\in[0,1]\),
+\(e^{-x}\leq1-x+(e-1)x^2\) on the relevant interval. The standard exponential-weights potential calculation and the lower bound \(W_{T+1}\geq K^{-1}e^{-\eta\sum_t\widehat\ell_{t,k}}\) give, for each fixed comparator \(k\),
+\[
+\mathbb E[L_{\rm alg}]-L_k
+\leq\frac{\log K}{\eta}
++\frac{(e-1)\eta KT}{1-\gamma}
++\gamma T.
+\]
+Here the variance term follows from
+\(p_{t,k}\geq(1-\gamma)q_{t,k}\) and
+\(\ell_{t,k}\in[0,1]\); the final term is the exploration cost. Since \(\gamma\leq1/2\), the right-hand side is at most
+\[
+\frac{\log K}{\eta}+(2e-1)\eta KT.
+\]
+Substituting the stated \(\eta\) makes the two terms equal and yields the displayed result. \(\square\)
+
+Exp3 uses \(O(K)\) weights and only the chosen skill's feedback, but the theorem is against a fixed comparator, not a switching comparator. A bandit tracking guarantee requires an additional switching-aware bandit algorithm and is not silently inferred from this fixed-comparator theorem.
+
+# 8. Capacity-aware admission, obsolescence, and protected behaviour
+
+A complete bounded-memory update rule combines the validation and retention certificates rather than treating registry insertion as evidence of improvement.
+
+For a new candidate skill \(k\), permit admission only when:
+1. the Phase 04 causal/evidence certificate and Phase 05 target-task validation certificate refer to the same declared task, population, outcome scale, horizon, and model version;
+2. the validation lower bound for its gain over the declared baseline or optional victim is strictly positive;
+3. the active registry has a free slot, or a victim \(v\notin\mathcal P\) can be chosen;
+4. the provenance archive can retain the victim's required lineage/tombstone; and
+5. the cumulative protected-behaviour drift charge remains within its predeclared budget.
+
+If an optional victim is replaced, use a common aggregate utility and a confidence interval for the candidate-minus-victim gain. Commit only if its lower endpoint is positive after subtracting any certified retention/interaction cost. If the interval crosses zero, defer or abstain. If the archive is full, refuse the replacement rather than silently discarding provenance. These conditions preserve the protected-set invariant and make the new capability gain a certified input to the stability--plasticity accounting theorem.
+
+A changing loss sequence models skill obsolescence: the best comparator skill may switch as the task distribution changes. The fixed-share tracking theorem pays explicitly for those switches. If the environment changes so often that \(S\) is of order \(T\), the bound need not be sublinear; no theorem here promises tracking of an arbitrary per-round best skill at sublinear cost.
+
+For protected skill \(k\), if its execution-dependency DAG is fixed and every local update movement is certified, the path-sum theorem gives a per-update policy-head perturbation \(\delta_{k,t}\). If the resulting policy-TV drift implies performance drift at most \(\epsilon_{k,t}\), then
+\[
+|J_D(k,T)-J_D(k,0)|
+\leq\sum_{t=0}^{T-1}\epsilon_{k,t}.
+\]
+In particular, if the update controller enforces
+\(\sum_{t\geq0}\epsilon_{k,t}\leq B_k<\infty\), then the protected-skill performance remains within \(B_k\) of its initial value for every finite time. This is a sufficient stability budget; it does not follow from unchanged registry records.
+
+# 9. Phase 06 integrated stability--plasticity/regret result
+
+Let \(C\) be the active registry capacity, \(B_G\) the separate provenance-archive capacity, and let each active epoch have \(K_e\leq C\) skills. Suppose the admitted pool is Phase 04/05 certified, every accepted update preserves the two storage invariants, and every protected skill has a justified per-update performance-drift bound. Then, for any full-information epoch comparator sequence with \(S_e\) switches, the cumulative selector regret is bounded by
+\[
+\mathcal R_T
+\leq\sum_e\sqrt{\frac{T_eA(K_e,T_e,S_e)}{2}}
++\sum_e\Delta_e^\varphi.
+\]
+If the aggregate validated capability gain lower bound is \(G_T\), and the weighted protected-drift budget is \(E_T\), the stability--plasticity inequality gives
+\[
+U_T-U_0\geq G_T-E_T.
+\]
+The combined statement therefore exposes three independent quantities: statistical acceptance error from Phases 04/05, online selection regret controlled by \(C,T,S\) and registry approximation, and protected behavioural degradation controlled by the cumulative drift budget. None can be substituted for another.
+
+## 10. Phase 06 impossibility boundaries
+
+- If more than \(C\) distinct skills each require their own active slot, a capacity-\(C\) registry cannot retain all of them.
+- If a comparator skill is omitted from a fixed epoch and no reload is allowed, regret against that skill can be \(T\).
+- If the comparator changes on every round, \(S=T-1\) and the tracking term can be linear in \(T\).
+- If a protected skill depends on a shared parameter that is changed by another skill's update, record preservation does not imply behavioural preservation.
+- If the complete dependency graph is unknown or omits a mutable execution path, a path-sum drift certificate is not valid.
+- If feedback is bandit, a full-information tracking bound is not valid; use a bandit algorithm such as the fixed-comparator Exp3 alternative above, or prove a switching-aware bandit result.
+- If validation distributions or reward scales change, evidence keys must change and old confidence intervals cannot be reused without an explicit transport argument.
+
+## References added for this extension
+
+- Herbster, M., and Warmuth, M. K. (1998). “Tracking the Best Expert.” *Machine Learning*, 32, 151–178. DOI: https://doi.org/10.1023/A:1007424614876.
+- Auer, P., Cesa-Bianchi, N., Freund, Y., and Schapire, R. E. (2002). “The nonstochastic multiarmed bandit problem.” *SIAM Journal on Computing*, 32(1), 48–77. DOI: https://doi.org/10.1137/S0097539701398375.
+- Cesa-Bianchi, N., and Lugosi, G. (2006). *Prediction, Learning, and Games*. Cambridge University Press.
+- Freund, Y., and Schapire, R. E. (1997). “A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting.” *Journal of Computer and System Sciences*, 55(1), 119–139. DOI: https://doi.org/10.1006/jcss.1997.1504.
