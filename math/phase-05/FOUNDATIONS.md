@@ -200,3 +200,20 @@ The fixed-meta-policy semi-MDP value gap is at most
 A different initial decision-state law with TV distance \(\varepsilon_\mu\) adds \(R\varepsilon_\mu/(1-\gamma)\).
 
 The theorem does not cover task-specific hidden controller inputs, different termination semantics, non-uniform errors on reachable state/action pairs, or unbounded durations without a tail/coupling condition. The coupling derivation uses standard maximal coupling and a union bound; no novelty claim is made.
+
+
+## 11. Per-decision doubly robust OPE and diagnostics
+
+A second held-out evaluator augments per-decision importance sampling with a fitted target-policy action-value model. Define \(\widehat V_t(h)=\sum_a\pi_t(a\mid h)\widehat Q_t(h,a)\), \(\widehat V_H=0\), and
+\[
+Z_{\rm DR}^\pi=\widehat V_0(H_0)+
+\sum_{t=0}^{H-1}\gamma^t\widehat W_{0:t}^\pi
+[R_t+\gamma\widehat V_{t+1}(H_{t+1})-\widehat Q_t(H_t,A_t)].
+\]
+Nuisance models are fitted independently of validation episodes. Under the shared initial-history/environment-kernel assumptions and target-support overlap, the score is unbiased if either the fitted behaviour propensity is correct on target support or the fitted action-value model is the correct target-policy Bellman Q-function. When both are misspecified, the theorem does not assert zero bias.
+
+With bounded fitted Q/V and \(\widehat b\geq\beta\), the score range is at most \(B_H+2D_{\rm DR}\), where \(D_{\rm DR}=\sum_t\gamma^t\beta^{-(t+1)}B_{H-t}\). Hoeffding and a finite-class union bound give a uniform interval for IID held-out episodes. The Lean module now checks the residual telescoping identity algebraically; it does not formalize the likelihood-ratio change of measure, correctness of a nuisance model, or concentration.
+
+Effective sample size \((\sum W_i)^2/\sum W_i^2\) is reported as a diagnostic only. Clipping a nonnegative prefix weight at \(c_t\) creates a nonnegative bias bounded by \(R\sum_t\gamma^t\mathbb E[(W_{0:t}-c_t)_+]\); a clipped confidence interval must add a separately justified upper bound on this tail. ESS does not fix support failure or replace a confidence argument.
+
+Demonstrations can narrow a candidate policy dictionary. They do not generally identify a unique reward function, so RAIA validates executable policies rather than assuming a unique latent reward. A demonstration-derived dictionary must be frozen independently of the validation set.
