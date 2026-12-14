@@ -498,3 +498,25 @@ A candidate confidence-controlled lesson-validation result is therefore **restri
 8. Fabio Rovai, “CIVeX: Causal Intervention Verification for Language Agents,” arXiv:2605.09168, 2026. https://arxiv.org/abs/2605.09168
 9. Fabio Rovai, “Who Verifies the Graph? Misspecification Attacks on Causal Action Verification for Language Agents,” arXiv:2609.40027, 2026. https://arxiv.org/abs/2609.40027
 10. Thomas Cook, Alan Mishler, and Aaditya Ramdas, “Semiparametric Efficient Inference in Adaptive Experiments,” *Proceedings of Machine Learning Research* 236, 2024. https://proceedings.mlr.press/v236/cook24a.html
+
+
+## 12. Advanced bounded-moment and superpopulation results
+
+The extension document EXTENDED-RESULTS.md supplies the following additional results.
+
+1. **Arbitrary measurable observations.** Let \((\mathcal Z,\mathcal A)\) be any measurable record space, let \(\mathfrak M\) be an arbitrary declared SCM class, and fix \(m<\infty\) measurable tests \(\phi_j:\mathcal Z\to[0,1]\) before the evaluation data are observed. For IID observations from a law induced by some \(M_0\in\mathfrak M\), the set
+   \[
+   \mathcal C_n=\{M:\max_{j\le m}|\mathbb E_{P_M}\phi_j-\widehat\mu_{j,n}|
+   \le\sqrt{\log(2m/\alpha_n)/(2n)}\}
+   \]
+   covers \(M_0\) with probability at least \(1-\alpha_n\). The proof is Hoeffding plus a finite union bound. It does not assert uniformity over every measurable test or exact identification from the finite moment signature.
+
+2. **Partial identification.** Since observationally equivalent models share every bounded moment, the confidence set contains the complete observational equivalence class on the coverage event. The interval between the infimum and supremum of the causal estimand over the confidence model set is therefore an outer confidence interval for the entire identified set.
+
+3. **Calibrated contamination and approximation.** If a declared bound controls the moment discrepancy between the observed law and target law, another bound controls model-moment approximation, and a third controls estimand approximation, adding the first two to the moment radius and the third to the estimand endpoints gives coverage by the triangle inequality. These margins must be externally justified; they are not estimated or validated by the theorem itself.
+
+4. **Fixed superpopulation ATE.** Under fresh IID units, pre-treatment contexts, known predictable propensities bounded away from zero and one, randomization conditionally independent of potential outcomes, bounded outcomes, consistency, and no interference, the Horvitz–Thompson score is a martingale-difference estimator of the fixed superpopulation ATE. Summable error spending gives an anytime-valid confidence sequence. This target differs from the running finite-population SATE previously defined.
+
+The Lean file additionally formalizes that moment-region membership is preserved under equality of the pre-registered moment signature, and that a covered true model lies inside any interval bounding all effects in the confidence region. It does not formalize the probability inequality or its sampling assumptions.
+
+The resulting Phase 04 conditional package covers observational non-identifiability, pre-registered finite-test confidence regions for continuous observations, calibrated approximate-model margins, and two different randomized estimands. Unrestricted causal identification remains impossible without restrictions: different SCMs can share the same observational law and imply different intervention effects. Graph adequacy, test-family adequacy, and sensitivity calibration remain substantive assumptions.
