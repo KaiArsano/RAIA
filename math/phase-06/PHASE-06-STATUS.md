@@ -25,13 +25,17 @@ capabilities and bounded degradation of retained capabilities, with an
 aspirational relation among capacity and accumulated regret. The current
 package proves finite-registry replacement and capacity statements and gives
 a cumulative drift inequality **conditional on** per-update behavioural
-certificates. It does not specify a learning/update algorithm, derive those
-certificates from its execution dependencies, establish an algorithm-specific
-regret rate, or prove that newly validated capabilities are acquired while
-protected capabilities remain behaviourally stable. Therefore the package is
+certificates. The revised Paper B adds a sufficient Lipschitz dependency-
+sensitivity theorem that derives a per-update bound from movement in a
+complete execution-dependency projection. Its assumptions (complete
+projection, Lipschitz evaluation, and certified movement) are not verified
+for an implemented RAIA system. The paper still does not specify a learning/
+update algorithm, establish an algorithm-specific regret rate, or prove that
+newly validated capabilities are acquired while protected capabilities
+remain behaviourally stable. Therefore the package is
 complete at its declared finite-registry scope, while the broader
 roadmap-level required result is only partially met.
 
 ## Acceptance boundary
 
-The Lean target verifies the finite-set replacement invariants, finite-capacity limitation, finite-sum stability bound, stability–plasticity arithmetic, and average-regret consequence. The per-update behavioural-drift bounds are premises, not derived results; they must hold for the same evaluation task, metric, and protocol. Record preservation does not establish behavioural non-interference. An actual learning algorithm's regret rate and the memory cost of compressed or shared representations remain open obligations. Phase completion is conditional on the declared finite-registry model and does not claim a solution to catastrophic forgetting, a concrete continual-learning algorithm, or an optimal memory policy. External peer review is not a completion claim.
+The Lean target verifies the finite-set replacement invariants, finite-capacity limitation, finite-sum stability bound, stability–plasticity arithmetic, and average-regret consequence. The revised paper proves an additional sufficient dependency-sensitivity bound under a complete projection, Lipschitz evaluation, and bounded dependency movement; this result is not Lean-formalized and supplies no verified constants for an implemented system. The original per-update behavioural-drift bounds therefore remain premises unless those additional assumptions are established for the actual execution path. Record preservation does not establish behavioural non-interference. An actual learning algorithm's regret rate and the memory cost of compressed or shared representations remain open obligations. Phase completion is conditional on the declared finite-registry model and does not claim a solution to catastrophic forgetting, a concrete continual-learning algorithm, or an optimal memory policy. External peer review is not a completion claim.
