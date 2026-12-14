@@ -18,3 +18,8 @@ Possible future work includes finite-sample certification of the task-distance b
 ## 4. Final decision
 
 Retain the conditional mathematics and machine-checked consequences. Do not claim firstness, novelty, or universal transfer safety.
+
+
+## 2026-12-14 extension novelty disposition
+
+No novelty or priority claim is made for trajectory importance sampling, Hoeffding plus a finite-class union bound, option/semi-MDP Bellman semantics, or a TV-based Bellman perturbation argument. The presented finite-horizon OPE and direct semi-MDP comparison are scoped derivations of established tools. The candidate split and direct duration-kernel assumption are explicit applicability conditions, not novelty claims.
