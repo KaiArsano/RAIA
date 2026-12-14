@@ -13,7 +13,7 @@
 | P05-06 | Disjoint evidence intervals cannot share a common scalar value | Proved on paper; Lean interval lemma checked | Only for identical estimand and assumptions |
 | P05-07 | Uniform high-probability reward and transition discrepancy certificate from balanced finite-MDP samples | Proved on paper only; not Lean-formalized | Independent bounded reward and next-state samples from every state-action pair in both tasks; not arbitrary trajectory data |
 | P05-08 | A finite disjoint guard partition composes stationary Markov component policies into a stationary Markov policy | Proved on paper only; not Lean-formalized | Establishes policy-kernel validity, not option-duration or trajectory-level improvement |
-| R05-01 | Data-driven certification of task similarity under arbitrary finite experience or trajectory logs | Open | P05-07 resolves the balanced finite generative-sampling case; coverage, dependence, and model-misspecification remain open for ordinary trajectories |
+| R05-01 | Data-driven certification of task similarity under arbitrary finite experience or trajectory logs | Partially addressed; broader obligation open | P05-07 covers balanced finite generative samples and P05-10 covers a finite policy class from independent held-out trajectories with common initial-history law; general dependent logs, coverage gaps, selection reuse, and misspecification remain open |
 | R05-02 | Transfer guarantee for stochastic temporally extended options across handoff boundaries | Open | Requires a Markov-preserving augmented state with re-established discrepancy bounds or an explicit semi-MDP/termination proof |
 
 ## Acceptance boundary
