@@ -26,7 +26,7 @@
 
 ## Additional dependency-sensitivity result in Paper B
 
-Paper B proves a sufficient conditional bound for a protected skill's behavioural drift. If all execution dependencies are represented by a metric projection, evaluation is Lipschitz in that projection, and the projection's movement at update $t$ is at most $\\xi_{k,t}$, then the per-update performance drift is at most $L_k\\xi_{k,t}$. Summing gives the cumulative bound $L_k\\sum_{t<T}\\xi_{k,t}$. This is a paper proof, not Lean-formalized; the RAIA implementation's complete dependency projection, Lipschitz constant, and movement certificates have not been established.
+Paper B proves a sufficient conditional bound for a protected skill's behavioural drift. If all execution dependencies are represented by a metric projection, evaluation is Lipschitz in that projection, and the projection's movement at update $t$ is at most \xi_{k,t}, then the per-update performance drift is at most L_k\xi_{k,t}. Summing gives the cumulative bound L_k\sum_{t<T}\xi_{k,t}. This is a paper proof, not Lean-formalized; the RAIA implementation's complete dependency projection, Lipschitz constant, and movement certificates have not been established.
 
 The original roadmap objective remains partially met. There is no specified continual-learning update algorithm, no algorithm-specific regret rate, and no proof that new validated capabilities are acquired while retained capabilities remain behaviourally stable under an implemented update sequence.
 
