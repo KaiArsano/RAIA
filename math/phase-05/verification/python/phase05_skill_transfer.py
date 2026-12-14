@@ -163,3 +163,77 @@ def check_primitive_to_option_coupling_fixture() -> None:
 
 check_per_decision_importance_sampling_identity()
 check_primitive_to_option_coupling_fixture()
+
+
+# Doubly robust OPE, clipping-bias, and effective-sample-size fixtures.
+def check_doubly_robust_ope_both_nuisance_branches() -> None:
+    behavior_true = (Q(1, 3), Q(1, 2))
+    behavior_fitted_wrong = (Q(1, 2), Q(1, 2))
+    target = (Q(2, 3), Q(1, 4))
+    gamma = Q(1, 2)
+    rewards = ((Q(0), Q(1)), (Q(0), Q(1)))
+
+    # Branch A: correct behavior propensities, deliberately zero Q/V model.
+    # The DR score reduces to per-decision importance sampling.
+    expected_dr = Q(0)
+    mass = Q(0)
+    for actions in product((0, 1), repeat=2):
+        probability, prefix_weight, score = Q(1), Q(1), Q(0)
+        for t, action in enumerate(actions):
+            b, pi = behavior_true[t], target[t]
+            probability *= b if action else 1 - b
+            prefix_weight *= (pi / b) if action else (1 - pi) / (1 - b)
+            score += gamma**t * prefix_weight * rewards[t][action]
+        expected_dr += probability * score
+        mass += probability
+    target_return = target[0] + gamma * target[1]
+    assert mass == 1
+    assert expected_dr == target_return == Q(19, 24)
+
+    # Branch B: incorrect propensity model, but the target Bellman Q/V model
+    # is exact. The residual is zero on every history/action, so the score is
+    # the exact initial target value regardless of fitted propensities.
+    v1 = target[1]  # target expected final-step reward
+    q0 = (Q(0) + gamma * v1, Q(1) + gamma * v1)
+    v0 = target[0] + gamma * v1
+    dr_scores = []
+    for actions in product((0, 1), repeat=2):
+        score = v0
+        prefix_weight = Q(1)
+        for t, action in enumerate(actions):
+            b = behavior_fitted_wrong[t]
+            pi = target[t]
+            prefix_weight *= (pi / b) if action else (1 - pi) / (1 - b)
+            if t == 0:
+                residual = rewards[t][action] + gamma * v1 - q0[action]
+            else:
+                q1 = rewards[t][action]
+                residual = rewards[t][action] - q1
+            score += gamma**t * prefix_weight * residual
+        dr_scores.append(score)
+    assert all(value == target_return for value in dr_scores)
+    print("[PASS] DR estimator is unbiased under correct behaviour weights or correct target Bellman values")
+
+
+def check_importance_weight_clipping_bias_and_ess() -> None:
+    # One-step example: behaviour selects the target action with probability
+    # 1/3, target policy always selects it, and its reward is one.
+    behavior_probability = Q(1, 3)
+    importance_weight = Q(3)
+    cap = Q(1)
+    target_value = Q(1)
+    clipped_expectation = behavior_probability * min(importance_weight, cap)
+    clipping_bias = target_value - clipped_expectation
+    tail_bound = behavior_probability * max(Q(0), importance_weight - cap)
+    assert clipped_expectation == Q(1, 3)
+    assert clipping_bias == tail_bound == Q(2, 3)
+
+    weights = (Q(1), Q(3), Q(0), Q(2))
+    ess = sum(weights, Q(0))**2 / sum((w*w for w in weights), Q(0))
+    assert ess == Q(18, 7)
+    assert Q(1) <= ess <= len(weights)
+    print("[PASS] clipping introduces exactly the accounted tail bias; ESS diagnostic is within [1,n]")
+
+
+check_doubly_robust_ope_both_nuisance_branches()
+check_importance_weight_clipping_bias_and_ess()
