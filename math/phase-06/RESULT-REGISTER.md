@@ -13,7 +13,7 @@
 | P06-07 | Average regret is at most cumulative regret budget divided by horizon | Proved on paper; Lean arithmetic theorem checked | Does not establish an algorithmic regret rate |
 | P06-08 | Per-update behavioural drift is bounded by a Lipschitz constant times movement in the complete execution-dependency projection | Proved on paper only; not Lean-formalized | Requires complete dependency coverage, a justified Lipschitz constant, and a certified movement bound; not derived for an implemented RAIA model |
 | R06-01 | Establish complete execution-dependency coverage and derive numerical sensitivity/movement bounds for an implemented system | Open | P06-08 gives a sufficient abstract Lipschitz condition; no concrete RAIA dependency projection or sensitivity constants have been verified |
-| R06-02 | Achieve a sublinear regret bound under a specified bounded-memory update algorithm | Open | Algorithm, feedback, loss class, and memory model not selected here |
+| R06-02 | Achieve a sublinear regret bound under a specified bounded-memory update algorithm | Partially addressed; broader obligation open | P06-12 gives full-information Hedge regret for a finite validated pool held fixed within an epoch; bandit feedback, global regret against a changing comparator, and coupled memory-admission regret remain open |
 | R06-03 | Joint optimality of memory allocation, stability, plasticity, and future revocation | Open | Requires a coupled optimization model and later-phase semantics |
 
 ## Acceptance boundary
