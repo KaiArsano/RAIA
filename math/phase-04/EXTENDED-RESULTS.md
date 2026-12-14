@@ -398,3 +398,53 @@ The confidence results above control statistical error conditional on the declar
 - McClean, A., Branson, Z., and Kennedy, E. H. (2026). “Calibrated sensitivity models.” *Biometrika*, 113(2), asag001. DOI: https://doi.org/10.1093/biomet/asag001.
 - Melnychuk, V., Frauen, D., and Feuerriegel, S. (2023). “Partial Counterfactual Identification of Continuous Outcomes with a Curvature Sensitivity Model.” *NeurIPS 36*. DOI: https://doi.org/10.52202/075280-1390.
 - Howard, S. R., Ramdas, A., McAuliffe, J., and Sekhon, J. (2021). “Time-uniform, nonparametric, nonasymptotic confidence sequences.” *The Annals of Statistics*, 49(2), 1055–1080. DOI: https://doi.org/10.1214/20-AOS1991.
+
+
+---
+
+# 11. Countably infinite pre-registered test families
+
+A finite test family is not essential if the system is willing to pre-register a countable family and allocate error over its members. This remains valid on an arbitrary measurable observation space and avoids assuming a finite alphabet.
+
+Let \(\mathcal F=\{\phi_j:j\in\mathbb N\}\) be a countable class of measurable functions \(\phi_j:\mathcal Z\to[0,1]\), fixed before observing the validation sample. Choose deterministic weights \(\omega_j>0\) with \(\sum_{j=1}^{\infty}\omega_j=1\). Define
+\[
+r_{j,n}=
+\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}},
+\qquad
+\mathcal C_n^\infty=
+\left\{M\in\mathfrak M:
+\forall j\geq1,\
+|\mu_j(M)-\widehat\mu_{j,n}|\leq r_{j,n}
+\right\}.
+\]
+
+### Theorem 11.1 — Countable-test confidence-region coverage
+
+If the evaluation records are IID from \(P_{M_0}\) for some \(M_0\in\mathfrak M\), then
+\[
+\Pr\{M_0\in\widetilde{\mathcal C}_n^\infty\}\geq1-\alpha_n,
+\]
+where an empty raw confidence set is replaced by the full class \(\mathfrak M\).
+
+**Proof.** For each fixed \(j\), Hoeffding's inequality gives
+\[
+\Pr\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r_{j,n}\}
+\leq2e^{-2nr_{j,n}^2}=\alpha_n\omega_j.
+\]
+The countable union bound gives total noncoverage probability at most
+\(\sum_j\alpha_n\omega_j=\alpha_n\). On the complementary event every defining inequality holds for \(M_0\); the empty-set fallback also contains it. \(\square\)
+
+Every model with exactly the same observed-data law as \(M_0\) has the same expectation for all \(\phi_j\), so the outer interval formed from \(\widetilde{\mathcal C}_n^\infty\) covers the entire identified set. The price is that increasingly complex or rare test functions receive larger radii through small \(\omega_j\). This is not uniformity over every measurable test function.
+
+For repeated looks and multiple lessons, choose weights \(\omega_{k,j}\) over the countable pair (lesson, test) with total sum one, and use
+\[
+r_{k,j,n}=
+\sqrt{\frac{\log(2/(\alpha_n\omega_{k,j}))}{2n}},
+\qquad
+\alpha_n=\frac{\alpha}{n(n+1)}.
+\]
+A further union bound over looks gives overall error at most \(\alpha\), provided the countable lesson/test family is pre-indexed. This provides a precise countable-class alternative to finite tests.
+
+### VC/pseudodimension boundary
+
+For an uncountable test class, a uniform confidence region requires a uniform empirical-process bound, for example through VC-subgraph dimension, pseudo-dimension, covering numbers or Rademacher complexity. A finite collection of pointwise Hoeffding intervals does not automatically extend to such a class. The current Phase 04 theorem does not claim a numerical VC/pseudodimension radius. Any later VC-class implementation must supply a valid entropy/complexity bound under the actual measurable class and must account for data-dependent test selection. The literature audit records this boundary explicitly.
