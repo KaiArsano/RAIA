@@ -116,7 +116,6 @@ theorem semi_mdp_gap_bound
       (rewardError + rewardTVBound) / (1 - γ) =
         rewardError / (1 - γ) + rewardTVBound / (1 - γ) := by
     field_simp [ne_of_gt hden]
-    ring
   rw [hsplit] at hdiv
   exact hdiv
 
