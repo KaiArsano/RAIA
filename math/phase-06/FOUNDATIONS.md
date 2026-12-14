@@ -183,3 +183,25 @@ For bandit feedback, a fixed-comparator Exp3 alternative gives expected regret \
 The online selector's tracking regret, the comparator projection penalty, and protected-skill behavioural drift are distinct terms. If the full-information comparator switches \(S_e\) times in each epoch, the registry contains at most \(C\) skills, and protected skill \(k\) has justified per-update drift charges \(\epsilon_{k,t}\), then the tracking term is controlled by \(A(K_e,T_e,S_e)\), unrepresented skill cost is charged through the projection gap, and cumulative protected performance drift is at most \(\sum_t\epsilon_{k,t}\). A finite archive capacity and admission invariants preserve provenance records but do not themselves establish behavioural preservation.
 
 The fixed-share and Exp3 algorithms are established online-learning methods. The RAIA-specific specification makes the active skill capacity, switch count, registry approximation cost, and protected drift budget explicit. No optimal memory-allocation theorem or architecture-specific stability certificate is claimed.
+
+
+## 11. Availability-aware skill selection
+
+When applicability or validation determines which skills are currently usable, let \(A_t\) be a known nonempty set of available skills, with a safe fallback always retained. Partition time into maximal consecutive segments on which \(A_t\) is constant and reset fixed-share on each segment. For a comparator path \(u_t\in A_t\) at every round, the sum of the per-segment fixed-share bounds is valid. This is a conservative reduction, not the strongest sleeping-experts result: if availability changes every round, the number of resets may be \(T\) and the bound may be linear. A general sleeping-experts benchmark that compares an expert only on its awake rounds uses a different algorithm and guarantee.
+
+An unavailable skill is not selected merely to retain a comparator. A task outside every certified applicability domain causes abstention or use of the declared safe fallback.
+
+## 12. Weighted storage capacity
+
+Let active skill \(k\) cost \(m_k>0\) storage units and let selector metadata cost \(b_{\rm sel}\) per skill. With active budget \(C_{\rm mem}\), feasibility is
+\[
+\sum_{k\in\mathcal K_t}(m_k+b_{\rm sel})\leq C_{\rm mem},
+\]
+alongside the separate provenance archive budget \(B_G\). If \(m_k\geq m_{\min}>0\), the active pool size is bounded by
+\[
+K_t\leq\left\lfloor
+\frac{C_{\rm mem}}{m_{\min}+b_{\rm sel}}\right\rfloor.
+\]
+Substituting this cardinality bound into fixed-share gives an explicit regret dependence on weighted storage capacity. Under a fixed no-reload epoch and more than this many equal-minimum-cost catalogue skills, an omitted skill can force regret \(T\).
+
+This is a storage-cost model only. It does not prove compressed representations, retrieval fidelity, or optimal memory allocation. A query-cost budget for consulting experts is a different model from persistent registry storage.
