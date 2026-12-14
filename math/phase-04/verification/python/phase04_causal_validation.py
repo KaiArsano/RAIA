@@ -184,3 +184,50 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Extended finite checks: partial identification and predictable randomization.
+def check_partial_identification_sensitivity_and_spending() -> None:
+    observed = (Q(1, 2), Q(1, 2))
+    small_class = [(observed, Q(1, 5)), (observed, Q(2, 5))]
+    larger_class = small_class + [(observed, Q(4, 5))]
+    small_effects = [effect for law, effect in small_class if law == observed]
+    large_effects = [effect for law, effect in larger_class if law == observed]
+    assert set(small_effects).issubset(set(large_effects))
+    assert min(large_effects) <= min(small_effects)
+    assert max(large_effects) >= max(small_effects)
+    alpha = Q(1, 10)
+    spent = sum((alpha / (n * (n + 1)) for n in range(1, 1001)), Q(0))
+    assert spent <= alpha and spent > Q(99, 1000)
+    print("[PASS] nested model classes widen identified sets and sequential alpha spending is bounded")
+
+
+def check_predictable_adaptive_ht_unbiasedness() -> None:
+    potential = ((Q(0), Q(1)), (Q(1, 4), Q(3, 4)), (Q(1), Q(1, 2)))
+
+    def propensity(i: int, history: tuple[int, ...]) -> Q:
+        if i == 0:
+            return Q(1, 3)
+        if i == 1:
+            return Q(2, 3) if history[0] == 0 else Q(1, 3)
+        return Q(1, 4) if history[-1] == 0 else Q(3, 4)
+
+    expected, mass = Q(0), Q(0)
+    n = len(potential)
+    target = sum((y1 - y0 for y0, y1 in potential), Q(0)) / n
+    for assignments in product((0, 1), repeat=n):
+        probability, scores, history = Q(1), [], ()
+        for i, assignment in enumerate(assignments):
+            p = propensity(i, history)
+            probability *= p if assignment else (1 - p)
+            y0, y1 = potential[i]
+            scores.append(ht_score(p, y0, y1, assignment))
+            history += (assignment,)
+        expected += probability * (sum(scores, Q(0)) / n)
+        mass += probability
+    assert mass == 1 and expected == target
+    print("[PASS] exhaustive predictable-adaptive assignment enumeration preserves HT unbiasedness")
+
+
+check_partial_identification_sensitivity_and_spending()
+check_predictable_adaptive_ht_unbiasedness()
