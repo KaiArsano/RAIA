@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "math/Papers/Paper-B.tex"
+      - "math/Papers/Paper-B-Phase-04-06-Extensions.tex"
       - ".github/workflows/paper-b-build.yml"
 
 permissions:

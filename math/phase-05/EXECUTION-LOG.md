@@ -52,3 +52,12 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Added a Lean algebraic semi-MDP residual theorem; statistical OPE and full semi-MDP semantics remain paper proofs.
 - Historical Phase 05–06 CI run 49081347392 predates these changes. Fresh branch PR workflows are required before verification status can be updated.
 - Programme-level status remains **partially met**; arbitrary dependent trajectory evaluation, unsupported actions, broad option semantics, and primitive-to-option discrepancy derivation remain open.
+
+
+## 2026-12-14 — Integrated Phase 04–06 execution revision
+
+- The mathematical extension and Paper B integration are now assembled on the dedicated execution branch and reviewed against the Phase 04–06 acceptance plan.
+- The trajectory OPE scope explicitly requires IID held-out episodes, a nonempty finite candidate class selected independently of evaluation data, a common initial-history distribution within each task, and unchanged environment transition/reward kernels between behaviour and target evaluation.
+- Paper B's build trigger now includes its Phase 04–06 extension input file, so changes to that included source also rebuild the PDF.
+- Dedicated Phase 04 and Phase 05–06 verification runs are treated separately from Paper B compilation. Exact finite Python/Sage checks do not stand in for general proofs; Lean contracts remain limited to their encoded propositions.
+- Programme-level disposition remains partially met; open assumptions and generalizations are recorded in the result registers and extension documents.
