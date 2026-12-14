@@ -71,3 +71,17 @@ Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`.
 
 - [Phase 05–06 Isolated Mathematical Verification, run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066): success. The standalone Phase 06 Lean target passed, as did the combined Python and SageMath exact-rational suites.
 - The registry, DAG path-sum, behavioural-sensitivity, and Hedge general results remain paper proofs; the Lean declaration checks only scalar monotonicity of a supplied sensitivity/movement bound.
+
+
+## 2026-12-14 — Fixed-share tracking and capacity/regret completion
+
+- Added fixed-share tracking regret for full-information losses on a fixed validated-skill pool of size K≤C within each epoch.
+- Derived the explicit switch-count complexity A(K,T,S), optimized regret bound, and boundary conventions for no switches and switching every round.
+- Added an explicit registry projection penalty for a global comparator not represented in the active skill pool.
+- Proved a capacity lower bound: with one active slot per skill and no mid-epoch loading, an omitted skill can force regret T.
+- Added a fixed-comparator Exp3 alternative under bandit feedback and kept it separate from the full-information switching theorem.
+- Integrated online tracking, the approximation penalty, protected-skill drift, and stability–plasticity into a three-term accounting model.
+- Added Python/Sage fixtures for fixed-share path-prior normalization, a one-switch finite loss sequence, omitted-skill lower bound, and exhaustive finite Exp3 feedback histories.
+- Added Lean scalar potential-to-regret and registry-gap composition contracts, plus a finite-capacity omission witness.
+- The full-share/Exp3 potentials, DAG recursion, and architecture-specific drift remain paper-level or premise-dependent; the Lean declarations prove only their stated contracts.
+- Updated Phase 06 status to conditional package complete for the declared capacity, feedback, and comparator models.
