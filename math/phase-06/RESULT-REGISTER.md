@@ -19,3 +19,20 @@
 ## Acceptance boundary
 
 The Lean target verifies the finite-set update invariants and arithmetic consequences listed above. It does not formalize a neural network, a concrete continual-learning optimizer, a regret theorem for an algorithm, or behavioral non-interference of a model. No novel theorem is claimed.
+
+
+## Extension results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| D06-03 | Active registry and separate provenance/tombstone archive capacities | Defined in extended foundations | Required lineage records consume archive capacity; storage is not assumed free on eviction |
+| P06-09 | Two-budget bounded-memory admission invariant | Proved on paper | Candidate must pass Phase 04/05; replacement chooses only optional victim; infeasible archive update is refused |
+| P06-10 | Finite-DAG path-sum dependency propagation bound | Proved on paper | Requires complete dependency graph and valid local Lipschitz contracts/parameter movement |
+| P06-11 | Protected policy-head return sensitivity from policy-TV bound | Proved on paper | Fixed finite discounted MDP and policy-head TV metric; actual model output map remains to be established |
+| P06-12 | Hedge regret for fixed finite validated skill pool | Proved on paper | Full-information losses in [0,1], no pool changes within an epoch; epoch-reset guarantee only for the changing pool |
+| P06-13 | Cumulative stability–plasticity accounting from per-update gain/drift contract | Proved on paper | Common declared aggregate utility and separately valid gain/drift certificates |
+| P06-14 | Dependency movement scaled by a nonnegative sensitivity constant | Lean-checked contract | Proves monotone scalar composition only; does not formalize the DAG or architecture |
+
+### Updated acceptance boundary
+
+The extension specifies an admission algorithm with an active-skill and provenance-archive budget and proves its invariants. It adds a conditional DAG path-sum bound and a concrete full-information algorithm-specific regret theorem for fixed-pool epochs. It does not establish complete dependencies or constants for an actual RAIA implementation, regret with bandit feedback or a global changing comparator, optimal memory allocation, or behavioural preservation in a trained model.
