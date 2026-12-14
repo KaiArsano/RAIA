@@ -1,48 +1,33 @@
 # Phase 06 — Status and Acceptance
 
-**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's bounded-memory continual-improvement, stability, and capacity/regret relationship is specified under explicit full-information or fixed-comparator bandit models, registry capacities, and behavioural-drift certificates. No universal catastrophic-forgetting or optimal memory-allocation result is claimed.
 
-The conditional package now includes finite-registry admission with a
-separate provenance-archive budget, a DAG path-sum dependency-sensitivity
-result, a protected policy-head return bound, and full-information Hedge
-regret for a fixed validated-skill pool within each epoch. These additions
-specify an update/selection model under explicit premises but do not provide
-a general learner or a verified guarantee for an implemented RAIA model.
+## Required result
 
-- **Mathematical package:** complete.
-- **Lean 4:** passed. The isolated target `RAIA.Phase06` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
-- **Python exact-rational checks:** passed.
-- **SageMath exact-rational checks:** passed.
-- **Novelty:** no novelty or priority claim.
-- **External independent peer review:** not performed.
+The learning state distinguishes model parameters, external memory, active skill records, and provenance/dependency records. The admission policy has two distinct budgets: active-skill capacity C and provenance/tombstone capacity BG. A candidate must pass Phase 04 and Phase 05 validation; an update is rejected or deferred if the protected set or either capacity would be violated. Versioning and evidence keys distinguish refinement, conflict, and obsolescence.
 
-**Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
-**Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
-**Branch:** `research/phase-05-06-final-verification`
+The continual-learning selector now has:
+- Full-information fixed-share tracking regret for a pool of K<=C validated skills, with explicit horizon T and comparator switch count S.
+- A projection/registry-approximation penalty when a global comparator is not represented in the active pool.
+- A lower bound showing that, under one-slot-per-skill capacity and no mid-epoch reload, an omitted skill can force regret T.
+- An Exp3 fixed-comparator alternative when only selected-skill feedback is observed.
+- An epoch-reset bound for pool replacement between epochs.
+- Cumulative protected-skill performance drift from per-update sensitivity certificates and a stability–plasticity utility inequality.
 
-## Programme-level required-result audit
+The dependency-DAG theorem gives a sufficient path-product bound under complete execution dependencies and local Lipschitz contracts. A policy-head TV sensitivity result converts that output perturbation into a discounted return-drift budget.
 
-The original roadmap asks for a formal model of continual experience-driven
-improvement, including acquisition of validated capabilities and bounded
-degradation of retained capabilities, with an aspirational relation among
-capacity and accumulated regret. The package now proves finite-registry
-admission with separate active and provenance capacities, a finite-DAG
-path-sum sensitivity bound, a policy-head return-drift corollary, and an
-algorithm-specific Hedge regret theorem for full-information fixed-pool
-epochs. It also composes per-update gain and protected-drift budgets under a
-common aggregate utility. The dependency theorem still requires a complete
-execution graph, local Lipschitz constants, and certified parameter movement;
-these are not verified for an implemented RAIA system. Hedge does not cover
-bandit feedback or a single global comparator over a changing pool, and the
-priority-based memory policy is not optimality-certified. The package is
-complete at its declared conditional scope, while the broader roadmap-level
-required result is only partially met.
+## Verification scope
 
-## Acceptance boundary
+The isolated Lean target checks registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, average-regret normalization, scalar dependency-bound composition, a generic potential-to-regret algebra consequence, registry approximation composition, and the finite omitted-skill linear-loss witness. It does **not** formalize the full fixed-share potential theorem, Exp3 potential argument, DAG path recursion, policy-TV simulation bound, or an actual neural architecture.
 
-The Lean target verifies the earlier finite-set invariants, finite-sum stability bound, stability–plasticity arithmetic, and average-regret consequence, and now adds only a scalar sensitivity-bound composition lemma. It does not formalize the DAG path recursion, policy-head TV simulation proof, or Hedge potential argument. The dependency path-sum and fixed-pool Hedge results remain paper proofs. Complete architectural dependencies, local constants, movement certificates, bandit/dynamic regret, optimal memory allocation, and implementation-level behavioural retention remain open. Record preservation alone does not establish behavioural non-interference. The phase remains conditionally complete only at the declared finite-registry and fixed-pool mathematical scope; no general solution to catastrophic forgetting or deployed continual learning is claimed. External peer review is not a completion claim.
+Python checks a fixed-share path-prior normalization, one-switch tracking-regret fixture, capacity/projection lower-bound fixture, finite Hedge sequence, and exhaustive finite Exp3 feedback tree. SageMath independently checks the exact fixed-share path prior, capacity lower bound, existing memory invariants, and dependency path-sum fixtures.
 
+## Assumption boundaries
 
-## 2026-12-14 extension disposition
+Fixed-share tracking requires full-information losses and a fixed active pool within an epoch. Exp3 covers a fixed comparator under bandit feedback, not a changing comparator. The global comparator bound includes the loss approximation of projecting unavailable skills into the active registry. If a skill has no representation in the registry and no reload is possible, a regret guarantee against it is impossible without an explicit approximation or retrieval mechanism.
 
-The execution branch specifies a deterministic bounded-memory admission policy and proves a two-budget invariant. It adds conditional DAG-derived behavioural sensitivity and a full-information Hedge regret theorem for fixed skill pools within epochs. These results improve the mathematical package but do not establish complete dependency coverage or constants for an actual model, bandit/dynamic regret, optimal memory allocation, or deployed behavioural retention. The isolated Lean declaration checks only scalar bound composition. Do not mark the full programme-level Phase 06 complete.
+The behavioural-drift theorem needs the complete execution dependency graph, valid local Lipschitz constants, and certified per-update parameter movement. Record preservation is not behavioural preservation. A finite archive preserves provenance only while its capacity is sufficient; infeasible updates must be refused or use a separately specified external archive.
+
+**Novelty:** no novelty or priority claim. Fixed-share, tracking regret, Exp3, and Lipschitz path composition are established tools. The explicit RAIA specialization keeps capacity, switches, registry approximation, and protected drift separate.
+
+**Acceptance:** conditional mathematical requirements complete; optimal memory allocation, bit-level memory/retrieval complexity, dynamic-comparator bandit regret, and architecture-specific certification remain outside the proved model.
