@@ -2,6 +2,7 @@
 """SageMath exact-rational cross-checks for RAIA Phase 05."""
 
 from sage.all import QQ
+from itertools import product
 
 Q = QQ
 
