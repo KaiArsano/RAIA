@@ -80,3 +80,52 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# Extended finite checks: dependency-DAG propagation, capacity refusal, and Hedge.
+from math import exp, log, sqrt
+
+
+def check_dependency_dag_path_sum() -> None:
+    c_a, c_b, c_d = Q(1, 100), Q(1, 200), Q(1, 1000)
+    l_ba, l_ca, l_db, l_dc = Q(2), Q(1), Q(3), Q(4)
+    b_a = c_a
+    b_b = c_b + l_ba * b_a
+    b_c = l_ca * b_a
+    b_d = c_d + l_db * b_b + l_dc * b_c
+    path_sum = c_a * (l_ba * l_db + l_ca * l_dc) + c_b * l_db + c_d
+    assert b_d == path_sum == Q(29, 250)
+    print("[PASS] exact DAG recurrence equals the sum over dependency paths")
+
+
+def check_lineage_capacity_refusal() -> None:
+    active_capacity, archive_capacity = 3, 1
+    retained = {"protected-a", "protected-b", "optional-c"}
+    protected, archive_used, tombstone_cost = {"protected-a", "protected-b"}, 1, 1
+    can_replace = (len(retained) <= active_capacity
+                   and len(retained - protected) > 0
+                   and archive_used + tombstone_cost <= archive_capacity)
+    assert not can_replace and protected.issubset(retained)
+    print("[PASS] full provenance archive correctly forces replacement refusal")
+
+
+def check_fixed_pool_hedge_regret() -> None:
+    losses = ((0.0, 1.0), (0.0, 1.0), (1.0, 0.0), (0.0, 1.0),
+              (0.0, 1.0), (1.0, 0.0), (0.0, 1.0), (0.0, 1.0))
+    rounds, experts = len(losses), len(losses[0])
+    eta = sqrt(8.0 * log(experts) / rounds)
+    weights, expected_loss, totals = [1.0] * experts, 0.0, [0.0] * experts
+    for row in losses:
+        probabilities = [weight / sum(weights) for weight in weights]
+        expected_loss += sum(p * loss for p, loss in zip(probabilities, row))
+        for j, loss in enumerate(row):
+            totals[j] += loss
+            weights[j] *= exp(-eta * loss)
+    regret = expected_loss - min(totals)
+    assert regret <= sqrt(rounds * log(experts) / 2.0) + 1e-12
+    print("[PASS] fixed-pool full-information Hedge fixture satisfies its regret bound")
+
+
+check_dependency_dag_path_sum()
+check_lineage_capacity_refusal()
+check_fixed_pool_hedge_regret()
