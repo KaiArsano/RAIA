@@ -30,3 +30,14 @@ The extension branch adds dependency_head_drift_bound. It proves that if a nonne
 ## CI result for the extension declaration
 
 The [isolated Phase 05–06 verification run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The Phase 06 Lean module compiled successfully, including \`dependency_head_drift_bound\`. This is a scalar bound-composition result; it does not formalize the execution DAG or certify architecture-specific dependencies and constants.
+
+
+## Advanced tracking and capacity declarations
+
+The completed extension source also contains:
+
+- `regret_bound_from_potential`: converts a supplied exponential-weights potential inequality into its divided regret form.
+- `omitted_skill_forces_linear_regret`: a finite-cardinality witness that an omitted skill can force regret equal to the horizon under the one-slot/no-reload model.
+- `tracking_regret_with_registry_gap`: adds an explicit registry-projection loss gap to an in-pool tracking bound.
+
+These declarations do not formalize the fixed-share path-prior potential proof, the Exp3 expected-regret proof, the DAG path-sum induction, the policy-TV simulation corollary, or a concrete architecture. The full online-learning and sensitivity arguments remain paper proofs, with exact finite fixtures.
