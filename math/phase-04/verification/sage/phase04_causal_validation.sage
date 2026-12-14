@@ -178,3 +178,53 @@ for assignments in product((0, 1), repeat=n):
     mass += probability
 assert mass == 1 and expected == target
 print("[PASS] SageMath partial-identification nesting, alpha spending, and adaptive HT enumeration")
+
+
+# Advanced exact SageMath checks: arbitrary-space bounded moments and a
+# predictable adaptive superpopulation ATE.
+records = (QQ(0), QQ(1)/2, QQ(1))
+features = (lambda z: z, lambda z: z*z)
+empirical = tuple(sum((f(z) for z in records), QQ(0))/len(records) for f in features)
+assert empirical == (QQ(1)/2, QQ(5)/12)
+candidates = {
+    "M0": (QQ(1)/2, QQ(5)/12),
+    "M1": (QQ(2)/5, QQ(1)/3),
+    "M2": (QQ(1)/5, QQ(1)/10)
+}
+radius = QQ(1)/10
+moment_set = {name for name,moments in candidates.items()
+              if max(abs(moments[j]-empirical[j]) for j in range(2)) <= radius}
+assert moment_set == {"M0", "M1"}
+
+target_moments = (QQ(2)/5, QQ(1)/4)
+observed_moments = (QQ(1)/3, QQ(1)/5)
+model_moments = (QQ(3)/10, QQ(1)/6)
+eps_obs = max(abs(a-b) for a,b in zip(observed_moments,target_moments))
+delta_model = max(abs(a-b) for a,b in zip(observed_moments,model_moments))
+assert eps_obs == QQ(1)/15 and delta_model == QQ(1)/30
+assert all(abs(model_moments[j]-target_moments[j]) <= eps_obs+delta_model for j in range(2))
+
+potential_by_type = {0:(QQ(0),QQ(1)/2), 1:(QQ(1)/2,QQ(1))}
+def adaptive_e(i,x,history):
+    if i == 0:
+        return QQ(1)/3 if x == 0 else QQ(2)/3
+    return QQ(1)/3 if x == 0 and history[-1] == 0 else QQ(2)/3
+
+n = 2
+target_ate = QQ(1)/2
+expected_estimate = QQ(0)
+mass = QQ(0)
+for types in product((0,1), repeat=n):
+    type_mass = QQ(1)/2**n
+    for assignments in product((0,1), repeat=n):
+        probability, history, scores = type_mass, (), []
+        for i,(x,a) in enumerate(zip(types,assignments)):
+            p = adaptive_e(i,x,history)
+            probability *= p if a else 1-p
+            y0,y1 = potential_by_type[x]
+            scores.append(ht_score(p,y0,y1,a))
+            history += (a,)
+        expected_estimate += probability * sum(scores,QQ(0))/n
+        mass += probability
+assert mass == 1 and expected_estimate == target_ate
+print("[PASS] SageMath bounded moments, calibrated misspecification, and adaptive superpopulation ATE")
