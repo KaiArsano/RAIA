@@ -961,3 +961,262 @@ per-round query-cost constraint rather than persistent storage; its regret
 bounds are related prior art but are not substituted for this registry
 capacity theorem \cite{amin2015budgeted}.
 
+
+
+\section{Further Phase 05 results: doubly robust evaluation and diagnostics}\label{sec:phase05-dr}
+
+\subsection{Per-decision doubly robust score}
+
+Let $\widehat b_t(a\mid h)$ be a fitted behaviour propensity and
+$\widehat Q_t(h,a)$ a fitted target-policy action-value function. The nuisance
+models are trained on data independent of the held-out validation episodes
+and are fixed conditional on that training sample. Define
+\[
+\widehat V_t(h)=\sum_a\pi_t(a\mid h)\widehat Q_t(h,a),
+\qquad \widehat V_H=0,
+\]
+and assume
+\[
+0\leq\widehat Q_t(h,a),\widehat V_t(h)\leq B_{H-t},
+\qquad B_s=R\sum_{u=0}^{s-1}\gamma^u,\quad B_0=0.
+\]
+Assume target-support overlap for the fitted propensity:
+$\widehat b_t(a\mid h)\geq\beta>0$ whenever $\pi_t(a\mid h)>0$.
+Set
+\[
+\widehat W_{0:t}^{\pi}
+=\prod_{u=0}^t
+\frac{\pi_u(A_u\mid h_u)}{\widehat b_u(A_u\mid h_u)}
+\]
+and
+\[
+Z_{\mathrm{DR}}^\pi
+=\widehat V_0(H_0)+
+\sum_{t=0}^{H-1}\gamma^t\widehat W_{0:t}^{\pi}
+\left[
+R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\right].
+\]
+
+\begin{lemma}[Per-decision doubly robust unbiasedness]\label{lem:phase05-dr}
+Conditional on the nuisance-training data and under the common initial-history
+law, $Z_{\mathrm{DR}}^\pi$ is unbiased for $J_H^\pi$ if either (i) the fitted
+behaviour propensity equals the true behaviour propensity on target support,
+or (ii) $\widehat Q_t$ is the true finite-horizon target-policy Bellman action
+value for every $t$.
+\end{lemma}
+\begin{proof}
+Under (i), the prefix ratio is the true Radon--Nikodym likelihood ratio from
+the behaviour trajectory prefix to the target trajectory prefix. Taking
+expectations under the target law, the residual sum telescopes: conditional
+on $H_t$, the policy average of $\widehat Q_t(H_t,A_t)$ is
+$\widehat V_t(H_t)$, and adjacent discounted value terms cancel. The initial
+$\widehat V_0$ cancels the time-zero negative term and the terminal value is
+zero.
+
+Under (ii), the Bellman equation gives
+\[
+\E\!\left[
+R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\mid H_t,A_t
+\right]=0.
+\]
+The prefix weight is measurable with respect to the history and action at
+time $t$, so every weighted residual has mean zero even if the fitted
+propensity is misspecified. The initial fitted value is the true target value,
+whose expectation under the common initial-history law is $J_H^\pi$.
+Thus either condition suffices.
+\end{proof}
+
+This is a conditional double-robustness property, not a guarantee that one
+nuisance model is correct. If both models are misspecified, a separate bias or
+product-of-errors bound is required.
+
+\subsection{Uniform finite-class doubly robust OPE}
+
+For each time $t$, the residual
+\[
+\delta_t=R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\]
+has absolute value at most $B_{H-t}$. The prefix ratio is bounded by
+$\beta^{-(t+1)}$. Hence
+\[
+-D_{\mathrm{DR}}\leq Z_{\mathrm{DR}}^\pi\leq B_H+D_{\mathrm{DR}},
+\qquad
+D_{\mathrm{DR}}=
+\sum_{t=0}^{H-1}
+\gamma^t\beta^{-(t+1)}B_{H-t}.
+\]
+The score range width is $B_H+2D_{\mathrm{DR}}$.
+
+\begin{theorem}[Uniform finite-class doubly robust evaluation]\label{thm:phase05-dr}
+Let $\Pi^+$ be a fixed nonempty policy class of size $K^+$, and let the
+held-out data contain $n$ IID episodes from the behaviour process. Conditional
+on the independent nuisance-training sample, suppose every $\pi\in\Pi^+$ has
+at least one of the two correct-nuisance conditions in
+\Cref{lem:phase05-dr}. Define
+\[
+\widehat J_{\mathrm{DR}}^\pi
+=\frac1n\sum_{i=1}^n Z_{i,\mathrm{DR}}^\pi,\qquad
+r_{\mathrm{DR}}
+=(B_H+2D_{\mathrm{DR}})
+\sqrt{\frac{\log(2K^+/\alpha)}{2n}}.
+\]
+Then, with probability at least $1-\alpha$,
+\[
+\forall\pi\in\Pi^+:\quad
+|\widehat J_{\mathrm{DR}}^\pi-J_H^\pi|
+\leq r_{\mathrm{DR}}.
+\]
+\end{theorem}
+\begin{proof}
+Conditional on the independent training data, each held-out score is IID,
+unbiased by \Cref{lem:phase05-dr}, and has range width
+$B_H+2D_{\mathrm{DR}}$. Hoeffding's inequality gives two-sided failure
+probability at most $\alpha/K^+$ for one policy. A union bound over the
+finite class proves simultaneous coverage.
+\end{proof}
+
+The worst-case radius may be conservative because it does not exploit the
+variance reduction from a good value model. Variance-adaptive empirical
+Bernstein or martingale confidence sequences are distinct refinements and
+require their own proofs. The result also requires the correct-nuisance
+condition for each evaluated policy; it does not discover that condition
+from the held-out data.
+
+\subsection{Effective sample size and clipping bias}
+
+For nonnegative prefix weights $W_1,\ldots,W_n$, define
+\[
+\operatorname{ESS}
+=\frac{(\sum_iW_i)^2}{\sum_iW_i^2},
+\]
+with value zero if all weights vanish. When at least one weight is positive,
+$1\leq\operatorname{ESS}\leq n$. ESS is a diagnostic of weight concentration;
+it does not restore support, establish unbiasedness, or provide a confidence
+level by itself.
+
+If a per-decision prefix weight is clipped at a pre-specified cap $c_t>0$,
+\[
+Z_{\mathrm{clip}}^\pi
+=\sum_{t=0}^{H-1}\gamma^t
+\min\{W_{0:t}^\pi,c_t\}R_t,
+\]
+then
+\[
+0\leq J_H^\pi-\E_b[Z_{\mathrm{clip}}^\pi]
+=\sum_{t=0}^{H-1}\gamma^t
+\E_b[(W_{0:t}^\pi-c_t)_+R_t]
+\leq R\sum_{t=0}^{H-1}\gamma^t
+\E_b[(W_{0:t}^\pi-c_t)_+].
+\]
+A valid clipped interval must add a justified upper bound on the final tail
+term to the stochastic radius. Clipping without that bias charge is not
+covered by the OPE theorem. Self-normalized importance sampling is also
+generally finite-sample biased and requires a separate analysis.
+
+\subsection{Demonstrations and inverse-reward non-identifiability}
+
+Demonstrations can propose or narrow a finite dictionary of executable
+policies/options. They do not generally identify a unique latent reward
+function: multiple reward specifications, including potential-based shaping
+transformations under the usual discounted-MDP conditions, can rationalize
+the same optimal policy. RAIA therefore validates the executable policy,
+not a presumed unique latent reward \cite{ngrussell2000,ziebart2008}.
+
+\section{Further Phase 06 results: availability and weighted storage}\label{sec:phase06-availability-memory}
+
+\subsection{Availability-aware fixed-share epochs}
+
+Let $\mathcal U$ be a finite validated catalogue. At round $t$, only a known
+nonempty subset $A_t\subseteq\mathcal U$ is available; a safe fallback skill
+is assumed always available. Partition time into maximal consecutive
+segments $I_e$ on which $A_t=A_e$ is fixed. Reset fixed-share on each segment.
+A comparator path must satisfy $u_t\in A_t$ at every round. Let
+$T_e=|I_e|$, $K_e=|A_e|$, and $S_e$ be its within-segment switch count.
+
+\begin{theorem}[Availability-segmented tracking]\label{thm:phase06-availability}
+Under full-information losses on the currently available skills, for every
+comparator path satisfying $u_t\in A_t$,
+\[
+L_{\mathrm{alg}}-L(u)
+\leq
+\sum_{e=1}^{E}
+\sqrt{\frac{T_eA(K_e,T_e,S_e)}{2}},
+\]
+with zero contribution for a segment containing one available skill.
+\end{theorem}
+\begin{proof}
+On each maximal segment $I_e$, the available pool is fixed and the
+comparator path lies in $A_e$. Apply the fixed-share theorem on that segment.
+The learner's and comparator's cumulative losses are sums over the segments,
+so summing the per-segment inequalities proves the result.
+\end{proof}
+
+This is a conservative availability-segmented reduction, not the strongest
+general sleeping-experts guarantee. If availability changes every round,
+then $E=T$ and the sum can be linear. Specialist/sleeping-expert algorithms
+compare against each expert only on its awake rounds and use a different
+benchmark and feedback assumptions \cite{cortes2019sleeping}. The present
+theorem compares against a comparator path that must be available every
+round; unavailable skills are never selected merely to preserve a comparator.
+
+\subsection{Weighted memory capacity and tracking regret}
+
+Let $m_k>0$ be the storage cost of skill $k$, $b_{\mathrm{sel}}\geq0$ its
+per-skill registry/selector metadata cost, and $C_{\mathrm{mem}}$ the active
+storage budget. Feasibility requires
+\[
+\sum_{k\in\mathcal K_t}(m_k+b_{\mathrm{sel}})
+\leq C_{\mathrm{mem}},
+\]
+in addition to the separate provenance-archive budget $B_G$. If
+$m_k\geq m_{\min}>0$, then
+\[
+K_t=|\mathcal K_t|
+\leq K_{\max}=
+\left\lfloor\frac{C_{\mathrm{mem}}}{m_{\min}+b_{\mathrm{sel}}}\right\rfloor.
+\]
+
+\begin{corollary}[Fixed-share regret under weighted storage]\label{cor:phase06-weighted-memory}
+For a fixed active validated pool of size $K\leq K_{\max}$, full-information
+losses in $[0,1]$, horizon $T$, and a comparator path with $S$ switches,
+\[
+\operatorname{Regret}_T
+\leq\sqrt{\frac{T A(K,T,S)}2}
+\leq\sqrt{\frac{T A(K_{\max},T,S)}2},
+\]
+when $K_{\max}\geq1$ and the stated switch-boundary conventions are used.
+\end{corollary}
+\begin{proof}
+The storage constraint and $m_k+b_{\mathrm{sel}}\geq
+m_{\min}+b_{\mathrm{sel}}$ imply $K\leq K_{\max}$. For fixed $T,S$,
+$A(K,T,S)$ is non-decreasing in $K$, so the fixed-share tracking bound
+implies the result.
+\end{proof}
+
+\begin{proposition}[Weighted-capacity omitted-skill lower bound]\label{prop:phase06-weighted-lower}
+Suppose the active pool is fixed, no skill can be loaded mid-epoch, and the
+catalogue contains at least $K_{\max}+1$ distinct skills each costing
+$m_{\min}+b_{\mathrm{sel}}$. For any registry chosen before the loss sequence,
+there is a loss sequence on which every resident skill has loss one on every
+round while one omitted skill has loss zero. Regret against that omitted skill
+is $T$.
+\end{proposition}
+\begin{proof}
+At most $K_{\max}$ equal-minimum-cost skills fit in the active storage budget.
+Choose an omitted skill and set its loss to zero while every resident skill
+has loss one on all $T$ rounds. Every mixture over resident skills loses $T$,
+whereas the omitted comparator loses zero.
+\end{proof}
+
+This is a storage-cost model, not a compression theorem. It excludes shared
+sub-representations, quantization, external retrieval, and reconstruction
+fidelity. A compressed-memory guarantee must account for the resulting loss
+distortion as a separate term. Budgeted expert advice studies a different
+per-round query-cost constraint rather than persistent memory for RAIA skills;
+its bounds are not transferred directly to this registry-capacity theorem
+\cite{amin2015budgeted}.
