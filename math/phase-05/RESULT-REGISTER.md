@@ -34,3 +34,18 @@ The fixed-policy simulation result is an established model-comparison argument. 
 ### Updated acceptance boundary
 
 The new results address trajectory evaluation and temporal-option transfer only in restricted finite-horizon/finite-class settings. Skill extraction is guaranteed only within the candidate class selected independently of evaluation data. General dependent trajectory logs, unsupported actions, policy classes selected on evaluation outcomes, primitive-to-option discrepancy derivation, and arbitrary history-dependent options remain open. The new Lean residual theorem is an algebraic consequence conditional on the Bellman residual premise; it does not formalize the stochastic semi-MDP theorem.
+
+
+## Advanced results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| P05-13 | Uniform finite-class per-decision importance-sampling OPE | Proved on paper | Finite horizon, bounded rewards, IID held-out episodes, target-support overlap, common initial-history law, common environment kernels, finite fixed candidate class |
+| P05-14 | Concrete finite-dictionary skill extraction with independent validation and positive-gain certificate | Proved on paper | The guarantee is within the declared dictionary; selection and validation samples are disjoint; no optimality outside the dictionary is implied |
+| P05-15 | Primitive-to-option termination-kernel and reward discrepancy bounds under bounded duration | Proved on paper | Uniform primitive-step TV/reward discrepancy, shared initiation/intra-option/termination semantics and randomization, aligned history, deterministic duration cap L |
+| P05-16 | Primitive-to-option semi-MDP value-transfer bound | Proved on paper | Uses the derived option kernel bound and the semi-MDP Bellman contraction; initial-law mismatch adds a separate TV term |
+| N05-02 | Primitive-to-option coupling as a novelty claim | Not claimed; specialist review required | Maximal coupling and union bound are standard; the RAIA theorem is a scoped composition under shared option semantics and bounded duration |
+
+### Updated programme boundaries
+
+The previously open primitive-to-option discrepancy subproblem is now closed under the explicit bounded-duration/shared-semantics assumptions of P05-15. Unbounded durations, task-specific hidden option inputs, different termination semantics, non-uniform primitive discrepancies, unsupported actions, and arbitrary dependent logs remain outside the result. The extraction theorem selects from a fixed finite dictionary; it does not prove discovery of a unique optimal skill from arbitrary experience.
