@@ -108,4 +108,53 @@ theorem dependency_head_drift_bound
     mul_le_mul_of_nonneg_left hMovement hSensitivity
   exact le_trans hDrift hScaled
 
+
+/-- Convert an exponential-weights potential inequality into its regret form. -/
+theorem regret_bound_from_potential
+    (η lossGap priorCost varianceCost : ℝ)
+    (hη : 0 < η)
+    (hPotential : η * lossGap ≤ priorCost + varianceCost) :
+    lossGap ≤ priorCost / η + varianceCost / η := by
+  have hdiv : lossGap ≤ (priorCost + varianceCost) / η :=
+    (le_div_iff₀ hη).2 hPotential
+  have hsplit : (priorCost + varianceCost) / η
+      = priorCost / η + varianceCost / η := by
+    field_simp [ne_of_gt hη]
+  rw [hsplit] at hdiv
+  exact hdiv
+
+/-- A comparator that is not represented in a fixed active registry can force
+    linear regret in the one-slot-per-skill, no-reload model. -/
+theorem omitted_skill_forces_linear_regret
+    {Skill : Type} [Fintype Skill] [DecidableEq Skill]
+    (capacity : ℕ) (retained : Finset Skill)
+    (hCapacity : retained.card ≤ capacity)
+    (hUniverse : capacity < Fintype.card Skill)
+    (T : ℕ) :
+    ∃ omitted : Skill, omitted ∉ retained ∧
+      ∀ (chosen : Fin T → Skill),
+        (∀ t, chosen t ∈ retained) →
+        (∑ t : Fin T, (if chosen t ∈ retained then (1 : ℝ) else 0))
+        - (∑ t : Fin T, (if omitted ∈ retained then (1 : ℝ) else 0))
+        = (T : ℝ) := by
+  obtain ⟨omitted, hOmitted⟩ :=
+    bounded_memory_cannot_retain_every_skill capacity retained hCapacity hUniverse
+  refine ⟨omitted, hOmitted, ?_⟩
+  intro chosen hChosen
+  have hEach : ∀ t : Fin T,
+      (if chosen t ∈ retained then (1 : ℝ) else 0) = 1 := by
+    intro t
+    simp [hChosen t]
+  simp_rw [hEach, if_neg hOmitted]
+  simp
+
+/-- Adding the registry's per-round approximation cost to the in-pool
+    tracking regret gives a bound against the global comparator. -/
+theorem tracking_regret_with_registry_gap
+    (algorithmLoss projectedLoss globalLoss inPoolBound approximationGap : ℝ)
+    (hInPool : algorithmLoss - projectedLoss ≤ inPoolBound)
+    (hApprox : projectedLoss - globalLoss ≤ approximationGap) :
+    algorithmLoss - globalLoss ≤ inPoolBound + approximationGap := by
+  linarith
+
 end RAIA.Phase06
