@@ -182,10 +182,10 @@ trajectory probabilities gives
 \]
 where $J_H^\pi$ is the target-policy expected finite-horizon return.
 
-Let an extraction sample produce a finite candidate set
+Let an extraction sample produce a nonempty finite candidate set
 $\widehat\Pi=\mathcal E(D_{\rm ext})$ with
-$|\widehat\Pi|\leq K$, and let the independent validation sample contain
-$n$ behaviour-policy episodes. Conditional on $D_{\rm ext}$, the candidate
+$1\leq|\widehat\Pi|\leq K$, and let the independent validation sample contain
+$n$ IID behaviour-policy episodes. Conditional on $D_{\rm ext}$, the candidate
 class is fixed. Define
 \[
 \widehat J_H^\pi=\frac1n\sum_{i=1}^nZ_i^\pi,\qquad
