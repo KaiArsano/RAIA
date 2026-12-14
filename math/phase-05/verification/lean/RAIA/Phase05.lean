@@ -119,4 +119,33 @@ theorem semi_mdp_gap_bound
   rw [hsplit] at hdiv
   exact hdiv
 
+
+/-- A coupling/union bound over at most L primitive transitions implies the
+    corresponding terminal-kernel TV bound, including the probability cap 1. -/
+theorem bounded_option_kernel_tv_bound
+    (actualStepwiseTV : ℝ) (duration : ℕ) (primitiveTV : ℝ)
+    (hProbability : actualStepwiseTV ≤ 1)
+    (hCoupling : actualStepwiseTV ≤ (duration : ℝ) * primitiveTV) :
+    actualStepwiseTV ≤ min 1 ((duration : ℝ) * primitiveTV) :=
+  le_min hProbability hCoupling
+
+/-- Once the primitive-to-option Bellman residual has been justified, the
+    semi-MDP value gap has the discounted duration-sensitive TV constant. -/
+theorem primitive_option_bellman_gap_bound
+    (γ rewardError rewardBound optionTV gap : ℝ)
+    (hγ1 : γ < 1)
+    (hResidual :
+      gap ≤ rewardError + (γ * rewardBound * optionTV) / (1 - γ) + γ * gap) :
+    gap ≤ rewardError / (1 - γ)
+      + γ * rewardBound * optionTV / (1 - γ) ^ 2 := by
+  have h := semi_mdp_gap_bound γ rewardError
+    ((γ * rewardBound * optionTV) / (1 - γ)) gap hγ1 hResidual
+  have hden : 1 - γ ≠ 0 := by linarith
+  have hsplit :
+      ((γ * rewardBound * optionTV) / (1 - γ)) / (1 - γ)
+      = γ * rewardBound * optionTV / (1 - γ) ^ 2 := by
+    field_simp [hden]
+  rw [hsplit] at h
+  exact h
+
 end RAIA.Phase05
