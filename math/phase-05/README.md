@@ -20,7 +20,7 @@
 
 For two discounted finite MDPs with common state/action spaces, discount factor, and initial-state law, assume rewards are uniformly bounded by R and the reward and transition discrepancies are at most εr and εP. For every fixed stationary policy π, the paper derives
 
-\[ |J_M(π)-J_N(π)| \leq \delta := \frac{\varepsilon_r}{1-\gamma} + \frac{\gamma R\varepsilon_P}{(1-\gamma)^2}. \]
+\[ |J_{\mathsf M}^{\pi}-J_{\mathsf N}^{\pi}| \leq \delta_{\mathrm{MDP}} := \frac{\varepsilon_r}{1-\gamma} + \frac{\gamma R\varepsilon_P}{(1-\gamma)^2}. \]
 
 If a source-task evaluation gives a valid lower confidence bound L on a skill's advantage over a baseline, then its target-task advantage is at least L − 2δ. Transfer is certified only when this lower bound is strictly positive. A negative upper bound rejects transfer; an interval containing zero requires abstention.
 
