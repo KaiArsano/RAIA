@@ -37,3 +37,12 @@ Yang, Wang, Wicker, and Dobbie's systematic review, published in March 2026, sur
 Protected-set preservation under a set replacement operation is a direct invariant proof. The finite-capacity lower bound is a counting argument. Cumulative drift is the triangle inequality, and average regret is a normalization identity. These are useful correctness obligations for a formal specification, but they are not claimed as new continual-learning theorems.
 
 Future work could specify a concrete memory-constrained algorithm and derive a nontrivial regret/stability tradeoff under explicit stochastic or adversarial assumptions. That question remains open.
+
+
+## 2026-12-14 — Bounded admission, dependency sensitivity, and regret extension
+
+- Freund and Schapire (1997), “A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting,” *Journal of Computer and System Sciences* 55(1), 119–139. DOI: https://doi.org/10.1006/jcss.1997.1504. The fixed-expert exponential-weights/Hedge analysis is standard; the RAIA theorem specifies a fixed validated skill pool per epoch.
+- Cesa-Bianchi and Lugosi (2006), *Prediction, Learning, and Games*, Cambridge University Press. Provides the standard expert-advice regret framework and clarifies why comparator and feedback assumptions matter.
+- Local Lipschitz composition along a finite acyclic dependency graph is a standard recursive sensitivity argument. The RAIA-specific proof makes the path-sum and no-path condition explicit, but requires a complete execution dependency graph and verified local constants.
+
+The regret theorem is full-information and fixed-pool within each epoch. The dependency theorem does not certify a concrete neural system; its local Lipschitz contracts and changed-parameter set must be established for the actual execution graph.
