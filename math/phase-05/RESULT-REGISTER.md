@@ -19,3 +19,18 @@
 ## Acceptance boundary
 
 The fixed-policy simulation result is an established model-comparison argument. The transfer interval is a conditional corollary. Neither is claimed as a novel theorem. A Lean build confirms only the declarations in the isolated Phase 05 project, not the unformalized finite-MDP proof or the validity of an empirical certificate.
+
+
+## Extension results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| D05-04 | Option initiation, intra-option policy, termination, duration, and terminal-state semantics | Defined in extended foundations | Semi-MDP assumption; termination almost surely in finite positive time |
+| P05-09 | Uniform finite-class trajectory OPE certificate for extracted skills | Proved on paper | Finite horizon, bounded rewards, known behaviour propensities with target support bounded below, independent validation episodes, finite candidate class selected on separate extraction data |
+| P05-10 | Policy-class trajectory task discrepancy and target-advantage interval | Proved on paper | Two aligned tasks, independent held-out datasets, common finite candidate class, overlap and bounded importance weights; not a transition-kernel metric |
+| P05-11 | Semi-MDP fixed-meta-policy simulation bound | Proved on paper | Direct TV discrepancy premise on joint duration/terminal-state kernel; not derived from primitive-step discrepancy |
+| P05-12 | Version-aware contradictory evidence rule | Defined and proved as interval logic | Evidence keys must identify the same scalar estimand; disjoint intervals trigger contested/freeze, not silent merge |
+
+### Updated acceptance boundary
+
+The new results address trajectory evaluation and temporal-option transfer only in restricted finite-horizon/finite-class settings. Skill extraction is guaranteed only within the candidate class selected independently of evaluation data. General dependent trajectory logs, unsupported actions, policy classes selected on evaluation outcomes, primitive-to-option discrepancy derivation, and arbitrary history-dependent options remain open. The new Lean residual theorem is an algebraic consequence conditional on the Bellman residual premise; it does not formalize the stochastic semi-MDP theorem.
