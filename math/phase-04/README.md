@@ -61,3 +61,8 @@ The finite-sample confidence theorem below applies to a pre-specified finite pop
 The paper contains a generic coverage-set decision theorem and a concrete fixed-design Hoeffding/union-bound result. The former assumes a nonempty confidence/model set with valid coverage and does not construct such a set for arbitrary observational SCMs; the latter assumes independent Bernoulli randomisation of a pre-specified finite population. Neither is claimed as novel. The broader objective remains to establish valid causal-model confidence sets under realistic confounding, intervention, noise, adaptive-selection, and dependent-data conditions.
 
 No RAIA runtime, model training, real-user data processing, or practical AI experiment is part of this phase.
+
+
+## 2026-12-14 restricted extensions
+
+The extension branch adds partial-identification and anytime-valid results in EXTENDED-RESULTS.md. These cover finite-alphabet IID candidate-SCM confidence sets and predictable randomized HT confidence sequences under bounded outcomes, known propensities, and no interference. The Lean extension formalizes only covered-set threshold-decision soundness; it does not formalize the statistical coverage theorems. The full Phase 04 programme-level target remains partially met.
