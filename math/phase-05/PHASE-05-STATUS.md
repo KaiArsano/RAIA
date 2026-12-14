@@ -25,12 +25,16 @@ similarity and negative transfer. The current package supplies a typed skill
 record, a fixed-policy finite-MDP simulation bound, a conditional
 source-to-target advantage interval, and a well-defined guarded statewise
 selector. The following remain open: a mathematical account of extracting or
-learning skills from experiences; a method that derives certified reward and
-transition discrepancies from task data; a transfer theorem for temporally
-extended or history-dependent options; and trajectory-level guarantees for
-composed skills. Thus the package is complete at its stated conditional
+learning skills from experiences; a theory of skill extraction from experiences; a transfer theorem for
+temporally extended or history-dependent options; and trajectory-level
+guarantees for option composition. The revised Paper B now proves a finite-
+sample reward/transition discrepancy certificate under balanced independent
+generative sampling of every finite-MDP state-action pair, and proves that
+disjoint state guards compose stationary Markov component policies. Those
+paper proofs do not cover ordinary trajectory data without full coverage,
+model misspecification, skill acquisition, or temporally extended options. Thus the package is complete at its stated conditional
 scope, but the broader roadmap-level required result is only partially met.
 
 ## Acceptance boundary
 
-The machine-checked Lean result proves the encoded Bellman residual consequence, transfer-interval arithmetic, guarded state-routing contract, and interval-separation lemma. The general finite-MDP total-variation argument remains a paper proof; empirical estimation of task discrepancy and source-evaluation coverage remain explicit obligations. The transfer theorem applies only to stationary Markov skill and baseline policies on aligned state/action spaces. Temporally extended or history-dependent procedures require a Markov-preserving augmentation with all premises re-established or a separate semi-MDP proof. This is conditional mathematical completion, not a general skill-transfer guarantee. External peer review and real-world transfer experiments are not completion claims for this phase.
+The machine-checked Lean result proves the encoded Bellman residual consequence, transfer-interval arithmetic, guarded state-routing contract, and interval-separation lemma. The general finite-MDP total-variation simulation argument and the new balanced-sample task-distance certificate remain paper proofs, not Lean declarations. The sample certificate supplies a finite-sample task-distance upper bound only under its explicit independent generative-sampling and full state-action coverage assumptions; source-evaluation coverage remains a separate input obligation. The transfer theorem applies only to stationary Markov skill and baseline policies on aligned state/action spaces. Temporally extended or history-dependent procedures require a Markov-preserving augmentation with all premises re-established or a separate semi-MDP proof. This is conditional mathematical completion, not a general skill-transfer guarantee. External peer review and real-world transfer experiments are not completion claims for this phase.
