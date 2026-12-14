@@ -21,3 +21,8 @@ The module does not machine-check the full finite-MDP Bellman derivation from ar
 The Lean declarations consume abstract real-valued residual, source-coverage, and task-shift premises. They do not encode an MDP transition kernel or prove that a policy is stationary Markov. That policy-class restriction and the validity of the external certificates are stated at the paper level in `FOUNDATIONS.md`.
 
 No `sorry`, `admit`, or user-added axiom is intended in the source. The workflow builds the Phase 05 target in this standalone project only.
+
+
+## Extension declarations
+
+The extension branch adds semi_mdp_gap_bound. It proves the algebraic consequence of a supplied semi-MDP Bellman residual inequality, with the transition-discrepancy value-range term represented by rewardTVBound. It does not define option trajectories, prove the TV expectation bound, establish the residual inequality from a stochastic semi-MDP, or formalize the full option simulation theorem.
