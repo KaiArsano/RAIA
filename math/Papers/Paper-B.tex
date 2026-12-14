@@ -70,7 +70,7 @@
 \title{\textbf{Causal Experience Validation, Conditional Skill Transfer, and Bounded-Memory Knowledge Stability}\\[0.45em]
 \large Mathematical Foundations for Revocable AI Architecture (RAIA), Phases 04--06}
 \author{RAIA Research Project}
-\date{13 December 2026\\[0.25em]\small Research paper B -- expanded derivation and scope-audit draft 1.2}
+\date{14 December 2026\\[0.25em]\small Research paper B -- expanded derivation and scope-audit draft 1.2}
 
 \begin{document}
 \maketitle
@@ -518,8 +518,15 @@ for the true model $\mathcal M_0$ if
   \Pp\bigl(\mathcal M_0\in\mathcal C(D)\bigr)\geq1-\alpha.
 \]
 For every $\mathcal M\in\mathfrak M$, let
-$\tau(\mathcal M)$ be the causal estimand under the same declared
-intervention, population, and horizon.
+$\tau(\mathcal M)$ be the real-valued causal estimand under the same declared
+intervention, population, and horizon. Assume that the lower and upper
+set-value functions
+\[
+  D\mapsto\inf_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M),
+  \qquad
+  D\mapsto\sup_{\mathcal M\in\mathcal C(D)}\tau(\mathcal M)
+\]
+are measurable extended-real-valued functions.
 \end{assumption}
 
 \begin{theorem}[Robust causal acceptance with abstention]\label{thm:robust-causal}
@@ -1570,7 +1577,8 @@ validation under explicit causal, confounding, noise, and intervention
 assumptions. &
 SCM and potential-outcome semantics; an adjustment identity under
 consistency, exchangeability, and positivity; an observational
-non-identifiability counterexample; and a fixed-family finite-population
+non-identifiability counterexample; a coverage-set decision theorem conditional
+on valid confidence-set coverage; and a fixed-family finite-population
 randomized-design lower confidence bound with false-acceptance control. &
 \textbf{Partially met.} A bounded randomized-design specialization is proved;
 there is no general adaptive observational/interventional validation theory.\\
@@ -1580,8 +1588,9 @@ A mathematical theory of skill acquisition, validation, composition, and
 cross-task transfer, including uncertainty about task similarity and negative
 transfer. &
 A typed skill-record specification; a fixed-policy discounted-MDP
-simulation bound; a two-policy advantage-shift bound and conditional transfer
-interval; and a well-defined statewise guard selector. &
+simulation bound; a balanced-generative-sample finite-sample task-distance
+certificate; a two-policy advantage-shift bound and conditional transfer
+interval; and a finite guard-composition lemma for stationary Markov policies. &
 \textbf{Partially met.} Acquisition and empirical similarity certification
 are not derived; option-level and trajectory-level composition guarantees
 remain open.\\
@@ -1591,9 +1600,10 @@ A formal model of continual experience-driven improvement, including bounded
 memory, new validated capability acquisition, and bounded degradation of
 retained capabilities; ideally relating capacity and accumulated regret. &
 A finite slot-count registry; protected-record preservation under optional
-replacement; a capacity limitation; cumulative behavioural-drift accounting
-conditional on per-update certificates; and compatible-scale
-stability--plasticity and regret inequalities. &
+replacement; a capacity limitation; cumulative behavioural-drift accounting;
+a dependency-sensitivity drift bound conditional on a complete Lipschitz
+execution-dependency projection; and compatible-scale stability--plasticity
+and regret inequalities. &
 \textbf{Partially met.} The update/learning algorithm is not specified,
 per-update behavioural drift is assumed rather than derived, and no
 algorithm-specific regret rate is proved.\\
@@ -1606,7 +1616,7 @@ programme-level research target remains open.}
 \label{tab:phase-audit}
 \end{table}
 
-Accordingly, this manuscript is the final write-up of the currently
+Accordingly, this manuscript is the scoped write-up of the currently
 established conditional results only if read with the limitations in
 \Cref{sec:limits}; it is not a claim that the full Phase 04, 05, or 06 roadmap
 target has been discharged. The present revision remains a scoped research
