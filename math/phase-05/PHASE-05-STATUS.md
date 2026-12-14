@@ -38,3 +38,8 @@ scope, but the broader roadmap-level required result is only partially met.
 ## Acceptance boundary
 
 The machine-checked Lean result proves the encoded Bellman residual consequence, transfer-interval arithmetic, guarded state-routing contract, and interval-separation lemma. The general finite-MDP total-variation simulation argument and the new balanced-sample task-distance certificate remain paper proofs, not Lean declarations. The sample certificate supplies a finite-sample task-distance upper bound only under its explicit independent generative-sampling and full state-action coverage assumptions; source-evaluation coverage remains a separate input obligation. The transfer theorem applies only to stationary Markov skill and baseline policies on aligned state/action spaces. Temporally extended or history-dependent procedures require a Markov-preserving augmentation with all premises re-established or a separate semi-MDP proof. This is conditional mathematical completion, not a general skill-transfer guarantee. External peer review and real-world transfer experiments are not completion claims for this phase.
+
+
+## 2026-12-14 extension disposition
+
+The execution branch adds paper-proved finite-class held-out trajectory evaluation and a direct semi-MDP comparison bound. These extend the original conditional stationary-policy package but do not close the broad roadmap target: the evaluator requires finite horizon, bounded propensity ratios, and independent holdout; the option theorem assumes its joint duration/terminal-state TV discrepancy directly. The isolated Lean target now contains a residual algebra consequence only. Do not mark the full programme-level Phase 05 complete.
