@@ -47,3 +47,19 @@ The Phase 04 scope passed independent review and was merged through [PR #6](http
 ### Updated acceptance boundary
 
 The two new statistical results close restricted subcases of partial identification and sequential randomized validation. The general programme-level obligation remains open for continuous/high-dimensional observational laws, candidate-class misspecification, unknown propensities, interference, and arbitrary adaptive observational logs. The new Python and SageMath tests are finite exact fixtures only.
+
+
+## Advanced results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| D04-07 | Measurable causal-record space and pre-registered bounded test-function family | Defined | Tests are finite in number, measurable, and fixed before the evaluation sample |
+| P04-12 | Bounded-moment confidence region for arbitrary measurable observation spaces and arbitrary declared SCM classes | Proved on paper | IID records; true SCM in the declared class; finite test family; not uniform over all measurable tests |
+| P04-13 | Outer identified-set interval with contamination/model-approximation allowance | Proved on paper | Requires independently calibrated moment-contamination, model-moment, and estimand-approximation bounds |
+| P04-14 | Anytime-valid HT confidence sequence for a fixed superpopulation ATE under predictable randomized assignment | Proved on paper | Fresh IID units, context observed before treatment, known predictable propensities in [eta,1-eta], conditional randomization, bounded outcomes, consistency, no interference |
+| P04-15 | Moment-region closure under observational equivalence and covered-model outer-interval inclusion | Lean-checked contract | Formalizes set logic conditional on moment equality and coverage membership; it does not prove Hoeffding coverage |
+| N04-02 | Bounded-moment confidence region as a novelty claim | Not claimed | Direct finite-test Hoeffding/union-bound specialization; calibrated robust margins are assumptions, not learned automatically |
+
+### Updated acceptance boundary
+
+Phase 04's conditional package now includes arbitrary measurable observations via a pre-registered finite bounded test family, in addition to finite-alphabet method-of-types coverage and predictable-randomization SATE/superpopulation intervals. Remaining boundaries are unrestricted test classes, uncalibrated model misspecification/hidden confounding, misspecified graphs, unknown propensities, interference, and observational identification without sufficient assumptions.
