@@ -140,3 +140,41 @@ print("[PASS] observational equivalence preserves prior odds in the posterior")
 assert q(1, 100) + q(2, 100) + q(2, 100) <= q(1, 10)
 print("[PASS] family-wise error allocation arithmetic")
 print("All Phase 04 SageMath exact-rational checks passed.")
+
+
+# Extended exact-rational checks: partial identification and predictable assignment.
+observed = (q(1, 2), q(1, 2))
+small_effects = (q(1, 5), q(2, 5))
+large_effects = small_effects + (q(4, 5),)
+assert set(small_effects).issubset(set(large_effects))
+assert min(large_effects) <= min(small_effects)
+assert max(large_effects) >= max(small_effects)
+
+alpha = q(1, 10)
+spent = sum((alpha / (n * (n + 1)) for n in range(1, 1001)), QQ(0))
+assert spent <= alpha and spent > q(99, 1000)
+
+potential = ((QQ(0), QQ(1)), (q(1, 4), q(3, 4)), (QQ(1), q(1, 2)))
+
+def adaptive_p(i, history):
+    if i == 0:
+        return q(1, 3)
+    if i == 1:
+        return q(2, 3) if history[0] == 0 else q(1, 3)
+    return q(1, 4) if history[-1] == 0 else q(3, 4)
+
+n = len(potential)
+target = sum((y1 - y0 for y0, y1 in potential), QQ(0)) / n
+expected, mass = QQ(0), QQ(0)
+for assignments in product((0, 1), repeat=n):
+    probability, scores, history = QQ(1), [], ()
+    for i, assignment in enumerate(assignments):
+        p = adaptive_p(i, history)
+        probability *= p if assignment else (1 - p)
+        y0, y1 = potential[i]
+        scores.append(ht_score(p, y0, y1, assignment))
+        history += (assignment,)
+    expected += probability * sum(scores, QQ(0)) / n
+    mass += probability
+assert mass == 1 and expected == target
+print("[PASS] SageMath partial-identification nesting, alpha spending, and adaptive HT enumeration")
