@@ -12,9 +12,9 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 01 | Modular intelligence and mathematical separability | Conditional foundation and regression suite pass; architecture-specific validation remains open |
 | 02 | Data provenance and dependency mathematics | Graph-level conditional foundation passes; real-world capture validation remains open |
 | 03 | Mathematical representation of experience | Mathematical foundation and Python/Lean/SageMath CI verified; C03-1 novelty claim withdrawn after targeted audit |
-| 04 | Causal attribution and experience validation | Independent mathematical audit passed; PR #6 merged; final dedicated Python, SageMath, and Lean checks passed; no novelty claim |
-| 05 | Skill formation and cross-task generalization | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
-| 06 | Continual learning and knowledge stability | Conditional foundation complete; isolated Lean 4, Python, and SageMath checks pass; no novelty claim |
+| 04 | Causal attribution and experience validation | Conditional package complete; **programme-level target partially met**. Paper B adds a coverage-set decision theorem; general confidence-set construction and adaptive/dependent-data validation remain open |
+| 05 | Skill formation and cross-task generalization | Conditional package complete; **programme-level target partially met**. Paper B adds a balanced-sample finite-MDP distance certificate and guard-composition lemma; skill acquisition and option-level transfer remain open |
+| 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Not started |
 | 08 | Revocation, replacement and compositionality | Not started |
 | 09 | Formal verification and mathematical audit | Not started |

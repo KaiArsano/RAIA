@@ -11,7 +11,9 @@
 | P05-04 | Confidence-adjusted positive/negative transfer and abstention interval | Proved on paper; Lean arithmetic consequence checked | Requires valid source-advantage coverage and certified task-shift bounds for both stationary Markov policies |
 | P05-05 | Unique state routing under a guard partition | Proved on paper; Lean structural contract checked | Does not prove arbitrary option/termination composition |
 | P05-06 | Disjoint evidence intervals cannot share a common scalar value | Proved on paper; Lean interval lemma checked | Only for identical estimand and assumptions |
-| R05-01 | Data-driven certification of task similarity under finite experience | Open | Requires sampling and model-misspecification control |
+| P05-07 | Uniform high-probability reward and transition discrepancy certificate from balanced finite-MDP samples | Proved on paper only; not Lean-formalized | Independent bounded reward and next-state samples from every state-action pair in both tasks; not arbitrary trajectory data |
+| P05-08 | A finite disjoint guard partition composes stationary Markov component policies into a stationary Markov policy | Proved on paper only; not Lean-formalized | Establishes policy-kernel validity, not option-duration or trajectory-level improvement |
+| R05-01 | Data-driven certification of task similarity under arbitrary finite experience or trajectory logs | Open | P05-07 resolves the balanced finite generative-sampling case; coverage, dependence, and model-misspecification remain open for ordinary trajectories |
 | R05-02 | Transfer guarantee for stochastic temporally extended options across handoff boundaries | Open | Requires a Markov-preserving augmented state with re-established discrepancy bounds or an explicit semi-MDP/termination proof |
 
 ## Acceptance boundary

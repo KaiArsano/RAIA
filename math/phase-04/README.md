@@ -21,6 +21,22 @@ A mathematical theory of causal attribution and evidence-based experience accept
 - uncertainty bounds, statistical hypothesis tests, Bayesian model comparison, and an abstention rule;
 - a typed causal-lesson record with assumptions, scope, provenance, and evidence status.
 
+## Programme-level acceptance boundary
+
+The dedicated mathematical package passed independent review and its named
+Python, SageMath, and Lean targets passed. This acceptance is **scope-limited**:
+the original roadmap-level required result is only **partially met**. The
+current package establishes causal semantics, identification under
+consistency/exchangeability/positivity, a non-identifiability counterexample,
+and a fixed-family finite-population randomized-design confidence result.
+The paper additionally proves a threshold-safe positive-acceptance and
+negative-rejection rule conditional on a valid confidence/model set. It does
+not construct such a set for arbitrary observational SCMs. A general
+confidence-controlled theory for arbitrary observational logs, adaptive
+lesson selection, sequential stopping, unknown assignment propensities, and
+graph misspecification remains open. The phase package
+status must not be read as closing those broader research questions.
+
 ## Files
 
 - [Foundations and theorem statements](FOUNDATIONS.md)
@@ -42,6 +58,6 @@ See [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md) for the independe
 
 The finite-sample confidence theorem below applies to a pre-specified finite population under independent Bernoulli randomisation, known assignment probabilities, bounded potential outcomes, consistency, and no interference. It does **not** certify causal claims from arbitrary observational logs, identify individual episode-level causes, or protect against an incorrect causal graph.
 
-The candidate confidence-controlled lesson theorem is a restricted application of Hoeffding's inequality and the union bound. It is not claimed as novel. The broader objective remains to decide which lessons are identifiable, when a causal statement must remain provisional, and when the correct result is abstention.
+The paper contains a generic coverage-set decision theorem and a concrete fixed-design Hoeffding/union-bound result. The former assumes a nonempty confidence/model set with valid coverage and does not construct such a set for arbitrary observational SCMs; the latter assumes independent Bernoulli randomisation of a pre-specified finite population. Neither is claimed as novel. The broader objective remains to establish valid causal-model confidence sets under realistic confounding, intervention, noise, adaptive-selection, and dependent-data conditions.
 
 No RAIA runtime, model training, real-user data processing, or practical AI experiment is part of this phase.
