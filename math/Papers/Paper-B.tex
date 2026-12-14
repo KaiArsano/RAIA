@@ -1638,19 +1638,19 @@ The repository keeps the relevant verification targets in separate Lake projects
 \textbf{Phase} & \textbf{Lean-checked declarations} & \textbf{Not machine-checked by this target}\\
 \midrule
 \endhead
-04 & Finite two-SCM observational-pair equality; differing intervention effects; the encoded non-identifiability consequence; the per-unit Horvitz--Thompson algebraic expectation identity; posterior-odds invariance under equal positive likelihoods. & General adjustment identification; robust confidence-set coverage construction; Hoeffding concentration; the family-wise probability theorem; arbitrary SCMs; graph correctness.\\
-05 & Bellman residual algebra consequence; target-advantage interval from source and shift inequalities; positive/negative sign consequences; unique guarded state routing; separation of scalar evidence intervals. & The full MDP derivation from arbitrary kernels; finite total-variation duality; balanced-sample task-distance certificate; source-evaluation coverage; arbitrary trajectory-data estimation; temporal-option semantics.\\
-06 & Finite-set protected replacement; cardinality preservation; candidate retention; finite-capacity limitation; finite-sum drift inequality; stability--plasticity arithmetic; average-regret normalization. & The paper's dependency-sensitivity bound is not machine-checked; concrete complete dependency coverage and numerical sensitivity/movement certificates; an algorithm-specific regret rate; an optimal memory model.\\
+04 & Finite two-SCM observational-pair equality; differing intervention effects; the encoded non-identifiability consequence; the per-unit Horvitz--Thompson identity; posterior-odds invariance; and robust threshold-decision contracts. & General adjustment identification, method-of-types coverage, and martingale concentration remain paper proofs; no arbitrary-SCM, misspecified-graph, or continuous-observation result is machine-checked.\\
+05 & Bellman residual and semi-MDP gap algebra; target-advantage interval; positive/negative sign consequences; guarded state routing; evidence-interval separation. & Full stochastic MDP/semi-MDP derivations, held-out trajectory OPE concentration, the option-kernel TV comparison proof, and general trajectory-data evaluation remain paper-level.\\
+06 & Finite-set protected replacement; cardinality preservation; candidate retention; finite-capacity limitation; finite-sum drift inequality; stability--plasticity arithmetic; average-regret normalization; and a scalar dependency-bound composition lemma. & The DAG path-sum derivation, concrete dependency completeness/constants, full Hedge regret proof, and architecture-specific behavioural stability are not machine-checked.\\
 \bottomrule
 \end{longtable}
 
-A Lean declaration proves the proposition encoded in its type under the project imports and assumptions. In Phase 05, for example, the transfer declarations consume an abstract source-interval premise and an abstract two-policy shift premise; they do not infer stationarity or those premises from an executable MDP. The stationary-policy contract is part of the paper-level applicability statement. In Phase 06, the stability theorem consumes per-step drift bounds; the proof does not derive them from parameters or a running model.
+A Lean declaration proves only the proposition encoded in its type. The new Phase 04 declarations establish soundness of the threshold rule conditional on a covered finite model set; they do not construct a confidence set or prove its coverage. The Phase 05 declaration establishes only the semi-MDP residual algebra consequence after a Bellman residual premise is supplied. The Phase 06 declaration composes a supplied movement bound with a nonnegative sensitivity constant; it does not formalize the DAG recursion or certify a concrete architecture.
 
 \subsection{Exact finite checks and CI records}
 
-Separate Python and SageMath programs use rational arithmetic to check declared finite fixtures and arithmetic constants. Phase 04 checks the confounding example, observational equivalence, the Horvitz--Thompson identity over a rational grid, exhaustive enumeration of a four-unit assignment design, a propensity-range inequality, Bayesian likelihood equality, and error-budget arithmetic. Phase 05 checks example simulation radii, transfer intervals, two-policy advantage shifts, and disjoint/overlapping intervals. Phase 06 checks a finite registry replacement, a capacity example, cumulative rational drift, aggregate gain/loss accounting, and average-regret arithmetic. These computations do not prove the general theorems.
+Separate Python and SageMath programs use rational arithmetic to check finite fixtures only. Phase 04 additionally checks nested finite identified sets, sequential error spending, and exhaustive predictable-adaptive assignment enumeration for a small fixed potential-outcome population. Phase 05 additionally checks an exact one-step importance-sampling identity, the semi-MDP radius arithmetic, and conflict/overlap decisions. Phase 06 additionally checks a finite DAG path-sum recurrence and archive-capacity refusal; Python also checks one fixed-pool Hedge loss sequence against the stated regret bound. These computations do not prove the general theorems or statistical coverage claims.
 
-The repository's recorded dedicated CI evidence is:
+Historical baseline CI evidence for the earlier mathematical packages is:
 \begin{itemize}
   \item Phase 04: final dedicated PR run \href{https://github.com/KaiArsano/RAIA/actions/runs/49068810275}{49068810275} and push run \href{https://github.com/KaiArsano/RAIA/actions/runs/49068805138}{49068805138}; each passed the dedicated Python, SageMath, and Lean Phase 04 jobs on PR head \url{11682b5a9acc2069d70f4f1e99e5672e7d46d4c7}.
   \item Phases 05--06: workflow run \href{https://github.com/KaiArsano/RAIA/actions/runs/49081347392}{49081347392} passed all four jobs (Python, SageMath, standalone Lean Phase 05, standalone Lean Phase 06) on source commit \url{be5dd99a5df52405218913a651f9664046ecfb16}.
@@ -1658,17 +1658,17 @@ The repository's recorded dedicated CI evidence is:
 
 The Phase 04 pull request \#6 was merged on 13 December 2026, with merge commit \texttt{0b5d9f9500946983e902f47bfc350df49bfcdbac}. The Phase 04 Lean and Python verification blobs in the merged main branch are unchanged from the tested mathematical source. The Phase 05--06 Lean sources are likewise unchanged from the successful isolated CI revision; subsequent recorded changes were documentation-only. CI proves only that the configured jobs passed on their recorded revisions.
 
-The CI results are scoped to the named Phase 04--06 targets and do not constitute a repository-wide build or a verification of undeclared modules.
+Those historical runs predate the extension branch and therefore do not verify the new extension commits. The extension branch is subject to fresh dedicated Phase 04, Phase 05--06, and Paper B workflows on its pull request. All CI evidence remains scoped to the named targets and is not a repository-wide verification.
 
 \section{Related work and novelty assessment}\label{sec:related}
 
 The Phase 04 results build on established causal inference and design-based statistics. Structural causal models, intervention semantics, graphical identification, and adjustment are developed in the causal-inference literature \cite{pearl1995,pearl2010,hernan2020}. The finite-population estimator uses inverse-probability weighting associated with Horvitz--Thompson estimation \cite{horvitz1952}; the confidence argument is a direct application of Hoeffding's inequality \cite{hoeffding1963}. Counterfactual credit assignment in reinforcement learning already studies separating skill from luck and action influence from external factors \cite{mesnard2021}. Sequential and adaptive experimental inference has dedicated confidence-sequence theory, so a fixed-sample bound cannot be treated as automatically valid after adaptive stopping \cite{cook2024}. Recent causal action verification work also uses assumption-scoped certificates, confidence bounds, provenance, and abstention; subsequent work highlights graph-misspecification risk \cite{rovai2026civex,rovai2026graph}. The present phase concerns the validation of a logged experience as a persistent causal lesson, not a runtime gate for a tool action; this application distinction is not a novelty theorem.
 
-The Phase 05 simulation inequality is part of established MDP model-comparison theory. Strehl and Littman derive value-sensitivity bounds under reward and transition discrepancies \cite{strehl2008}. Transfer learning in reinforcement-learning tasks is surveyed by Taylor and Stone \cite{taylor2009}. Temporally extended actions and options are formalised through the MDP/semi-MDP framework of Sutton, Precup, and Singh \cite{sutton1999}; this is why the current stationary-policy transfer theorem does not silently cover arbitrary options.
+The Phase 05 simulation inequality is part of established MDP model-comparison theory. Strehl and Littman derive value-sensitivity bounds under reward and transition discrepancies \cite{strehl2008}. The added trajectory estimator uses standard likelihood-ratio evaluation; anytime-valid off-policy inference has also been studied directly for contextual bandits \cite{waudby2024}. Temporally extended actions and options are formalised through the MDP/semi-MDP framework of Sutton, Precup, and Singh \cite{sutton1999}; the added option theorem is a conditional comparison result for a direct duration/terminal-state kernel discrepancy, not a derivation from primitive dynamics.
 
 Phase 06 addresses established stability--plasticity, memory-constrained continual learning, forgetting, and regret themes. Surveys and algorithmic work examine continual-learning theory and memory-constrained update mechanisms \cite{wang2024,fini2020,bhattacharjee2022}. Loss of plasticity is distinct from forgetting and has been analysed in deep continual learning \cite{dohare2024}. A 2026 systematic review surveys work from 2010--2025 and maps current continual-learning methods and settings \cite{yang2026}. These references reinforce the need to keep memory capacity, retained performance, acquisition ability, and regret as separate mathematical objects.
 
-The protected-set invariant, finite-capacity counting argument, telescoping drift inequality, and regret normalization are direct consequences of their definitions and assumptions. The causal confidence theorem combines known design-unbiasedness, concentration, and union-bound ingredients. The skill-transfer interval is a conditional corollary of a standard simulation bound. Accordingly, this paper makes no claim that any of these results is new, first, or priority-establishing.
+The finite-alphabet confidence set uses the method-of-types bound, while the predictable-randomization sequence uses standard martingale Hoeffding--Azuma concentration and summable error allocation \cite{howard2021}. The fixed-pool regret theorem is the standard full-information exponential-weights/Hedge argument \cite{freundschapire1997,cesabianchi2006}. The DAG path-sum result composes local Lipschitz contracts along all directed paths. These are scoped applications of established techniques; this paper makes no novelty, first, or priority claim.
 
 \section{Limitations and open obligations}\label{sec:limits}
 
@@ -1739,6 +1739,18 @@ R. Bhattacharjee and G. Mahajan, \enquote{Learning What to Remember,} in \emph{P
 
 \bibitem{dohare2024}
 S. Dohare et al., \enquote{Loss of Plasticity in Deep Continual Learning,} \emph{Nature}, vol. 632, pp. 768--774, 2024. doi: \href{https://doi.org/10.1038/s41586-024-07711-7}{10.1038/s41586-024-07711-7}.
+
+\bibitem{howard2021}
+S. R. Howard, A. K. Ramdas, J. McAuliffe, and J. S. Sekhon, \enquote{Time-uniform, nonparametric, nonasymptotic confidence sequences,} \emph{The Annals of Statistics}, vol. 49, no. 2, pp. 1055--1080, 2021. doi: \href{https://doi.org/10.1214/20-AOS1991}{10.1214/20-AOS1991}.
+
+\bibitem{waudby2024}
+I. Waudby-Smith, L. Wu, A. Ramdas, N. Karampatziakis, and P. Mineiro, \enquote{Anytime-valid off-policy inference for contextual bandits,} \emph{ACM/IMS Journal of Data Science}, vol. 1, no. 3, 2024. doi: \href{https://doi.org/10.1145/3643693}{10.1145/3643693}.
+
+\bibitem{freundschapire1997}
+Y. Freund and R. E. Schapire, \enquote{A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting,} \emph{Journal of Computer and System Sciences}, vol. 55, no. 1, pp. 119--139, 1997. doi: \href{https://doi.org/10.1006/jcss.1997.1504}{10.1006/jcss.1997.1504}.
+
+\bibitem{cesabianchi2006}
+N. Cesa-Bianchi and G. Lugosi, \emph{Prediction, Learning, and Games}. Cambridge: Cambridge University Press, 2006.
 
 \bibitem{yang2026}
 Q. Yang, L. Wang, J. Wicker, and G. Dobbie, \enquote{Continual Learning: A Systematic Literature Review,} \emph{Neural Networks}, vol. 195, Article 108226, 2026. doi: \href{https://doi.org/10.1016/j.neunet.2025.108226}{10.1016/j.neunet.2025.108226}.
