@@ -625,8 +625,9 @@ a different capacity/fidelity model.
 \subsection{Bandit feedback: a fixed-comparator alternative}
 
 Under bandit feedback, only the selected skill's loss is observed, so the
-full-information fixed-share theorem cannot be reused. A fixed-pool Exp3
-alternative is as follows. For $K\geq2$, let
+full-information fixed-share theorem cannot be reused. Assume the loss vector
+is chosen before the current round's arm is sampled (a non-anticipating
+adversary). A fixed-pool Exp3 alternative is as follows. For $K\geq2$, let
 $q_{t,k}=w_{t,k}/\sum_jw_{t,j}$, choose
 $\eta>0$ with $\gamma_b=K\eta\leq1/2$, and sample with
 \[
