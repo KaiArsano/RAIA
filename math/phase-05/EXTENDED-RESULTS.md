@@ -494,3 +494,148 @@ The extraction theorem closes a concrete finite-dictionary skill-selection probl
 - Levine, S., Kumar, A., Tucker, G., and Fu, J. (2020). “Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems.” arXiv:2005.01643. https://arxiv.org/abs/2005.01643.
 - Zhu, C., Vanniasinghe, M., Chen, J., and Lee, C.-G. (2026). “Offline Discovery of Interpretable Skills from Multi-Task Trajectories.” arXiv:2602.01018. https://arxiv.org/abs/2602.01018.
 - Harvey, D., Nangue Tasse, G., Rosman, B., Ingram, B., and James, S. (2026). “Unsupervised Hierarchical Skill Discovery.” *Proceedings of ICML*, PMLR 306, 40711–40737. https://proceedings.mlr.press/v306/harvey26a.html.
+
+
+---
+
+# 10. Doubly robust per-decision evaluation, effective sample size, and clipping
+
+The per-decision importance-sampling estimator above is unbiased when the behaviour propensities are correct. A model-augmented version can retain unbiasedness under either a correct behaviour model or a correct target-policy value model.
+
+## 10.1 Doubly robust score
+
+Let \(\widehat b_t(a\mid h)\) be a behaviour-propensity model and let \(\widehat Q_t(h,a)\) be a fitted target-policy action-value model. The nuisance estimates are fitted on data independent of the held-out evaluation episodes and are fixed conditional on their training data. Define
+\[
+\widehat V_t(h)=\sum_a\pi_t(a\mid h)\widehat Q_t(h,a),
+\qquad \widehat V_H=0,
+\]
+and assume
+\[
+0\leq\widehat Q_t(h,a),\widehat V_t(h)
+\leq B_{H-t},\qquad
+B_s=R\sum_{u=0}^{s-1}\gamma^u,\quad B_0=0.
+\]
+Assume target-support overlap for the fitted behaviour model:
+\[
+\widehat b_t(a\mid h)\geq\beta>0
+\quad\text{whenever }\pi_t(a\mid h)>0.
+\]
+Define the fitted prefix ratio
+\[
+\widehat W_{0:t}^{\pi}
+=\prod_{u=0}^t
+\frac{\pi_u(A_u\mid h_u)}{\widehat b_u(A_u\mid h_u)}
+\]
+and the per-episode doubly robust score
+\[
+Z_{\mathrm{DR}}^\pi
+=\widehat V_0(H_0)+
+\sum_{t=0}^{H-1}\gamma^t\widehat W_{0:t}^\pi
+\left[
+R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\right].
+\]
+
+### Lemma 10.1 — Doubly robust unbiasedness
+
+Conditional on the nuisance-training data and under the common initial-history law, \(Z_{\mathrm{DR}}^\pi\) is unbiased for \(J_H^\pi\) if either:
+
+1. \(\widehat b_t=b_t\) is the true behaviour propensity on target support for every \(t\); or
+2. \(\widehat Q_t\) is the true finite-horizon target-policy Bellman action value, so that
+   \[
+   \mathbb E\!\left[
+   R_t+\gamma\widehat V_{t+1}(H_{t+1})
+   -\widehat Q_t(H_t,A_t)
+   \mid H_t,A_t
+   \right]=0.
+   \]
+
+**Proof.** Under condition 1, the prefix ratio is the true likelihood ratio from the behaviour trajectory prefix to the target-policy prefix. The expectation of the weighted residual at time \(t\) is therefore its target-policy expectation. Since
+\(\mathbb E_\pi[\widehat Q_t(H_t,A_t)\mid H_t]=\widehat V_t(H_t)\),
+the residual sum telescopes with \(\widehat V_0\), leaving the target return and terminal value zero.
+
+Under condition 2, each residual has conditional mean zero given \(H_t,A_t\). The prefix ratio is measurable with respect to the trajectory history through \(A_t\), so every weighted residual has mean zero even if \(\widehat b\) is misspecified. Since the target value model is correct and the initial-history distribution is shared, \(\mathbb E[\widehat V_0(H_0)]=J_H^\pi\). Thus either nuisance model being correct is sufficient. \(\square\)
+
+This is the finite-horizon sequential doubly robust property. It does not say that an arbitrary approximate value model and an arbitrary approximate propensity model yield no bias. When both are wrong, a separate product-of-nuisance-errors or direct bias bound is needed.
+
+## 10.2 Uniform finite-class confidence bound
+
+For every \(t\), the residual
+\[
+\delta_t=R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\]
+satisfies \(|\delta_t|\leq B_{H-t}\). The fitted prefix ratio is at most \(\beta^{-(t+1)}\). Consequently
+\[
+-D_{\mathrm{DR}}\leq Z_{\mathrm{DR}}^\pi
+\leq B_H+D_{\mathrm{DR}},
+\qquad
+D_{\mathrm{DR}}=
+\sum_{t=0}^{H-1}
+\gamma^t\beta^{-(t+1)}B_{H-t}.
+\]
+The score range width is \(B_H+2D_{\mathrm{DR}}\).
+
+Let \(\Pi^+\) be a fixed nonempty candidate class of size \(K^+\), and let \(n\) held-out episodes be IID from the common behaviour process. Conditional on all extraction and nuisance-training data, provided every policy satisfies at least one branch of Lemma 10.1, define
+\[
+\widehat J_{\mathrm{DR}}^\pi
+=\frac1n\sum_{i=1}^n Z_{i,\mathrm{DR}}^\pi,\qquad
+r_{\mathrm{DR}}=
+(B_H+2D_{\mathrm{DR}})
+\sqrt{\frac{\log(2K^+/\alpha)}{2n}}.
+\]
+
+### Theorem 10.2 — Uniform finite-class doubly robust OPE
+
+With probability at least \(1-\alpha\),
+\[
+\forall\pi\in\Pi^+:
+|\widehat J_{\mathrm{DR}}^\pi-J_H^\pi|
+\leq r_{\mathrm{DR}}.
+\]
+
+**Proof.** Conditional on the independent training data, every estimator score is unbiased by Lemma 10.1, and the held-out episode scores are IID and lie in an interval of width \(B_H+2D_{\mathrm{DR}}\). Hoeffding's inequality gives two-sided failure probability at most \(\alpha/K^+\) for one policy. A union bound over the finite class proves the result. \(\square\)
+
+The uniform result is finite-sample but can be conservative because \(D_{\mathrm{DR}}\) inherits the prefix-ratio range. Variance reduction from a good value model is not reflected in this worst-case Hoeffding radius; empirical Bernstein or martingale variance-adaptive intervals are possible further refinements.
+
+## 10.3 Effective sample size is a diagnostic, not a coverage theorem
+
+For nonnegative weights \(W_1,\ldots,W_n\) at a fixed prefix, define
+\[
+\operatorname{ESS}
+=\frac{(\sum_{i=1}^n W_i)^2}{\sum_{i=1}^nW_i^2},
+\]
+with ESS set to zero if all weights vanish. ESS lies between one and \(n\) when at least one weight is positive. A low ESS indicates that a small number of episodes dominate the weighted estimate and that variance may be high. ESS is a descriptive diagnostic; it does not repair a support violation, prove unbiasedness, or by itself justify a confidence interval. Report ESS by time prefix and policy rather than only one trajectory-level number.
+
+## 10.4 Clipping and its explicit bias charge
+
+For the per-decision estimator, clip each prefix weight at a predetermined cap \(c_t>0\):
+\[
+Z_{\mathrm{clip}}^\pi
+=\sum_{t=0}^{H-1}\gamma^t
+\min\{W_{0:t}^\pi,c_t\}R_t.
+\]
+Since rewards are nonnegative,
+\[
+0\leq J_H^\pi-\mathbb E_b[Z_{\mathrm{clip}}^\pi]
+=\sum_{t=0}^{H-1}\gamma^t
+\mathbb E_b[(W_{0:t}^\pi-c_t)_+R_t]
+\leq R\sum_{t=0}^{H-1}\gamma^t
+\mathbb E_b[(W_{0:t}^\pi-c_t)_+].
+\]
+If an independently justified upper bound \(b_{\mathrm{clip}}\) is available for the final expression, the interval radius must be enlarged by \(b_{\mathrm{clip}}\). The clipped score has deterministic range at most
+\(R\sum_t\gamma^t c_t\), so its stochastic Hoeffding radius can be smaller, but the clipping-bias term cannot be omitted. Estimating the tail term on the same held-out outcomes requires another valid confidence argument or a separate calibration sample.
+
+This makes the variance/bias tradeoff explicit: un-clipped IS has a larger range but exact change-of-measure expectation; clipping reduces the range but introduces a nonnegative bias. Self-normalized importance sampling is also generally biased at finite sample sizes and requires its own finite-sample analysis.
+
+## 10.5 Demonstrations and inverse-reward identifiability
+
+A demonstration corpus can be used to construct or narrow a finite policy dictionary, including hierarchical options. However, inverse reinforcement learning attempts to infer a reward/utility function from behaviour, and that reward is generally not unique without restrictions: multiple reward functions, including potential-based shaping transformations, can rationalize the same optimal policy or demonstrations. Thus RAIA defines the reusable skill as an executable policy/controller with provenance and validation, not as a uniquely identified latent reward. Demonstrations may propose candidates; independent causal and target-task evaluation must certify them. A fixed dictionary learned using demonstrations may be used for the preceding extraction theorem only if it is frozen independently of the held-out validation sample.
+
+## References added for this extension
+
+- Jiang, N. and Li, L. (2016). “Doubly Robust Off-policy Value Evaluation for Reinforcement Learning.” *Proceedings of the 33rd International Conference on Machine Learning*, PMLR 48, 652–661. https://proceedings.mlr.press/v48/jiang16.html.
+- Thomas, P. S. and Brunskill, E. (2016). “Data-Efficient Off-Policy Policy Evaluation for Reinforcement Learning.” *Proceedings of the 33rd International Conference on Machine Learning*, PMLR 48, 2139–2148. https://proceedings.mlr.press/v48/thomasa16.html.
+- Ng, A. Y. and Russell, S. J. (2000). “Algorithms for Inverse Reinforcement Learning.” *Proceedings of the 17th International Conference on Machine Learning*, 663–670. Morgan Kaufmann.
+- Ziebart, B. D., Maas, A., Bagnell, J. A. and Dey, A. (2008). “Maximum Entropy Inverse Reinforcement Learning.” *Proceedings of the 23rd AAAI Conference on Artificial Intelligence*, 1433–1438. DOI: https://doi.org/10.1184/r1/6555512.
