@@ -464,3 +464,110 @@ The combined statement therefore exposes three independent quantities: statistic
 - Auer, P., Cesa-Bianchi, N., Freund, Y., and Schapire, R. E. (2002). “The nonstochastic multiarmed bandit problem.” *SIAM Journal on Computing*, 32(1), 48–77. DOI: https://doi.org/10.1137/S0097539701398375.
 - Cesa-Bianchi, N., and Lugosi, G. (2006). *Prediction, Learning, and Games*. Cambridge University Press.
 - Freund, Y., and Schapire, R. E. (1997). “A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting.” *Journal of Computer and System Sciences*, 55(1), 119–139. DOI: https://doi.org/10.1006/jcss.1997.1504.
+
+
+---
+
+# 11. Availability-aware skill selection (sleeping skills)
+
+The fixed-share theorem assumes a fixed active pool during an epoch. In RAIA, a skill can be unavailable because its applicability domain does not cover the current task/context, its validation has expired, or it is temporarily disabled. Let the global finite validated catalogue be \(\mathcal U\), with \(|\mathcal U|=N\). At each round, the known availability set is
+\[
+\varnothing\ne A_t\subseteq\mathcal U,\qquad |A_t|\leq C_{\rm slots}.
+\]
+A permanently available safe fallback skill is included in \(\mathcal U\), so the learner always has at least one admissible action. The online learner may select only a skill in \(A_t\), and full loss feedback is assumed for all skills in \(A_t\).
+
+Partition \(\{1,\ldots,T\}\) into maximal consecutive segments \(I_e\) on which the complete availability set is constant:
+\[
+A_t=A_e\quad(t\in I_e),\qquad |I_e|=T_e.
+\]
+Within each segment reset fixed-share and run it only over \(A_e\), so \(K_e=|A_e|\). A comparator path \(u_t\) must satisfy \(u_t\in A_t\) at each round. Let \(S_e\) count its switches inside segment \(I_e\).
+
+### Theorem 11.1 — Availability-segmented tracking bound
+
+Under the preceding model, if the segment learner uses the fixed-share update on \(A_e\), then for every comparator path satisfying \(u_t\in A_t\),
+\[
+L_{\rm alg}-L(u)
+\leq
+\sum_{e=1}^{E}
+\sqrt{\frac{T_e A(K_e,T_e,S_e)}{2}},
+\]
+with zero contribution whenever \(K_e=1\).
+
+**Proof.** On a segment \(I_e\), the availability set is fixed and nonempty. The restriction of the comparator path to that segment lies entirely in \(A_e\), and its number of within-segment switches is \(S_e\). Apply the fixed-share tracking theorem to that segment. The learner resets at each boundary, so its total loss and the comparator's total loss are sums of their segment losses. Summing the per-segment inequalities gives the result. \(\square\)
+
+This is a valid, conservative reduction from changing availability to fixed-pool epochs. It is not the strongest general sleeping-experts/specialist guarantee: if the availability set changes every round, then \(E=T\), and the sum of per-segment bounds can be linear. A specialised sleeping-experts algorithm can compete with each expert only on the rounds when it is awake; that benchmark and its feedback/availability assumptions are different. The present theorem uses the stronger path requirement \(u_t\in A_t\) at every round and explicitly exposes the reset cost. The system must not choose an unavailable skill just to preserve a comparator path.
+
+If a target task lies outside every active skill's certified applicability domain, the always-available safe fallback is selected, the system abstains from capability transfer, and no positive transfer claim is made.
+
+# 12. Weighted memory capacity and a capacity-dependent regret bound
+
+The earlier registry theorem measures capacity in one-slot skills. A storage implementation should also account for unequal skill sizes and the selector metadata needed to retain their weights.
+
+Let \(m_k>0\) be the memory cost of storing skill \(k\), in a declared unit (bytes, tokens, or fixed storage quanta), and let \(b_{\rm sel}\geq0\) be the per-skill selector/registry metadata cost. Let \(C_{\rm mem}\) be the total active storage budget. Feasibility requires
+\[
+\sum_{k\in\mathcal K_t}(m_k+b_{\rm sel})\leq C_{\rm mem}.
+\]
+The separate provenance archive still has its own budget \(B_G\); active skill costs are not silently transferred into the archive budget.
+
+Assume a strictly positive lower bound
+\[
+m_k\geq m_{\min}>0
+\]
+for every admitted skill. Then the maximum representable active-set cardinality is
+\[
+K_{\max}
+=\left\lfloor\frac{C_{\rm mem}}{m_{\min}+b_{\rm sel}}\right\rfloor.
+\]
+The admission algorithm chooses an optional victim only when
+\[
+\sum_{j\in\mathcal K_t\setminus\{v\}}
+(m_j+b_{\rm sel})+(m_k+b_{\rm sel})
+\leq C_{\rm mem}
+\]
+and the provenance update remains within \(B_G\). If no such victim exists, it rejects or defers the candidate.
+
+### Corollary 12.1 — Regret under weighted storage capacity
+
+For a fixed validated active pool of size \(K\leq K_{\max}\), the full-information fixed-share bound is
+\[
+\operatorname{Regret}_T(u)
+\leq \sqrt{\frac{T A(K,T,S)}{2}}
+\leq \sqrt{\frac{T A(K_{\max},T,S)}{2}},
+\]
+whenever \(K_{\max}\geq1\), using the same boundary conventions for \(S\) and \(T\). Thus the active storage budget appears explicitly through
+\[
+\log K_{\max}
+\leq
+\log\!\left(
+\frac{C_{\rm mem}}{m_{\min}+b_{\rm sel}}
+\right)
+\]
+up to the integer floor, while comparator nonstationarity enters through \(S\).
+
+**Proof.** The storage-feasibility inequality and the lower bound on each stored skill's cost imply \(K\leq K_{\max}\). The function \(A(K,T,S)\) is non-decreasing in \(K\geq1\) for fixed \(T,S\), because both \(\log K\) and, for \(S>0\), \(\log(K-1)\) are non-decreasing. Substitute the cardinality bound into the fixed-share regret theorem. \(\square\)
+
+### Proposition 12.2 — Weighted-capacity lower bound
+
+Suppose \(K_{\max}\geq1\), the active pool is fixed during an epoch, no skill can be loaded mid-epoch, and the global catalogue contains at least \(K_{\max}+1\) distinct skills each with cost exactly \(m_{\min}+b_{\rm sel}\). For any registry chosen before the loss sequence is known, there is a loss sequence for which every resident skill has loss one on every round and one omitted skill has loss zero on every round. The regret against that omitted skill is \(T\).
+
+**Proof.** At most \(K_{\max}\) catalogue skills can be resident under the storage budget, so choose an omitted skill \(u^\star\). Assign loss one to every resident skill and loss zero to \(u^\star\) on all \(T\) rounds. Any mixture over the active registry incurs loss \(T\), whereas the omitted skill incurs zero. \(\square\)
+
+This result captures only active storage and per-skill metadata. It does not model compressed encodings, shared sub-representations, retrieval latency, external storage bandwidth, quantization error, or reconstruction fidelity. A compressed-memory theorem must add those costs and bound how compression changes each skill's loss; a byte count alone does not certify behavioural fidelity.
+
+## 12.1 Relation to cost-budgeted expert advice
+
+A related but distinct literature studies a per-round budget on which experts may be queried, rather than a persistent memory budget on which skills may be stored. Amin, Kale, Tesauro, and Turaga (2015) prove upper and lower bounds for budgeted prediction with expert advice, including \(O(\sqrt{(C/B)\log(N)T})\) regret and an \(\Omega(\sqrt{(C/B)T})\) lower bound for that query-budget model. This is not the same model as RAIA's persistent registry and provenance archive, so those rates are not transferred to the present theorem. It is relevant prior art for a future implementation that must pay computation or query cost to evaluate skills.
+
+## 12.2 Availability and weighted memory as separate constraints
+
+The availability-segmented theorem constrains which skills may be selected at each time. The weighted storage theorem constrains which skills may be resident at all. These constraints are different:
+- a skill can be resident but unavailable on the current task;
+- a skill can be scientifically applicable but absent from the active registry due to storage capacity;
+- a skill can be available and resident but not positively validated for transfer.
+
+The first case is handled by \(A_t\); the second incurs the registry-projection loss \(\Delta^\varphi\); the third is handled by the validation gate and abstention. A bound that omits any of these distinctions is not a valid capacity/availability guarantee.
+
+## References added for this extension
+
+- Cortes, C., DeSalvo, G., Gentile, C., Mohri, M., and Yang, S. (2019). “Online Learning with Sleeping Experts and Feedback Graphs.” *Proceedings of the 36th International Conference on Machine Learning*, Proceedings of Machine Learning Research, vol. 97, pp. 1370–1378. https://proceedings.mlr.press/v97/cortes19a.html.
+- Amin, K., Kale, S., Tesauro, G., and Turaga, D. S. (2015). “Budgeted Prediction with Expert Advice.” *Proceedings of the 29th AAAI Conference on Artificial Intelligence*, pp. 2490–2496. DOI: https://doi.org/10.1609/aaai.v29i1.9621.
