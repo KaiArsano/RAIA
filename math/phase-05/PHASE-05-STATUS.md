@@ -1,52 +1,40 @@
 # Phase 05 — Status and Acceptance
 
-**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's skill acquisition, validation, composition, and cross-task transfer requirements are specified and proved within a finite policy-dictionary, finite-horizon, support-controlled task model. Unrestricted skill discovery and universal transfer are not claimed.
 
-The conditional package includes the earlier stationary-Markov-policy transfer
-foundation plus finite-horizon trajectory OPE, finite policy-class task
-comparison, and a direct semi-MDP option comparison. The added trajectory
-results require independent held-out episodes, a finite candidate set chosen
-on separate extraction data, common initial-history law within each task,
-known target-support propensities bounded below, and bounded weights. The
-option comparison assumes a direct discrepancy bound on the joint
-duration/terminal-state kernel. This remains short of the full roadmap-level
-theory of skill acquisition, validation, composition, and transfer.
+## Required result
 
-- **Mathematical package:** complete.
-- **Lean 4:** passed. The isolated target `RAIA.Phase05` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
-- **Python exact-rational checks:** passed.
-- **SageMath exact-rational checks:** passed.
-- **Novelty:** no novelty or priority claim.
-- **External independent peer review:** not performed.
+The package defines a skill as a policy with an applicability domain, provenance, evidence, validation state, and version. It specifies:
+- A fixed finite policy dictionary and an empirical extraction rule selecting its best candidate on an extraction dataset.
+- A disjoint, IID validation dataset and uniform per-decision importance-sampling evaluation.
+- A within-dictionary extraction guarantee and a positive-gain confidence rule against a declared baseline.
+- Applicability domains containing only target tasks whose simultaneous transfer interval has a positive lower endpoint.
+- Fixed-policy MDP simulation and policy-class trajectory discrepancy certificates, including explicit negative-transfer rejection and abstention.
+- Guard-partitioned composition, with the composite itself evaluated as a global candidate because component gains need not add under changed state visitation.
+- Version-keyed evidence reconciliation: non-comparable keys are not pooled; disjoint intervals for the same scalar target mark a skill contested and trigger a freeze/revalidation state.
+- Semi-MDP option semantics and a primitive-to-option theorem deriving the terminal-state/duration TV discrepancy from a uniform primitive transition discrepancy when shared option semantics and a deterministic duration cap hold.
 
-**Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
-**Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
-**Branch:** `research/phase-05-06-final-verification`
+## Principal transfer theorems
 
-## Programme-level required-result audit
+For finite-horizon IID behaviour-policy episodes, bounded rewards, common within-task initial-history law and environment kernels, known target-support propensities bounded below, and a fixed finite policy class, the per-decision importance-sampling score is unbiased and Hoeffding gives simultaneous coverage. Selection is performed on separate extraction data and validation is held out.
 
-The original roadmap asks for a mathematical theory of skill acquisition,
-validation, composition, and transfer, including uncertainty about task
-similarity and negative transfer. The package now supplies a typed skill
-record, a fixed-policy finite-MDP simulation bound, a conditional
-source-to-target advantage interval, a guarded statewise selector, a balanced
-generative-sample certificate, held-out finite-class trajectory OPE and task
-comparison, and a fixed-meta-policy semi-MDP option transfer theorem.
-The trajectory results apply only to a finite candidate class selected
-independently of held-out evaluation episodes, with common initial-history
-law within each task and known propensities that cover target actions. The
-semi-MDP theorem assumes the joint duration/terminal-state kernel discrepancy
-directly. Still open are general skill extraction/generalization, arbitrary
-dependent or unsupported logs, selection reuse, primitive-to-option
-discrepancy derivation, and general handoff/option composition. The package is
-complete at its stated conditional scope, but the broader roadmap-level
-required result remains only partially met.
+For options of duration at most L, with identical initiation, intra-option action, termination, and randomization semantics whenever histories agree, uniform primitive-step TV discrepancy epsilonP gives
+dTV(QMω,QNω) <= min(1,L epsilonP).
+The within-option reward discrepancy and semi-MDP Bellman contraction then give the stated value-transfer bound. Different initial decision-state laws add a separate TV term.
 
-## Acceptance boundary
+## Verification scope
 
-The Lean target includes the original Bellman residual and transfer-interval contracts plus the new semi-MDP residual-algebra consequence. It does not formalize trajectory OPE concentration, the option Bellman simulation proof, or validity of their sampling/kernel assumptions. The finite generative-sample certificate, held-out trajectory OPE, finite policy-class transfer interval, and direct semi-MDP comparison remain paper proofs. The stationary-policy theorem retains its original aligned finite-MDP scope. The new option result applies only to a fixed meta-policy and a directly supplied TV discrepancy over joint duration/terminal-state outcomes. The broader skill-transfer programme remains partially met. External peer review and real-world transfer experiments are not completion claims for this phase.
+The isolated Lean target checks the stationary-policy Bellman residual and advantage interval, guard-routing and interval logic, a semi-MDP residual algebra consequence, a bounded option-kernel min/union-bound consequence, and the primitive-to-option discounted Bellman residual algebra. It does **not** formalize the stochastic coupling, OPE concentration, change-of-measure proof, logging assumptions, or empirical task certificates.
 
+Python and SageMath check exact two-step per-decision importance-sampling identities, bounded-duration option transition/reward fixtures, semi-MDP radius arithmetic, contradictory evidence, and the existing transfer fixtures.
 
-## 2026-12-14 extension disposition
+- **Phase 05 and Phase 06 Lean/Python/Sage:** see the latest isolated PR workflow linked in the final verification section below.
+- **External peer review and empirical transfer experiments:** not performed.
 
-The execution branch adds paper-proved finite-class held-out trajectory evaluation and a direct semi-MDP comparison bound. These extend the original conditional stationary-policy package but do not close the broad roadmap target: the evaluator requires finite horizon, bounded propensity ratios, and independent holdout; the option theorem assumes its joint duration/terminal-state TV discrepancy directly. The isolated Lean target now contains a residual algebra consequence only. Do not mark the full programme-level Phase 05 complete.
+## Assumption boundaries
+
+The extraction guarantee is within the predeclared dictionary; it does not identify a unique skill or prove an optimal policy exists in that dictionary. OPE requires target-support overlap, bounded horizon/rewards, IID held-out episodes, and independent extraction/validation. Clipping requires an explicit bias bound. The primitive-to-option coupling requires uniform transition control on reachable state/action pairs, shared option semantics, aligned observed histories, no task-specific hidden option inputs, and a deterministic duration cap. Unbounded durations require a separate tail/coupling argument. Option or guard composition alone does not imply global improvement; the full composite must be evaluated.
+
+**Novelty:** no novelty or priority claim. Per-decision IS, finite-class Hoeffding, maximal coupling, TV Bellman sensitivity, options, and semi-MDP semantics are established methods. The bounded-duration coupling is a scoped derivation from standard maximal coupling, not claimed as a new principle.
+
+**Acceptance:** conditional mathematical requirements complete; general discovery beyond the dictionary and transfer outside the explicit support/semantics assumptions remain outside the theorem.
