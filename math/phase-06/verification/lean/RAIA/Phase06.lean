@@ -157,4 +157,36 @@ theorem tracking_regret_with_registry_gap
     algorithmLoss - globalLoss ≤ inPoolBound + approximationGap := by
   linarith
 
+
+/-- A weighted storage budget and a positive minimum per-skill cost bound
+    the number of resident skills. -/
+theorem weighted_capacity_cardinality_bound
+    (K : ℕ) (minimumSkillCost selectorCost storageBudget : ℝ)
+    (hCost : 0 < minimumSkillCost + selectorCost)
+    (hStorage : (K : ℝ) * (minimumSkillCost + selectorCost) ≤ storageBudget) :
+    (K : ℝ) ≤ storageBudget / (minimumSkillCost + selectorCost) :=
+  (le_div_iff₀ hCost).2 (by simpa [mul_comm] using hStorage)
+
+/-- Regret bounds proved independently on availability-constant segments
+    compose by summation across those segments. -/
+theorem availability_segment_regret_sum
+    {n : ℕ} (segmentRegret segmentBound : Fin n → ℝ)
+    (hSegment : ∀ e, segmentRegret e ≤ segmentBound e) :
+    (∑ e : Fin n, segmentRegret e) ≤ ∑ e : Fin n, segmentBound e :=
+  Finset.sum_le_sum (fun e _ => hSegment e)
+
+/-- When each admitted skill consumes at least the declared storage cost,
+    the active-cost total is bounded below by cardinality times that cost. -/
+theorem resident_storage_lower_bound
+    {Skill : Type} [DecidableEq Skill]
+    (retained : Finset Skill) (cost : Skill → ℝ) (minimumCost : ℝ)
+    (hMinimum : ∀ skill ∈ retained, minimumCost ≤ cost skill) :
+    (retained.card : ℝ) * minimumCost
+      ≤ ∑ skill in retained, cost skill := by
+  calc
+    (retained.card : ℝ) * minimumCost
+        = ∑ skill in retained, minimumCost := by simp
+    _ ≤ ∑ skill in retained, cost skill :=
+      Finset.sum_le_sum (fun skill hSkill => hMinimum skill hSkill)
+
 end RAIA.Phase06
