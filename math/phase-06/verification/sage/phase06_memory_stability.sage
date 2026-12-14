@@ -37,3 +37,23 @@ assert total <= regret_budget
 assert total / len(regrets) <= regret_budget / len(regrets)
 
 print("[PASS] SageMath exact Phase 06 memory, stability, plasticity, and regret checks")
+
+
+# Extended exact-rational checks: DAG dependency propagation and archive limit.
+c_a, c_b, c_d = Q(1)/100, Q(1)/200, Q(1)/1000
+l_ba, l_ca, l_db, l_dc = Q(2), Q(1), Q(3), Q(4)
+b_a = c_a
+b_b = c_b + l_ba*b_a
+b_c = l_ca*b_a
+b_d = c_d + l_db*b_b + l_dc*b_c
+path_sum = c_a*(l_ba*l_db + l_ca*l_dc) + c_b*l_db + c_d
+assert b_d == path_sum == Q(29)/250
+
+active_capacity, archive_capacity = 3, 1
+retained = {"protected-a", "protected-b", "optional-c"}
+protected, archive_used, tombstone_cost = {"protected-a", "protected-b"}, 1, 1
+can_replace = (len(retained) <= active_capacity and
+               len(retained - protected) > 0 and
+               archive_used + tombstone_cost <= archive_capacity)
+assert not can_replace and protected.issubset(retained)
+print("[PASS] SageMath exact DAG path sum and safe archive-capacity refusal")
