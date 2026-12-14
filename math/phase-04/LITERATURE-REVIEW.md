@@ -72,3 +72,12 @@ A possible future research question is a single theorem that jointly accounts fo
 ## 8. Coverage limitations
 
 This is a targeted review, not an exhaustive review of all causal-inference, Bayesian, counterfactual, credit-assignment, and sequential-testing literature. Publication status and versions should be rechecked before a later publication submission.
+
+
+## 2026-12-14 — Sequential and finite-model inference extension
+
+- Howard, Ramdas, McAuliffe, and Sekhon (2021), “Time-uniform, nonparametric, nonasymptotic confidence sequences,” *Annals of Statistics* 49(2), 1055–1080. DOI: https://doi.org/10.1214/20-AOS1991. This provides standard martingale confidence-sequence machinery; RAIA's predictable HT score and running finite-population target require their own conditional range and filtration derivation.
+- Cook, Mishler, and Ramdas (2024), “Semiparametric Efficient Inference in Adaptive Experiments,” PMLR 236. DOI: https://doi.org/10.48550/arXiv.2311.18274. Adaptive experiment inference reinforces that fixed-time bounds cannot simply be reused under data-dependent stopping.
+- Cover and Thomas (2006), *Elements of Information Theory*, 2nd ed. The finite-alphabet method-of-types inequality is standard; the finite candidate-SCM set and partial-identification outer interval are the declared RAIA specialization.
+
+The confidence-set coverage proof remains limited to IID finite-alphabet observations from a true SCM contained in the declared class. The randomized confidence sequence uses known predictable propensities bounded away from zero and one, bounded potential outcomes, consistency, and no interference. No claim is made about coverage for misspecified graphs or arbitrary observational logs.
