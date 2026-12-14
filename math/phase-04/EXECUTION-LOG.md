@@ -97,3 +97,14 @@ Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\` (the subseq
 - [Phase 04 Causal Attribution Verification, run 49302692117](https://github.com/KaiArsano/RAIA/actions/runs/49302692117): success. Phase 04 Lean, Python exact-rational checks, and SageMath exact-rational checks all passed.
 - [Aggregate Mathematical Verification, run 49302692047](https://github.com/KaiArsano/RAIA/actions/runs/49302692047): success. Python and SageMath passed. The legacy Phase 00–03 Lean regression was skipped because it is manual opt-in; it is not counted as a pass.
 - [Paper B PDF build, run 49302692054](https://github.com/KaiArsano/RAIA/actions/runs/49302692054): success. The updated Paper B source compiled and the generated PDF was committed to the branch.
+
+
+## 2026-12-14 — Continuous-observation and superpopulation completion
+
+- Added a bounded-moment confidence region for arbitrary measurable observation spaces and an arbitrary declared SCM class, controlled by a finite pre-registered bounded test family.
+- Proved an outer interval for the complete observationally identified set, using equality of all test moments for observationally equivalent models.
+- Added a contamination/model-approximation corollary with separately calibrated observed-law, candidate-model moment, and estimand margins. The margins are explicit assumptions, not learned by the theorem.
+- Added an anytime-valid Horvitz–Thompson confidence sequence for the fixed superpopulation ATE under fresh IID units and predictable randomized assignment. It is kept distinct from the running finite-population SATE.
+- Added exact Python/Sage fixtures and Lean set-logic contracts for moment-region closure and outer-interval inclusion.
+- The bounded-moment proof remains paper-level Hoeffding/union-bound mathematics; the Lean declaration does not prove probability coverage.
+- Updated the phase acceptance status to conditional package complete, with unrestricted graph/model adequacy and uncalibrated confounding explicitly outside scope.
