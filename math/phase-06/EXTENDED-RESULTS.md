@@ -366,7 +366,7 @@ This lower bound is specific to the slot-count and no-mid-epoch-loading model. C
 
 ## 7.5 Bandit-feedback alternative
 
-When only the selected skill's loss is observed, the full-information fixed-share theorem cannot be reused. A fixed-pool Exp3 alternative is available. For \(K\geq2\), let \(q_{t,k}=w_{t,k}/\sum_jw_{t,j}\), choose exploration \(\gamma=K\eta\leq1/2\), and sample from
+When only the selected skill's loss is observed, the full-information fixed-share theorem cannot be reused. For a non-anticipating adversary whose round loss vector is chosen before the arm is sampled, a fixed-pool Exp3 alternative is available. For \(K\geq2\), let \(q_{t,k}=w_{t,k}/\sum_jw_{t,j}\), choose exploration \(\gamma=K\eta\leq1/2\), and sample from
 \[
 p_{t,k}=(1-\gamma)q_{t,k}+\frac{\gamma}{K}.
 \]
