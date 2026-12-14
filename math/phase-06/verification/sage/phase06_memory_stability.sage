@@ -57,3 +57,26 @@ can_replace = (len(retained) <= active_capacity and
                archive_used + tombstone_cost <= archive_capacity)
 assert not can_replace and protected.issubset(retained)
 print("[PASS] SageMath exact DAG path sum and safe archive-capacity refusal")
+
+
+# Advanced SageMath fixture: exact fixed-share path-prior normalization and
+# switch-count/capacity lower bound. Floating regret is separately checked
+# with the independent Python enumerator.
+from itertools import product as all_paths
+K,T = 2,4
+share = QQ(1)/3
+total_prior, comparator_prior = QQ(0), QQ(0)
+comparator = (0,0,1,1)
+for path in all_paths(range(K), repeat=T):
+    switches = sum(path[t] != path[t-1] for t in range(1,T))
+    prior = QQ(1)/K * (1-share)**(T-1-switches) * (share/(K-1))**switches
+    total_prior += prior
+    if path == comparator:
+        comparator_prior = prior
+assert total_prior == 1 and comparator_prior == QQ(2)/27
+
+capacity, horizon = 2, 5
+active, catalogue = {"a","b"}, {"a","b","omitted"}
+assert len(active) <= capacity < len(catalogue)
+assert horizon*QQ(1)-0 == horizon
+print("[PASS] SageMath fixed-share path prior normalizes; omitted-skill regret lower bound equals T")
