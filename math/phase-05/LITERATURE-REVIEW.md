@@ -27,3 +27,12 @@ The options framework formalizes temporally extended actions and links MDPs with
 The fixed-policy simulation bound, policy transfer, and temporally extended options all have substantial prior art. The 2δ advantage-shift argument follows directly by applying a fixed-policy value bound to the skill and the baseline. The source-evaluation interval adds an explicit uncertainty term but does not change this conclusion.
 
 **Decision:** no novelty or priority claim. A future novelty investigation would need a nontrivial result beyond simulation bounds, standard transfer learning, option composition, and confidence-interval arithmetic.
+
+
+## 2026-12-14 — Trajectory OPE and semi-MDP extension
+
+- Precup, Sutton, and Singh (2000), “Eligibility Traces for Off-Policy Policy Evaluation,” ICML. Importance weighting/change of measure is established; the finite-horizon episode ratio and bounded-weight Hoeffding radius here are a restricted RAIA derivation.
+- Waudby-Smith, Wu, Ramdas, Karampatziakis, and Mineiro (2024), “Anytime-valid off-policy inference for contextual bandits,” *ACM/IMS Journal of Data Science* 1(3). DOI: https://doi.org/10.1145/3643693. This establishes richer anytime-valid off-policy inference under its own martingale framework; the current RAIA result intentionally uses a simpler bounded finite-horizon holdout construction.
+- Sutton, Precup, and Singh (1999), “Between MDPs and semi-MDPs: A Framework for Temporal Abstraction in Reinforcement Learning,” *Artificial Intelligence* 112(1–2), 181–211. DOI: https://doi.org/10.1016/S0004-3702(99)00052-1. Option and semi-MDP semantics are standard; a comparison theorem over the joint duration/terminal-state kernel is derived explicitly in the extension.
+
+Candidate extraction and evaluation are separated by independent data. The OPE theorem requires finite horizon, finite candidate class, known logging propensities with target support, and bounded importance weights. The semi-MDP theorem assumes the direct option-kernel discrepancy rather than deriving it from primitive-step errors. These limitations are not hidden.
