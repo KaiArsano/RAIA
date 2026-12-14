@@ -46,3 +46,13 @@ Future work could specify a concrete memory-constrained algorithm and derive a n
 - Local Lipschitz composition along a finite acyclic dependency graph is a standard recursive sensitivity argument. The RAIA-specific proof makes the path-sum and no-path condition explicit, but requires a complete execution dependency graph and verified local constants.
 
 The regret theorem is full-information and fixed-pool within each epoch. The dependency theorem does not certify a concrete neural system; its local Lipschitz contracts and changed-parameter set must be established for the actual execution graph.
+
+
+## 2026-12-14 — Tracking regret and bandit feedback
+
+- **Herbster and Warmuth (1998),** “Tracking the Best Expert,” *Machine Learning* 32, 151–178. DOI: https://doi.org/10.1023/A:1007424614876. This is the direct prior art for fixed-share tracking of a changing best expert with a switch-dependent regret penalty and one weight per expert. The RAIA theorem specializes the bound to validated-skill registries with \(K\leq C\).
+- **Auer, Cesa-Bianchi, Freund, and Schapire (2002),** “The Nonstochastic Multiarmed Bandit Problem,” *SIAM Journal on Computing* 32(1), 48–77. DOI: https://doi.org/10.1137/S0097539701398375. This provides standard adversarial-bandit algorithms and regret bounds, including the Exp3 family. The present Exp3 theorem is for a fixed comparator; it is not a switching-aware bandit result.
+- **Cesa-Bianchi and Lugosi (2006),** *Prediction, Learning, and Games*, Cambridge University Press. The expert-advice, fixed-share, and bandit frameworks are standard references for the potential arguments.
+- The 2026 continual-learning review by Yang et al., *Neural Networks* 195, article 108226, DOI https://doi.org/10.1016/j.neunet.2025.108226, provides a recent map of continual-learning settings, memory constraints, forgetting, and theory directions.
+
+**Phase 06 novelty disposition:** fixed-share tracking, Exp3, expert-switch regret, and the omitted-expert lower-bound construction are standard online-learning/counting results. The RAIA-specific bookkeeping exposes active capacity, comparator switches, registry approximation, provenance capacity, and protected behavioural drift as separate terms. No theorem-level novelty is claimed.
