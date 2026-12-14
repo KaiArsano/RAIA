@@ -63,3 +63,11 @@ The two new statistical results close restricted subcases of partial identificat
 ### Updated acceptance boundary
 
 Phase 04's conditional package now includes arbitrary measurable observations via a pre-registered finite bounded test family, in addition to finite-alphabet method-of-types coverage and predictable-randomization SATE/superpopulation intervals. Remaining boundaries are unrestricted test classes, uncalibrated model misspecification/hidden confounding, misspecified graphs, unknown propensities, interference, and observational identification without sufficient assumptions.
+
+
+## Countable-test extension
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| P04-16 | Anytime-valid bounded-moment confidence region for a countable pre-registered measurable test family | Proved on paper | IID records, true SCM in the declared class, countable fixed tests with positive weights summing to one; the radius grows for low-weight tests; not a uniform VC/pseudodimension result |
+| N04-03 | Countable-test coverage as a novelty claim | Not claimed | Countable union bound with weighted alpha allocation; no uncountable empirical-process guarantee |
