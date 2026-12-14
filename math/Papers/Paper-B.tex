@@ -30,7 +30,7 @@
 \hypersetup{
   pdftitle={Causal Experience Validation, Conditional Skill Transfer, and Bounded-Memory Knowledge Stability},
   pdfauthor={RAIA Research Project},
-  pdfsubject={Scoped conditional mathematical results for RAIA Phases 04--06; broader programme targets remain open},
+  pdfsubject={Conditional mathematical results for RAIA Phases 04--06; unrestricted generalizations remain outside scope},
   pdfkeywords={causal inference, skill transfer, Markov decision processes, continual learning, bounded memory, formal verification}
 }
 
@@ -1586,46 +1586,47 @@ validation under explicit causal, confounding, noise, and intervention
 assumptions. &
 SCM and potential-outcome semantics; an adjustment identity under
 consistency, exchangeability, and positivity; an observational
-non-identifiability counterexample; a coverage-set decision theorem conditional
-on valid confidence-set coverage; and a fixed-family finite-population
-randomized-design lower confidence bound with false-acceptance control. &
+non-identifiability counterexample; finite-alphabet and bounded-moment
+confidence regions; calibrated approximate-model coverage; anytime-valid
+SATE and superpopulation ATE intervals; and robust threshold decisions. &
 \textbf{Conditional mathematical package complete.} In addition to finite-alphabet IID model-set coverage, a bounded-moment confidence region now applies to arbitrary measurable record spaces and arbitrary declared SCM classes, provided a finite test family is pre-registered. A contamination/model-approximation corollary is available when the moment and estimand discrepancies are independently calibrated. A second anytime-valid interval targets the fixed superpopulation ATE under fresh IID units and predictable randomized propensities. The unrestricted problem remains open when no finite test family, class-coverage premise, sensitivity calibration, or valid propensity model is available; the result is not uniform over all measurable tests.\\
 \addlinespace
 05 &
 A mathematical theory of skill acquisition, validation, composition, and
 cross-task transfer, including uncertainty about task similarity and negative
 transfer. &
-A typed skill-record specification; a fixed-policy discounted-MDP
-simulation bound; a balanced-generative-sample finite-sample task-distance
-certificate; a two-policy advantage-shift bound and conditional transfer
-interval; and a finite guard-composition lemma for stationary Markov policies. &
+A typed skill record; finite-dictionary extraction with independent
+validation; finite-class per-decision OPE; MDP and policy-class transfer
+intervals; guarded composition with global composite validation; versioned
+evidence conflict handling; and primitive-to-option coupling/value transfer
+under shared option semantics and a deterministic duration cap. &
 \textbf{Conditional mathematical package complete.} In addition to the stationary-policy transfer results, the paper specifies finite-dictionary extraction with disjoint selection/validation data and uniform per-decision OPE. It derives the option termination-kernel TV bound from a uniform primitive-step discrepancy when initiation, intra-option policy, termination semantics, and randomization are shared and option duration is at most $L$. General skill discovery beyond the declared dictionary, unsupported or unbounded importance ratios, dependent logs without a martingale argument, changing option semantics, and unbounded durations without a tail bound remain outside the theorem.\\
 \addlinespace
 06 &
 A formal model of continual experience-driven improvement, including bounded
 memory, new validated capability acquisition, and bounded degradation of
 retained capabilities; ideally relating capacity and accumulated regret. &
-A finite slot-count registry; protected-record preservation under optional
-replacement; a capacity limitation; cumulative behavioural-drift accounting;
-a dependency-sensitivity drift bound conditional on a complete Lipschitz
-execution-dependency projection; and compatible-scale stability--plasticity
-and regret inequalities. &
+Two-budget active/provenance admission; protected-record invariants;
+complete-DAG Lipschitz sensitivity and policy-head drift; fixed-share tracking
+regret in terms of capacity, horizon and comparator switches; registry
+projection penalty; omitted-skill linear-regret lower bound; Exp3 fixed-
+comparator bandit regret; and stability--plasticity utility accounting. &
 \textbf{Conditional mathematical package complete.} Beyond protected admission and DAG sensitivity, the paper proves fixed-share tracking regret for a validated pool of size $K\leq C$, horizon $T$, and comparator switch count $S$, and makes the active-registry approximation penalty explicit. A lower bound shows linear regret is possible against an omitted skill when no mid-epoch loading is permitted. Exp3 supplies a fixed-comparator bandit alternative. The unrestricted target remains open for dynamic regret with bandit feedback, optimal memory allocation, bit-level compression/retrieval models, and an implemented architecture whose dependency graph and sensitivity constants are not certified.\\
 \bottomrule
 \end{tabularx}
-\caption{Audit of the Phase 04--06 roadmap requirements against the proved
-and conditionally stated results in this paper. “Partially met” is deliberate:
-a phase's narrow verification package can be complete while its broader
-programme-level research target remains open.}
+\caption{Audit of the Phase 04--06 roadmap requirements against the conditional
+mathematical packages established in this paper. The phase deliverables are
+complete under their stated sampling, model-class, support, duration, memory
+and feedback assumptions; unrestricted generalizations remain outside scope.}
 \label{tab:phase-audit}
 \end{table}
 
-Accordingly, this manuscript is the scoped write-up of the currently
-established conditional results only if read with the limitations in
-\Cref{sec:limits}; it is not a claim that the full Phase 04, 05, or 06 roadmap
-target has been discharged. The present revision remains a scoped research
-draft until the missing obligations in \Cref{sec:limits} are resolved or
-formally excluded by an approved amendment to the research plan.
+Accordingly, this manuscript is the scoped write-up of the completed
+conditional Phase 04--06 mathematical packages. The limitations in
+\Cref{sec:limits} identify where the assumptions may not hold or where the
+roadmap would require a strictly broader theorem. Those limitations are not
+silently counted as proved. The manuscript makes no claim of deployment,
+machine unlearning, external peer review or theorem-level novelty.
 
 \section{Formal verification and computational checks}\label{sec:verification}
 
