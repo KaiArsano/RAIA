@@ -877,7 +877,7 @@ unvisited or poorly covered pairs do not satisfy this sampling model.
 \begin{assumption}[Balanced finite-MDP samples]\label{ass:balanced-samples}
 Let $s_0=|S|$ and $a_0=|A|$. For each task
 $q\in\{\mathsf M,\mathsf N\}$ and each $(s,a)\in S\times A$, suppose that
-$m\geq1$ independent reward observations
+Assume $0<R$. Let $m\geq1$ independent reward observations
 $R_{q,s,a,1},\ldots,R_{q,s,a,m}\in[0,R]$ have mean $r_q(s,a)$, and
 $m$ independent next-state observations
 $X_{q,s,a,1},\ldots,X_{q,s,a,m}\in S$ have law
@@ -1591,9 +1591,10 @@ A typed skill-record specification; a fixed-policy discounted-MDP
 simulation bound; a balanced-generative-sample finite-sample task-distance
 certificate; a two-policy advantage-shift bound and conditional transfer
 interval; and a finite guard-composition lemma for stationary Markov policies. &
-\textbf{Partially met.} Acquisition and empirical similarity certification
-are not derived; option-level and trajectory-level composition guarantees
-remain open.\\
+\textbf{Partially met.} Skill acquisition is not derived; only the
+balanced generative-sampling case receives a finite-sample task-distance
+certificate. General trajectory-based similarity certification and
+option-level/trajectory-level composition guarantees remain open.\\
 \addlinespace
 06 &
 A formal model of continual experience-driven improvement, including bounded
@@ -1604,9 +1605,11 @@ replacement; a capacity limitation; cumulative behavioural-drift accounting;
 a dependency-sensitivity drift bound conditional on a complete Lipschitz
 execution-dependency projection; and compatible-scale stability--plasticity
 and regret inequalities. &
-\textbf{Partially met.} The update/learning algorithm is not specified,
-per-update behavioural drift is assumed rather than derived, and no
-algorithm-specific regret rate is proved.\\
+\textbf{Partially met.} The abstract dependency-sensitivity theorem
+derives per-update drift under complete-projection, Lipschitz, and movement
+premises, but those premises and constants are not established for a concrete
+RAIA implementation; no update algorithm or algorithm-specific regret rate
+is proved.\\
 \bottomrule
 \end{tabularx}
 \caption{Audit of the Phase 04--06 roadmap requirements against the proved
