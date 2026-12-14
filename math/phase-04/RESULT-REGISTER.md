@@ -33,3 +33,17 @@
 ## Acceptance disposition
 
 The Phase 04 scope passed independent review and was merged through [PR #6](https://github.com/KaiArsano/RAIA/pull/6) on 13 December 2026. The final dedicated PR run [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push run [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed Python, SageMath, and the isolated Lean Phase 04 target on final PR head `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`. Machine-checking covers the finite observational-equivalence construction, the algebraic Horvitz–Thompson identity, and posterior-odds invariance. Python and SageMath check finite exact-rational examples and the 16-assignment fixture. The g-formula, Hoeffding confidence theorem, and union-bound family-wise guarantee remain paper proofs, not Lean theorems. See the independent verification report for the exact scope.
+
+
+## Extension results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| D04-06 | Typed causal experience tuple and exact lesson key | Defined in extended foundations | Context, intervention, estimand, horizon, outcome scale, and model version must match before evidence is pooled |
+| P04-09 | Finite-alphabet method-of-types confidence set for a finite candidate SCM class; outer interval covers the partially identified set | Proved on paper | IID finite-alphabet observations; true SCM must belong to the declared class; method-of-types bound is not Lean-formalized |
+| P04-10 | Anytime-valid predictable-randomization HT interval for the running SATE | Proved on paper | Potential outcomes predictable, known predictable propensities bounded away from 0 and 1, bounded outcomes, consistency, no interference; conditional Hoeffding–Azuma and alpha-spending are not Lean-formalized |
+| P04-11 | Robust covered-set accept/reject soundness contracts | Lean-checked contract | Lean proves the decision consequence conditional on true-model membership and a universal set inequality; it does not construct or cover a statistical confidence set |
+
+### Updated acceptance boundary
+
+The two new statistical results close restricted subcases of partial identification and sequential randomized validation. The general programme-level obligation remains open for continuous/high-dimensional observational laws, candidate-class misspecification, unknown propensities, interference, and arbitrary adaptive observational logs. The new Python and SageMath tests are finite exact fixtures only.
