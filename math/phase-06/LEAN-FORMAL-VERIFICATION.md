@@ -20,3 +20,8 @@
 The project does not prove that any actual neural or modular model has the required per-step performance-drift bounds, that record preservation implies behavioral preservation, that a particular update algorithm attains sublinear regret, or that the one-slot-per-skill memory model is optimal. These remain open or assumption-bearing obligations.
 
 The project imports Mathlib only. It does not import or build the central RAIA Lean library or any Phase 00–04 module. No `sorry`, `admit`, or user-added axioms are intended.
+
+
+## Extension declaration
+
+The extension branch adds dependency_head_drift_bound. It proves that if a nonnegative sensitivity constant scales a movement quantity and that movement is bounded by a path-derived bound, then the resulting scalar drift is bounded by the scaled path bound. The proof does not formalize a DAG, enumerate dependency paths, certify model completeness, or derive sensitivity/movement constants for an implementation. The path-sum and Hedge results remain paper proofs.
