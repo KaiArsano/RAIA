@@ -299,14 +299,14 @@ The particular comparator path \(u_{1:T}\) contributes its prior mass times \(e^
 \]
 Combining the upper and lower bounds and rearranging proves the theorem. \(\square\)
 
-For a known switch budget \(S\in\{1,\ldots,T-1\}\), set \(q=S/(T-1)\). With the convention \(0\log0=0\), define
+For \(T\geq2\) and a known switch budget \(S\in\{0,\ldots,T-1\}\), use \(q=S/(T-1)\). The boundary cases have their natural path-supported updates: \(q=0\) is ordinary Hedge for \(S=0\), and \(q=1\) permits only paths that switch at every transition when \(S=T-1\). Interpret the term \(0\log((T-1)/0)\) by its continuous limit \(0\). Define
 \[
 A(K,T,S)
 =\log K
 +(T-1-S)\log\frac{T-1}{T-1-S}
-+S\log\frac{(K-1)(T-1)}{S}.
++S\log\frac{(K-1)(T-1)}{S},
 \]
-For \(S=0\), define \(A(K,T,0)=\log K\). Choosing
+where a zero switch term is also interpreted as zero. For \(T=1\), only \(S=0\) is possible and set \(A(K,1,0)=\log K\). Choosing
 \[
 \eta=\sqrt{\frac{8A(K,T,S)}{T}}
 \]
