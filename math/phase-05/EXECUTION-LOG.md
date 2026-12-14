@@ -72,3 +72,15 @@ Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`.
 - The Phase 05 Lean correction removed a redundant \`ring\` tactic after \`field_simp\` had already closed the equality goal. The final build passed.
 
 These checks verify only the declarations and finite fixtures actually run; they do not machine-check the general OPE concentration or semi-MDP paper proofs.
+
+
+## 2026-12-14 — Explicit extraction and primitive-to-option completion
+
+- Specified an explicit finite policy dictionary, empirical extraction rule, independent held-out validation, and positive-gain acceptance rule.
+- Added per-decision importance sampling with a uniform finite-class finite-horizon OPE theorem and an explicit worst-case score range.
+- Added a certified applicability-domain rule for finite target-task lists; only tasks with a positive lower transfer endpoint enter the certified domain.
+- Added the missing primitive-to-option coupling derivation: maximal coupling plus a union bound gives terminal-state/duration TV at most min(1,L epsilon_P) under shared option semantics and deterministic duration cap L.
+- Derived the within-option reward discrepancy and the resulting discounted semi-MDP value-transfer bound, including a separate initial-state-distribution term.
+- Clarified the failure conditions: task-specific hidden option inputs, changed termination semantics, non-uniform reachable-kernel error, and unbounded durations without tail control.
+- Extended Python/Sage exact fixtures and Lean algebraic/coupling-bound contracts. Stochastic change-of-measure, coupling, and OPE concentration remain paper proofs.
+- Updated Phase 05 status to conditional package complete at the finite-dictionary/bounded-option scope.
