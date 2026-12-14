@@ -270,16 +270,18 @@ def check_availability_segmented_tracking_bound() -> None:
         if horizon == 1:
             assert switches == 0
             return log(k)
-        return (
-            log(k)
-            + (horizon - 1 - switches)
-              * log((horizon - 1) / (horizon - 1 - switches))
-            + (0 if switches == 0 else switches * log((k - 1) * (horizon - 1) / switches))
-        )
+        no_switches = horizon - 1 - switches
+        value = log(k)
+        if no_switches:
+            value += no_switches * log((horizon - 1) / no_switches)
+        if switches:
+            value += switches * log((k - 1) * (horizon - 1) / switches)
+        return value
 
+    segment_switches = (0, 1, 0)
     bound = sum(
-        sqrt((end - begin) * A(len(active), end - begin, 0) / 2)
-        for begin, end, active in segments
+        sqrt((end - begin) * A(len(active), end - begin, segment_switches[e]) / 2)
+        for e, (begin, end, active) in enumerate(segments)
     )
     assert bound > 0
     # Availability can change every round, so this segment-reset reduction
