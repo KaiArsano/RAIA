@@ -26,7 +26,7 @@ The fixed-policy simulation result is an established model-comparison argument. 
 | ID | Result | Status | Scope / caveat |
 |---|---|---|---|
 | D05-04 | Option initiation, intra-option policy, termination, duration, and terminal-state semantics | Defined in extended foundations | Semi-MDP assumption; termination almost surely in finite positive time |
-| P05-09 | Uniform finite-class trajectory OPE certificate for extracted skills | Proved on paper | Finite horizon, bounded rewards, known behaviour propensities with target support bounded below, independent validation episodes, finite candidate class selected on separate extraction data |
+| P05-09 | Uniform finite-class trajectory OPE certificate for extracted skills | Proved on paper | Finite horizon, bounded rewards, known behaviour propensities with target support bounded below, IID validation episodes under a common initial-history law, nonempty finite candidate class selected on separate extraction data |
 | P05-10 | Policy-class trajectory task discrepancy and target-advantage interval | Proved on paper | Two aligned tasks, independent held-out datasets, common finite candidate class, overlap and bounded importance weights; not a transition-kernel metric |
 | P05-11 | Semi-MDP fixed-meta-policy simulation bound | Proved on paper | Direct TV discrepancy premise on joint duration/terminal-state kernel; not derived from primitive-step discrepancy |
 | P05-12 | Version-aware contradictory evidence rule | Defined and proved as interval logic | Evidence keys must identify the same scalar estimand; disjoint intervals trigger contested/freeze, not silent merge |
