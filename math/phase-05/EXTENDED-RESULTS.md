@@ -217,3 +217,280 @@ References:
 - Precup, D., Sutton, R. S., and Singh, S. (2000). “Eligibility Traces for Off-Policy Policy Evaluation.” *Proceedings of ICML*.
 - Waudby-Smith, I., Wu, L., Ramdas, A., Karampatziakis, N., and Mineiro, P. (2024). “Anytime-valid off-policy inference for contextual bandits.” [DOI 10.1145/3643693](https://doi.org/10.1145/3643693).
 - Sutton, R. S., Precup, D., and Singh, S. (1999). “Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning.” *Artificial Intelligence* 112(1–2), 181–211. [DOI 10.1016/S0004-3702(99)00052-1](https://doi.org/10.1016/S0004-3702(99)00052-1).
+
+
+---
+
+# 7. A concrete finite-dictionary skill extraction and certification rule
+
+The preceding OPE theorem treats the candidate class as an input to extraction. This section fixes a complete measurable extraction rule and states exactly what it can guarantee. It does not claim to invent a policy outside the dictionary.
+
+## 7.1 Skill dictionary and record
+
+Fix a finite nonempty dictionary
+\[
+\Pi_0=\{\pi_1,\ldots,\pi_K\},\qquad K\geq1,
+\]
+and a baseline policy \(\pi_0\). Each dictionary element may be a stationary policy or a temporally extended controller represented as a history-dependent primitive-action policy with its termination rule included in the history. The task semantics and policy versions are fixed throughout extraction and validation.
+
+A skill record is
+\[
+\mathsf{Skill}_k=(\pi_k,\Omega_k,\mathcal L_k,\mathcal E_k,
+\mathcal V_k,v_k,c_k),
+\]
+where \(\Omega_k\) is the applicability domain, \(\mathcal L_k\) its provenance, \(\mathcal E_k\) its evaluation evidence, \(\mathcal V_k\) its validation state, \(v_k\) its version, and \(c_k\) its active storage cost.
+
+## 7.2 Per-decision importance sampling
+
+For episode \(i\), define the cumulative prefix weight
+\[
+W_{i,0:t}^{\pi}
+=\prod_{u=0}^{t}
+\frac{\pi_u(A_{i,u}\mid h_{i,u})}
+     {b_u(A_{i,u}\mid h_{i,u})},
+\]
+and the per-decision score
+\[
+Z_{i,\mathrm{PD}}^\pi
+=\sum_{t=0}^{H-1}\gamma^t
+W_{i,0:t}^{\pi}R_{i,t}.
+\]
+Assume rewards lie in \([0,R]\), episodes are IID from the same behaviour process, the target and behaviour policies share the same initial-history law and environment transition/reward kernels, and the known behaviour propensities satisfy
+\[
+b_t(a\mid h)\geq\beta>0
+\]
+for every action supported by any candidate target policy. Then each prefix weight is at most \(\beta^{-(t+1)}\), and
+\[
+0\leq Z_{i,\mathrm{PD}}^\pi\leq
+B_{\mathrm{PD}}
+:=R\sum_{t=0}^{H-1}\gamma^t\beta^{-(t+1)}.
+\]
+
+### Lemma 7.1 — Per-decision importance-sampling identity
+
+For every fixed target policy \(\pi\) satisfying the support condition,
+\[
+\mathbb E_b[Z_{i,\mathrm{PD}}^\pi]=J_H^\pi.
+\]
+
+**Proof.** At each time \(t\), the product \(W_{i,0:t}^\pi\) is the Radon–Nikodym likelihood ratio for the target action-selection law on the trajectory prefix ending with action \(t\), relative to the behaviour action-selection law. The conditional environment transition and reward kernels are common between the two policies. Therefore, for each \(t\),
+\[
+\mathbb E_b[W_{i,0:t}^\pi R_{i,t}]
+=\mathbb E_\pi[R_{i,t}].
+\]
+Multiply by \(\gamma^t\), sum over the finite horizon, and use linearity of expectation. \(\square\)
+
+The deterministic range bound satisfies
+\[
+B_{\mathrm{PD}}\leq
+R\beta^{-H}\sum_{t=0}^{H-1}\gamma^t
+=B_H\beta^{-H},
+\]
+so the per-decision construction has no larger worst-case range bound than the full-trajectory product estimator under these same assumptions. It is still potentially conservative and still depends exponentially on horizon through the final prefix.
+
+### Theorem 7.2 — Uniform finite-class per-decision OPE
+
+For \(n\) IID held-out episodes and a fixed finite nonempty policy class
+\(\Pi^+\) of size \(K^+\), let
+\[
+\widehat J_{\mathrm{PD}}^\pi
+=\frac1n\sum_{i=1}^nZ_{i,\mathrm{PD}}^\pi,\qquad
+r_{\mathrm{PD}}
+=B_{\mathrm{PD}}
+\sqrt{\frac{\log(2K^+/\alpha)}{2n}}.
+\]
+Then, with probability at least \(1-\alpha\),
+\[
+\forall\pi\in\Pi^+:\quad
+|\widehat J_{\mathrm{PD}}^\pi-J_H^\pi|
+\leq r_{\mathrm{PD}}.
+\]
+
+**Proof.** Lemma 7.1 gives unbiasedness. The episode scores are IID and lie in an interval of width \(B_{\mathrm{PD}}\). Hoeffding gives a two-sided error probability at most \(\alpha/K^+\) for one policy at the stated radius. A union bound over the finite policy class proves the result. \(\square\)
+
+If importance weights are clipped at a cap \(c\), unbiasedness is generally lost. A valid interval must add a justified upper bound on clipping bias, such as a bound on
+\(\mathbb E_b[(W-c)_+G_H]\); clipping without a bias term is not covered by Theorem 7.2.
+
+## 7.3 Concrete extraction and independent certification
+
+Let \(D_{\rm ext}\) contain \(n_{\rm ext}\) IID source-task episodes and \(D_{\rm val}\) contain \(n_{\rm val}\) independent IID validation episodes from the same behaviour process. The two datasets are disjoint. Use the per-decision estimator and the same nonempty dictionary \(\Pi_0\).
+
+Define
+\[
+\widehat k
+=\operatorname*{arg\,max}_{1\leq k\leq K}
+\widehat J_{\mathrm{PD},D_{\rm ext}}^{\pi_k},
+\]
+with a fixed deterministic tie-break. This is a fully specified finite-dictionary extraction rule. Let \(r_{\rm ext}\) be the Theorem 7.2 radius with \(K^+=K\), sample size \(n_{\rm ext}\), and error \(\alpha_{\rm ext}\). Then, with probability at least \(1-\alpha_{\rm ext}\),
+\[
+J_H^{\widehat k}
+\geq\max_{k\leq K}J_H^{\pi_k}-2r_{\rm ext}.
+\]
+This is a within-dictionary approximation guarantee, not a guarantee that the dictionary contains an optimal policy.
+
+For independent validation, take \(\Pi^+=\Pi_0\cup\{\pi_0\}\), of size at most \(K+1\), and use level \(\alpha_{\rm val}\). If
+\[
+\widehat g_{\rm val}
+=\widehat J_{\mathrm{PD},D_{\rm val}}^{\pi_{\widehat k}}
+-\widehat J_{\mathrm{PD},D_{\rm val}}^{\pi_0},
+\]
+then the uniform validation event implies
+\[
+|\,\widehat g_{\rm val}
+-(J_H^{\pi_{\widehat k}}-J_H^{\pi_0})\,|
+\leq2r_{\rm val}.
+\]
+Accept the skill as a positive capability on the source task only when
+\[
+\widehat g_{\rm val}-2r_{\rm val}>0.
+\]
+On the joint extraction/validation event, this procedure never positively accepts a skill whose true source-task advantage is nonpositive. The joint failure probability is at most
+\(\alpha_{\rm ext}+\alpha_{\rm val}\). The candidate class is fixed before validation; conditional on extraction data, \(\widehat k\) is fixed, and the uniform validation event covers it.
+
+This is an explicit mathematical model of extracting a reusable skill from ordinary trajectories: candidate procedures are represented by a finite dictionary, selected on one set of episodes, and independently validated on another. It is not a theorem that arbitrary successful subsequences uniquely identify a policy. If the dictionary is learned from the validation data, a fresh holdout or an adaptive OPE confidence sequence is required.
+
+## 7.4 Certified applicability domain
+
+For a finite declared collection of target tasks \(\mathcal Q\), attach to the skill only those target task identifiers for which a simultaneous transfer interval has a strictly positive lower endpoint. In particular, for source task \(\mathsf M\), target task \(\mathsf N\), candidate \(\pi_{\widehat k}\), and baseline \(\pi_0\), define
+\[
+\widehat\delta_\Pi
+=\max_{\pi\in\Pi^+}
+|\widehat J_{\mathsf M}^\pi-\widehat J_{\mathsf N}^\pi|
++r_{\mathsf M}+r_{\mathsf N},
+\]
+where each task-specific radius uses its own behaviour overlap and held-out episode count, and \(\Pi^+=\Pi_0\cup\{\pi_0\}\). Let
+\(\widehat g_{\mathsf M}
+=\widehat J_{\mathsf M}^{\pi_{\widehat k}}
+-\widehat J_{\mathsf M}^{\pi_0}\). The target advantage interval is
+\[
+\left[
+\widehat g_{\mathsf M}-2r_{\mathsf M}-2\widehat\delta_\Pi,\;
+\widehat g_{\mathsf M}+2r_{\mathsf M}+2\widehat\delta_\Pi
+\right].
+\]
+For simultaneous task coverage, allocate the validation error over the finite task list before examining its outcomes. Define
+\[
+\Omega_{\widehat k}^{\rm cert}
+=\left\{\mathsf N\in\mathcal Q:
+\widehat g_{\mathsf M}-2r_{\mathsf M}
+-2\widehat\delta_{\Pi,\mathsf M,\mathsf N}>0\right\}.
+\]
+Only these task identifiers are certified applicability members. A task outside this set is not necessarily incompatible; it is simply not positively certified by the available evidence.
+
+## 7.5 Composition and its validation boundary
+
+A finite guard partition yields a well-defined stationary composite policy, as established earlier. To obtain a performance guarantee for the composite, include the composite controller itself in the finite evaluation class and validate its global return against the declared baseline. Component-wise positive results alone do not imply a positive global composed return: routing can change state visitation and therefore the frequency with which each component is used.
+
+An option controller may be included in the same finite dictionary when it is represented as a history-dependent primitive policy with the option state and termination state included in the logged history. The option-kernel theorem below supplies a second route when a semi-MDP representation is available.
+
+# 8. Deriving option-level discrepancy from primitive-step MDP discrepancy
+
+The earlier semi-MDP comparison assumed a direct discrepancy bound on the joint terminal-state/duration kernel. Under a bounded option duration and common option semantics, that premise can be derived from a primitive-step transition bound.
+
+## 8.1 Primitive task and shared option assumptions
+
+Let \(\mathsf M,\mathsf N\) have common finite state and action spaces, common discount \(\gamma\in[0,1)\), common initial decision-state law, expected one-step rewards \(r_q(s,a)\in[0,R]\), and transition kernels \(P_q(\cdot\mid s,a)\), \(q\in\{\mathsf M,\mathsf N\}\). Assume
+\[
+\sup_{s,a}|r_{\mathsf M}(s,a)-r_{\mathsf N}(s,a)|
+\leq\varepsilon_r,
+\qquad
+\sup_{s,a}d_{\rm TV}
+(P_{\mathsf M}(\cdot\mid s,a),P_{\mathsf N}(\cdot\mid s,a))
+\leq\varepsilon_P.
+\]
+
+An option \(\omega=(I_\omega,\pi_\omega,\beta_\omega)\) has identical initiation semantics, intra-option action rule, and termination rule in both tasks. These rules are measurable functions of a common observed state/action/option history and use the same conditional randomization law. The option duration \(\tau_\omega\) satisfies
+\[
+1\leq\tau_\omega\leq L
+\quad\text{almost surely}
+\]
+in either task, for one fixed positive integer \(L\). No task-specific hidden input is available to the option controller.
+
+Let \(Q_q^\omega(s',d\mid s)\) be the joint law of terminal state and duration when the option starts at \(s\), and let
+\[
+\bar r_q^\omega(s)
+=\mathbb E_q\!\left[
+\sum_{u=0}^{\tau_\omega-1}\gamma^u r_q(S_u,A_u)
+\;\middle|\;S_0=s,\omega\right].
+\]
+
+## 8.2 Lemma — coupling bound for the option termination kernel
+
+For every start state and option,
+\[
+d_{\rm TV}\!\left(
+Q_{\mathsf M}^\omega(\cdot,\cdot\mid s),
+Q_{\mathsf N}^\omega(\cdot,\cdot\mid s)
+\right)
+\leq\varepsilon_Q
+:=\min\{1,L\varepsilon_P\}.
+\]
+
+**Proof.** Start both option executions at the same state and couple their internal randomization so that, whenever their observed histories agree, they select the same action and make the same termination decision. Given a common state/action, a maximal coupling of the two primitive transition kernels makes the next states equal with probability at least \(1-\varepsilon_P\), by the definition of total variation. At each of at most \(L\) primitive transitions, conditional on no previous divergence, the probability of a new divergence is at most \(\varepsilon_P\). The union bound therefore gives probability at most \(L\varepsilon_P\) that the coupled histories ever diverge before option termination. If no divergence occurs, both options terminate at the same duration and in the same terminal state. The coupling characterization of total variation bounds the TV distance between their terminal-state/duration laws by the probability that the coupled outputs differ. TV is also at most one, proving the minimum bound. \(\square\)
+
+## 8.3 Lemma — within-option reward discrepancy
+
+For every start state and option,
+\[
+|\bar r_{\mathsf M}^\omega(s)-\bar r_{\mathsf N}^\omega(s)|
+\leq\varepsilon_R^\omega
+:=\sum_{u=0}^{L-1}\gamma^u
+\left(\varepsilon_r+R\min\{1,u\varepsilon_P\}\right).
+\]
+
+**Proof.** Use the same coupling as in Lemma 8.2. Before primitive step \(u\), the probability that the coupled histories have diverged is at most \(\min\{1,u\varepsilon_P\}\). If the histories still agree, the states and coupled actions agree, the option termination decisions agree, and the expected immediate reward discrepancy is at most \(\varepsilon_r\). If histories have diverged, the two expected reward contributions (with a zero contribution after termination) both lie in \([0,R]\), so their absolute difference is at most \(R\). Thus the expected absolute difference between the two step-\(u\) reward contributions is at most
+\(\varepsilon_r+R\min\{1,u\varepsilon_P\}\). Multiply by \(\gamma^u\), sum over the at most \(L\) steps, and apply the triangle inequality. \(\square\)
+
+## 8.4 Theorem — primitive-to-option semi-MDP transfer
+
+Let \(\mu\) be any admissible stationary meta-policy over a fixed option set, shared between the two tasks. Then
+\[
+|J_{\mathsf M}^{\mu}-J_{\mathsf N}^{\mu}|
+\leq
+\frac{\varepsilon_R^\omega}{1-\gamma}
++\frac{\gamma R\varepsilon_Q}{(1-\gamma)^2},
+\]
+where \(\varepsilon_R^\omega=\sup_{s,o}\varepsilon_R^{\omega_o}(s)\) and
+\(\varepsilon_Q=\sup_{s,o}\min\{1,L_o\varepsilon_P\}\). If all options share duration cap \(L\), use \(\varepsilon_Q=\min\{1,L\varepsilon_P\}\).
+
+**Proof.** The option-level semi-MDP Bellman operator is
+\[
+(T_q^\mu V)(s)
+=\sum_o\mu(o\mid s)\left[
+\bar r_q^{\omega_o}(s)
++\sum_{s',d}Q_q^{\omega_o}(s',d\mid s)\gamma^dV(s')
+\right].
+\]
+Since \(d\geq1\), it is a contraction in sup norm with modulus at most \(\gamma\). The fixed point \(V_q^\mu\) lies in \([0,R/(1-\gamma)]\). Let
+\(D=\|V_{\mathsf M}^\mu-V_{\mathsf N}^\mu\|_\infty\).
+Subtract the two Bellman equations, add and subtract
+\(T_{\mathsf M}^\mu V_{\mathsf N}^\mu\), and apply the triangle inequality. The option reward term is at most \(\varepsilon_R^\omega\). The contraction term is at most \(\gamma D\). For the option-kernel term, the function
+\((s',d)\mapsto\gamma^dV_{\mathsf N}^\mu(s')\) lies in
+\([0,\gamma R/(1-\gamma)]\), because \(d\geq1\). The TV expectation inequality and Lemma 8.2 bound this term by
+\(\gamma R\varepsilon_Q/(1-\gamma)\). Therefore
+\[
+D\leq\varepsilon_R^\omega+\gamma D+
+\frac{\gamma R\varepsilon_Q}{1-\gamma}.
+\]
+Rearranging gives the displayed bound. A common initial law cannot increase a sup-norm value difference. \(\square\)
+
+If initial laws differ with \(d_{\rm TV}(\mu_{\mathsf M},\mu_{\mathsf N})\leq\varepsilon_\mu\), add \(R\varepsilon_\mu/(1-\gamma)\) to the bound. The proof fails if primitive transition discrepancies are not uniform on states/actions reachable by the option, if option termination or intra-option policy semantics change between tasks, if action/state histories are not aligned, or if duration is unbounded without a separate tail/coupling bound. The bounded-duration constant is therefore a substantive assumption, not a technical decoration.
+
+## 8.5 Contradictory evidence and version transitions
+
+Each evidence item has a key fixing task distribution, initial law, evaluation population, horizon, reward scale, policy/option definition, baseline, estimand, and model version. Different keys are non-comparable and are not averaged.
+
+For two intervals \(C_1,C_2\) covering the same scalar target at levels \(1-\alpha_1\), \(1-\alpha_2\), their intersection covers on the joint-coverage event, which has probability at least \(1-\alpha_1-\alpha_2\). If they are disjoint, they cannot both contain the same scalar target, so the probability of a disjoint pair is at most \(\alpha_1+\alpha_2\). Mark the skill contested; freeze automatic replacement; retain both provenance records; request a new, independently valid evaluation. An overlapping pair is not automatically independent evidence.
+
+## 9. Phase 05 conclusions and boundaries
+
+The extraction theorem closes a concrete finite-dictionary skill-selection problem; it does not prove that an arbitrary trajectory contains a uniquely identifiable reusable skill. The per-decision OPE result improves the deterministic range bound but still requires finite horizon, support, known behaviour propensities, IID held-out episodes, and a finite candidate class for uniformity. The primitive-to-option theorem closes the previously missing bounded-duration coupling step, but it does not cover unbounded durations, semantic mismatch, or hidden task-specific option state. General offline RL beyond a finite policy dictionary requires concentrability/coverage or other regularity assumptions and may be impossible under unsupported actions.
+
+## References added for this extension
+
+- Precup, D., Sutton, R. S., and Singh, S. (2000). “Eligibility Traces for Off-Policy Policy Evaluation.” *Proceedings of ICML*.
+- Waudby-Smith, I., Wu, L., Ramdas, A., Karampatziakis, N., and Mineiro, P. (2024). “Anytime-valid off-policy inference for contextual bandits.” *ACM/IMS Journal of Data Science*, 1(3). DOI: https://doi.org/10.1145/3643693.
+- Sutton, R. S., Precup, D., and Singh, S. (1999). “Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning.” *Artificial Intelligence*, 112(1–2), 181–211. DOI: https://doi.org/10.1016/S0004-3702(99)00052-1.
+- Levine, S., Kumar, A., Tucker, G., and Fu, J. (2020). “Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems.” arXiv:2005.01643. https://arxiv.org/abs/2005.01643.
+- Zhu, C., Vanniasinghe, M., Chen, J., and Lee, C.-G. (2026). “Offline Discovery of Interpretable Skills from Multi-Task Trajectories.” arXiv:2602.01018. https://arxiv.org/abs/2602.01018.
+- Harvey, D., Nangue Tasse, G., Rosman, B., Ingram, B., and James, S. (2026). “Unsupervised Hierarchical Skill Discovery.” *Proceedings of ICML*, PMLR 306, 40711–40737. https://proceedings.mlr.press/v306/harvey26a.html.
