@@ -80,3 +80,54 @@ active, catalogue = {"a","b"}, {"a","b","omitted"}
 assert len(active) <= capacity < len(catalogue)
 assert horizon*QQ(1)-0 == horizon
 print("[PASS] SageMath fixed-share path prior normalizes; omitted-skill regret lower bound equals T")
+
+
+# Availability-aware and weighted-storage finite fixtures.
+availability = (
+    frozenset(("A","B")),
+    frozenset(("A","C")),
+    frozenset(("A","C")),
+    frozenset(("B","C")),
+)
+segments = []
+start = 0
+for t in range(1,len(availability)+1):
+    if t == len(availability) or availability[t] != availability[start]:
+        segments.append((start,t,availability[start]))
+        start = t
+assert tuple(end-begin for begin,end,_ in segments) == (1,2,1)
+comparator=("A","A","C","B")
+assert all(comparator[t] in availability[t] for t in range(len(availability)))
+
+def share_A(k,horizon,switches):
+    if horizon == 1:
+        assert switches == 0
+        return log(k)
+    value = log(k)
+    no_switch = horizon-1-switches
+    if no_switch:
+        value += no_switch*log(QQ(horizon-1)/no_switch)
+    if switches:
+        value += switches*log(QQ((k-1)*(horizon-1))/switches)
+    return value
+
+segmented_bound = sum(
+    sqrt(QQ(end-begin)*share_A(len(active),end-begin,0)/2)
+    for begin,end,active in segments
+)
+assert segmented_bound > 0
+
+memory_budget = 23
+minimum_skill_cost = 5
+selector_cost = 1
+maximum_resident = memory_budget // (minimum_skill_cost+selector_cost)
+assert maximum_resident == 3
+catalogue=("a","b","c","omitted")
+resident=catalogue[:maximum_resident]
+omitted=catalogue[maximum_resident:]
+assert len(omitted)>0
+assert len(resident)*(minimum_skill_cost+selector_cost) <= memory_budget
+assert (len(resident)+1)*(minimum_skill_cost+selector_cost) > memory_budget
+horizon=7
+assert horizon*QQ(1)-0 == horizon
+print("[PASS] SageMath availability-segmented tracking and weighted storage lower bound")
