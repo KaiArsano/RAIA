@@ -24,6 +24,8 @@ b_t(a\mid h_t)\geq\beta>0.
 \]
 This is the overlap condition. A target action outside logging support is not evaluable by this ratio.
 
+Within one task, assume target-policy evaluation uses the same initial-history distribution as behaviour logging and the same environment transition/reward kernels; only the conditional action-selection rule differs. Validation episodes are independent draws from the declared behaviour process.
+
 For one logged episode define
 \[
 W^\pi=\prod_{t=0}^{H-1}
