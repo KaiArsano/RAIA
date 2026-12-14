@@ -510,8 +510,12 @@ v_{t,k}=w_{t,k}e^{-\eta\ell_{t,k}},
 w_{t+1,k}
 =(1-q)v_{t,k}+\frac{q}{K-1}\sum_{j\ne k}v_{t,j}.
 \]
-This fixed-share recursion stores $K$ weights and performs $O(K)$ work per
-round. For a comparator path $u_{1:T}\in\mathcal K^T$, let
+This fixed-share recursion stores $K$ weights. To achieve $O(K)$ work
+per round, first compute $V_t=\sum_jv_{t,j}$ and use the equivalent update
+\[
+w_{t+1,k}=(1-q)v_{t,k}+\frac{q}{K-1}(V_t-v_{t,k}).
+\]
+For a comparator path $u_{1:T}\in\mathcal K^T$, let
 $S=\sum_{t=2}^T\mathbf1\{u_t\ne u_{t-1}\}$.
 
 \begin{theorem}[Fixed-share tracking regret]\label{thm:fixed-share}
