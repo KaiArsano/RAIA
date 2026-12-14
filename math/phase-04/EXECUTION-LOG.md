@@ -68,3 +68,14 @@
 - Final dedicated Phase 04 PR workflow [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push workflow [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed Python, SageMath, and the isolated Lean 4 Phase 04 build.
 - The mathematical source blobs used by the dedicated verification are unchanged on the current `main` branch.
 - Scope remains unchanged: the general adjustment, Hoeffding, and family-wise probability arguments are paper proofs; finite Python/SageMath checks and selected Lean declarations do not turn those arguments into machine-checked theorems.
+
+
+## 2026-12-14 — Phase 04 restricted programme extensions
+
+- Added the extended results document with a typed experience key, partial-identification set semantics, monotonicity under nested sensitivity classes, a finite-alphabet method-of-types confidence set, an outer interval for the identified set, and time-uniform error spending.
+- Added a separate predictable-randomization HT confidence sequence. The estimand is the running finite-population average; it is not silently treated as a fixed effect when unit effects change.
+- Added Lean contracts for covered-set positive and negative decision soundness. These do not formalize statistical coverage.
+- Extended Python and SageMath fixtures with nested finite model classes, alpha-spending arithmetic, and exhaustive predictable-adaptive assignment enumeration.
+- Incorporated the extension into Paper B through a separate LaTeX input file.
+- Verification status for the new branch head remains pending fresh GitHub Actions runs. The historical Phase 04 CI records in the original independent report predate this extension and are not verification evidence for these commits.
+- Programme-level status remains **partially met**: continuous/high-dimensional observations, misspecified model classes, unknown propensities, interference, and general adaptive observational logs remain open.
