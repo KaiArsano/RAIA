@@ -95,4 +95,17 @@ theorem average_regret_bound
   have hn : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hHorizon
   exact div_le_div_of_nonneg_right hRegret hn.le
 
+
+/-- A local dependency path bound propagates through a nonnegative
+    performance-sensitivity constant. -/
+theorem dependency_head_drift_bound
+    (sensitivity movement pathBound drift : ℝ)
+    (hSensitivity : 0 ≤ sensitivity)
+    (hMovement : movement ≤ pathBound)
+    (hDrift : drift ≤ sensitivity * movement) :
+    drift ≤ sensitivity * pathBound := by
+  have hScaled : sensitivity * movement ≤ sensitivity * pathBound :=
+    mul_le_mul_of_nonneg_left hMovement hSensitivity
+  exact le_trans hDrift hScaled
+
 end RAIA.Phase06
