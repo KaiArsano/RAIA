@@ -49,3 +49,13 @@ The new results address trajectory evaluation and temporal-option transfer only 
 ### Updated programme boundaries
 
 The previously open primitive-to-option discrepancy subproblem is now closed under the explicit bounded-duration/shared-semantics assumptions of P05-15. Unbounded durations, task-specific hidden option inputs, different termination semantics, non-uniform primitive discrepancies, unsupported actions, and arbitrary dependent logs remain outside the result. The extraction theorem selects from a fixed finite dictionary; it does not prove discovery of a unique optimal skill from arbitrary experience.
+
+
+## Doubly robust evaluation and diagnostics extension
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| P05-17 | Per-decision doubly robust OPE with a uniform finite-class confidence interval | Proved on paper | Independent nuisance training and IID holdout; for every evaluated policy, either the behaviour propensity is correct on target support or the target Bellman Q model is correct; bounded fitted Q/V and positivity |
+| P05-18 | ESS diagnostic and clipping-bias accounting | Defined and derived | ESS is diagnostic only; clipped estimator requires an externally or independently bounded tail-bias term added to the interval |
+| D05-05 | Demonstration/inverse-reward identifiability boundary | Defined | Demonstrations can propose executable policies, but reward functions are not generally uniquely identified; policy validation remains separate |
+| N05-03 | Doubly robust OPE/ESS/clipping as a novelty claim | Not claimed | Established off-policy estimation methods; RAIA supplies an explicit finite-horizon, finite-class, bounded-score specification |
