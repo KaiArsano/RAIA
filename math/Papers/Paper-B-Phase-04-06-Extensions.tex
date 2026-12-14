@@ -167,7 +167,7 @@ and causal misspecification remain outside these theorems.
 Fix horizon $H$, discount $\gamma\in[0,1]$, and rewards $R_t\in[0,R]$.
 Let $h_t$ be the history before action $t$. The behaviour policy logs known
 propensities $b_t(a\mid h_t)$ and, for every action supported by a target
-policy $\pi$, assume $b_t(a\mid h_t)\geq\beta>0$. Define
+policy $\pi$, assume $b_t(a\mid h_t)\geq\beta>0$. Within each task, target evaluation and behaviour logging share the same initial-history distribution and the same environment transition/reward kernels; only the action-selection policy differs. The held-out episodes are independent draws from the declared behaviour process. Define
 \[
 W^\pi=\prod_{t=0}^{H-1}
 \frac{\pi_t(A_t\mid h_t)}{b_t(A_t\mid h_t)},\qquad
