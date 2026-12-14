@@ -90,7 +90,7 @@ theorem posterior_odds_unchanged_by_equal_likelihood
 
 /-- A coverage set containing the true model makes a robust positive decision sound. -/
 theorem covered_confidence_set_positive_decision
-    {Model : Type} (models : Finset Model) (trueModel : Model)
+    {Model : Type} (models : Set Model) (trueModel : Model)
     (effect : Model → ℝ) (threshold : ℝ)
     (hCovered : trueModel ∈ models)
     (hAccept : ∀ model ∈ models, threshold < effect model) :
@@ -99,7 +99,7 @@ theorem covered_confidence_set_positive_decision
 
 /-- A coverage set containing the true model makes a robust negative decision sound. -/
 theorem covered_confidence_set_negative_decision
-    {Model : Type} (models : Finset Model) (trueModel : Model)
+    {Model : Type} (models : Set Model) (trueModel : Model)
     (effect : Model → ℝ) (threshold : ℝ)
     (hCovered : trueModel ∈ models)
     (hReject : ∀ model ∈ models, effect model < threshold) :
