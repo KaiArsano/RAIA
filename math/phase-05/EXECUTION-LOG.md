@@ -50,7 +50,7 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Added version-keyed contradictory-evidence rules: mismatched keys are not pooled; disjoint valid intervals cause contested/freeze; overlapping intervals may be intersected on the joint-coverage event.
 - Extended Python and SageMath finite fixtures for importance weighting, semi-MDP bound arithmetic, and conflict handling.
 - Added a Lean algebraic semi-MDP residual theorem; statistical OPE and full semi-MDP semantics remain paper proofs.
-- Historical Phase 05–06 CI run 49081347392 predates these changes. Fresh branch PR workflows are required before verification status can be updated.
+- Historical Phase 05–06 CI run 49081347392 predates these changes; successful extension-branch PR runs are recorded below.
 - Programme-level status remains **partially met**; arbitrary dependent trajectory evaluation, unsupported actions, broad option semantics, and primitive-to-option discrepancy derivation remain open.
 
 
@@ -61,3 +61,14 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Paper B's build trigger now includes its Phase 04–06 extension input file, so changes to that included source also rebuild the PDF.
 - Dedicated Phase 04 and Phase 05–06 verification runs are treated separately from Paper B compilation. Exact finite Python/Sage checks do not stand in for general proofs; Lean contracts remain limited to their encoded propositions.
 - Programme-level disposition remains partially met; open assumptions and generalizations are recorded in the result registers and extension documents.
+
+
+## Final PR verification — 2026-12-14
+
+Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`.
+
+- [Phase 05–06 Isolated Mathematical Verification, run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066): success. Both standalone Lean targets passed; the combined Python and SageMath exact-rational suites passed.
+- [Paper B PDF build, run 49302692054](https://github.com/KaiArsano/RAIA/actions/runs/49302692054): success. The integrated Paper B compiled and its PDF was generated.
+- The Phase 05 Lean correction removed a redundant \`ring\` tactic after \`field_simp\` had already closed the equality goal. The final build passed.
+
+These checks verify only the declarations and finite fixtures actually run; they do not machine-check the general OPE concentration or semi-MDP paper proofs.

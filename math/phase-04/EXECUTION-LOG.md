@@ -77,7 +77,7 @@
 - Added Lean contracts for covered-set positive and negative decision soundness. These do not formalize statistical coverage.
 - Extended Python and SageMath fixtures with nested finite model classes, alpha-spending arithmetic, and exhaustive predictable-adaptive assignment enumeration.
 - Incorporated the extension into Paper B through a separate LaTeX input file.
-- Verification status for the new branch head remains pending fresh GitHub Actions runs. The historical Phase 04 CI records in the original independent report predate this extension and are not verification evidence for these commits.
+- At the time this entry was written, verification was pending; the successful PR runs are recorded below.
 - Programme-level status remains **partially met**: continuous/high-dimensional observations, misspecified model classes, unknown propensities, interference, and general adaptive observational logs remain open.
 
 
@@ -88,3 +88,12 @@
 - Paper B's build trigger now includes its Phase 04–06 extension input file, so changes to that included source also rebuild the PDF.
 - Dedicated Phase 04 and Phase 05–06 verification runs are treated separately from Paper B compilation. Exact finite Python/Sage checks do not stand in for general proofs; Lean contracts remain limited to their encoded propositions.
 - Programme-level disposition remains partially met; open assumptions and generalizations are recorded in the result registers and extension documents.
+
+
+## Final PR verification — 2026-12-14
+
+Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\` (the subsequent branch-head commit contains the generated Paper B PDF only).
+
+- [Phase 04 Causal Attribution Verification, run 49302692117](https://github.com/KaiArsano/RAIA/actions/runs/49302692117): success. Phase 04 Lean, Python exact-rational checks, and SageMath exact-rational checks all passed.
+- [Aggregate Mathematical Verification, run 49302692047](https://github.com/KaiArsano/RAIA/actions/runs/49302692047): success. Python and SageMath passed. The legacy Phase 00–03 Lean regression was skipped because it is manual opt-in; it is not counted as a pass.
+- [Paper B PDF build, run 49302692054](https://github.com/KaiArsano/RAIA/actions/runs/49302692054): success. The updated Paper B source compiled and the generated PDF was committed to the branch.

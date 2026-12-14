@@ -48,3 +48,8 @@ The extension branch adds:
 - covered_confidence_set_negative_decision.
 
 These declarations prove threshold soundness when the true model belongs to a finite model set and every member satisfies the corresponding strict threshold inequality. They do not prove method-of-types coverage, sequential martingale concentration, or the validity of the assumptions used to construct a model set. The method-of-types and predictable-randomization confidence-sequence proofs remain paper proofs.
+
+
+## CI result for the extension declarations
+
+The [Phase 04 verification run 49302692117](https://github.com/KaiArsano/RAIA/actions/runs/49302692117) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The explicit Phase 04 Lean module build passed, including the covered-confidence-set positive and negative decision-soundness declarations. The statistical coverage and martingale concentration proofs remain paper proofs, not Lean declarations.

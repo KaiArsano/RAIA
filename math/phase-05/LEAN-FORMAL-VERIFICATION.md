@@ -26,3 +26,8 @@ No `sorry`, `admit`, or user-added axiom is intended in the source. The workflow
 ## Extension declarations
 
 The extension branch adds semi_mdp_gap_bound. It proves the algebraic consequence of a supplied semi-MDP Bellman residual inequality, with the transition-discrepancy value-range term represented by rewardTVBound. It does not define option trajectories, prove the TV expectation bound, establish the residual inequality from a stochastic semi-MDP, or formalize the full option simulation theorem.
+
+
+## CI result for the extension declaration
+
+The [isolated Phase 05–06 verification run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The Phase 05 module, including \`semi_mdp_gap_bound\`, compiled successfully. This declaration proves only the scalar Bellman-residual inequality; it does not formalize option trajectories, the TV expectation inequality, or the stochastic semi-MDP simulation theorem.

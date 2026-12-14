@@ -52,7 +52,7 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Added a cumulative utility gain-minus-protected-drift theorem under one declared aggregate utility contract.
 - Extended Python and SageMath exact fixtures with a DAG path-sum example and archive-capacity refusal; Python also checks a finite Hedge loss sequence.
 - Added a Lean scalar dependency-bound composition lemma. It is not a formalization of the DAG graph proof or model architecture.
-- Historical workflow 49081347392 predates the extension branch. Fresh Phase 05–06 branch CI is required before claiming verification of the new code.
+- Historical workflow 49081347392 predates the extension branch; successful extension-branch PR verification is recorded below.
 - Programme-level status remains **partially met** because actual dependency completeness/constants, bandit/dynamic regret, optimal memory allocation, and implementation-level behavioural stability remain open.
 
 
@@ -63,3 +63,11 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Paper B's build trigger now includes its Phase 04–06 extension input file, so changes to that included source also rebuild the PDF.
 - Dedicated Phase 04 and Phase 05–06 verification runs are treated separately from Paper B compilation. Exact finite Python/Sage checks do not stand in for general proofs; Lean contracts remain limited to their encoded propositions.
 - Programme-level disposition remains partially met; open assumptions and generalizations are recorded in the result registers and extension documents.
+
+
+## Final PR verification — 2026-12-14
+
+Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`.
+
+- [Phase 05–06 Isolated Mathematical Verification, run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066): success. The standalone Phase 06 Lean target passed, as did the combined Python and SageMath exact-rational suites.
+- The registry, DAG path-sum, behavioural-sensitivity, and Hedge general results remain paper proofs; the Lean declaration checks only scalar monotonicity of a supplied sensitivity/movement bound.

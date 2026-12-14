@@ -25,3 +25,8 @@ The project imports Mathlib only. It does not import or build the central RAIA L
 ## Extension declaration
 
 The extension branch adds dependency_head_drift_bound. It proves that if a nonnegative sensitivity constant scales a movement quantity and that movement is bounded by a path-derived bound, then the resulting scalar drift is bounded by the scaled path bound. The proof does not formalize a DAG, enumerate dependency paths, certify model completeness, or derive sensitivity/movement constants for an implementation. The path-sum and Hedge results remain paper proofs.
+
+
+## CI result for the extension declaration
+
+The [isolated Phase 05–06 verification run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The Phase 06 Lean module compiled successfully, including \`dependency_head_drift_bound\`. This is a scalar bound-composition result; it does not formalize the execution DAG or certify architecture-specific dependencies and constants.
