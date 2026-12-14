@@ -53,3 +53,14 @@ These declarations prove threshold soundness when the true model belongs to a fi
 ## CI result for the extension declarations
 
 The [Phase 04 verification run 49302692117](https://github.com/KaiArsano/RAIA/actions/runs/49302692117) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The explicit Phase 04 Lean module build passed, including the covered-confidence-set positive and negative decision-soundness declarations. The statistical coverage and martingale concentration proofs remain paper proofs, not Lean declarations.
+
+
+## Advanced extension declarations
+
+The completed extension source also contains:
+
+- `MomentRegion`: a proposition describing membership in a finite pre-registered moment region.
+- `moment_region_respects_observational_equivalence`: if two models have equal values for every pre-registered test function and one model satisfies the moment region, then the other does too.
+- `identified_effect_inside_outer_interval`: if a true model is in a confidence region and all members' estimands lie in a stated interval, the true estimand lies in that interval.
+
+These are set-theoretic consequences conditional on moment equality and confidence-region membership. They do not formalize Hoeffding's inequality, the method-of-types bound, contamination calibration, the superpopulation martingale theorem, or simultaneous statistical coverage.
