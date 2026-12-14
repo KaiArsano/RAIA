@@ -51,3 +51,12 @@ The extension specifies an admission algorithm with an active-skill and provenan
 ### Updated programme boundaries
 
 The earlier fixed-pool Hedge theorem is strengthened by fixed-share tracking under full information and a fixed-comparator Exp3 alternative under bandit feedback. The bound explicitly depends on active capacity K≤C, horizon T, switch count S, and the loss penalty for unavailable skills. Dynamic-comparator bandit tracking, optimal memory allocation, bit-level compression/retrieval cost, and implementation-specific behavioural guarantees remain open.
+
+
+## Availability-aware and weighted-storage extension
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| P06-19 | Availability-segmented fixed-share tracking for a known awake-skill set | Proved on paper | Full information; reset when the availability set changes; comparator must be available every round; conservative bound can be linear if availability changes every round |
+| P06-20 | Weighted storage capacity bound and weighted omitted-skill lower bound | Proved on paper | Each skill has declared positive storage cost plus selector metadata; fixed pool/no mid-epoch loading; does not model compressed retrieval or fidelity |
+| N06-03 | Sleeping-expert and weighted-storage extensions as novelty claims | Not claimed | Segmented reset is a conservative fixed-share reduction; general specialist algorithms and cost-budgeted advice are established related literature, not RAIA inventions |
