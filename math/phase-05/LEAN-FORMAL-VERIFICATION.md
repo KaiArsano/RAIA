@@ -31,3 +31,13 @@ The extension branch adds semi_mdp_gap_bound. It proves the algebraic consequenc
 ## CI result for the extension declaration
 
 The [isolated Phase 05–06 verification run 49302692066](https://github.com/KaiArsano/RAIA/actions/runs/49302692066) completed successfully on source commit \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`. The Phase 05 module, including \`semi_mdp_gap_bound\`, compiled successfully. This declaration proves only the scalar Bellman-residual inequality; it does not formalize option trajectories, the TV expectation inequality, or the stochastic semi-MDP simulation theorem.
+
+
+## Advanced option-transfer declarations
+
+The completed extension source also contains:
+
+- `bounded_option_kernel_tv_bound`: from a supplied probability cap and a supplied duration-times-primitive-TV coupling bound, derive their minimum.
+- `primitive_option_bellman_gap_bound`: convert a supplied primitive-to-option semi-MDP Bellman residual into the corresponding discounted value-gap algebra.
+
+These declarations do not construct the maximal coupling, prove the probability of path divergence is at most \(L\varepsilon_P\), derive the within-option reward discrepancy, define the stochastic option model, or prove the full OPE/change-of-measure concentration results. Those remain paper proofs, with finite Python/Sage fixtures.
