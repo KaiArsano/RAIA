@@ -1544,7 +1544,7 @@ If $T>0$ and $R_T\leq B$, then $R_T/T\leq B/T$. A proved sublinear upper bound $
 Divide $R_T\leq B$ by the positive integer horizon $T$.
 \end{proof}
 
-No algorithm, feedback model, comparator class, adversary model, or update rule is specified here. Thus there is no algorithm-specific regret rate, convergence result, or general prevention theorem for catastrophic forgetting.
+The preceding average-regret normalization is only an algebraic definition and supplies no algorithm-specific rate. The advanced Phase 06 results below now specify full-information fixed-share tracking for a fixed validated pool within each epoch, an explicit registry-projection loss penalty, an omitted-skill lower bound, and a fixed-comparator Exp3 alternative under non-anticipating bandit feedback. These are conditional regret results, not a general prevention theorem for catastrophic forgetting.
 
 \input{Paper-B-Phase-04-06-Extensions}
 \input{Paper-B-Phase-04-06-Advanced-Results}
@@ -1554,11 +1554,55 @@ No algorithm, feedback model, comparator class, adversary model, or update rule 
 The data flow remains a sequence of typed contracts:
 \begin{enumerate}
   \item Phase 04 produces a causal-lesson record whose estimand, assumptions, evidence design, uncertainty, provenance, and validation state are explicit. Association-only, unidentified, conflicted, and abstaining records are not promoted to supported lessons. The added finite-alphabet model-set route and predictable-randomization confidence sequence apply only under their stated sampling models.
-  \item Phase 05 may use a validated lesson to produce a candidate skill. The added trajectory certificate applies to a finite candidate set selected independently of held-out evaluation episodes, with target-support propensities bounded below. The option theorem applies to a fixed option model with a directly bounded joint duration/terminal-state kernel discrepancy.
+  \item Phase 05 may use a validated lesson to produce a candidate skill. The added trajectory certificate applies to a finite candidate set selected independently of held-out evaluation episodes, with target-support propensities bounded below. The option theorem derives the joint duration/terminal-state discrepancy from a uniform primitive transition bound when initiation, intra-option policy, termination and randomization semantics are shared and option duration is at most L.
   \item Phase 06 admits only validated skills under active-memory and provenance-archive capacities. Its DAG sensitivity result is conditional on complete execution dependencies and local Lipschitz contracts; its regret result applies to full-information fixed-pool epochs.
 \end{enumerate}
 
-The added results strengthen the interfaces but do not prove that a finite policy dictionary contains an optimal or identifiable skill, that unsupported actions can be evaluated, that options with different or hidden semantics can be coupled, or that an implemented RAIA architecture satisfies the dependency graph and constants. The primitive-to-option derivation applies only under a uniform primitive transition bound, shared controller/termination semantics, and a deterministic duration cap. A full end-to-end theorem still requires compatible data-selection assumptions, exact provenance roots, calibrated causal sensitivity, and architecture-specific validation of every premise.
+\begin{theorem}[Conditional Phase 04--06 assurance]\label{thm:phase04-06-assurance}
+Assume Phase 04 supplies a simultaneous coverage event $\mathcal E_{04}$
+with probability at least $1-\alpha_{04}$ for the declared lesson family,
+and Phase 05 supplies a simultaneous independent-validation/transfer event
+$\mathcal E_{05}$ with probability at least $1-\alpha_{05}$. Assume the
+actual sampling, support, model-class and calibration premises of those
+component theorems hold. Suppose Phase 06 commits only capacity-feasible
+updates, uses fixed-share on a fixed active pool within each epoch, and has
+valid per-update behavioural-drift certificates for every protected policy.
+Then
+\[
+\Pp(\mathcal E_{04}\cap\mathcal E_{05})
+\geq1-\alpha_{04}-\alpha_{05}.
+\]
+On this joint event, every accepted causal lesson exceeds its declared
+threshold, every accepted target-task transfer has strictly positive
+advantage over its declared baseline, and the Phase 06 registry invariants
+hold. For full-information epochs with active pool $K_e\leq C$, horizon
+$T_e$, comparator switches $S_e$, and registry projection gap
+$\Delta_e^\varphi$, the cumulative selector regret is bounded by
+\[
+\mathcal R_T\leq
+\sum_e\sqrt{\frac{T_eA(K_e,T_e,S_e^\varphi)}2}
++\sum_e\Delta_e^\varphi.
+\]
+If a common aggregate utility satisfies the per-update gain/drift contract,
+then its total change is bounded below by aggregate certified gain minus
+the weighted cumulative protected-skill drift.
+\end{theorem}
+\begin{proof}
+The probability bound follows from the union bound and does not require
+independence between $\mathcal E_{04}$ and $\mathcal E_{05}$. On their
+intersection, confidence-set inclusion makes the Phase 04 threshold
+decision sound, while simultaneous held-out coverage makes each positive
+Phase 05 lower-endpoint decision sound. The protected-set, active-capacity
+and provenance-capacity invariants follow by induction over accepted
+Phase 06 admissions. The selector bound is the fixed-share tracking theorem
+summed across epochs, with the explicit registry-projection loss added.
+The utility statement follows by summing the per-update gain-minus-drift
+inequality; its increments telescope. The theorem is conditional on every
+component premise and is not a claim that a deployed RAIA architecture
+automatically satisfies them.
+\end{proof}
+
+The added results strengthen the interfaces but do not prove that a finite policy dictionary contains an optimal or identifiable skill, that unsupported actions can be evaluated, that options with different or hidden semantics can be coupled, or that an implemented RAIA architecture satisfies the dependency graph and constants. The primitive-to-option derivation applies only under a uniform primitive transition bound, shared controller/termination semantics, and a deterministic duration cap. The conditional cross-phase composition theorem below combines the statistical coverage events and deterministic update/regret/drift results. It still requires compatible data-selection assumptions, exact provenance roots, calibrated causal sensitivity, and architecture-specific validation of every behavioural premise.
 
 \section{Audit against the RAIA programme-level required results}\label{sec:plan-audit}
 
@@ -1652,7 +1696,7 @@ The repository keeps the relevant verification targets in separate Lake projects
 \bottomrule
 \end{longtable}
 
-A Lean declaration proves only the proposition encoded in its type. The new Phase 04 declarations establish soundness of the threshold rule conditional on a covered finite model set; they do not construct a confidence set or prove its coverage. The Phase 05 declaration establishes only the semi-MDP residual algebra consequence after a Bellman residual premise is supplied. The Phase 06 declaration composes a supplied movement bound with a nonnegative sensitivity constant; it does not formalize the DAG recursion or certify a concrete architecture.
+A Lean declaration proves only the proposition encoded in its type. Phase 04 additionally formalizes moment-region closure under equality of the pre-registered test signature and outer-interval inclusion conditional on model coverage. Phase 05 formalizes a bounded-option-kernel min bound and discounted primitive-to-option residual algebra conditional on supplied coupling/residual premises. Phase 06 formalizes potential-to-regret algebra, registry-gap composition, and a finite omitted-skill capacity witness. None of these declarations proves the underlying Hoeffding/martingale/OPE concentration, maximal-coupling construction, fixed-share/Exp3 potential argument, DAG recursion, or an actual architecture's dependencies.
 
 \subsection{Exact finite checks and CI records}
 
