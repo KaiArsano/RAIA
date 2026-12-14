@@ -18,7 +18,7 @@
 | P04-08 | Coverage-valid causal-model sets yield threshold-safe positive acceptance and negative rejection with abstention otherwise | Proved on paper only; not Lean-formalized | Conditional on a nonempty confidence/model set with valid (1-\alpha) coverage and measurable lower/upper endpoints; construction for general observational SCMs remains open |
 | D04-04 | Typed causal lesson record and validation statuses | Defined | Association, identification, partial identification, statistical support, rejection, and abstention separated |
 | D04-05 | Bayesian posterior and frequentist hypothesis-testing interpretations | Defined | A posterior threshold is not a frequentist error guarantee; non-rejection is not acceptance of the null |
-| R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Open | No general theorem established |
+| R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Partially addressed; broader obligation open | P04-09 covers finite-alphabet partial identification for a declared class and P04-10 covers predictable randomized validation; graph misspecification, general dependent/adaptive observational evidence, unknown propensities, and interference remain open |
 | N04-01 | Novelty claim for the coverage-set decision rule or fixed-design confidence bound | Not claimed | The set-inclusion rule is a conditional decision principle; the randomized bound uses standard HT, Hoeffding, and union-bound ingredients; valid confidence-set construction for general observational SCMs remains open |
 
 ## Counterexamples and boundaries
