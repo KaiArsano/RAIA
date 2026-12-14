@@ -97,4 +97,27 @@ theorem disjoint_intervals_have_no_common_value
   rcases h with ⟨hLeft, hRight⟩
   exact (not_le_of_gt hSeparated) (le_trans hRight.1 hLeft.2)
 
+
+/-- Semi-MDP Bellman residual consequence. rewardTVBound already includes
+    the value-range factor multiplying the kernel TV discrepancy. -/
+theorem semi_mdp_gap_bound
+    (γ rewardError rewardTVBound gap : ℝ)
+    (hγ1 : γ < 1)
+    (hResidual : gap ≤ rewardError + rewardTVBound + γ * gap) :
+    gap ≤ rewardError / (1 - γ) + rewardTVBound / (1 - γ) := by
+  have hden : 0 < 1 - γ := by linarith
+  have hcontract : (1 - γ) * gap ≤ rewardError + rewardTVBound := by
+    calc
+      (1 - γ) * gap = gap - γ * gap := by ring
+      _ ≤ rewardError + rewardTVBound := by linarith
+  have hdiv : gap ≤ (rewardError + rewardTVBound) / (1 - γ) :=
+    (le_div_iff₀ hden).2 (by simpa [mul_comm] using hcontract)
+  have hsplit :
+      (rewardError + rewardTVBound) / (1 - γ) =
+        rewardError / (1 - γ) + rewardTVBound / (1 - γ) := by
+    field_simp [ne_of_gt hden]
+    ring
+  rw [hsplit] at hdiv
+  exact hdiv
+
 end RAIA.Phase05
