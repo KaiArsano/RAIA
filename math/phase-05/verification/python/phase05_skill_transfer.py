@@ -6,6 +6,7 @@ they are not substitutes for the general mathematical proofs.
 """
 
 from fractions import Fraction as Q
+from itertools import product
 
 
 def simulation_radius(gamma: Q, reward_error: Q, transition_tv: Q, reward_bound: Q) -> Q:
