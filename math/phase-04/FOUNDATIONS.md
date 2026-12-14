@@ -520,3 +520,14 @@ The extension document EXTENDED-RESULTS.md supplies the following additional res
 The Lean file additionally formalizes that moment-region membership is preserved under equality of the pre-registered moment signature, and that a covered true model lies inside any interval bounding all effects in the confidence region. It does not formalize the probability inequality or its sampling assumptions.
 
 The resulting Phase 04 conditional package covers observational non-identifiability, pre-registered finite-test confidence regions for continuous observations, calibrated approximate-model margins, and two different randomized estimands. Unrestricted causal identification remains impossible without restrictions: different SCMs can share the same observational law and imply different intervention effects. Graph adequacy, test-family adequacy, and sensitivity calibration remain substantive assumptions.
+
+
+## 13. Countably infinite pre-registered test families
+
+The bounded-moment confidence region can use a countable, rather than finite, test family. Let \(\mathcal F=\{\phi_j:j\in\mathbb N\}\) be measurable functions into \([0,1]\), fixed before validation, and choose positive weights \(\omega_j\) with \(\sum_j\omega_j=1\). Allocate
+\[
+r_{j,n}=\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}}.
+\]
+For each fixed \(j\), Hoeffding gives failure probability at most \(\alpha_n\omega_j\); the countable union bound therefore gives simultaneous coverage of all test moments at level \(1-\alpha_n\). Every model observationally equivalent to the true model shares every such moment, so the same outer identified-set argument applies.
+
+For repeated looks and multiple pre-indexed lessons, put the lesson/test weights into one positive sequence with total mass one and set \(\alpha_n=\alpha/[n(n+1)]\). This gives a simultaneous total error budget \(\alpha\). The cost is a larger radius for small weights. This is not a VC/pseudodimension theorem: an uncountable test class or test functions chosen using the same validation observations requires a uniform empirical-process bound or a separate holdout.
