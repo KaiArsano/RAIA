@@ -40,3 +40,17 @@ The phase is complete at the conditional scope declared in the foundations and r
 - No mathematical or Lean defect was found in the declared finite-registry results; no theorem was broadened or weakened.
 - Clarified the acceptance record: per-update behavioural-drift bounds remain assumptions requiring architecture-specific evidence, and average regret remains conditional on an externally established cumulative budget.
 - Record retention is not treated as behavioural isolation; no claim of a general catastrophic-forgetting solution is made.
+
+
+## 2026-12-14 — Phase 06 bounded update, DAG sensitivity, and regret extension
+
+- Specified a deterministic admission/replacement algorithm with separate active-skill and provenance/tombstone archive budgets. Updates are rejected or deferred when either budget would be violated.
+- Proved protected-set, active-capacity, and archive-capacity invariants by induction, plus refusal conditions when protected skills or lineage metadata exceed capacity.
+- Added a finite-DAG dependency-propagation theorem with a path-product sum and exact no-path non-interference consequence, conditional on complete graph coverage and local Lipschitz contracts.
+- Derived a protected policy-head return-drift bound from a policy-TV perturbation using the fixed-MDP simulation argument. An optional feed-forward network subcase is documented separately in the extended results.
+- Specified full-information Hedge for a fixed finite validated skill pool and proved its logarithmic regret bound. Pool changes are allowed only between epochs with reset; no bandit or global dynamic-comparator result is claimed.
+- Added a cumulative utility gain-minus-protected-drift theorem under one declared aggregate utility contract.
+- Extended Python and SageMath exact fixtures with a DAG path-sum example and archive-capacity refusal; Python also checks a finite Hedge loss sequence.
+- Added a Lean scalar dependency-bound composition lemma. It is not a formalization of the DAG graph proof or model architecture.
+- Historical workflow 49081347392 predates the extension branch. Fresh Phase 05–06 branch CI is required before claiming verification of the new code.
+- Programme-level status remains **partially met** because actual dependency completeness/constants, bandit/dynamic regret, optimal memory allocation, and implementation-level behavioural stability remain open.
