@@ -1540,16 +1540,18 @@ Divide $R_T\leq B$ by the positive integer horizon $T$.
 
 No algorithm, feedback model, comparator class, adversary model, or update rule is specified here. Thus there is no algorithm-specific regret rate, convergence result, or general prevention theorem for catastrophic forgetting.
 
+\input{Paper-B-Phase-04-06-Extensions}
+
 \section{Cross-phase composition: what is and is not established}\label{sec:composition}
 
-The intended data flow across the three phases can be stated as a sequence of typed contracts:
+The data flow remains a sequence of typed contracts:
 \begin{enumerate}
-  \item Phase 04 produces a causal-lesson record whose estimand, assumptions, evidence design, uncertainty, provenance, and validation state are explicit. A record in an association-only, unidentified, conflicted, or abstain state is not silently promoted to a supported causal lesson.
-  \item Phase 05 may take an adequately validated lesson as one input to a candidate skill record. Transfer is permitted by the present theorem only when the skill and baseline are stationary Markov policies over aligned state/action semantics, the task-distance certificate is valid, and the source-evaluation interval has its stated coverage.
-  \item Phase 06 may retain, version, replace, or protect a registered skill under the finite-set rules. A record-retention invariant is distinct from behavioural stability; the latter requires per-update drift certificates for the complete execution path.
+  \item Phase 04 produces a causal-lesson record whose estimand, assumptions, evidence design, uncertainty, provenance, and validation state are explicit. Association-only, unidentified, conflicted, and abstaining records are not promoted to supported lessons. The added finite-alphabet model-set route and predictable-randomization confidence sequence apply only under their stated sampling models.
+  \item Phase 05 may use a validated lesson to produce a candidate skill. The added trajectory certificate applies to a finite candidate set selected independently of held-out evaluation episodes, with target-support propensities bounded below. The option theorem applies to a fixed option model with a directly bounded joint duration/terminal-state kernel discrepancy.
+  \item Phase 06 admits only validated skills under active-memory and provenance-archive capacities. Its DAG sensitivity result is conditional on complete execution dependencies and local Lipschitz contracts; its regret result applies to full-information fixed-pool epochs.
 \end{enumerate}
 
-This sequence is an interface specification, not a proved end-to-end theorem. In particular, the paper does not prove that a causal lesson extractor constructs a correct policy, that empirical task similarity yields valid $\varepsilon_r$ and $\varepsilon_P$, that an option-level skill satisfies the stationary MDP contract, or that a protected registry entry is behaviourally isolated from model updates. A future unified result must formalise the compatibility relations between the three objects and compose their confidence/robustness obligations without double counting dependent evidence.
+The added results strengthen the interfaces but do not prove that a causal lesson extractor constructs a correct policy, that a finite candidate set contains an optimal skill, that primitive-step discrepancies automatically imply option-kernel discrepancies, or that an implemented RAIA architecture satisfies the dependency graph and constants. A full end-to-end theorem still requires compatible data-selection assumptions, exact provenance roots, and an architecture-specific validation of every premise.
 
 \section{Audit against the RAIA programme-level required results}\label{sec:plan-audit}
 
@@ -1580,8 +1582,7 @@ consistency, exchangeability, and positivity; an observational
 non-identifiability counterexample; a coverage-set decision theorem conditional
 on valid confidence-set coverage; and a fixed-family finite-population
 randomized-design lower confidence bound with false-acceptance control. &
-\textbf{Partially met.} A bounded randomized-design specialization is proved;
-there is no general adaptive observational/interventional validation theory.\\
+\textbf{Partially met.} In addition to the fixed-design randomized result, finite-alphabet IID model-set coverage and a predictable-randomization anytime interval are proved on paper. Continuous/high-dimensional observational confidence sets, candidate-class misspecification, and general adaptive observational sampling remain open.\\
 \addlinespace
 05 &
 A mathematical theory of skill acquisition, validation, composition, and
@@ -1591,10 +1592,7 @@ A typed skill-record specification; a fixed-policy discounted-MDP
 simulation bound; a balanced-generative-sample finite-sample task-distance
 certificate; a two-policy advantage-shift bound and conditional transfer
 interval; and a finite guard-composition lemma for stationary Markov policies. &
-\textbf{Partially met.} Skill acquisition is not derived; only the
-balanced generative-sampling case receives a finite-sample task-distance
-certificate. General trajectory-based similarity certification and
-option-level/trajectory-level composition guarantees remain open.\\
+\textbf{Partially met.} A finite-class held-out trajectory OPE certificate and a direct semi-MDP option comparison are added on paper. Extraction remains within the candidate class; support, bounded propensity, finite horizon, independent holdout, and direct option-kernel discrepancy are required. General dependent-log evaluation and derivation of option-kernel bounds from primitive dynamics remain open.\\
 \addlinespace
 06 &
 A formal model of continual experience-driven improvement, including bounded
@@ -1605,11 +1603,7 @@ replacement; a capacity limitation; cumulative behavioural-drift accounting;
 a dependency-sensitivity drift bound conditional on a complete Lipschitz
 execution-dependency projection; and compatible-scale stability--plasticity
 and regret inequalities. &
-\textbf{Partially met.} The abstract dependency-sensitivity theorem
-derives per-update drift under complete-projection, Lipschitz, and movement
-premises, but those premises and constants are not established for a concrete
-RAIA implementation; no update algorithm or algorithm-specific regret rate
-is proved.\\
+\textbf{Partially met.} A two-budget admission rule, a DAG path-sum sensitivity theorem, and a full-information Hedge regret theorem for fixed skill-pool epochs are added on paper. The actual architecture's dependency coverage/constants remain unverified; bandit feedback, dynamic-comparator regret, optimal memory allocation, and a deployed learner are not established.\\
 \bottomrule
 \end{tabularx}
 \caption{Audit of the Phase 04--06 roadmap requirements against the proved
@@ -1678,23 +1672,23 @@ The protected-set invariant, finite-capacity counting argument, telescoping drif
 
 \section{Limitations and open obligations}\label{sec:limits}
 
-The following obligations remain open and are not completion claims of this paper:
+The following obligations remain open and are not completion claims:
 \begin{enumerate}
-  \item \textbf{Causal model adequacy.} A causal graph, exchangeability premise, and treatment-version definition require substantive justification. Provenance completeness does not prove graph correctness or eliminate latent confounding.
-  \item \textbf{Adaptive causal learning.} The Hoeffding result assumes independent Bernoulli assignments and a pre-specified finite family. Adaptive lesson selection, repeated testing, and optional stopping require an appropriate sequential or selection-adjusted theory.
-  \item \textbf{Empirical transfer certification.} The task-distance bounds and source-evaluation coverage event are premises. Estimating them under dependent experience data and distribution shift is a separate problem.
-  \item \textbf{Temporal abstraction.} Options and history-dependent skills are excluded unless an augmented Markov state or a semi-MDP proof preserves the required comparison conditions.
-  \item \textbf{Behavioural retention.} The finite-registry invariant retains records, not model behaviour. A concrete architecture must justify per-update drift bounds for every protected execution path.
-  \item \textbf{Algorithmic continual-learning guarantees.} No learner, update algorithm, comparator class, feedback model, or memory-cost model is selected; no sublinear regret, convergence, or optimality theorem follows.
-  \item \textbf{Unified system composition.} The three phases do not yet form one machine-checked theorem. Dependence among evidence roots, task changes, shared parameters, and later revocation semantics require a coupled model.
-  \item \textbf{External review and empirical validation.} Dedicated CI and internal mathematical consistency checks are not external peer review, production testing, or evidence of a deployed RAIA system.
+  \item \textbf{Causal-model adequacy and misspecification.} The finite-alphabet model-set result covers only a declared class containing the true SCM. Graph correctness, latent confounding outside the class, treatment versions, continuous/high-dimensional observation laws, and sensitivity-model calibration still require substantive justification.
+  \item \textbf{General adaptive observational inference.} The sequential randomized result assumes known predictable propensities, bounded outcomes, and no interference. Arbitrary adaptive observational logs, unknown propensities, delayed outcomes under other filtrations, and interference require different validity proofs.
+  \item \textbf{General trajectory evaluation.} The OPE theorem is finite-horizon, finite-class, bounded-weight, and based on independent held-out episodes. Uncovered actions, unbounded/unstable weights, dependent trajectories outside the model, and candidate classes selected on the evaluation data remain open.
+  \item \textbf{Primitive-to-option comparison.} The semi-MDP theorem assumes the option termination-kernel TV discrepancy directly. Deriving that discrepancy from primitive transition differences, handling non-terminating options, and handling unrecorded intra-option history remain open.
+  \item \textbf{Architecture-specific behavioural retention.} The DAG theorem requires every executable dependency, valid local Lipschitz constants, and certified parameter movement. Those requirements have not been established for an implemented RAIA model.
+  \item \textbf{Broader online learning.} Hedge assumes full-information feedback and a fixed validated pool within each epoch. Bandit feedback, global regret against a changing comparator, optimal memory allocation, and a concrete production learner remain open.
+  \item \textbf{Unified verification and revocation.} The phase interfaces are composed conditionally, but there is no single Lean-checked theorem covering statistical validity, trajectory transfer, memory admission, architecture behaviour, and later revocation semantics.
+  \item \textbf{External review and empirical validation.} Dedicated CI and internal mathematical checks are not external peer review, production testing, or evidence of a deployed RAIA system.
 \end{enumerate}
 
 \section{Conclusion}
 
-The present Phase 04--06 package establishes three useful but conditional layers of an experience-driven architecture; the original roadmap-level required results are only partially met. Causal validation requires an estimand and identification assumptions; observational association alone may be non-identifying. A generic confidence-set decision rule controls threshold errors only when its candidate-model set has valid coverage, while the concrete Hoeffding result applies to a pre-specified randomized finite population. Cross-task skill transfer is supported by a fixed-policy discounted-MDP simulation bound; a new balanced-generative-sampling theorem supplies finite-sample discrepancy bounds only when every state--action pair in both tasks is sampled as assumed. Guard composition is proved only as a stationary Markov policy-kernel construction. A finite registry can preserve protected records under optional one-for-one replacement, while the new dependency-sensitivity theorem bounds behavioural drift only when complete execution dependencies, a Lipschitz constant, and update movement bounds are certified.
+The Phase 04--06 package now contains stronger but still restricted mathematical layers. Phase 04 adds finite-alphabet partial-identification confidence sets and a predictable-randomization anytime interval to the existing SCM, adjustment, non-identifiability, and fixed-design results. Phase 05 adds finite-class held-out trajectory evaluation and a direct semi-MDP option comparison to the existing stationary-policy simulation and transfer certificates. Phase 06 adds a two-budget admission rule, a DAG path-sum sensitivity theorem, and an algorithm-specific full-information regret bound for fixed-pool epochs. These results are paper proofs; the independent finite fixtures and Lean declarations cover narrower consequences only.
 
-These layers fit together as typed contracts, not as a completed end-to-end learning system. The roadmap audit in \Cref{sec:plan-audit} therefore prevents the narrower package-completion labels from being mistaken for completion of all research objectives. The most important boundaries are therefore part of the mathematical result: causal confidence is conditional on design and assumptions; transfer confidence is conditional on stationary-policy and task-comparison premises; and memory stability is conditional on behavioural-drift certificates. The present work supplies no machine-unlearning guarantee, no general catastrophic-forgetting solution, no algorithmic regret rate, and no novelty claim. Later RAIA phases must strengthen these premises with explicit revocation semantics, compositional proofs, architecture-specific bounds, and independent review.
+The original roadmap-level objectives remain partially met. Model-class adequacy, general adaptive observational inference, general trajectory evaluation, primitive-to-option discrepancy derivation, architecture-specific dependency coverage, broader online learning, and unified machine-checked composition remain open. The present work claims no machine-unlearning guarantee, no universal catastrophic-forgetting solution, no production RAIA implementation, and no novelty or priority claim.
 
 \begin{thebibliography}{99}
 
