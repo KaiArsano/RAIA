@@ -148,4 +148,53 @@ theorem primitive_option_bellman_gap_bound
   rw [hsplit] at h
   exact h
 
+
+/-- Finite discounted-value residuals telescope to the policy return plus
+    the terminal value. This is the algebraic core of the correctly weighted
+    branch of per-decision doubly robust evaluation. -/
+private theorem weighted_value_residual_telescope
+    (γ : ℝ) (H : ℕ) (v : ℕ → ℝ) :
+    (∑ t in Finset.range H, γ ^ t * (γ * v (t + 1) - v t))
+      = γ ^ H * v H - v 0 := by
+  induction H with
+  | zero =>
+      simp
+  | succ H ih =>
+      rw [Finset.sum_range_succ, ih]
+      simp [pow_succ]
+      ring
+
+/-- With the policy-averaged Q-value equal to V at each step, the finite
+    doubly robust residual sum telescopes. If the terminal value is zero,
+    only the discounted rewards remain. -/
+theorem doubly_robust_score_telescopes
+    (γ : ℝ) (H : ℕ) (reward q v : ℕ → ℝ)
+    (hQ : ∀ t, t < H → q t = v t) :
+    v 0 + (∑ t in Finset.range H,
+      γ ^ t * (reward t + γ * v (t + 1) - q t))
+      = (∑ t in Finset.range H, γ ^ t * reward t) + γ ^ H * v H := by
+  have hRewrite :
+      (∑ t in Finset.range H,
+        γ ^ t * (reward t + γ * v (t + 1) - q t))
+      = (∑ t in Finset.range H,
+        (γ ^ t * reward t + γ ^ t * (γ * v (t + 1) - v t))) := by
+    apply Finset.sum_congr rfl
+    intro t ht
+    rw [hQ t (Finset.mem_range.mp ht)]
+    ring
+  rw [hRewrite, Finset.sum_add_distrib, weighted_value_residual_telescope]
+  ring
+
+/-- If the terminal value is zero, the doubly robust score's Bellman-residual
+    algebra reduces exactly to the discounted reward sum. -/
+theorem doubly_robust_score_terminal_zero
+    (γ : ℝ) (H : ℕ) (reward q v : ℕ → ℝ)
+    (hQ : ∀ t, t < H → q t = v t)
+    (hTerminal : v H = 0) :
+    v 0 + (∑ t in Finset.range H,
+      γ ^ t * (reward t + γ * v (t + 1) - q t))
+      = ∑ t in Finset.range H, γ ^ t * reward t := by
+  rw [doubly_robust_score_telescopes γ H reward q v hQ, hTerminal]
+  simp
+
 end RAIA.Phase05
