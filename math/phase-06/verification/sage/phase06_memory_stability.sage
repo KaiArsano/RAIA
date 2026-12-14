@@ -111,9 +111,10 @@ def share_A(k,horizon,switches):
         value += switches*log(QQ((k-1)*(horizon-1))/switches)
     return value
 
+segment_switches = (0,1,0)
 segmented_bound = sum(
-    sqrt(QQ(end-begin)*share_A(len(active),end-begin,0)/2)
-    for begin,end,active in segments
+    sqrt(QQ(end-begin)*share_A(len(active),end-begin,segment_switches[e])/2)
+    for e,(begin,end,active) in enumerate(segments)
 )
 assert segmented_bound > 0
 
