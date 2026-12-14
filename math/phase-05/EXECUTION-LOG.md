@@ -39,3 +39,16 @@ The phase is complete at the conditional scope declared in the foundations and r
 - Clarified that both the transferred skill policy and its baseline must be stationary Markov policies over common state/action semantics.
 - Explicitly excluded arbitrary options and history-dependent policies unless a Markov-preserving state augmentation re-establishes all discrepancy and initial-law conditions, or a separate semi-MDP proof is provided.
 - No theorem constant or formal declaration was changed: the fixed-policy simulation and 2δ derivations remain valid under the stated stationary-policy assumptions.
+
+
+## 2026-12-14 — Phase 05 trajectory and temporal-option extension
+
+- Added a held-out finite-class trajectory importance-sampling evaluator with a separate extraction/validation split, known behaviour propensities, finite horizon, bounded rewards, and explicit overlap.
+- Proved a uniform finite-class OPE interval and within-class empirical policy-selection guarantee on paper.
+- Added a trajectory-based discrepancy certificate for a common finite policy class across two aligned tasks and a corresponding target-task advantage interval with accept/reject/abstain logic.
+- Added a semi-MDP fixed-meta-policy comparison theorem using a direct TV bound on the joint termination-duration and terminal-state kernel. The proof does not derive this kernel bound from primitive-step MDP discrepancy.
+- Added version-keyed contradictory-evidence rules: mismatched keys are not pooled; disjoint valid intervals cause contested/freeze; overlapping intervals may be intersected on the joint-coverage event.
+- Extended Python and SageMath finite fixtures for importance weighting, semi-MDP bound arithmetic, and conflict handling.
+- Added a Lean algebraic semi-MDP residual theorem; statistical OPE and full semi-MDP semantics remain paper proofs.
+- Historical Phase 05–06 CI run 49081347392 predates these changes. Fresh branch PR workflows are required before verification status can be updated.
+- Programme-level status remains **partially met**; arbitrary dependent trajectory evaluation, unsupported actions, broad option semantics, and primitive-to-option discrepancy derivation remain open.
