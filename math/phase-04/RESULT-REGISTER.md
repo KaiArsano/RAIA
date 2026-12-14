@@ -19,7 +19,7 @@
 | D04-04 | Typed causal lesson record and validation statuses | Defined | Association, identification, partial identification, statistical support, rejection, and abstention separated |
 | D04-05 | Bayesian posterior and frequentist hypothesis-testing interpretations | Defined | A posterior threshold is not a frequentist error guarantee; non-rejection is not acceptance of the null |
 | R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Open | No general theorem established |
-| N04-01 | Confidence-controlled acceptance theorem as a novel contribution | Not claimed | Restricted Hoeffding + union-bound specialization; direct prior art exists |
+| N04-01 | Novelty claim for the coverage-set decision rule or fixed-design confidence bound | Not claimed | The set-inclusion rule is a conditional decision principle; the randomized bound uses standard HT, Hoeffding, and union-bound ingredients; valid confidence-set construction for general observational SCMs remains open |
 
 ## Counterexamples and boundaries
 
