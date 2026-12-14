@@ -66,3 +66,8 @@ No RAIA runtime, model training, real-user data processing, or practical AI expe
 ## 2026-12-14 restricted extensions
 
 The extension branch adds partial-identification and anytime-valid results in EXTENDED-RESULTS.md. These cover finite-alphabet IID candidate-SCM confidence sets and predictable randomized HT confidence sequences under bounded outcomes, known propensities, and no interference. The Lean extension formalizes only covered-set threshold-decision soundness; it does not formalize the statistical coverage theorems. The full Phase 04 programme-level target remains partially met.
+
+
+## Advanced conditional results (2026-12-14)
+
+The phase now includes arbitrary-measurable-space bounded-moment confidence regions for a finite pre-registered test family, an outer confidence interval for the observationally identified set, calibrated contamination/model-approximation margins, and an anytime-valid superpopulation ATE sequence under predictable randomization. See EXTENDED-RESULTS.md and PHASE-04-STATUS.md. The Lean module checks only moment-set closure and covered-set interval logic; it does not formalize statistical coverage. The package is complete at its declared conditional assumptions; unrestricted causal identification remains impossible without additional assumptions.
