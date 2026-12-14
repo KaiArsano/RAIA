@@ -152,3 +152,34 @@ A refinement is not an in-place silent overwrite: the previous version and its e
 - This phase does not resolve forgetting in neural parameters, memory compression, changing task distributions, or the later mathematical unlearning and revocation phases.
 
 No novelty or production-system guarantee is claimed.
+
+
+## 9. Fixed-share tracking, capacity approximation, and bandit feedback
+
+The extension document EXTENDED-RESULTS.md adds a switching-aware online selector for a fixed validated-skill pool within an epoch. For \(K\le C\) active skills, full-information losses in \([0,1]\), horizon \(T\), and a comparator path with \(S\) switches, the fixed-share algorithm satisfies
+\[
+\operatorname{Regret}_T
+\le \frac{\log K+(T-1-S)\log\frac1{1-q}
++S\log\frac{K-1}{q}}{\eta}+\frac{\eta T}{8}.
+\]
+Choosing \(q=S/(T-1)\) and the balancing learning rate gives
+\[
+\operatorname{Regret}_T\le\sqrt{\frac{T A(K,T,S)}{2}},
+\]
+where
+\[
+A(K,T,S)=\log K
++(T-1-S)\log\frac{T-1}{T-1-S}
++S\log\frac{(K-1)(T-1)}S
+\]
+with continuous-limit conventions at zero terms. Boundary cases \(S=0\) and \(S=T-1\) use ordinary Hedge and switch-every-round fixed share, respectively.
+
+When the global comparator is not in the active registry, a declared projection gives an explicit cumulative loss-approximation charge. Thus capacity and tracking appear separately: \(K\le C\) controls the in-registry complexity, while omitted skills incur their projection loss. A lower-bound construction shows that with no mid-epoch loading and more than \(C\) distinct one-slot skills, an omitted skill can be made uniquely optimal, forcing regret \(T\).
+
+For bandit feedback, a fixed-comparator Exp3 alternative gives expected regret \(O(\sqrt{KT\log K})\) with \(O(K)\) weights. It does not give a switching-aware bandit guarantee; the full-information fixed-share theorem must not be reused when only the selected skill's loss is observed.
+
+## 10. Combined bounded-memory and stability accounting
+
+The online selector's tracking regret, the comparator projection penalty, and protected-skill behavioural drift are distinct terms. If the full-information comparator switches \(S_e\) times in each epoch, the registry contains at most \(C\) skills, and protected skill \(k\) has justified per-update drift charges \(\epsilon_{k,t}\), then the tracking term is controlled by \(A(K_e,T_e,S_e)\), unrepresented skill cost is charged through the projection gap, and cumulative protected performance drift is at most \(\sum_t\epsilon_{k,t}\). A finite archive capacity and admission invariants preserve provenance records but do not themselves establish behavioural preservation.
+
+The fixed-share and Exp3 algorithms are established online-learning methods. The RAIA-specific specification makes the active skill capacity, switch count, registry approximation cost, and protected drift budget explicit. No optimal memory-allocation theorem or architecture-specific stability certificate is claimed.
