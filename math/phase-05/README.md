@@ -24,6 +24,15 @@ For two discounted finite MDPs with common state/action spaces, discount factor,
 
 If a source-task evaluation gives a valid lower confidence bound L on a skill's advantage over a baseline, then its target-task advantage is at least L − 2δ. Transfer is certified only when this lower bound is strictly positive. A negative upper bound rejects transfer; an interval containing zero requires abstention.
 
+## Additional bounded results in Paper B
+
+The revised paper adds two paper-proved results, neither claimed as Lean-formalized:
+
+- **Finite-sample task-distance certificate.** Independent bounded reward samples and independent next-state samples are assumed for every state--action pair in both finite tasks. A union bound gives simultaneous high-probability upper bounds on reward and transition discrepancies, which can be substituted into the fixed-policy simulation theorem. This sampling model assumes balanced generative access and full state--action coverage; it is not a guarantee for arbitrary trajectory logs or misspecified MDPs.
+- **Guard-composition lemma.** A finite disjoint partition of the state space, with one stationary Markov component policy selected on each guard, defines a stationary Markov composed policy. This establishes kernel well-formedness, not temporal-option or trajectory-level performance improvement.
+
+The original roadmap objective remains partially met: extracting skills from experience, validating skills from ordinary trajectory data, detecting negative transfer under general task uncertainty, modifying skills under contradictory experience, transferring temporally extended options, and proving end-to-end composition guarantees remain open.
+
 ## Verification boundary
 
 The standalone Lean project checks the contraction step, the source-evaluation/task-shift margin theorem, the deterministic guard-partition composition contract, and interval-conflict logic. It does not import the central RAIA Lean library or any Phase 00–04 module. The general finite-MDP simulation argument is also given as a paper proof; the Lean file does not claim a machine-checked development of the complete stochastic-MDP semantics.
