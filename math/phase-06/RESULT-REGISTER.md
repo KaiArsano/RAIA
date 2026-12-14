@@ -36,3 +36,18 @@ The Lean target verifies the finite-set update invariants and arithmetic consequ
 ### Updated acceptance boundary
 
 The extension specifies an admission algorithm with an active-skill and provenance-archive budget and proves its invariants. It adds a conditional DAG path-sum bound and a concrete full-information algorithm-specific regret theorem for fixed-pool epochs. It does not establish complete dependencies or constants for an actual RAIA implementation, regret with bandit feedback or a global changing comparator, optimal memory allocation, or behavioural preservation in a trained model.
+
+
+## Advanced results added on the execution branch
+
+| ID | Result | Status | Scope / caveat |
+|---|---|---|---|
+| P06-15 | Fixed-share tracking-regret theorem for validated skills | Proved on paper | Full-information feedback, fixed active pool within an epoch, K≤C; regret depends on horizon T and comparator switch count S |
+| P06-16 | Global-comparator bound with an explicit registry-projection approximation cost | Proved on paper | Requires a declared projection from global catalogue skills into the active pool; omitted-skill loss gaps are charged explicitly |
+| P06-17 | Linear-regret lower bound against an omitted skill in a fixed no-reload epoch | Proved on paper | Slot-count capacity model and no mid-epoch loading; any unrepresented skill may be made uniquely optimal |
+| P06-18 | Exp3 expected regret against the best fixed active skill | Proved on paper | Bandit feedback and fixed comparator only; does not prove switching-aware bandit regret |
+| N06-02 | Fixed-share/Exp3 regret theorem as novelty claim | Not claimed | Established online-learning algorithms; RAIA contribution is the explicit capacity, switch-count, and registry-approximation accounting |
+
+### Updated programme boundaries
+
+The earlier fixed-pool Hedge theorem is strengthened by fixed-share tracking under full information and a fixed-comparator Exp3 alternative under bandit feedback. The bound explicitly depends on active capacity K≤C, horizon T, switch count S, and the loss penalty for unavailable skills. Dynamic-comparator bandit tracking, optimal memory allocation, bit-level compression/retrieval cost, and implementation-specific behavioural guarantees remain open.
