@@ -18,3 +18,8 @@ A later research result would need a specified learning algorithm, a formal noti
 ## 4. Final decision
 
 Keep the definitions and verified consequences as an auditable foundation. Do not claim novelty, priority, or general prevention of catastrophic forgetting.
+
+
+## 2026-12-14 extension novelty disposition
+
+No novelty or priority claim is made for the bounded-memory protected-set invariant, capacity refusal, DAG path-product propagation, discounted policy sensitivity, or Hedge regret theorem. The results are explicit compositions of finite-set invariants, Lipschitz inequalities, the existing discounted-MDP simulation bound, and standard full-information exponential weights. The actual RAIA dependency graph and its quantitative constants are not yet established.
