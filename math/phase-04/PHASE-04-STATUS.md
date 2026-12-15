@@ -1,38 +1,34 @@
 # Phase 04 — Status and Acceptance
 
-**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The programme's confidence-controlled causal-lesson acceptance result is discharged under the explicitly declared causal-model, test-family, design, and calibration assumptions below. Unrestricted observational causal identification is not claimed.
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's causal-attribution and evidence-acceptance result is completed under explicit SCM-class, sampling, test-family, randomized-design, and calibration assumptions. This is not unrestricted observational identification.
 
 ## Required result
 
-The roadmap requires a formal theory of causal attribution and evidence-based experience acceptance, including a confidence-controlled false-acceptance bound and an account of when causal attribution is impossible from observational experience alone.
-
-The package now provides:
-- SCM, intervention, observational/interventional, and potential-outcome semantics.
-- An exact non-identifiability construction: two SCMs generate the same observational law but have different intervention effects. This also establishes that no estimator using only that observational law can be uniformly consistent over the unrestricted pair.
-- Adjustment identification under consistency, exchangeability, and positivity.
-- Fixed-design and predictable-randomization Horvitz–Thompson validation for the finite-population SATE.
-- An anytime-valid predictable-randomization confidence sequence for a fixed superpopulation ATE under fresh IID units.
+The phase now provides:
+- SCM, intervention, observational/interventional, potential-outcome and estimand semantics.
+- Adjustment identification under consistency, conditional exchangeability and positivity.
+- An explicit pair of observationally equivalent SCMs with different interventional effects, establishing non-identifiability without additional assumptions or interventions.
 - Finite-alphabet method-of-types model confidence sets and outer intervals for partially identified effects.
-- Bounded-moment confidence regions for arbitrary measurable observation spaces and arbitrary declared SCM classes, using a finite pre-registered test family.
-- Calibrated contamination and approximate-model margins, with a separate estimand-approximation allowance.
-- Error spending across repeated looks and pre-indexed lessons, and threshold-based accept/reject/abstain rules.
+- Bounded-moment confidence regions on arbitrary measurable observation spaces for finite pre-registered tests.
+- A countable-test extension with positive weights summing to one and a countable union-bound coverage guarantee.
+- Calibrated contamination/model-approximation margins, with the estimand discrepancy separately charged.
+- Anytime-valid design-based confidence sequences for the running finite-population SATE and the fixed superpopulation ATE under their distinct predictable-randomization assumptions.
+- Repeated-look/lesson error spending and threshold-based accept/reject/abstain decisions.
 
 ## Verification scope
 
-The isolated Phase 04 Lean target contains the finite observational-equivalence construction, Horvitz–Thompson algebra, posterior-odds invariance, covered-set positive/negative decision soundness, moment-region closure under equal test signatures, and outer-interval inclusion conditional on true-model membership. It does **not** formalize Hoeffding, method-of-types, martingale concentration, alpha spending, calibration, or their sampling assumptions.
+The isolated Phase 04 Lean target checks the finite SCM non-identifiability construction, HT algebra, posterior-odds invariance, covered-set decision logic, bounded-moment region closure under equality of test signatures, and outer-interval inclusion conditional on model coverage. It does **not** formalize Hoeffding, method-of-types, martingale concentration, countable union-bound coverage, alpha spending, calibration, or the sampling assumptions.
 
-Python and SageMath independently check the finite rational examples, bounded-moment fixture, contamination margin arithmetic, alpha spending, and exhaustive predictable-adaptive assignment enumerations. These tests are finite fixtures, not proofs of coverage.
+Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, and exhaustive predictable-adaptive assignment enumerations. These are finite fixtures, not general probability proofs.
 
-- **Phase 04 Lean/Python/Sage:** see the latest dedicated PR workflow linked in the final verification section below.
-- **Legacy Phase 00–03 Lean:** remains a manual-opt-in regression; a skipped job is not a pass.
-- **Independent review:** the original Phase 04 package passed its scoped independent review before this extension; the new results have CI verification but have not received external peer review.
+The new Phase 04 GitHub Actions run on the current head is blocked with action_required and contains no executed jobs. It is not a pass. The exact current CI status is recorded in the completion report.
 
-## Assumptions that delimit the result
+## Assumptions and boundaries
 
-The bounded-moment theorem requires IID evaluation records, a true SCM inside the declared candidate class, and a finite family of measurable tests chosen before the evaluation data. The approximate-model theorem requires independently justified moment-contamination, moment-approximation, and estimand-approximation bounds. The randomized confidence sequences require known predictable propensities bounded away from zero and one, bounded outcomes, correct randomization conditional on the declared filtration, consistency, and no interference.
+The finite/countable moment results require IID records, a true SCM within the declared class, bounded measurable tests fixed before validation, and a pre-registered countable weighting sequence where applicable. They are not uniform over an uncountable test class. Model-approximation and contamination radii must be independently calibrated. The randomized sequences require known predictable propensities bounded away from zero and one, bounded outcomes, conditional randomization, consistency and no interference; the superpopulation result also requires fresh IID units and pre-treatment contexts.
 
-Accordingly, the package does not identify unrestricted latent causal structure from observational logs, validate an arbitrary graph, calibrate hidden-confounding sensitivity from data without further assumptions, handle unknown propensities or interference, or provide uniform inference over all measurable test functions. These are explicit impossibility/assumption boundaries, not unrecorded gaps.
+The package does not identify unrestricted latent causal structure from observational logs, validate an arbitrary causal graph, infer hidden-confounding sensitivity bounds from data alone, handle unknown propensities/interference without a separate theorem, or provide a VC/pseudodimension confidence radius. These are explicit boundaries.
 
-**Novelty:** no novelty or priority claim. The confidence constructions are standard concentration/set-inclusion specializations; the non-identifiability result is an explicit RAIA counterexample.
+**Novelty:** no novelty or priority claim. The confidence constructions are standard concentration and set-inclusion specializations; the SCM pair is an explicit counterexample to unrestricted observational identification.
 
-**Acceptance:** conditional mathematical requirements complete; all assumptions and non-claims are recorded in EXTENDED-RESULTS.md, RESULT-REGISTER.md, LITERATURE-REVIEW.md, and the Phase 04–06 completion report.
+**Acceptance:** the Phase 04 required mathematical result is complete under the assumptions above. The broader provenance-aware problem of uncertain graphs, adaptive/reused evidence and dependent experience traces remains outside this conditional package.
