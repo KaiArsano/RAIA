@@ -825,6 +825,7 @@ Thus either condition suffices.
 This is a conditional double-robustness property, not a guarantee that one
 nuisance model is correct. If both models are misspecified, a separate bias or
 product-of-errors bound is required.
+The construction follows the established doubly robust OPE literature, including model-augmented off-policy evaluation for reinforcement learning; the finite-horizon per-decision score and Hoeffding radius here are a restricted specialization, not a new estimator \cite{precup2000,jiangli2016,thomasbrunskill2016}.
 
 \subsection{Uniform finite-class doubly robust OPE}
 
@@ -919,7 +920,7 @@ transformations under the usual discounted-MDP conditions, can rationalize
 the same optimal policy. RAIA therefore validates executable policies with
 provenance rather than assuming that a demonstrated action sequence uniquely
 reveals its reward. A demonstration-derived dictionary must be frozen
-independently of the held-out validation episodes.
+independently of the held-out validation episodes. This distinction follows standard inverse-reinforcement-learning identifiability results and maximum-entropy imitation formulations \cite{ngrussell2000,ziebart2008}.
 
 \section{Further Phase 06 results: availability and weighted storage}\label{sec:phase06-availability-memory}
 
