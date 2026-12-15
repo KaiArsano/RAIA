@@ -116,7 +116,7 @@ theorem regret_bound_from_potential
     (hPotential : η * lossGap ≤ priorCost + varianceCost) :
     lossGap ≤ priorCost / η + varianceCost / η := by
   have hdiv : lossGap ≤ (priorCost + varianceCost) / η :=
-    (le_div_iff₀ hη).2 hPotential
+    (le_div_iff₀ hη).2 (by simpa [mul_comm] using hPotential)
   have hsplit : (priorCost + varianceCost) / η
       = priorCost / η + varianceCost / η := by
     field_simp [ne_of_gt hη]
@@ -182,11 +182,11 @@ theorem resident_storage_lower_bound
     (retained : Finset Skill) (cost : Skill → ℝ) (minimumCost : ℝ)
     (hMinimum : ∀ skill ∈ retained, minimumCost ≤ cost skill) :
     (retained.card : ℝ) * minimumCost
-      ≤ ∑ skill in retained, cost skill := by
+      ≤ ∑ skill ∈ retained, cost skill := by
   calc
     (retained.card : ℝ) * minimumCost
-        = ∑ skill in retained, minimumCost := by simp
-    _ ≤ ∑ skill in retained, cost skill :=
+        = ∑ skill ∈ retained, minimumCost := by simp
+    _ ≤ ∑ skill ∈ retained, cost skill :=
       Finset.sum_le_sum (fun skill hSkill => hMinimum skill hSkill)
 
 end RAIA.Phase06
