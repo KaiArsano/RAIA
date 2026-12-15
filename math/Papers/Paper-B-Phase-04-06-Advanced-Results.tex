@@ -235,6 +235,65 @@ probabilities are known before treatment and randomization remains conditionally
 valid. Unknown propensities, interference, or outcome-dependent assignment
 outside the stated conditioning require a different argument.
 
+\subsection{Countably infinite pre-registered test families}
+
+A countable test family can replace a finite family if the system allocates
+the error probability over its members. Let
+$\mathcal F=\{\phi_j:j\in\mathbb N\}$ be measurable functions
+$\phi_j:\mathcal Z\to[0,1]$, fixed before the validation sample, and choose
+weights $\omega_j>0$ with $\sum_{j\geq1}\omega_j=1$. Define
+\[
+r_{j,n}=
+\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}},
+\qquad
+\mathcal C_n^\infty=
+\left\{M\in\mathfrak M:
+\forall j\geq1,\
+|\mu_j(M)-\widehat\mu_{j,n}|\leq r_{j,n}
+\right\}.
+\]
+Replace an empty raw set by the full declared model class.
+
+\begin{theorem}[Countable-test confidence-region coverage]\label{thm:countable-moment}
+If the records are IID from $P_{M_0}$ for some $M_0\in\mathfrak M$, then
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_n^\infty\}\geq1-\alpha_n.
+\]
+\end{theorem}
+\begin{proof}
+For each fixed $j$, Hoeffding gives
+\[
+\Pp\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r_{j,n}\}
+\leq2e^{-2nr_{j,n}^2}
+=\alpha_n\omega_j.
+\]
+The countable union bound gives total failure probability at most
+$\sum_j\alpha_n\omega_j=\alpha_n$. On the complementary event every
+constraint holds for $M_0$. The empty-set fallback also contains $M_0$.
+\end{proof}
+
+Every model with the same observed-data law as $M_0$ has the same expectation
+for each $\phi_j$, so the outer estimand interval formed from
+$\widetilde{\mathcal C}_n^\infty$ covers the entire identified set. The
+weights make the complexity cost explicit: tests with small $\omega_j$
+receive larger radii. This result is not uniform over all measurable test
+functions.
+
+For countably many pre-indexed lessons $k$, one may choose positive weights
+$\omega_{k,j}$ over all lesson/test pairs with
+$\sum_{k,j}\omega_{k,j}=1$ and allocate
+$\alpha_{k,n}=\alpha/[n(n+1)]$. The same countable union bound over
+$(k,j,n)$ gives total failure probability at most $\alpha$. The lesson/test
+family must be pre-indexed; adaptively selecting new tests from the same
+validation outcomes requires a separate empirical-process or sequential
+argument.
+
+For an uncountable test class, a uniform radius needs a genuine
+empirical-process complexity bound, for example based on VC-subgraph or
+pseudo-dimension, covering numbers, or Rademacher complexity. The finite
+and countable results above do not supply such a bound. No VC-class theorem
+is claimed here.
+
 \section{Extended Phase 05 results: explicit extraction and primitive-to-option transfer}\label{sec:phase05-advanced}
 
 \subsection{Finite-dictionary extraction and held-out skill certification}
