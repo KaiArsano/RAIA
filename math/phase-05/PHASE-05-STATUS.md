@@ -19,11 +19,11 @@ The phase provides:
 
 ## Verification scope
 
-The Phase 05 Lean source contains MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and a finite-horizon doubly robust residual telescoping identity. The first isolated build on code snapshot `c6b20a07d95b2e405261a99201f08779e63115c8` found three parser errors from unsupported `∑ ... in Finset.range` binders in the newly added telescoping proof. All seven affected binders were changed to the supported membership notation `∑ ... ∈ Finset.range`. The corrected Phase 05 source is now at blob `b6ba1f4ed4d16cb5d89b2909d7f113b95fd953cf`, but a subsequent Lean build has not executed.
+The Phase 05 Lean source contains MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and the finite-horizon doubly robust residual telescoping identity. The first isolated build exposed three parser errors in the new telescoping proof; all seven summation binders were corrected to `∑ ... ∈ Finset.range`. The corrected module then passed its explicit `lake build RAIA.Phase05` step in workflow [49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), job `152475302651`, on code snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`.
 
-Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence. Both suites passed on `c6b20a07d95b2e405261a99201f08779e63115c8`, and their files are unchanged in later commits.
+Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence. Both suites passed in the same Phase 05–06 workflow: Python job `152475302971` and SageMath job `152475302708`.
 
-The newest isolated Phase 05–06 workflow is gated with `action_required` and has zero jobs; this is not a pass. The DR/OPE, coupling and concentration proofs remain paper proofs, and no external empirical transfer trials or peer review have been performed.
+The stochastic maximal-coupling, OPE concentration and correct-nuisance assumptions remain paper-level results; Lean formalizes only the stated algebraic contracts. External empirical transfer trials and peer review have not been performed.
 
 ## Assumptions and boundaries
 
