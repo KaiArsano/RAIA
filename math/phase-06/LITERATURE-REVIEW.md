@@ -56,3 +56,11 @@ The regret theorem is full-information and fixed-pool within each epoch. The dep
 - The 2026 continual-learning review by Yang et al., *Neural Networks* 195, article 108226, DOI https://doi.org/10.1016/j.neunet.2025.108226, provides a recent map of continual-learning settings, memory constraints, forgetting, and theory directions.
 
 **Phase 06 novelty disposition:** fixed-share tracking, Exp3, expert-switch regret, and the omitted-expert lower-bound construction are standard online-learning/counting results. The RAIA-specific bookkeeping exposes active capacity, comparator switches, registry approximation, provenance capacity, and protected behavioural drift as separate terms. No theorem-level novelty is claimed.
+
+
+## 2026-12-15 — Availability-aware selection and weighted storage
+
+- **Cortes, C., DeSalvo, G., Gentile, C., Mohri, M., and Yang, S. (2019),** “Online Learning with Sleeping Experts and Feedback Graphs,” ICML 2019, PMLR 97, 1370–1378. [PMLR proceedings](https://proceedings.mlr.press/v97/cortes19a.html). This is established specialist/sleeping-expert prior art. RAIA's current theorem is deliberately weaker: it partitions time into constant-availability segments and resets fixed-share, requiring the comparator to be available on every round. It can be linear when the availability set changes every round; it is not presented as a general sleeping-experts algorithm.
+- **Amin, K., Kale, S., Tesauro, G., and Turaga, D. S. (2015),** “Budgeted Prediction with Expert Advice,” AAAI 2015, pp. 2490–2496. DOI: [10.1609/AAAI.V29I1.9621](https://doi.org/10.1609/AAAI.V29I1.9621). This studies a per-round query-cost budget for expert advice, not a persistent registry storage budget. It is adjacent prior art, and its query-budget regret rates are not transferred to RAIA's persistent-storage theorem.
+
+**Phase 06 novelty disposition:** the availability-segmented bound is a reduction to fixed-pool tracking, not a sleeping-expert novelty claim. The weighted-storage cardinality and omitted-skill lower bound are direct consequences of the declared storage-cost/no-reload model. No novelty or priority claim is made.
