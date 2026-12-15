@@ -1,40 +1,36 @@
 # Phase 05 — Status and Acceptance
 
-**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's skill acquisition, validation, composition, and cross-task transfer requirements are specified and proved within a finite policy-dictionary, finite-horizon, support-controlled task model. Unrestricted skill discovery and universal transfer are not claimed.
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's skill acquisition, validation, composition and transfer result is completed within a finite policy-dictionary, finite-horizon and support-controlled task model. General skill discovery and universal transfer are not claimed.
 
 ## Required result
 
-The package defines a skill as a policy with an applicability domain, provenance, evidence, validation state, and version. It specifies:
-- A fixed finite policy dictionary and an empirical extraction rule selecting its best candidate on an extraction dataset.
-- A disjoint, IID validation dataset and uniform per-decision importance-sampling evaluation.
-- A within-dictionary extraction guarantee and a positive-gain confidence rule against a declared baseline.
-- Applicability domains containing only target tasks whose simultaneous transfer interval has a positive lower endpoint.
-- Fixed-policy MDP simulation and policy-class trajectory discrepancy certificates, including explicit negative-transfer rejection and abstention.
-- Guard-partitioned composition, with the composite itself evaluated as a global candidate because component gains need not add under changed state visitation.
-- Version-keyed evidence reconciliation: non-comparable keys are not pooled; disjoint intervals for the same scalar target mark a skill contested and trigger a freeze/revalidation state.
-- Semi-MDP option semantics and a primitive-to-option theorem deriving the terminal-state/duration TV discrepancy from a uniform primitive transition discrepancy when shared option semantics and a deterministic duration cap hold.
-
-## Principal transfer theorems
-
-For finite-horizon IID behaviour-policy episodes, bounded rewards, common within-task initial-history law and environment kernels, known target-support propensities bounded below, and a fixed finite policy class, the per-decision importance-sampling score is unbiased and Hoeffding gives simultaneous coverage. Selection is performed on separate extraction data and validation is held out.
-
-For options of duration at most L, with identical initiation, intra-option action, termination, and randomization semantics whenever histories agree, uniform primitive-step TV discrepancy epsilonP gives
-dTV(QMω,QNω) <= min(1,L epsilonP).
-The within-option reward discrepancy and semi-MDP Bellman contraction then give the stated value-transfer bound. Different initial decision-state laws add a separate TV term.
+The phase provides:
+- A typed skill record with policy/option, applicability domain, provenance, evidence, validation state, version and storage cost.
+- A finite-dictionary extraction rule using a selection dataset and a disjoint, IID validation dataset.
+- Uniform finite-class per-decision importance-sampling OPE with explicit support, reward, horizon and score-range assumptions.
+- A sequential doubly robust per-decision OPE score with independent nuisance fitting; for each evaluated policy, either the behaviour propensity model or the target Bellman Q model must be correct.
+- Uniform finite-class doubly robust confidence intervals, with an explicit worst-case score range.
+- Effective sample size as a diagnostic only, and an explicit clipping-bias term that must be added to any clipped interval.
+- Positive-gain confidence acceptance and certified applicability domains; an uncertified task is not automatically deemed incompatible.
+- Fixed-policy MDP and policy-class trajectory transfer bounds, negative-transfer rejection and abstention.
+- Guarded composition and an explicit requirement to validate the whole composite policy.
+- Version-keyed evidence reconciliation and a contested/freeze rule for disjoint intervals referring to the same scalar estimand.
+- A primitive-to-option coupling derivation under uniform primitive transition control, shared option semantics and deterministic duration cap L, followed by within-option reward and semi-MDP value-transfer bounds.
 
 ## Verification scope
 
-The isolated Lean target checks the stationary-policy Bellman residual and advantage interval, guard-routing and interval logic, a semi-MDP residual algebra consequence, a bounded option-kernel min/union-bound consequence, and the primitive-to-option discounted Bellman residual algebra. It does **not** formalize the stochastic coupling, OPE concentration, change-of-measure proof, logging assumptions, or empirical task certificates.
+The Phase 05 Lean target checks MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and the finite-horizon doubly robust residual telescoping identity. It does **not** formalize stochastic maximal coupling, likelihood-ratio change of measure, correct-nuisance assumptions, OPE concentration, or sample independence.
 
-Python and SageMath check exact two-step per-decision importance-sampling identities, bounded-duration option transition/reward fixtures, semi-MDP radius arithmetic, contradictory evidence, and the existing transfer fixtures.
+Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence.
 
-- **Phase 05 and Phase 06 Lean/Python/Sage:** see the latest isolated PR workflow linked in the final verification section below.
-- **External peer review and empirical transfer experiments:** not performed.
+The latest Phase 05–06 GitHub Actions run on the current head is blocked with action_required and contains no executed jobs. It is not a pass. External empirical transfer trials and peer review have not been performed.
 
-## Assumption boundaries
+## Assumptions and boundaries
 
-The extraction guarantee is within the predeclared dictionary; it does not identify a unique skill or prove an optimal policy exists in that dictionary. OPE requires target-support overlap, bounded horizon/rewards, IID held-out episodes, and independent extraction/validation. Clipping requires an explicit bias bound. The primitive-to-option coupling requires uniform transition control on reachable state/action pairs, shared option semantics, aligned observed histories, no task-specific hidden option inputs, and a deterministic duration cap. Unbounded durations require a separate tail/coupling argument. Option or guard composition alone does not imply global improvement; the full composite must be evaluated.
+Extraction guarantees are within the declared finite dictionary. OPE requires finite horizon, bounded rewards, IID held-out episodes, common initial-history/environment semantics and target-support overlap. Doubly robust evaluation additionally requires nuisance models trained independently of held-out episodes and, policy by policy, at least one correct nuisance model. If both are wrong, bias needs a separate bound. ESS does not fix support failure. Clipping needs an independent or separately valid upper bound on the tail-bias term.
 
-**Novelty:** no novelty or priority claim. Per-decision IS, finite-class Hoeffding, maximal coupling, TV Bellman sensitivity, options, and semi-MDP semantics are established methods. The bounded-duration coupling is a scoped derivation from standard maximal coupling, not claimed as a new principle.
+The primitive-to-option theorem requires a uniform primitive transition/reward discrepancy, common initiation/intra-option/termination/randomization semantics on matching histories, no task-specific hidden option inputs, and deterministic duration cap L. Unbounded duration or changed semantics requires another coupling result.
 
-**Acceptance:** conditional mathematical requirements complete; general discovery beyond the dictionary and transfer outside the explicit support/semantics assumptions remain outside the theorem.
+**Novelty:** no novelty or priority claim. Per-decision IS, doubly robust OPE, finite-class Hoeffding, maximal coupling, TV/Bellman perturbation and options are established methods. The bounded-duration result is a scoped derivation from standard maximal coupling.
+
+**Acceptance:** the Phase 05 required mathematical result is complete under these finite-dictionary, support, sampling and option assumptions. It does not claim discovery of arbitrary or uniquely optimal skills.
