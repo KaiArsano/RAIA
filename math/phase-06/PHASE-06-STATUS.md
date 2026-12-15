@@ -18,11 +18,11 @@ The package provides:
 
 ## Verification scope
 
-The isolated Phase 06 Lean target checks registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation, and a finite omitted-skill witness. It does **not** formalize the full fixed-share potential proof, Exp3 potential proof, sleeping-expert regret theorem, complete DAG recursion, or a concrete neural architecture.
+The Phase 06 Lean source contains registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation and a finite omitted-skill witness. The first isolated build on code snapshot `c6b20a07d95b2e405261a99201f08779e63115c8` found two compile errors in the added declarations: multiplication order in `regret_bound_from_potential`, and unsupported `∑ ... in retained` syntax in `resident_storage_lower_bound`. The source was corrected using `simpa [mul_comm]` and Finset membership notation. The corrected Phase 06 source is now at blob `21f9f092f0e546dac30af542908c12f741901384`, but a subsequent Lean build has not executed. The target still does **not** formalize the full fixed-share potential proof, Exp3 potential proof, sleeping-expert regret theorem, complete DAG recursion, or a concrete neural architecture.
 
-Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity.
+Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity. Both suites passed on `c6b20a07d95b2e405261a99201f08779e63115c8`, and their files are unchanged in later commits.
 
-The latest Phase 05–06 GitHub Actions run on the current head is blocked with action_required and contains no executed jobs. It is not a pass.
+The newest isolated Phase 05–06 workflow is gated with `action_required` and has zero jobs; it is not a pass.
 
 ## Assumptions and boundaries
 
