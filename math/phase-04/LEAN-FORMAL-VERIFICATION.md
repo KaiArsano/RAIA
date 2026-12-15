@@ -64,3 +64,10 @@ The completed extension source also contains:
 - `identified_effect_inside_outer_interval`: if a true model is in a confidence region and all members' estimands lie in a stated interval, the true estimand lies in that interval.
 
 These are set-theoretic consequences conditional on moment equality and confidence-region membership. They do not formalize Hoeffding's inequality, the method-of-types bound, contamination calibration, the superpopulation martingale theorem, or simultaneous statistical coverage.
+
+
+## Final Phase 04 isolated build — 15 December 2026
+
+The current Phase 04 module compiled successfully in workflow [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708), job 152475302926, at code snapshot 435c83d6f66e9ccbc7bbf63de1858fecec1d667b. The job installed the pinned Lean 4 toolchain, resolved Lake dependencies, downloaded the pinned Mathlib cache, and completed the explicit Phase 04 module build.
+
+The same workflow's Python causal checks (job 152475302780) and SageMath exact-rational checks (job 152475302487) also passed. These checks do not turn the paper-level Hoeffding, method-of-types, martingale, sensitivity-calibration or countable-union-bound arguments into Lean proofs.
