@@ -21,7 +21,7 @@ The isolated Phase 04 Lean target checks the finite SCM non-identifiability cons
 
 Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, and exhaustive predictable-adaptive assignment enumerations. These are finite fixtures, not general probability proofs.
 
-**Verification snapshot:** Phase 04 Python and SageMath checks passed, and the dedicated `lake build RAIA.Phase04` job completed successfully on code snapshot `c6b20a07d95b2e405261a99201f08779e63115c8` (workflow run `49521966219`). Phase 04 Lean/Python/Sage source files were unchanged in subsequent code commits through the current PR head. The latest all-phase workflow records on the current head are gated with `action_required` and have no jobs, so they do not provide a new execution. This phase's unchanged source remains covered by the earlier successful build.
+**Final verification:** Phase 04 Python, SageMath and Lean 4 all passed on code snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b` in workflow run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708). The dedicated Lean step `Build Phase 04 Lean module explicitly` completed successfully, as did the Python and SageMath jobs. The current PR head `db5ee8a7440249d36ba0d95e45f937e2249c9f2f` differs from that tested snapshot only by the generated `math/Papers/Paper-B.pdf` artifact, so the Phase 04 source under verification is unchanged.
 
 ## Assumptions and boundaries
 
