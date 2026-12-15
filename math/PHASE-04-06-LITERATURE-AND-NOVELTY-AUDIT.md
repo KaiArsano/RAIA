@@ -150,3 +150,39 @@ The work does **not** claim:
 - selective unlearning or revocation (these belong to later phases);
 - the end-to-end Revocable Experience Coherence theorem;
 - external peer review or theorem-level novelty.
+
+
+## 7. 15 December extension audit — new theorem candidates and reference checks
+
+### 7.1 Additional theorem classifications
+
+| Candidate | Classification | Boundary |
+|---|---|---|
+| Countable bounded-test confidence region | **Standard countable-union-bound specialization** | Fixed pre-registered countable test family; summable weights. No uncountable VC/pseudodimension result. |
+| Sequential doubly robust per-decision OPE | **Established estimator specialization** | Independent nuisance fitting; for each policy, either the behaviour propensity is correct on target support or the target Bellman Q function is correct; finite horizon, bounded score, IID holdout. |
+| ESS | **Diagnostic, not a theorem of coverage** | Weight concentration only; no support or confidence guarantee by itself. |
+| Clipped IS bias term | **Direct expectation identity and bound** | Nonnegative rewards and clipped prefix weights; the upper tail term must be independently or separately validly bounded. |
+| Availability-segmented fixed-share | **Conservative epoch reduction** | Reset on every constant availability segment; comparator available each round; can be linear for frequent availability changes. Not a general sleeping-experts algorithm. |
+| Weighted storage-capacity regret | **Direct capacity substitution** | Persistent per-skill storage cost plus selector metadata; minimum cost gives a cardinality bound. No compressed representation/retrieval-fidelity result. |
+
+No added candidate is considered potentially novel but unverified. The doubly robust estimator, fixed-share, sleeping-experts literature, per-decision IS, importance-weight diagnostics, clipping trade-offs, and finite budget arguments all have established prior art. No novelty or priority claim is made.
+
+### 7.2 Official proceedings cross-checks for index-inconclusive entries
+
+The reference checker marked four positions as could-not-check because its indexed match was a preprint or did not conclusively identify the publisher proceedings release. The following official proceedings pages confirm the cited publication metadata:
+
+- Cook, Mishler and Ramdas (2024), *Semiparametric Efficient Inference in Adaptive Experiments*, PMLR 236:1033–1064: https://proceedings.mlr.press/v236/cook24a.html.
+- Bhattacharjee and Mahajan (2022), *Learning What to Remember*, PMLR 167:70–89: https://proceedings.mlr.press/v167/bhattacharjee22a.html.
+- Harvey et al. (2026), *Unsupervised Hierarchical Skill Discovery*, PMLR 306:40711–40737: https://proceedings.mlr.press/v306/harvey26a.html.
+- Thomas and Brunskill (2016), *Data-Efficient Off-Policy Policy Evaluation for Reinforcement Learning*, PMLR 48:2139–2148: https://proceedings.mlr.press/v48/thomasa16.html.
+
+The official PMLR page also confirms Jiang and Li's *Doubly Robust Off-policy Value Evaluation for Reinforcement Learning* as PMLR 48, 652–661, 2016: https://proceedings.mlr.press/v48/jiang16.html. Its preprint/index year must not be substituted for the proceedings year.
+
+Additional independent identity checks:
+- The official author-hosted page for Hernán and Robins gives their recommended citation as *Causal Inference: What If* (2020), Boca Raton: Chapman & Hall/CRC: https://miguelhernan.org/whatifbook.
+- The official PMLR page confirms Mesnard et al.'s title, authors, pages and 2021 conference record: https://proceedings.mlr.press/v139/mesnard21a.html.
+- Carnegie Mellon's publication page confirms Ziebart et al.'s *Maximum Entropy Inverse Reinforcement Learning*, AAAI 2008, pages 1433–1438: https://publications.ri.cmu.edu/maximum-entropy-inverse-reinforcement-learning.
+- The CEMMAP publisher page dates Canay and Shaikh's CWP05/16 working paper to 29 January 2016: https://cemmap.ac.uk/publication/practical-and-theoretical-advances-in-inference-for-partially-identified-models/.
+- The JASA publisher issue page confirms Dorn, Guo and Kallus in volume 120, issue 549 (2025), pages 331–342, first published online 24 April 2024: https://www.tandfonline.com/doi/abs/10.1080/01621459.2024.2335588.
+
+The saved Manusights audit processed 37/37 bibliography positions: 33 resolved, 4 could not be checked by its indexed sources. No item was classified by that run as retracted, not found, metadata mismatch, expression of concern, correction-issued or journal-flagged. This is not a claim that every item received a retraction/correction notice check: DOI-less entries and some preprint deposit records did not. The checker assesses reference identity/metadata, not whether the source supports the manuscript's specific claim.
