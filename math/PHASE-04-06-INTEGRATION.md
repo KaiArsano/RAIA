@@ -140,3 +140,42 @@ See:
 - math/phase-04/RESULT-REGISTER.md
 - math/phase-05/RESULT-REGISTER.md
 - math/phase-06/RESULT-REGISTER.md
+
+
+## 8. 15 December extension of the integrated contract
+
+The preceding conditional theorem admits the following additional phase results without changing its assumptions hierarchy.
+
+### Phase 04 — countable pre-registered tests
+
+For countably many tests indexed by \(j\), take weights \(\omega_j>0\) with \(\sum_j\omega_j=1\) and radii
+\[
+r_{j,n}=\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}}.
+\]
+The countable union bound gives the same per-look coverage probability \(1-\alpha_n\). For countably many pre-indexed lessons and tests, the weights are placed over lesson/test pairs and the look-level error budget is summable. No uncountable VC/pseudodimension result is implied.
+
+### Phase 05 — two OPE certificates and their distinct premises
+
+A held-out policy class may be evaluated by:
+- per-decision importance sampling with known/correct behaviour propensities and target support; or
+- a sequential doubly robust score with independently fitted nuisance models, where each policy must satisfy either the correct logging-propensity premise or the correct target Bellman-Q premise.
+
+The DR score's finite-class Hoeffding interval uses the explicit range \(B_H+2D_{\rm DR}\). ESS is only a weight diagnostic. Clipping creates a tail-bias term that must be bounded and added to the interval. Neither ESS nor clipping removes support assumptions.
+
+### Phase 06 — availability and weighted-storage accounting
+
+If only a nonempty known subset \(A_t\) of validated skills is available at round \(t\), with an always-available safe fallback, partition the horizon into maximal constant-\(A_t\) segments and reset fixed-share. The comparator must belong to \(A_t\) on every round. The sum of segment bounds is valid but can be linear when there are \(T\) segments; it is not a specialist/sleeping-experts guarantee.
+
+With per-skill storage costs \(m_k\), selector metadata \(b_{\rm sel}\), active storage budget \(C_{\rm mem}\), and separate archive budget \(B_G\), a minimum active cost \(m_{\min}+b_{\rm sel}\) yields \(K\leq K_{\max}=\lfloor C_{\rm mem}/(m_{\min}+b_{\rm sel})\rfloor\). Fixed-share can therefore use \(K_{\max}\) in its capacity term. Weighted capacity and the comparator-projection loss remain separate; this is not a compression-fidelity theorem.
+
+### Updated cross-phase terms
+
+For availability-constant epochs \(e\), let \(K_e\leq K_{\max}\), horizon \(T_e\), and within-epoch comparator switch count \(S_e\). The total full-information selector bound is
+\[
+\mathcal R_T\leq
+\sum_e\sqrt{\frac{T_eA(K_e,T_e,S_e)}2}
++\sum_e\Delta_e^\varphi.
+\]
+For each protected policy \(k\), the behavioural-drift charge remains \(E_k(T)=\sum_{t<T}\epsilon_{k,t}\). A common utility contract must subtract the weighted protected drift and any non-additive interaction costs separately. The DR validation event is included in \(\mathcal E_{05}\) only when the independent nuisance-training and correct-nuisance premises hold for each evaluated policy.
+
+These additions strengthen the mathematical interface, but do not provide a single end-to-end Lean theorem or a certification of the actual neural execution graph.
