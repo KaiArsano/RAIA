@@ -191,3 +191,58 @@ The machine-checkable declarations are limited to their exact types. General Hoe
 - Literature and novelty decisions: math/PHASE-04-06-LITERATURE-AND-NOVELTY-AUDIT.md.
 
 No result claims a deployed RAIA model, machine unlearning, later-phase revocation, external peer review, or theorem novelty.
+
+
+---
+
+## 15 December 2026 — Final extension and source-audit addendum
+
+The completion package was extended after the initial phase report to close additional subproblems from the Phase 04–06 plan.
+
+### Phase 04 additions
+
+The arbitrary-measurable-space confidence region now has a **countable-test theorem**. For a fixed countable class of measurable tests \(\phi_j:\mathcal Z\to[0,1]\), with positive pre-registered weights \(\omega_j\) summing to one, use
+\[
+r_{j,n}=\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}}.
+\]
+Hoeffding's inequality for each test and a countable union bound give simultaneous coverage at level \(1-\alpha_n\). Repeated looks and pre-indexed lessons receive a summable overall error budget. This is still not a VC/pseudodimension or unrestricted uncountable-class theorem; data-adaptive test creation needs a new uniform inference argument or independent holdout.
+
+### Phase 05 additions
+
+The paper adds a sequential per-decision doubly robust evaluator. Its nuisance functions are fitted independently of the held-out validation episodes. For each policy, unbiasedness requires either a correct behaviour propensity model on target support or a correct target-policy Bellman Q model. A finite-class Hoeffding interval follows from an explicit bounded score range. If both nuisance models are wrong, a separate bias bound is necessary.
+
+Effective sample size is specified only as a weight-concentration diagnostic. Clipped importance weights reduce the score range but introduce a nonnegative bias bounded by the clipped weight tail; a confidence interval must include an independently or separately valid upper bound for that term. Demonstrations may propose executable policies, but the skill record is the policy/controller with provenance and validation, not a uniquely identified latent reward.
+
+### Phase 06 additions
+
+The paper now includes:
+- **Availability-segmented selection:** fixed-share is reset at each maximal interval where the known nonempty available-skill set is constant; a safe fallback remains available. The comparator must be available at every round. This conservative reduction can be linear if availability changes every round and is not the general sleeping-experts guarantee.
+- **Weighted active storage:** a skill has storage cost \(m_k\) plus per-skill selector/registry metadata \(b_{\rm sel}\), with separate provenance budget \(B_G\). If each skill has minimum storage cost \(m_{\min}>0\), then
+  \[
+  K_{\max}=\left\lfloor\frac{C_{\rm mem}}{m_{\min}+b_{\rm sel}}\right\rfloor
+  \]
+  bounds the active pool size. Substituting \(K_{\max}\) into fixed-share gives a storage-capacity-dependent regret bound; the no-reload omitted-skill lower bound also extends to equal-minimum-cost skills. This is not a compressed-memory fidelity or optimal-allocation theorem.
+
+### Integrated assurance interpretation
+
+The Phase 04 countable-test event can be included in the simultaneous causal coverage allocation. Phase 05 validation may use either the PDIS or DR score, but the latter adds independent nuisance fitting and a per-policy correct-nuisance premise. The Phase 06 active cardinality \(K\) can be bounded by \(K_{\max}\), and the availability-segmented fixed-share bound is summed across availability-constant segments. The registry-projection penalty and protected-behaviour drift remain distinct additional terms. None of these refinements establishes that a deployed RAIA architecture satisfies its causal, support, dependency or calibration assumptions.
+
+### Bibliography and prior-art check
+
+A 37-position reference audit was completed on 15 December 2026. The saved check processed all 37 positions: 33 were resolved by its source index, and 4 returned “could not be checked”; there were no positions classified by that audit as retracted, not found, metadata mismatch, expression of concern, correction-issued or journal-flagged. “Could not be checked” is not a finding that a reference is incorrect. The audit's notice coverage is narrower than its metadata coverage: DOI-less records and several preprint-deposit records did not receive a retraction/correction notice check.
+
+For four conference proceedings where the reference index did not resolve the exact proceedings release, the official publisher pages independently confirm the cited proceedings records: Cook et al. (PMLR 236, 2024), Bhattacharjee and Mahajan (PMLR 167, 2022), Harvey et al. (PMLR 306, 2026), and Thomas and Brunskill (PMLR 48, 2016). The official pages are recorded in the literature audit. The same publisher check confirms Jiang and Li's proceedings paper as 2016; an index result reporting the earlier preprint year does not change the PMLR publication year. The official author-hosted book page confirms the recommended 2020 citation for Hernán and Robins, despite an unrelated chapter match returned by a broad citation index.
+
+The reference audit checks existence/metadata and notices to the extent its sources allow. It does not judge whether each paper actually supports the exact claim attached to its citation. The literature/novelty audit records the closest prior-art categories and continues to make no novelty or priority claim.
+
+### CI and build status — explicitly not represented as passing
+
+The head commit previously inspected, b747369472978bdd1b4288b82b7c55a26fc0da43, had GitHub Actions workflow records with conclusion action_required and zero executable jobs. This means the workflows were gated before job execution; it is neither a pass nor a mathematical failure. The local Desktop Commander device was offline during this execution, and the container had no checkout of the repository, so no local Lean/Python/Sage/LaTeX execution was possible. The existing repository PDF therefore cannot be asserted to be rebuilt from the latest Paper B source.
+
+A fresh head check is required after these updates. If GitHub continues to gate the workflows, the repository owner must approve the pending Actions run from GitHub before the Phase 04, Phase 05–06 and Paper B jobs can execute. Until then:
+- general statistical, coupling and online-learning proofs remain paper proofs;
+- Lean declarations are only the contracts encoded in their types;
+- Python/Sage fixtures are not execution-verified for the latest head;
+- Paper-B.pdf is not confirmed to match the latest TeX source.
+
+The draft PR remains open and unmerged. These limitations are part of the acceptance record, not silent passes.
