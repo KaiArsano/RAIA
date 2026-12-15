@@ -48,3 +48,14 @@ Candidate extraction and evaluation are separated by independent data. The OPE t
 - **Levine, Kumar, Tucker, and Fu (2020),** “Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems,” arXiv:2005.01643. https://arxiv.org/abs/2005.01643. This maps support/concentrability difficulties and failure modes in offline RL.
 
 **Phase 05 novelty disposition:** finite-dictionary selection, per-decision likelihood weighting, finite-class Hoeffding, and the independent selection/validation split are specializations of standard methods. The bounded-duration primitive-to-option inequality is a maximal-coupling/union-bound derivation under common option semantics; no novelty claim is made. Unbounded options, hidden task-specific controllers, and unsupported actions invalidate the stated coupling/evaluation premises.
+
+
+## 2026-12-15 — Doubly robust OPE, clipping and demonstrations
+
+- **Jiang, N. and Li, L. (2016),** “Doubly Robust Off-policy Value Evaluation for Reinforcement Learning,” ICML 2016, PMLR 48, 652–661. [PMLR proceedings](https://proceedings.mlr.press/v48/jiang16.html). This provides established doubly robust off-policy value evaluation. The RAIA finite-horizon per-decision residual score is a scoped sequential form; it is not claimed as a new estimator.
+- **Thomas, P. S. and Brunskill, E. (2016),** “Data-Efficient Off-Policy Policy Evaluation for Reinforcement Learning,” ICML 2016, PMLR 48, 2139–2148. [PMLR proceedings](https://proceedings.mlr.press/v48/thomasa16.html). This is relevant prior art for variance-aware OPE, including the importance of model-based augmentation and finite-sample evaluation.
+- **Precup, Sutton, and Singh (2000)** provide the standard likelihood-ratio/per-decision importance-sampling lineage; the finite-sample radius in RAIA is a Hoeffding specialization under bounded horizon and overlap.
+- Effective sample size is an established diagnostic for weight concentration, not an independent confidence guarantee. Clipping trades score range for bias; the RAIA interval explicitly adds a separately justified upper bound on its positive tail-bias term.
+- Inverse-reward identification is not assumed. **Ng and Russell (2000),** “Algorithms for Inverse Reinforcement Learning,” ICML 2000, and **Ziebart et al. (2008),** “Maximum Entropy Inverse Reinforcement Learning,” AAAI 2008, are representative established approaches. Multiple reward functions can rationalize the same policy/demonstrations under standard reward-shaping ambiguities, so RAIA's stored skill is an executable policy with provenance and validation, not a uniquely inferred latent reward.
+
+**Phase 05 novelty disposition:** finite-class per-decision IS and finite-horizon DR OPE are established-method specializations. The RAIA contribution is the explicit finite-dictionary selection/validation contract and the separate assumptions for positive certification, not a new general OPE estimator.
