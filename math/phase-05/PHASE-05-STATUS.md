@@ -19,11 +19,11 @@ The phase provides:
 
 ## Verification scope
 
-The Phase 05 Lean target checks MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and the finite-horizon doubly robust residual telescoping identity. It does **not** formalize stochastic maximal coupling, likelihood-ratio change of measure, correct-nuisance assumptions, OPE concentration, or sample independence.
+The Phase 05 Lean source contains MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and a finite-horizon doubly robust residual telescoping identity. The first isolated build on code snapshot `c6b20a07d95b2e405261a99201f08779e63115c8` found three parser errors from unsupported `∑ ... in Finset.range` binders in the newly added telescoping proof. All seven affected binders were changed to the supported membership notation `∑ ... ∈ Finset.range`. The corrected Phase 05 source is now at blob `b6ba1f4ed4d16cb5d89b2909d7f113b95fd953cf`, but a subsequent Lean build has not executed.
 
-Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence.
+Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence. Both suites passed on `c6b20a07d95b2e405261a99201f08779e63115c8`, and their files are unchanged in later commits.
 
-The latest Phase 05–06 GitHub Actions run on the current head is blocked with action_required and contains no executed jobs. It is not a pass. External empirical transfer trials and peer review have not been performed.
+The newest isolated Phase 05–06 workflow is gated with `action_required` and has zero jobs; this is not a pass. The DR/OPE, coupling and concentration proofs remain paper proofs, and no external empirical transfer trials or peer review have been performed.
 
 ## Assumptions and boundaries
 
