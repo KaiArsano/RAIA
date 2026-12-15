@@ -2,6 +2,7 @@
 """SageMath exact checks for RAIA Phase 06."""
 
 from sage.all import QQ
+from math import log, sqrt
 Q = QQ
 
 retained = {"skill-a", "skill-b", "skill-c", "skill-d"}
