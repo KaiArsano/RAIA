@@ -375,7 +375,7 @@ A formal theory of causal attribution and evidence-based experience acceptance.
 
 An important target is to establish when causal attribution is impossible from observational experience alone.
 
-**Execution status — 14 December 2026: CONDITIONAL MATHEMATICAL RESULT COMPLETE.** Paper B and the Phase 04 foundations now provide SCM/potential-outcome semantics, adjustment conditions, an explicit observationally equivalent SCM counterexample, finite-alphabet and arbitrary-measurable-space bounded-moment confidence regions, calibrated contamination/model-approximation margins, and anytime-valid confidence sequences for running SATE and fixed superpopulation ATE. The assumptions and exact Lean boundary are in the [Phase 04–06 completion report](Phase-04-06-Completion-Report.md). No unrestricted observational-identification theorem or novelty claim is made.
+**Execution status — 15 December 2026: CONDITIONAL MATHEMATICAL RESULT COMPLETE.** Paper B and the Phase 04 foundations provide SCM/potential-outcome semantics, adjustment conditions, an observationally equivalent SCM counterexample, finite-alphabet confidence regions, arbitrary-measurable-space bounded-moment regions for finite or countable pre-registered test families, calibrated contamination/model-approximation margins, and anytime-valid confidence sequences for running SATE and fixed superpopulation ATE. Countable-test coverage uses a weighted union bound; it is not a VC/pseudodimension theorem. The exact assumptions and Lean boundary are in the [Phase 04–06 completion report](Phase-04-06-Completion-Report.md). No unrestricted observational-identification theorem or novelty claim is made.
 
 ## **Phase 05 — Skill formation and cross-task generalization**
 
