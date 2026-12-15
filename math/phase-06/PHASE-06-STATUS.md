@@ -18,11 +18,11 @@ The package provides:
 
 ## Verification scope
 
-The Phase 06 Lean source contains registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation and a finite omitted-skill witness. The first isolated build on code snapshot `c6b20a07d95b2e405261a99201f08779e63115c8` found two compile errors in the added declarations: multiplication order in `regret_bound_from_potential`, and unsupported `∑ ... in retained` syntax in `resident_storage_lower_bound`. The source was corrected using `simpa [mul_comm]` and Finset membership notation. The corrected Phase 06 source is now at blob `21f9f092f0e546dac30af542908c12f741901384`, but a subsequent Lean build has not executed. The target still does **not** formalize the full fixed-share potential proof, Exp3 potential proof, sleeping-expert regret theorem, complete DAG recursion, or a concrete neural architecture.
+The Phase 06 Lean source contains registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation and a finite omitted-skill witness. The first isolated build exposed two errors in new declarations: multiplication order in `regret_bound_from_potential` and unsupported Finset summation syntax in `resident_storage_lower_bound`. These were corrected with `simpa [mul_comm]` and membership-binder notation. The corrected module passed its explicit `lake build RAIA.Phase06` step in workflow [49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), job `152475302245`, on code snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`.
 
-Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity. Both suites passed on `c6b20a07d95b2e405261a99201f08779e63115c8`, and their files are unchanged in later commits.
+Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity. Both suites passed in the same workflow: Python job `152475302971` and SageMath job `152475302708`.
 
-The newest isolated Phase 05–06 workflow is gated with `action_required` and has zero jobs; it is not a pass.
+The full fixed-share potential proof, Exp3 potential proof, specialist/sleeping-expert regret theorem, complete DAG recursion and architecture-specific dependency certification remain paper-level or assumption-dependent; no concrete neural architecture is certified.
 
 ## Assumptions and boundaries
 
