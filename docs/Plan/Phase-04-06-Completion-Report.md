@@ -246,3 +246,21 @@ A fresh head check is required after these updates. If GitHub continues to gate 
 - Paper-B.pdf is not confirmed to match the latest TeX source.
 
 The draft PR remains open and unmerged. These limitations are part of the acceptance record, not silent passes.
+
+
+### Current PR-head CI state — 15 December 2026
+
+After the final document updates, the current PR head was re-read as
+0f1d077fafda4d050904a0a320a635fd26b79e5a. On that exact SHA, GitHub returned these workflow records:
+
+| Workflow | Run | Conclusion | Executed jobs |
+|---|---:|---|---:|
+| Paper B PDF build | 49520943909 | action_required | 0 |
+| Phase 05–06 isolated verification | 49520944053 | action_required | 0 |
+| Phase 04 causal verification | 49520943904 | action_required | 0 |
+| Legacy Phase 03 verification | 49520943977 | action_required | 0 |
+| Legacy RAIA mathematical verification | 49520943929 | action_required | 0 |
+
+The commit check-runs endpoint reports zero check runs, and the combined commit status is pending with zero status contexts. The three required new jobs have therefore not run. The two legacy workflows are deliberately not approved or started, preserving the instruction not to execute Phase 00–03 Lean verification.
+
+This is the current, exact verification state. The Phase 04–06 mathematical statements and sources are written; the latest-head Lean/Python/Sage execution and Paper B PDF rebuild remain blocked until the repository owner approves the three required new workflow runs in GitHub Actions. No successful job result, fresh PDF, or machine-verified final sign-off is claimed.
