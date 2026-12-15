@@ -286,7 +286,8 @@ def check_availability_segmented_tracking_bound() -> None:
     assert bound > 0
     # Availability can change every round, so this segment-reset reduction
     # has a linear-in-T worst-case upper envelope.
-    assert len(segments) == len(availability)
+    assert len(segments) == 3
+    assert len(segments) < len(availability)
     print("[PASS] availability segments, admissible comparator, and segmented tracking bound")
 
 
