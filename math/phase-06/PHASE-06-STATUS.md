@@ -1,33 +1,35 @@
 # Phase 06 — Status and Acceptance
 
-**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's bounded-memory continual-improvement, stability, and capacity/regret relationship is specified under explicit full-information or fixed-comparator bandit models, registry capacities, and behavioural-drift certificates. No universal catastrophic-forgetting or optimal memory-allocation result is claimed.
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's bounded-memory continual-improvement result is specified under explicit registry, feedback, availability, storage-cost and behavioural-drift assumptions. Universal catastrophic-forgetting prevention and optimal memory allocation are not claimed.
 
 ## Required result
 
-The learning state distinguishes model parameters, external memory, active skill records, and provenance/dependency records. The admission policy has two distinct budgets: active-skill capacity C and provenance/tombstone capacity BG. A candidate must pass Phase 04 and Phase 05 validation; an update is rejected or deferred if the protected set or either capacity would be violated. Versioning and evidence keys distinguish refinement, conflict, and obsolescence.
+The learning state separates shared parameters, external memory, active skill records and provenance/dependency records. The admission controller maintains distinct active-skill and provenance-archive budgets, preserves protected skills, and refuses infeasible updates.
 
-The continual-learning selector now has:
-- Full-information fixed-share tracking regret for a pool of K<=C validated skills, with explicit horizon T and comparator switch count S.
-- A projection/registry-approximation penalty when a global comparator is not represented in the active pool.
-- A lower bound showing that, under one-slot-per-skill capacity and no mid-epoch reload, an omitted skill can force regret T.
-- An Exp3 fixed-comparator alternative when only selected-skill feedback is observed.
-- An epoch-reset bound for pool replacement between epochs.
-- Cumulative protected-skill performance drift from per-update sensitivity certificates and a stability–plasticity utility inequality.
-
-The dependency-DAG theorem gives a sufficient path-product bound under complete execution dependencies and local Lipschitz contracts. A policy-head TV sensitivity result converts that output perturbation into a discounted return-drift budget.
+The package provides:
+- Two-budget admission and protected-set invariants.
+- Dependency-DAG Lipschitz sensitivity and a policy-head return-drift bound, conditional on complete execution dependencies and verified local constants/movements.
+- Full-information fixed-share tracking for a fixed validated pool within each epoch, with regret depending on active size K≤C, horizon T, and comparator switches S.
+- A registry-projection penalty when a global comparator is unavailable in active memory, plus a no-reload omitted-skill lower bound.
+- An Exp3 fixed-comparator alternative under non-anticipating bandit feedback; it is not a switching-aware bandit result.
+- Availability-segmented selection when applicability/validation makes only a known nonempty skill set available, with a safe fallback and explicit reset cost.
+- Weighted active-storage capacity with per-skill metadata cost, a capacity-dependent fixed-share upper bound, and a weighted omitted-skill lower bound.
+- Epoch-wise replacement bounds and cumulative stability–plasticity accounting that separate selector regret, missing-skill approximation and protected behavioural drift.
 
 ## Verification scope
 
-The isolated Lean target checks registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, average-regret normalization, scalar dependency-bound composition, a generic potential-to-regret algebra consequence, registry approximation composition, and the finite omitted-skill linear-loss witness. It does **not** formalize the full fixed-share potential theorem, Exp3 potential argument, DAG path recursion, policy-TV simulation bound, or an actual neural architecture.
+The isolated Phase 06 Lean target checks registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation, and a finite omitted-skill witness. It does **not** formalize the full fixed-share potential proof, Exp3 potential proof, sleeping-expert regret theorem, complete DAG recursion, or a concrete neural architecture.
 
-Python checks a fixed-share path-prior normalization, one-switch tracking-regret fixture, capacity/projection lower-bound fixture, finite Hedge sequence, and exhaustive finite Exp3 feedback tree. SageMath independently checks the exact fixed-share path prior, capacity lower bound, existing memory invariants, and dependency path-sum fixtures.
+Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity.
 
-## Assumption boundaries
+The latest Phase 05–06 GitHub Actions run on the current head is blocked with action_required and contains no executed jobs. It is not a pass.
 
-Fixed-share tracking requires full-information losses and a fixed active pool within an epoch. Exp3 covers a fixed comparator under bandit feedback, not a changing comparator. The global comparator bound includes the loss approximation of projecting unavailable skills into the active registry. If a skill has no representation in the registry and no reload is possible, a regret guarantee against it is impossible without an explicit approximation or retrieval mechanism.
+## Assumptions and boundaries
 
-The behavioural-drift theorem needs the complete execution dependency graph, valid local Lipschitz constants, and certified per-update parameter movement. Record preservation is not behavioural preservation. A finite archive preserves provenance only while its capacity is sufficient; infeasible updates must be refused or use a separately specified external archive.
+Fixed-share assumes full information and a fixed active pool within an epoch. Availability-segmented tracking is a conservative reset construction and can have linear total bound when availability changes every round; it is not a general specialist/sleeping-experts guarantee. Exp3 is for a fixed comparator under non-anticipating bandit feedback. The projection penalty is essential for a global comparator outside the active registry.
 
-**Novelty:** no novelty or priority claim. Fixed-share, tracking regret, Exp3, and Lipschitz path composition are established tools. The explicit RAIA specialization keeps capacity, switches, registry approximation, and protected drift separate.
+Weighted storage is a persistent storage-cost model, not a compression/retrieval-fidelity theorem. The omitted-skill lower bounds assume no mid-epoch loading. Behavioural retention requires a complete execution graph, valid local Lipschitz constants, certified movements and the actual policy-head sensitivity map. Record retention alone is not behavioural preservation.
 
-**Acceptance:** conditional mathematical requirements complete; optimal memory allocation, bit-level memory/retrieval complexity, dynamic-comparator bandit regret, and architecture-specific certification remain outside the proved model.
+**Novelty:** no novelty or priority claim. Fixed-share, tracking regret, Exp3, sleeping-expert methods, weighted budget models and Lipschitz path composition are established ingredients.
+
+**Acceptance:** the Phase 06 required mathematical result is complete for the stated finite-registry/feedback/storage model. The broader open items are architecture-specific dependency certification, dynamic-comparator bandit tracking, optimal memory allocation, bit-level compression/retrieval and later-phase revocation semantics.
