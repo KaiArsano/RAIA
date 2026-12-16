@@ -108,3 +108,15 @@ Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\` (the subseq
 - Added exact Python/Sage fixtures and Lean set-logic contracts for moment-region closure and outer-interval inclusion.
 - The bounded-moment proof remains paper-level Hoeffding/union-bound mathematics; the Lean declaration does not prove probability coverage.
 - Updated the phase acceptance status to conditional package complete, with unrestricted graph/model adequacy and uncalibrated confounding explicitly outside scope.
+
+
+## Final Phase 04–06 execution snapshot — 2026-12-15
+
+The corrected Phase 04–06 code and paper sources were tested on source commit
+435c83d6f66e9ccbc7bbf63de1858fecec1d667b:
+
+- [Phase 04 causal attribution verification, run 49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708): Lean job 152475302926 passed; Python job 152475302780 passed; SageMath job 152475302487 passed.
+- [Aggregate mathematical verification, run 49525336767](https://github.com/KaiArsano/RAIA/actions/runs/49525336767): Python job 152475302220 and SageMath job 152475302613 passed. The legacy Phase 00–03 Lean regression job 152475304608 was skipped (manual opt-in), not run.
+- [Paper B PDF build, run 49525336615](https://github.com/KaiArsano/RAIA/actions/runs/49525336615): compile-and-commit job 152475302210 passed.
+
+The Phase 04 Lean target was built explicitly using the pinned Lean/Mathlib setup. The Phase 05 and Phase 06 standalone targets are recorded in the Phase 05–06 execution log. Since this verification snapshot, the Paper B PDF artifact and status/verification documentation changed; the TeX inputs, Phase 04–06 Lean modules, Python fixtures and SageMath fixtures did not. The current PR head is therefore source-equivalent for all tested code and TeX inputs, with documentation/artifact-only differences.
