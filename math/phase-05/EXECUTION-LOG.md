@@ -84,3 +84,19 @@ These checks verify only the declarations and finite fixtures actually run; they
 - Clarified the failure conditions: task-specific hidden option inputs, changed termination semantics, non-uniform reachable-kernel error, and unbounded durations without tail control.
 - Extended Python/Sage exact fixtures and Lean algebraic/coupling-bound contracts. Stochastic change-of-measure, coupling, and OPE concentration remain paper proofs.
 - Updated Phase 05 status to conditional package complete at the finite-dictionary/bounded-option scope.
+
+
+## Final Phase 05–06 isolated verification — 2026-12-15
+
+Source snapshot: 435c83d6f66e9ccbc7bbf63de1858fecec1d667b.
+
+The [Phase 05–06 isolated mathematical verification workflow, run 49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), completed successfully:
+
+- Standalone Lean 4 Phase 05 job 152475302651 — success; explicit lake build RAIA.Phase05 completed.
+- Standalone Lean 4 Phase 06 job 152475302245 — success; explicit lake build RAIA.Phase06 completed.
+- Python exact-rational Phase 05–06 checks, job 152475302971 — success.
+- SageMath exact-rational Phase 05–06 checks, job 152475302708 — success.
+
+The run above is the successful rerun after fixing the initially reported Lean summation-binder and Phase 06 proof-term errors, and after correcting the availability-fixture segment count and SageMath imports. Those corrected declarations and fixtures are the versions that passed.
+
+The Lean modules prove only their encoded algebraic, set-theoretic and finite-cardinality contracts. General OPE concentration, nuisance-model correctness, maximal-coupling construction and stochastic option-transfer arguments remain paper-level results under their stated assumptions.
