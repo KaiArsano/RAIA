@@ -318,3 +318,59 @@ def check_weighted_memory_capacity_and_lower_bound() -> None:
 
 check_availability_segmented_tracking_bound()
 check_weighted_memory_capacity_and_lower_bound()
+
+
+
+def check_stochastic_convex_continual_update() -> None:
+    """Enumerate an exact finite quadratic example for the Phase 06 OGD lemma."""
+    from itertools import product
+
+    horizon = 5
+    mu = Q(1)
+    noise_scale = Q(1, 10)
+    gradient_bound = Q(11, 10)
+    cumulative_risk = Q(0)
+    averaged_parameter_risk = Q(0)
+
+    # F(w)=w^2/2 on W=[-1,1], with g_t = w_t + xi_t,
+    # xi_t in {-1/10,+1/10}, and eta_t=1/(mu*t).
+    for signs in product((-1, 1), repeat=horizon):
+        w = Q(1)
+        trajectory = []
+        for t, sign in enumerate(signs, start=1):
+            trajectory.append(w)
+            gradient = mu * w + sign * noise_scale
+            assert abs(gradient) <= gradient_bound
+            w = w - Q(1, t) * gradient / mu
+            assert Q(-1) <= w <= Q(1)
+
+        cumulative_risk += sum((mu * x * x / 2 for x in trajectory), Q(0))
+        mean_parameter = sum(trajectory, Q(0)) / horizon
+        averaged_parameter_risk += mu * mean_parameter * mean_parameter / 2
+
+    path_count = 2 ** horizon
+    expected_cumulative_risk = cumulative_risk / path_count
+    expected_averaged_parameter_risk = averaged_parameter_risk / path_count
+
+    harmonic = sum((Q(1, t) for t in range(1, horizon + 1)), Q(0))
+    ogd_bound = gradient_bound * gradient_bound * harmonic / (2 * mu)
+    average_ogd_bound = ogd_bound / horizon
+
+    # Exact expectations across all 2^5 noise histories.
+    assert expected_cumulative_risk == Q(49, 96)
+    assert expected_averaged_parameter_risk == Q(1271, 60000)
+    assert harmonic == Q(137, 60)
+    assert ogd_bound == Q(16577, 12000)
+    assert expected_cumulative_risk <= ogd_bound
+    assert expected_averaged_parameter_risk <= average_ogd_bound
+
+    baseline_risk = Q(1, 2)
+    certified_improvement = baseline_risk - average_ogd_bound
+    actual_expected_improvement = baseline_risk - expected_cumulative_risk / horizon
+    assert certified_improvement == Q(13423, 60000)
+    assert actual_expected_improvement == Q(191, 480)
+    assert certified_improvement <= actual_expected_improvement
+    print("[PASS] exact finite stochastic-convex OGD fixture and positive baseline-improvement certificate")
+
+
+check_stochastic_convex_continual_update()
