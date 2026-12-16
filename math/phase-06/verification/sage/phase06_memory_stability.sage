@@ -133,3 +133,50 @@ assert (len(resident)+1)*(minimum_skill_cost+selector_cost) > memory_budget
 horizon=7
 assert horizon*QQ(1)-0 == horizon
 print("[PASS] SageMath availability-segmented tracking and weighted storage lower bound")
+
+
+
+# Exact finite stochastic-convex OGD fixture for Phase 06.
+from itertools import product
+horizon = 5
+mu = QQ(1)
+noise_scale = QQ(1)/10
+gradient_bound = QQ(11)/10
+cumulative_risk = QQ(0)
+averaged_parameter_risk = QQ(0)
+
+for signs in product((-1,1), repeat=horizon):
+    w = QQ(1)
+    trajectory = []
+    for t, sign in enumerate(signs, start=1):
+        trajectory.append(w)
+        gradient = mu*w + sign*noise_scale
+        assert abs(gradient) <= gradient_bound
+        w = w - QQ(1)/t*gradient/mu
+        assert -1 <= w <= 1
+    cumulative_risk += sum((mu*x*x/2 for x in trajectory), QQ(0))
+    mean_parameter = sum(trajectory, QQ(0))/horizon
+    averaged_parameter_risk += mu*mean_parameter*mean_parameter/2
+
+path_count = 2**horizon
+expected_cumulative_risk = cumulative_risk/path_count
+expected_averaged_parameter_risk = averaged_parameter_risk/path_count
+harmonic = sum((QQ(1)/t for t in range(1,horizon+1)), QQ(0))
+ogd_bound = gradient_bound**2*harmonic/(2*mu)
+average_ogd_bound = ogd_bound/horizon
+
+assert expected_cumulative_risk == QQ(49)/96
+assert expected_averaged_parameter_risk == QQ(1271)/60000
+assert harmonic == QQ(137)/60
+assert ogd_bound == QQ(16577)/12000
+assert expected_cumulative_risk <= ogd_bound
+assert expected_averaged_parameter_risk <= average_ogd_bound
+
+baseline_risk = QQ(1)/2
+certified_improvement = baseline_risk-average_ogd_bound
+actual_expected_improvement = baseline_risk-expected_cumulative_risk/horizon
+assert certified_improvement == QQ(13423)/60000
+assert actual_expected_improvement == QQ(191)/480
+assert certified_improvement <= actual_expected_improvement
+print("[PASS] SageMath exact stochastic-convex OGD and improvement fixture")
+
