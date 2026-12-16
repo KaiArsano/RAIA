@@ -264,3 +264,46 @@ After the final document updates, the current PR head was re-read as
 The commit check-runs endpoint reports zero check runs, and the combined commit status is pending with zero status contexts. The three required new jobs have therefore not run. The two legacy workflows are deliberately not approved or started, preserving the instruction not to execute Phase 00–03 Lean verification.
 
 This is the current, exact verification state. The Phase 04–06 mathematical statements and sources are written; the latest-head Lean/Python/Sage execution and Paper B PDF rebuild remain blocked until the repository owner approves the three required new workflow runs in GitHub Actions. No successful job result, fresh PDF, or machine-verified final sign-off is claimed.
+
+
+---
+
+## Final execution record — successful CI snapshot, 15 December 2026
+
+**This section supersedes the earlier historical CI/build paragraphs above.** The Phase 04–06 code and paper sources completed a full successful verification cycle on source snapshot
+435c83d6f66e9ccbc7bbf63de1858fecec1d667b.
+
+### Required workflow results
+
+| Scope | Workflow | Result | Successful jobs |
+|---|---:|---|---|
+| Phase 04 Lean/Python/SageMath | [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708) | **Success** | Lean 152475302926; Python 152475302780; SageMath 152475302487 |
+| Phase 05–06 Lean/Python/SageMath | [49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602) | **Success** | Phase 05 Lean 152475302651; Phase 06 Lean 152475302245; Python 152475302971; SageMath 152475302708 |
+| Aggregate mathematical checks | [49525336767](https://github.com/KaiArsano/RAIA/actions/runs/49525336767) | **Success** | Python 152475302220; SageMath 152475302613 |
+| Paper B PDF build | [49525336615](https://github.com/KaiArsano/RAIA/actions/runs/49525336615) | **Success** | Compile and verify/commit PDF 152475302210 |
+| Phase 03 finite Python/Sage regression | [49525336593](https://github.com/KaiArsano/RAIA/actions/runs/49525336593) | **Success** | Python 152475302563; SageMath 152475301884 |
+
+The Phase 04 target explicitly ran lake build for RAIA.Phase04; the Phase 05 and Phase 06 isolated projects explicitly ran lake build RAIA.Phase05 and lake build RAIA.Phase06. All three Lean build jobs completed with success. The Paper B workflow compiled the TeX source, verified the resulting PDF and committed the generated artifact.
+
+The legacy Phase 00–03 Lean regression was skipped in the aggregate and Phase 03 workflows because it is a manual opt-in. It was not run and is not reported as a pass, preserving the explicit project instruction not to run the legacy Phase 00–03 Lean formalizations.
+
+### Corrections discovered by CI and resolved
+
+The successful run followed repair of:
+- unsupported Phase 05 finite-sum binder syntax in the doubly robust residual telescoping declarations;
+- Phase 06 multiplication-order and Finset-summation proof terms;
+- a Phase 06 Python fixture expectation that counted individual rounds rather than maximal constant-availability segments;
+- missing log/sqrt imports in the Phase 06 SageMath fixture.
+
+The corrected source and fixtures are the versions that passed in the workflow table above. The phase execution logs and Lean verification notes record the corresponding run/job IDs and their exact scope.
+
+### Source equivalence of the current branch head
+
+After the successful run, the generated Paper B PDF was committed and the status, execution-log and Lean-scope documentation were reconciled. A source comparison from the tested snapshot to the current branch head shows only:
+- the generated math/Papers/Paper-B.pdf;
+- Phase 04/05/06 status and verification documentation;
+- execution-log and Lean verification-scope documentation.
+
+The following tested sources have not changed since the successful snapshot: Paper-B.tex, both Phase 04–06 extension TeX inputs, all three Phase 04–06 Lean modules, and all Python/SageMath fixture files. Thus the successful run is current for the mathematical source and executable verification inputs; later commits only record the results and include the PDF produced by the successful build.
+
+At the time of this record, the PR is open, remains a draft, and is unmerged. No Phase 00–03 Lean regression was run. The final disposition remains **conditional mathematical package complete for the explicitly stated assumptions**, not a blanket claim that all statistical/coupling/online-learning results are Lean-formalized or that a deployed RAIA architecture has been certified.
