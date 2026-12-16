@@ -41,3 +41,20 @@ The completed extension source also contains:
 - `tracking_regret_with_registry_gap`: adds an explicit registry-projection loss gap to an in-pool tracking bound.
 
 These declarations do not formalize the fixed-share path-prior potential proof, the Exp3 expected-regret proof, the DAG path-sum induction, the policy-TV simulation corollary, or a concrete architecture. The full online-learning and sensitivity arguments remain paper proofs, with exact finite fixtures.
+
+
+## Final isolated compiler verification — 2026-12-15
+
+The corrected Phase 06 module passed its explicit standalone build in
+[workflow 49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602),
+job 152475302245, on source snapshot
+435c83d6f66e9ccbc7bbf63de1858fecec1d667b. The
+executed command was lake build RAIA.Phase06. This confirms the current
+Phase 06 Lean source compiles under the pinned Lean 4.36.0 and Mathlib
+dependencies used by CI.
+
+The successful declarations include the corrected potential-to-regret
+algebra and weighted resident-storage lower bound. Compilation does not
+formalize the full fixed-share or Exp3 potential proof, the availability
+segmentation theorem beyond finite-sum composition, the full dependency-DAG
+recursion, or architecture-specific behavioural preservation.
