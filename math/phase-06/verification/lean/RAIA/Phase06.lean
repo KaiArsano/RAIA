@@ -189,4 +189,48 @@ theorem resident_storage_lower_bound
     _ ≤ ∑ skill ∈ retained, cost skill :=
       Finset.sum_le_sum (fun skill hSkill => hMinimum skill hSkill)
 
+
+/-- Telescope a finite sum of successive potential differences. -/
+theorem sum_range_sub_succ_telescope (n : ℕ) (potential : ℕ → ℝ) :
+    (∑ t ∈ Finset.range n, (potential t - potential (t + 1))) =
+      potential 0 - potential n := by
+  induction n with
+  | zero =>
+      simp
+  | succ n ih =>
+      rw [Finset.sum_range_succ]
+      rw [ih]
+      ring
+
+/-- A nonnegative terminal potential and a zero initial potential turn
+    per-step potential inequalities into a cumulative regret inequality. -/
+theorem regret_bound_from_step_potential
+    (n : ℕ) (potential error regret : ℕ → ℝ)
+    (hInitial : potential 0 = 0)
+    (hTerminal : 0 ≤ potential n)
+    (hStep : ∀ t, t < n →
+      regret t ≤ potential t - potential (t + 1) + error t) :
+    (∑ t ∈ Finset.range n, regret t) ≤
+      ∑ t ∈ Finset.range n, error t := by
+  have hsum :
+      (∑ t ∈ Finset.range n, regret t) ≤
+        ∑ t ∈ Finset.range n,
+          (potential t - potential (t + 1) + error t) := by
+    apply Finset.sum_le_sum
+    intro t ht
+    exact hStep t (Finset.mem_range.mp ht)
+  calc
+    (∑ t ∈ Finset.range n, regret t)
+        ≤ ∑ t ∈ Finset.range n,
+            (potential t - potential (t + 1) + error t) := hsum
+    _ = (∑ t ∈ Finset.range n, (potential t - potential (t + 1))) +
+        (∑ t ∈ Finset.range n, error t) := by
+      rw [Finset.sum_add_distrib]
+    _ = (potential 0 - potential n) +
+        (∑ t ∈ Finset.range n, error t) := by
+      rw [sum_range_sub_succ_telescope]
+    _ ≤ ∑ t ∈ Finset.range n, error t := by
+      rw [hInitial]
+      linarith
+
 end RAIA.Phase06
