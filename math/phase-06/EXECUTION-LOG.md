@@ -85,3 +85,17 @@ Source revision tested: \`17ed3455d218b4cddd81e89deeeeddabdf1c9d08\`.
 - Added Lean scalar potential-to-regret and registry-gap composition contracts, plus a finite-capacity omission witness.
 - The full-share/Exp3 potentials, DAG recursion, and architecture-specific drift remain paper-level or premise-dependent; the Lean declarations prove only their stated contracts.
 - Updated Phase 06 status to conditional package complete for the declared capacity, feedback, and comparator models.
+
+
+## Final Phase 05–06 isolated verification — 2026-12-15
+
+Source snapshot: 435c83d6f66e9ccbc7bbf63de1858fecec1d667b.
+
+The [Phase 05–06 isolated mathematical verification workflow, run 49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), completed successfully:
+
+- Standalone Lean 4 Phase 06 job 152475302245 — success; explicit lake build RAIA.Phase06 completed.
+- Standalone Lean 4 Phase 05 job 152475302651 — success; explicit lake build RAIA.Phase05 completed.
+- Python exact-rational Phase 05–06 checks, job 152475302971 — success.
+- SageMath exact-rational Phase 05–06 checks, job 152475302708 — success.
+
+The run above is the successful rerun after repairing the newly added Phase 06 multiplication/summation proofs, the Phase 05 finite-sum binder syntax, and the finite availability/SageMath fixtures. The Lean target does not formalize the full fixed-share/Exp3 potential arguments, specialist-expert guarantees or architecture-specific dependency DAG.
