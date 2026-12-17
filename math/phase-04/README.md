@@ -58,7 +58,7 @@ Python and SageMath scripts exercise exact-rational finite fixtures and exhausti
 
 ## Verification record
 
-The expanded Phase 04 source snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b` passed dedicated Phase 04 CI run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708): Python exact-rational checks, SageMath exact-rational checks, and the isolated Lean 4 module build all succeeded. The verification record also checks the current extension-branch source against that tested snapshot; see [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md).
+The corrected Phase 04 mathematical and Paper B TeX sources passed the fresh dedicated Phase 04 run [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621) on source head `fb0f735035b731c64c2efbaa03540b3157ebe202`: Python job `154111043073`, SageMath job `154111042964`, and isolated Lean job `154111042603` all passed, including the explicit `lake build RAIA.Phase04` step. Paper B was rebuilt and its PDF verified/committed in run [49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). The current PR head `8330c1707a0d162a82146dd0c54b17c1efb302bc` differs from the tested head only by the generated `math/Papers/Paper-B.pdf` artifact. See [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md) for the exact verification boundary and change comparison.
 
 The expanded Phase 04 package is being carried by [PR #11](https://github.com/KaiArsano/RAIA/pull/11), which remains separate from the already merged original Phase 04 work in PR #6. The PR's broader Phase 05–06 changes are not part of this Phase 04 acceptance statement.
 
