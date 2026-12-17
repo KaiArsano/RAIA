@@ -32,3 +32,8 @@ The package does not identify unrestricted latent causal structure from observat
 **Novelty:** no novelty or priority claim. The confidence constructions are standard concentration and set-inclusion specializations; the SCM pair is an explicit counterexample to unrestricted observational identification.
 
 **Acceptance:** the Phase 04 required mathematical result is complete under the assumptions above. The broader provenance-aware problem of uncertain graphs, adaptive/reused evidence and dependent experience traces remains outside this conditional package.
+
+
+## Independent audit addendum — 17 December 2026
+
+The expanded package received an independent mathematical audit and exact-rational spot checks. The dedicated Phase 04 Python, SageMath, and Lean jobs passed on source snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b` (workflow [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708)). The Phase 04 proof/code inputs remain unchanged at the extension-branch head recorded in INDEPENDENT-VERIFICATION.md. The broad joint theorem over graph adequacy, adaptive/dependent provenance, and unrestricted observational inference remains open; the conditional package-complete label applies only to the deliverables and assumptions itemized above.
