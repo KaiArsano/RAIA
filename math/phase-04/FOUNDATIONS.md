@@ -1,7 +1,7 @@
 # Phase 04 — Mathematical Foundations for Causal Attribution and Experience Validation
 
 **Programme:** RAIA · **Phase:** 04 of 11  
-**Status:** Mathematical foundation drafted; restricted theorem proved on paper; machine and independent verification tracked separately.
+**Status:** Conditional mathematical package complete under the assumptions recorded in this phase; statistical concentration proofs remain paper proofs, with isolated Lean and finite-fixture verification tracked separately.
 
 ## 1. Purpose and research boundary
 
@@ -515,7 +515,7 @@ The extension document EXTENDED-RESULTS.md supplies the following additional res
 
 3. **Calibrated contamination and approximation.** If a declared bound controls the moment discrepancy between the observed law and target law, another bound controls model-moment approximation, and a third controls estimand approximation, adding the first two to the moment radius and the third to the estimand endpoints gives coverage by the triangle inequality. These margins must be externally justified; they are not estimated or validated by the theorem itself.
 
-4. **Fixed superpopulation ATE.** Under fresh IID units, pre-treatment contexts, known predictable propensities bounded away from zero and one, randomization conditionally independent of potential outcomes, bounded outcomes, consistency, and no interference, the Horvitz–Thompson score is a martingale-difference estimator of the fixed superpopulation ATE. Summable error spending gives an anytime-valid confidence sequence. This target differs from the running finite-population SATE previously defined.
+4. **Fixed superpopulation ATE.** Under fresh IID units independent of the past, pre-treatment contexts, known predictable context-adaptive propensities bounded away from zero and one, conditional randomization independent of potential outcomes, bounded outcomes, consistency, and no interference, decompose the score as \(W_i-\tau_{\rm pop}=(W_i-\tau_i)+(\tau_i-\tau_{\rm pop})\). The first centered term has conditional range width at most \(c_\eta=1/[\eta(1-\eta)]\); the second fresh unit-effect term has width at most 2. Conditional Hoeffding-lemma bounds combine through the tower property, without assuming independence, and give \(s_\eta=\sqrt{c_\eta^2+4}\). With \(\alpha_n=\alpha/[n(n+1)]\), the anytime-valid radius is \(r_n=s_\eta\sqrt{\log(2/\alpha_n)/(2n)}\). This target differs from the running finite-population SATE previously defined. The proof is at paper level; the Lean module does not formalize this concentration result.
 
 The Lean file additionally formalizes that moment-region membership is preserved under equality of the pre-registered moment signature, and that a covered true model lies inside any interval bounding all effects in the confidence region. It does not formalize the probability inequality or its sampling assumptions.
 

@@ -21,7 +21,7 @@ The isolated Phase 04 Lean target checks the finite SCM non-identifiability cons
 
 Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, exhaustive predictable-adaptive assignment enumerations, and the heterogeneous-effects range counterexample (support width 8 versus c_eta=16/3 at eta=1/4). These are finite fixtures, not general probability proofs.
 
-**Final verification:** The corrected Phase 04 source head `fb0f735035b731c64c2efbaa03540b3157ebe202` passed dedicated workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621): Python job `154111043073`, SageMath job `154111042964`, and isolated Lean 4 job `154111042603` all succeeded, including the explicit `Build Phase 04 Lean module explicitly` step. Paper B was rebuilt and its generated PDF verified/committed by [run 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Final PR head `19d517b20be15e88ce5e9b62d2ddabe7588398fa` differs from the tested mathematical/TeX source head only by the generated PDF and Phase 04 verification/status documentation.
+**Historical verification snapshot:** source `fb0f735035b731c64c2efbaa03540b3157ebe202` passed run [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621). That run predates the superpopulation ATE proof correction below and is not the verification evidence for the corrected theorem. The superseding current-source verification is recorded at the end of this file.
 
 ## Assumptions and boundaries
 
@@ -36,4 +36,38 @@ The package does not identify unrestricted latent causal structure from observat
 
 ## Independent audit addendum — 17 December 2026
 
-The expanded package received an independent mathematical audit and exact-rational spot checks. The corrected Phase 04 mathematical/TeX source head `fb0f735035b731c64c2efbaa03540b3157ebe202` passed the dedicated Python, SageMath, and Lean jobs in workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621), and Paper B compiled and its PDF was verified/committed in [run 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). The current branch head `8330c1707a0d162a82146dd0c54b17c1efb302bc` differs from the tested source head only by the PDF artifact. The broad joint theorem over graph adequacy, adaptive/dependent provenance, and unrestricted observational inference remains open; the conditional package-complete label applies only to the deliverables and assumptions itemized above.
+This addendum records the earlier audit snapshot and its successful checks. Its head references are historical, and its superpopulation-ATE proof is superseded by the corrected conditional-mgf decomposition and current-source verification recorded below. The broad joint theorem over graph adequacy, adaptive/dependent provenance, and unrestricted observational inference remains open.
+
+
+## Final correction verification — 17 December 2026
+
+The corrected mathematical and Paper B TeX source snapshot is
+5d4c483c51d9f39fd8256e5bcd15cd29fca9a081. Dedicated Phase 04 workflow
+[50009650028](https://github.com/KaiArsano/RAIA/actions/runs/50009650028)
+completed successfully on that snapshot:
+
+- Python exact-rational checks, job 154155762702: **passed**.
+- SageMath exact-rational checks, job 154155762958: **passed**.
+- Isolated Lean 4 Phase 04 build, job 154155762415: **passed**, including
+  the explicit lake build RAIA.Phase04 step.
+
+Paper B compilation, PDF validation, and commit passed in
+[run 50009650019](https://github.com/KaiArsano/RAIA/actions/runs/50009650019),
+job 154155740689. The generated-PDF commit
+b59ff862b300919aad479ac66c986bfdb1481f24 is the current PR #11 tip; it is
+the PDF-only child of the tested source snapshot above. The Phase 04
+mathematical source, TeX inputs, Lean module, and Python/SageMath checks
+therefore match the tested source snapshot.
+
+The aggregate math workflow skipped the legacy Phase 00–03 Lean regression
+(job 154155745014 in run
+[50009650196](https://github.com/KaiArsano/RAIA/actions/runs/50009650196));
+it is not counted as a pass. Phase 04's isolated Lean target is the only Lean
+target included in this Phase 04 verdict.
+
+**Current independent verdict: CONDITIONAL PASS** for the Phase 04 required
+mathematical result under the declared SCM-class, IID sampling, pre-registered
+finite/countable test-family, calibration, and randomized-design assumptions.
+The superpopulation ATE concentration theorem is a corrected paper proof;
+the current Lean module does not formalise its Hoeffding/martingale
+concentration argument. The open issues listed above remain open.

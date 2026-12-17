@@ -136,7 +136,7 @@ The Phase 04 Lean target was built explicitly using the pinned Lean/Mathlib setu
 - Independent verdict: **CONDITIONAL PASS** for Phase 04 under the declared SCM-class, sampling, fixed-test-family, calibration, and randomized-design assumptions. No novelty or unrestricted observational-identification claim is made.
 
 
-## Final corrected Phase 04 verification — 2026-12-17
+## Historical Phase 04 verification — earlier source snapshot (superseded by current correction record)
 
 The Phase 04 derivation and Paper B TeX were corrected to make the contamination/model-approximation cases use explicitly named widened confidence sets and outer intervals, including the exact-target identified-set interval. The current independent verification record documents the complete derivations and their calibration assumptions.
 
@@ -145,3 +145,46 @@ The Phase 04 derivation and Paper B TeX were corrected to make the contamination
 - Current PR #11 head: \`8330c1707a0d162a82146dd0c54b17c1efb302bc\`. The compare against the tested source head reports only \`math/Papers/Paper-B.pdf\` changed; no Phase 04 mathematical source, TeX input, Lean module, Python fixture, or SageMath fixture changed after the successful test.
 
 The aggregate Phase 00–03 Lean regression remained skipped (manual opt-in) in runs 49996104750 and 49996104654. This is intentional and is not counted as a successful Lean regression. Phase 04 completion remains conditional; the concentration/coverage results are paper proofs, while Lean verifies the isolated propositions enumerated in LEAN-FORMAL-VERIFICATION.md.
+
+
+## 2026-12-17 — Corrected superpopulation ATE proof and current Phase 04 verification
+
+- Repaired P04-14. The former argument used \(c_\eta\) as a past-conditional
+  range bound for \(W_i-\tau_{\rm pop}\). That direct claim is invalid under
+  current-context-adaptive propensities and heterogeneous unit effects.
+- Decomposed the score into \(R_i=W_i-\tau_i\), conditionally centered given
+  current pre-assignment information with range width \(c_\eta\), and
+  \(U_i=\tau_i-\tau_{\rm pop}\), a fresh IID centered unit-effect term with
+  range width \(2\). Conditional Hoeffding-lemma bounds combine by the tower
+  property; independence between \(R_i\) and \(U_i\) is not assumed.
+- Replaced the radius constant by \(s_\eta=\sqrt{c_\eta^2+4}\). The new
+  pointwise two-tail bound is
+  \(2\exp(-2nr^2/s_\eta^2)\); allocating
+  \(\alpha_n=\alpha/[n(n+1)]\) gives simultaneous coverage at least
+  \(1-\alpha\) by the countable union bound.
+- Added a heterogeneous-effects exact-rational regression counterexample to
+  both Python and SageMath. At \(\eta=1/4\), \(W\) has support
+  \(\{-4,0,4\}\), width \(8\), while \(c_\eta=16/3\). The fixture checks the
+  old direct-range step is false and verifies
+  \(s_\eta^2=c_\eta^2+4=292/9\). It does not prove the general concentration
+  theorem.
+- Updated the Phase 04 foundations, result register, README, acceptance
+  status, literature-review wording, roadmap status, and Paper B metadata
+  and detailed theorem source. Paper B is now draft 1.3 dated 17 December
+  2026.
+- Corrected-source snapshot:
+  5d4c483c51d9f39fd8256e5bcd15cd29fca9a081. Dedicated Phase 04 run
+  [50009650028](https://github.com/KaiArsano/RAIA/actions/runs/50009650028):
+  Python job 154155762702 passed; SageMath job 154155762958 passed; isolated
+  Lean job 154155762415 passed, including lake build RAIA.Phase04.
+- Paper B build [50009650019](https://github.com/KaiArsano/RAIA/actions/runs/50009650019),
+  job 154155740689, passed compilation, PDF validation, and commit.
+- The generated PDF commit is
+  b59ff862b300919aad479ac66c986bfdb1481f24, a PDF-only child of the tested
+  source snapshot. PR #11 remains open and unmerged; Phases 05–06 are bundled
+  in that PR.
+- The aggregate legacy Phase 00–03 Lean regression was skipped (manual
+  opt-in), job 154155745014 in run
+  [50009650196](https://github.com/KaiArsano/RAIA/actions/runs/50009650196).
+  It is not counted as passing. Phase 04 acceptance relies on the isolated
+  Phase 04 target only.

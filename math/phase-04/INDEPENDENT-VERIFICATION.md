@@ -207,9 +207,9 @@ The broader unified result remains **restricted/open**: graph correctness or mis
 The legacy aggregate Phase 00–03 Lean regression was not run; it is not counted as a pass. Only the isolated Phase 04 target is included in this verdict. No novelty or priority claim is made.
 
 
-### 7.5 Final corrected-source verification — 17 December 2026
+### 7.5 Historical corrected-source verification — earlier snapshot (superseded by §7.6)
 
-The final corrected mathematical and TeX source head audited in this pass is `fb0f735035b731c64c2efbaa03540b3157ebe202`.
+The earlier corrected mathematical and TeX source snapshot was `fb0f735035b731c64c2efbaa03540b3157ebe202`. This section is retained as historical evidence; its superpopulation ATE proof is superseded by §7.6.
 
 Dedicated Phase 04 workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621) completed with conclusion **success** on that exact head. Its three jobs were inspected individually:
 
@@ -219,10 +219,57 @@ Dedicated Phase 04 workflow [49996104621](https://github.com/KaiArsano/RAIA/acti
 
 Paper B was rebuilt from the corrected TeX source in workflow [49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Its `compile-and-commit` job `154111542365` completed successfully, including both `Compile Paper B in the Papers directory` and `Verify and commit the generated PDF`.
 
-The final PR #11 branch head is `19d517b20be15e88ce5e9b62d2ddabe7588398fa`. A Git comparison from the tested source head `fb0f735035b731c64c2efbaa03540b3157ebe202` to this final head reports only the generated `math/Papers/Paper-B.pdf` and Phase 04 verification/status documentation (`README.md`, `INDEPENDENT-VERIFICATION.md`, `EXECUTION-LOG.md`, `PHASE-04-STATUS.md`, and `RESULT-REGISTER.md`). The corrected Phase 04 derivation, Paper B TeX source, Lean module, and Python/Sage fixtures are unchanged from the successful Phase 04 CI source. The generated PDF is the artifact committed by the successful Paper B build.
+At the time of this historical record, PR #11 branch head was `19d517b20be15e88ce5e9b62d2ddabe7588398fa`. A Git comparison from the tested source head `fb0f735035b731c64c2efbaa03540b3157ebe202` to this final head reports only the generated `math/Papers/Paper-B.pdf` and Phase 04 verification/status documentation (`README.md`, `INDEPENDENT-VERIFICATION.md`, `EXECUTION-LOG.md`, `PHASE-04-STATUS.md`, and `RESULT-REGISTER.md`). The corrected Phase 04 derivation, Paper B TeX source, Lean module, and Python/Sage fixtures are unchanged from the successful Phase 04 CI source. The generated PDF is the artifact committed by the successful Paper B build.
 
 The current extension branch remains in PR [#11](https://github.com/KaiArsano/RAIA/pull/11), which is open and unmerged. The PR also carries Phase 05–06 work, so this Phase 04 audit does not merge it.
 
 For completeness, the aggregate Phase 00–03 Lean jobs remained skipped (manual opt-in) in the aggregate workflow runs [49996104750](https://github.com/KaiArsano/RAIA/actions/runs/49996104750) and [49996104654](https://github.com/KaiArsano/RAIA/actions/runs/49996104654). They were not run and are not counted as passes. The Phase 04 verdict relies only on the isolated Phase 04 target.
 
 **Final independent verdict: CONDITIONAL PASS** for Phase 04 under the declared SCM-class, IID sampling, pre-registered finite/countable test-family, calibration, and randomized-design assumptions. The statistical coverage theorems remain paper proofs, not fully Lean-formalized results. The open issues listed in §7.4 remain open.
+
+
+### 7.6 Corrected superpopulation ATE proof and final verification — 17 December 2026
+
+The superpopulation ATE proof was corrected after the audit found that
+\(c_\eta=1/[\eta(1-\eta)]\) bounded the conditional range of the
+randomization residual \(W_i-\tau_i\), but not in general the past-conditional
+range of \(W_i-\tau_{\rm pop}\). The corrected proof writes
+\[
+W_i-\tau_{\rm pop}
+=(W_i-\tau_i)+(\tau_i-\tau_{\rm pop}),
+\]
+uses conditional Hoeffding-lemma bounds with widths \(c_\eta\) and \(2\),
+and combines them through the tower property without assuming independence.
+The corrected radius uses
+\[
+s_\eta=\sqrt{c_\eta^2+4},\qquad
+r_n=s_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}},
+\quad \alpha_n=\frac{\alpha}{n(n+1)}.
+\]
+A heterogeneous-effects exact counterexample with \(\eta=1/4\) has score
+support \(\{-4,0,4\}\), width \(8>c_\eta=16/3\); it demonstrates the old
+proof-step gap but does not by itself disprove the former coverage claim.
+
+The corrected source snapshot was
+5d4c483c51d9f39fd8256e5bcd15cd29fca9a081. Dedicated Phase 04 workflow
+[50009650028](https://github.com/KaiArsano/RAIA/actions/runs/50009650028)
+completed successfully, with:
+- Python exact-rational checks, job 154155762702: success.
+- SageMath exact-rational checks, job 154155762958: success.
+- Isolated Lean 4 build, job 154155762415: success, including the
+  explicit lake build RAIA.Phase04 step.
+
+Paper B build [50009650019](https://github.com/KaiArsano/RAIA/actions/runs/50009650019),
+job 154155740689, passed compilation, PDF validation, and commit. The
+current PR #11 tip is b59ff862b300919aad479ac66c986bfdb1481f24, a
+PDF-only commit whose parent is the tested source snapshot. Thus the
+mathematical source, Paper B TeX, Lean module and test fixtures match the
+verified source.
+
+The legacy Phase 00–03 Lean regression remained skipped (manual opt-in),
+job 154155745014 in aggregate run
+[50009650196](https://github.com/KaiArsano/RAIA/actions/runs/50009650196).
+It is not counted as a pass. **Final independent verdict: CONDITIONAL PASS**
+for Phase 04 under the assumptions recorded in this package. The general
+probability-concentration proof remains paper-level; the Lean module verifies
+only the declarations enumerated in LEAN-FORMAL-VERIFICATION.md.
