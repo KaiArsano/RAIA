@@ -309,5 +309,37 @@ def check_adaptive_superpopulation_ate_unbiasedness() -> None:
     print("[PASS] exact adaptive-context HT enumeration is unbiased for the fixed superpopulation ATE")
 
 
+def check_superpopulation_heterogeneous_effect_range_counterexample() -> None:
+    # X=0 has effect +1 and propensity 1/4; X=1 has effect -1
+    # and propensity 3/4. The fresh-unit population ATE is exactly zero.
+    eta = Q(1, 4)
+    c_eta = 1 / (eta * (1 - eta))
+    potential_by_type = {
+        0: (Q(0), Q(1)),
+        1: (Q(1), Q(0)),
+    }
+    propensities = {0: Q(1, 4), 1: Q(3, 4)}
+    support = set()
+    expected_score = Q(0)
+    for x in (0, 1):
+        y0, y1 = potential_by_type[x]
+        p = propensities[x]
+        for assignment in (0, 1):
+            probability = Q(1, 2) * (p if assignment else 1 - p)
+            score = ht_score(p, y0, y1, assignment)
+            support.add(score)
+            expected_score += probability * score
+
+    assert support == {Q(-4), Q(0), Q(4)}
+    assert max(support) - min(support) == 8
+    assert c_eta == Q(16, 3)
+    assert max(support) - min(support) > c_eta
+    assert expected_score == Q(0)
+    corrected_mgf_constant_squared = c_eta**2 + 4
+    assert corrected_mgf_constant_squared == Q(292, 9)
+    print("[PASS] heterogeneous-effect fixture falsifies the old direct-range step and checks corrected mgf constant")
+
+
 check_bounded_moment_region_and_contamination()
 check_adaptive_superpopulation_ate_unbiasedness()
+check_superpopulation_heterogeneous_effect_range_counterexample()
