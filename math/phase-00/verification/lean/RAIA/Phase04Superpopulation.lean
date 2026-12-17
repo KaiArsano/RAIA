@@ -18,7 +18,7 @@ premises. These premises are not inferred from observational data.
 namespace RAIA.Phase04.Superpopulation
 
 open MeasureTheory ProbabilityTheory Real unitInterval
-open scoped ENNReal NNReal
+open scoped ENNReal NNReal Topology
 
 /-- Bounded centered variables have sub-Gaussian proxy (width / 2)^2,
 using Mathlib's convention mgf X t ≤ exp (proxy * t^2 / 2). -/
@@ -544,7 +544,7 @@ theorem anytime_mean_confidence_sequence
 1 / ((n + 1) * (n + 2)), the index-shifted form of 1 / (n * (n + 1))
 used in the paper. -/
 noncomputable def inverseConsecutiveWeight (n : ℕ) : ℝ≥0 :=
-  Real.toNNReal (1 / (((n : ℝ) + 1) * ((n : ℝ) + 2)))
+  Real.toNNReal (1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1)))
 
 /-- The exact Phase 04 alpha-spending allocation. -/
 noncomputable def phase04AlphaAllocation (alpha : ℝ≥0) (n : ℕ) : ℝ≥0 :=
@@ -557,18 +557,18 @@ theorem inverse_consecutive_weight_hasSum :
     HasSum inverseConsecutiveWeight 1 := by
   have hPartial (n : ℕ) :
       (∑ i ∈ Finset.range n,
-        (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2))) =
+        (1 : ℝ) / (((i : ℝ) + 1) * (((i : ℝ) + 1) + 1))) =
         1 - (1 / ((n : ℝ) + 1)) := by
     calc
       (∑ i ∈ Finset.range n,
           (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
           =
           ∑ i ∈ Finset.range n,
-            ((1 / ((i : ℝ) + 1)) - (1 / ((i : ℝ) + 2))) := by
+            ((1 / ((i : ℝ) + 1)) - (1 / (((i : ℝ) + 1) + 1))) := by
               apply Finset.sum_congr rfl
               intro i hi
               have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
-              have h2 : (i : ℝ) + 2 ≠ 0 := by positivity
+              have h2 : ((i : ℝ) + 1) + 1 ≠ 0 := by positivity
               field_simp
               <;> ring
       _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
@@ -596,16 +596,13 @@ theorem inverse_consecutive_weight_hasSum :
   have hReal :
       HasSum
         (fun n : ℕ ↦
-          (1 : ℝ) / (((n : ℝ) + 1) * ((n : ℝ) + 2)))
+          (1 : ℝ) / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1)))
         1 :=
     (hasSum_iff_tendsto_nat_of_nonneg
       (fun n ↦ by positivity) 1).2 hPartialLimit
   have hNN :=
     hReal.toNNReal (fun n ↦ by positivity)
-  change HasSum
-    (fun n : ℕ ↦ Real.toNNReal (1 / (((n : ℝ) + 1) * ((n : ℝ) + 2))))
-    (1 : ℝ≥0)
-  exact hNN
+  simpa [inverseConsecutiveWeight] using hNN
 
 /-- Multiplying the telescoping weights by alpha allocates exactly alpha
 over all positive integer looks. -/
@@ -613,7 +610,7 @@ theorem phase04_alpha_allocation_hasSum (alpha : ℝ≥0) :
     HasSum (phase04AlphaAllocation alpha) alpha := by
   have h := inverse_consecutive_weight_hasSum
   have hMul := h.mul_left alpha
-  simpa [phase04AlphaAllocation] using hMul
+  convert hMul using 1 <;> simp [phase04AlphaAllocation]
 
 theorem inverse_consecutive_weight_pos (n : ℕ) :
     0 < inverseConsecutiveWeight n := by
