@@ -21,7 +21,7 @@ The isolated Phase 04 Lean target checks the finite SCM non-identifiability cons
 
 Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, and exhaustive predictable-adaptive assignment enumerations. These are finite fixtures, not general probability proofs.
 
-**Final verification:** The corrected Phase 04 source head `fb0f735035b731c64c2efbaa03540b3157ebe202` passed dedicated workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621): Python job `154111043073`, SageMath job `154111042964`, and isolated Lean 4 job `154111042603` all succeeded, including the explicit `Build Phase 04 Lean module explicitly` step. Paper B was rebuilt and its generated PDF verified/committed by [run 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Current PR head `8330c1707a0d162a82146dd0c54b17c1efb302bc` differs from the tested source head only by the generated `math/Papers/Paper-B.pdf` artifact.
+**Final verification:** The corrected Phase 04 source head `fb0f735035b731c64c2efbaa03540b3157ebe202` passed dedicated workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621): Python job `154111043073`, SageMath job `154111042964`, and isolated Lean 4 job `154111042603` all succeeded, including the explicit `Build Phase 04 Lean module explicitly` step. Paper B was rebuilt and its generated PDF verified/committed by [run 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Final PR head `19d517b20be15e88ce5e9b62d2ddabe7588398fa` differs from the tested mathematical/TeX source head only by the generated PDF and Phase 04 verification/status documentation.
 
 ## Assumptions and boundaries
 
