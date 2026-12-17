@@ -372,63 +372,182 @@ Since \(\sum_{j\geq1}1/[j(j+1)]=1\) and \(\sum_{n\geq1}1/[n(n+1)]=1\), the total
 
 # 9. Superpopulation ATE under adaptive predictable randomization
 
-The earlier randomized theorem covers a fixed finite population and its running SATE. A different, frequently useful target is a fixed superpopulation average effect.
-
-## 9.1 Assumptions
-
-Let \((X_i,Y_i(0),Y_i(1))_{i\geq1}\) be IID draws from a fixed unit population law, with \(Y_i(a)\in[0,1]\). The next unit is independent of the past filtration \(\mathcal F_{i-1}\). Before treatment, its context \(X_i\) is observed. A propensity \(e_i=e_i(\mathcal F_{i-1},X_i)\) is known, measurable before assignment, and satisfies
+The finite-population result in Section 5 targets the running finite-population
+average \(\bar\tau_n\). This section treats the distinct fixed target
 \[
-\eta\leq e_i\leq1-\eta,\qquad 0<\eta\leq\tfrac12.
+\tau_{\rm pop}=\mathbb E[Y(1)-Y(0)]
 \]
-Conditional on the past and \(X_i\), assignment \(A_i\sim\operatorname{Bernoulli}(e_i)\) is randomized independently of the unit's potential outcomes. Assume consistency and no interference. Define the fixed target
-\[
-\tau_{\rm pop}=\mathbb E[Y(1)-Y(0)].
-\]
+for a sequence of fresh IID units. The propensity may adapt to the current
+pre-treatment context and to the previous history.
 
-For observed \(Y_i=Y_i(A_i)\), define
-\[
-W_i=\frac{A_iY_i}{e_i}
--\frac{(1-A_i)Y_i}{1-e_i}.
-\]
-
-## 9.2 Theorem — anytime-valid confidence sequence for the superpopulation ATE
+## 9.1 Assumptions and decomposition
 
 Let
 \[
+(X_i,Y_i(0),Y_i(1))_{i\geq1}
+\]
+be IID from a fixed unit-population law, with \(Y_i(a)\in[0,1]\). Each new
+unit is independent of the past filtration \(\mathcal F_{i-1}\). Its context
+\(X_i\) is observed before treatment. A known propensity
+\[
+e_i=e_i(\mathcal F_{i-1},X_i)
+\]
+is measurable before assignment and satisfies
+\[
+\eta\leq e_i\leq1-\eta,\qquad 0<\eta\leq\tfrac12.
+\]
+Conditional on \(\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)\), assignment
+\(A_i\sim\operatorname{Bernoulli}(e_i)\) is randomized independently of the
+potential outcomes. Assume consistency and no interference.
+
+For the observed outcome \(Y_i=Y_i(A_i)\), define
+\[
+W_i=\frac{A_iY_i}{e_i}
+-\frac{(1-A_i)Y_i}{1-e_i},\qquad
+\tau_i=Y_i(1)-Y_i(0).
+\]
+Let
+\[
+\mathcal G_i
+=\sigma(\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)),\qquad
+R_i=W_i-\tau_i,\qquad
+U_i=\tau_i-\tau_{\rm pop}.
+\]
+The filtration \(\mathcal G_i\) contains the fresh unit and all pre-assignment
+information, but not the randomized assignment \(A_i\).
+
+Conditional randomization gives
+\[
+\mathbb E[R_i\mid\mathcal G_i]=0.
+\]
+Given \(\mathcal G_i\), the score \(W_i\) has support in
+\[
+\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right].
+\]
+The width of this interval is at most
+\[
+\frac{Y_i(1)}{e_i}+\frac{Y_i(0)}{1-e_i}
+\leq\frac1{e_i}+\frac1{1-e_i}
+=\frac1{e_i(1-e_i)}
+\leq c_\eta:=\frac1{\eta(1-\eta)}.
+\]
+Subtracting \(\tau_i\) does not change the width. Thus \(R_i\), conditionally
+on \(\mathcal G_i\), is mean-zero and has range width at most \(c_\eta\).
+
+The unit-level effect \(\tau_i\) belongs to \([-1,1]\). Fresh IID sampling
+implies
+\[
+\mathbb E[U_i\mid\mathcal F_{i-1}]=0
+\]
+and its conditional range width is at most \(2\). The two terms \(R_i\) and
+\(U_i\) need not be independent; the proof below uses conditional
+expectation and does not assume their independence.
+
+## 9.2 Theorem — anytime-valid confidence sequence for the superpopulation ATE
+
+Define
+\[
 \widehat\tau_n=\frac1n\sum_{i=1}^nW_i,\qquad
 \alpha_n=\frac{\alpha}{n(n+1)},\qquad
-c_\eta=\frac1{\eta(1-\eta)},
-\]
-and
-\[
-r_n=c_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
+s_\eta=\sqrt{c_\eta^2+4}.
 \]
 Then
 \[
-\Pr\{\forall n\geq1:
-\tau_{\rm pop}\in[\widehat\tau_n-r_n,\widehat\tau_n+r_n]\}
-\geq1-\alpha.
+\Pr\left\{\forall n\geq1:
+\tau_{\rm pop}\in
+[\widehat\tau_n-r_n,\widehat\tau_n+r_n]\right\}
+\geq1-\alpha,
+\]
+where
+\[
+r_n=s_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
 \]
 
-**Proof.** Conditional on the pre-assignment context and the unit's potential outcomes, randomized assignment gives
+**Proof.** Hoeffding's lemma applied conditionally to the centered bounded
+randomization residual gives, for every \(\lambda\in\mathbb R\),
 \[
-\mathbb E[W_i\mid\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)]
-=Y_i(1)-Y_i(0).
+\mathbb E[\exp(\lambda R_i)\mid\mathcal G_i]
+\leq\exp\left(\frac{\lambda^2c_\eta^2}{8}\right).
 \]
-Taking expectation over the fresh IID unit conditional on the past gives
-\(\mathbb E[W_i\mid\mathcal F_{i-1}]=\tau_{\rm pop}\). Therefore
-\(D_i=W_i-\tau_{\rm pop}\) is a martingale difference. Given the pre-assignment information, \(W_i\) lies in
+The fresh unit is independent of \(\mathcal F_{i-1}\), and
+\(\tau_i\in[-1,1]\) with mean \(\tau_{\rm pop}\). A second conditional
+application of Hoeffding's lemma therefore gives
 \[
-\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right],
+\mathbb E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]
+\leq\exp\left(\frac{\lambda^2\,4}{8}\right).
 \]
-whose width is at most \(c_\eta\). Conditional Hoeffding--Azuma consequently gives, at each fixed \(n\),
+Because \(U_i\) is \(\mathcal G_i\)-measurable, the tower property combines
+these bounds without an independence assumption between the two terms:
+\[
+\begin{aligned}
+\mathbb E[\exp(\lambda(W_i-\tau_{\rm pop}))\mid\mathcal F_{i-1}]
+&=\mathbb E[\exp(\lambda U_i)
+ \mathbb E[\exp(\lambda R_i)\mid\mathcal G_i]
+ \mid\mathcal F_{i-1}]\\
+&\leq
+\exp\left(\frac{\lambda^2c_\eta^2}{8}\right)
+\mathbb E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]\\
+&\leq\exp\left(\frac{\lambda^2(c_\eta^2+4)}{8}\right).
+\end{aligned}
+\]
+Iterating the conditional moment-generating-function inequality yields
+\[
+\mathbb E\exp\left(
+\lambda\sum_{i=1}^n(W_i-\tau_{\rm pop})\right)
+\leq
+\exp\left(\frac{n\lambda^2s_\eta^2}{8}\right).
+\]
+Chernoff's method, applied to both tails and optimized over
+\(\lambda\), gives
 \[
 \Pr\{|\widehat\tau_n-\tau_{\rm pop}|\geq r\}
-\leq2\exp\!\left(-\frac{2nr^2}{c_\eta^2}\right).
+\leq2\exp\left(-\frac{2nr^2}{s_\eta^2}\right).
 \]
-At \(r=r_n\), this probability is at most \(\alpha_n\). The union bound over all positive integers \(n\) gives total failure probability at most \(\sum_n\alpha_n=\alpha\). \(\square\)
+At \(r=r_n\), the right-hand side is \(\alpha_n\). Since
+\(\sum_{n\geq1}\alpha_n=\alpha\), the union bound over all positive integer
+looks proves the simultaneous coverage statement. \(\square\)
 
-The target in this theorem is the fixed superpopulation ATE; the earlier theorem targets the running finite-population average \(\bar\tau_n\). They are different estimands and must not be interchanged. Adaptive assignment is permitted because the propensity is predictable and the treatment randomization remains conditionally valid. Interference, outcome-dependent assignment not covered by the stated conditioning, unknown propensities, or a changing unit population require different assumptions or a different estimator.
+The confidence sequence remains valid for context-adaptive predictable
+assignment. Its radius accounts separately for treatment-randomization
+variation and for IID unit-to-unit treatment-effect heterogeneity. It targets
+the fixed \(\tau_{\rm pop}\), not the running finite-population average.
+
+## 9.3 Counterexample to the former direct-range proof step
+
+The bound \(c_\eta\) is the conditional range width of \(W_i-\tau_i\)
+given \(\mathcal G_i\). It is not, in general, the range width of
+\(W_i-\tau_{\rm pop}\) conditional only on \(\mathcal F_{i-1}\).
+
+For an exact example, take \(\eta=1/4\), let \(X\) be equally likely to be
+zero or one, and specify
+\[
+(Y(0),Y(1))=
+\begin{cases}
+(0,1),&X=0,\\
+(1,0),&X=1.
+\end{cases}
+\qquad
+e(X)=
+\begin{cases}
+1/4,&X=0,\\
+3/4,&X=1.
+\end{cases}
+\]
+The population effect is \(\tau_{\rm pop}=0\). The observed HT score has
+\[
+\Pr(W=4)=\tfrac18,\qquad
+\Pr(W=-4)=\tfrac18,\qquad
+\Pr(W=0)=\tfrac34.
+\]
+Its support width is \(8\), whereas
+\[
+c_\eta=\frac1{(1/4)(3/4)}=\frac{16}{3}<8.
+\]
+Thus the former proof's direct application of a \(c_\eta\) range bound to
+\(W_i-\tau_{\rm pop}\) at the past filtration was invalid. This example
+identifies a proof gap; by itself it does not establish that the former
+numerical coverage claim was false. The replacement proof above establishes
+a valid, more conservative radius using \(s_\eta=\sqrt{c_\eta^2+4}\).
 
 # 10. Phase 04 decision rule and interpretation
 
