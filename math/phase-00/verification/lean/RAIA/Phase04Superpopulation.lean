@@ -357,6 +357,96 @@ theorem sum_abs_tail_bound
           add_le_add hUpper hLower
     _ = 2 * exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) := by ring
 
+/-- The empirical mean of the first look centered increments. -/
+noncomputable def meanError (Y : ℕ → Ω → ℝ) (look : ℕ) (ω : Ω) : ℝ :=
+  (∑ i ∈ Finset.range look, Y i ω) / (look : ℝ)
+
+/-- The exact one-look radius obtained by inverting the two-sided
+sub-Gaussian tail bound for look increments and error allocation delta. -/
+noncomputable def subgaussianMeanRadius
+    (proxy delta : ℝ≥0) (look : ℕ) : ℝ :=
+  Real.sqrt (2 * (proxy : ℝ) * Real.log (2 / (delta : ℝ)) / (look : ℝ))
+
+/-- Finite-look concentration for the empirical mean. The result is derived
+from the proved two-sided sum bound; the radius is not assumed as a premise. -/
+theorem mean_error_tail_bound
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [StandardBorelSpace Ω] [IsZeroOrProbabilityMeasure μ]
+    (ℱ : Filtration ℕ mΩ)
+    (Y : ℕ → Ω → ℝ) (proxy : ℝ≥0)
+    (hAdapted : StronglyAdapted ℱ Y)
+    (hInitial : HasSubgaussianMGF (Y 0) proxy μ)
+    (hConditional : ∀ i : ℕ,
+      HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (Y (i + 1)) proxy μ)
+    (look : ℕ) (hLook : 0 < look)
+    (delta : ℝ≥0) (hDelta : 0 < delta) (hDeltaLt : delta < 2)
+    (hProxy : 0 < proxy) :
+    μ.real {ω | subgaussianMeanRadius proxy delta look
+      ≤ |meanError Y look ω|} ≤ (delta : ℝ) := by
+  have hLookReal : 0 < (look : ℝ) := by exact_mod_cast hLook
+  have hDeltaReal : 0 < (delta : ℝ) := by exact_mod_cast hDelta
+  have hDeltaLtReal : (delta : ℝ) < 2 := by exact_mod_cast hDeltaLt
+  have hProxyReal : 0 < (proxy : ℝ) := by exact_mod_cast hProxy
+  have hRatio : 1 < 2 / (delta : ℝ) := by
+    rw [lt_div_iff₀ hDeltaReal]
+    norm_num
+    exact hDeltaLtReal
+  have hLog : 0 < Real.log (2 / (delta : ℝ)) := Real.log_pos hRatio
+  have hRadicand :
+      0 < 2 * (proxy : ℝ) * Real.log (2 / (delta : ℝ)) / (look : ℝ) := by
+    positivity
+  let r := subgaussianMeanRadius proxy delta look
+  have hrNonneg : 0 ≤ r := by
+    dsimp [r, subgaussianMeanRadius]
+    exact Real.sqrt_nonneg _
+  have hrSq :
+      r ^ 2 =
+        2 * (proxy : ℝ) * Real.log (2 / (delta : ℝ)) / (look : ℝ) := by
+    dsimp [r, subgaussianMeanRadius]
+    exact Real.sq_sqrt (le_of_lt hRadicand)
+  let epsilon := (look : ℝ) * r
+  have hEpsilon : 0 ≤ epsilon :=
+    mul_nonneg (le_of_lt hLookReal) hrNonneg
+  have hSubset :
+      {ω | r ≤ |meanError Y look ω|}
+        ⊆ {ω | epsilon ≤ |∑ i ∈ Finset.range look, Y i ω|} := by
+    intro ω hω
+    have hMean : r ≤
+        |(∑ i ∈ Finset.range look, Y i ω) / (look : ℝ)| := by
+      simpa [meanError] using hω
+    have hMean' : r ≤
+        |∑ i ∈ Finset.range look, Y i ω| / (look : ℝ) := by
+      simpa [abs_div, abs_of_pos hLookReal] using hMean
+    have hScaled :
+        r * (look : ℝ) ≤ |∑ i ∈ Finset.range look, Y i ω| :=
+      (le_div_iff₀ hLookReal).mp hMean'
+    simpa [epsilon, mul_comm] using hScaled
+  have hTail := sum_abs_tail_bound ℱ Y proxy hAdapted hInitial
+    hConditional look epsilon hEpsilon
+  have hProxySum :
+      (∑ _i ∈ Finset.range look, (proxy : ℝ)) =
+        (look : ℝ) * (proxy : ℝ) := by
+    simp [Finset.sum_const, nsmul_eq_mul]
+  have hExponent :
+      -(epsilon ^ 2) /
+          (2 * (∑ _i ∈ Finset.range look, (proxy : ℝ))) =
+        -Real.log (2 / (delta : ℝ)) := by
+    rw [hProxySum, epsilon, mul_pow, hrSq]
+    field_simp [ne_of_gt hLookReal, ne_of_gt hProxyReal]
+    <;> ring
+  have hExp :
+      2 * Real.exp (-Real.log (2 / (delta : ℝ))) = (delta : ℝ) := by
+    rw [Real.exp_neg, Real.exp_log (by positivity : 0 < 2 / (delta : ℝ))]
+    field_simp
+  calc
+    μ.real {ω | r ≤ |meanError Y look ω|}
+        ≤ μ.real {ω | epsilon ≤ |∑ i ∈ Finset.range look, Y i ω|} :=
+          measureReal_mono hSubset
+    _ ≤ 2 * Real.exp
+        (-(epsilon ^ 2) /
+          (2 * (∑ _i ∈ Finset.range look, (proxy : ℝ)))) := hTail
+    _ = (delta : ℝ) := by rw [hExponent]; exact hExp
+
 /-! ## Countable error spending -/
 
 /-- Countable union bound with a summable nonnegative error allocation.
@@ -413,5 +503,36 @@ theorem anytime_confidence_sequence
     μ.real (⋃ n, {ω | radius n ≤ |estimateError n ω|}) ≤ (budget : ℝ) :=
   anytime_union_bound μ (fun n ↦ {ω | radius n ≤ |estimateError n ω|})
     allocation budget hAllocationSummable hAllocationTotal hMarginal
+
+/-- Anytime-valid confidence sequence for the empirical mean of a
+strongly adapted sub-Gaussian increment process. It combines the derived
+per-look radius from mean_error_tail_bound with countable error spending.
+The proxy supplied by superpopulation_increment_subgaussian is
+1 + (cEta / 2)^2, which equals (cEta^2 + 4) / 4. -/
+theorem anytime_mean_confidence_sequence
+    {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] [StandardBorelSpace Ω]
+    (ℱ : Filtration ℕ mΩ)
+    (Y : ℕ → Ω → ℝ) (proxy : ℝ≥0)
+    (hAdapted : StronglyAdapted ℱ Y)
+    (hInitial : HasSubgaussianMGF (Y 0) proxy μ)
+    (hConditional : ∀ i : ℕ,
+      HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (Y (i + 1)) proxy μ)
+    (hProxy : 0 < proxy)
+    (allocation : ℕ → ℝ≥0) (budget : ℝ≥0)
+    (hAllocationSummable : Summable allocation)
+    (hAllocationTotal : (∑' n, allocation n) ≤ budget)
+    (hAllocationPositive : ∀ n, 0 < allocation n)
+    (hAllocationLtTwo : ∀ n, allocation n < 2) :
+    μ.real (⋃ n, {ω | subgaussianMeanRadius proxy (allocation n) (n + 1)
+      ≤ |meanError Y (n + 1) ω|}) ≤ (budget : ℝ) := by
+  apply anytime_union_bound μ
+    (fun n ↦ {ω | subgaussianMeanRadius proxy (allocation n) (n + 1)
+      ≤ |meanError Y (n + 1) ω|})
+    allocation budget hAllocationSummable hAllocationTotal
+  intro n
+  exact mean_error_tail_bound ℱ Y proxy hAdapted hInitial hConditional
+    (n + 1) (Nat.zero_lt_succ n) (allocation n)
+    (hAllocationPositive n) (hAllocationLtTwo n) hProxy
 
 end RAIA.Phase04.Superpopulation
