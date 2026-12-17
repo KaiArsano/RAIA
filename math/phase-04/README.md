@@ -24,7 +24,7 @@ The package supplies a formal theory of causal attribution and evidence-based ex
 - Partial-identification confidence sets for finite-alphabet observations and bounded-moment confidence regions for arbitrary measurable observation spaces.
 - Countable pre-registered test families and pre-allocated error budgets across lessons and repeated looks.
 - Calibrated contamination/model-approximation margins, with estimand error charged separately.
-- Anytime-valid Horvitz–Thompson confidence sequences for a running finite-population SATE and a fixed superpopulation ATE, under their distinct predictable-randomization assumptions.
+- Anytime-valid Horvitz–Thompson confidence sequences for a running finite-population SATE and a fixed superpopulation ATE, under their distinct predictable-randomization assumptions. The superpopulation radius uses the corrected conditional-mgf constant sqrt(c_eta^2+4), accounting separately for assignment noise and unit-effect heterogeneity.
 - Threshold-based accept/reject/abstain decisions and a typed causal-lesson record carrying scope, assumptions, model version, provenance, estimand, uncertainty, and validation state.
 
 ## What the guarantees do—and do not—establish
@@ -39,7 +39,7 @@ The package does **not** establish unrestricted latent-confounding or graph corr
 
 The isolated Lean 4 module compiles the finite SCM non-identifiability construction, the Horvitz–Thompson algebraic identity, posterior-odds invariance, covered-set decision soundness, and bounded-moment/set-inclusion contracts. It does **not** formalize the probability inequalities or their sampling assumptions: the method-of-types, Hoeffding, martingale, countable-union, and error-spending arguments remain paper proofs.
 
-Python and SageMath scripts exercise exact-rational finite fixtures and exhaustive finite assignment enumerations. They are regression checks, not proofs of the general probability theorems.
+Python and SageMath scripts exercise exact-rational finite fixtures, exhaustive finite assignment enumerations, and a heterogeneous-effects counterexample to the former superpopulation range step. They are regression checks, not proofs of the general probability theorems.
 
 ## Files
 
