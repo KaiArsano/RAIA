@@ -561,7 +561,7 @@ theorem inverse_consecutive_weight_hasSum :
         1 - (1 / ((n : ℝ) + 1)) := by
     calc
       (∑ i ∈ Finset.range n,
-          (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
+          (1 : ℝ) / (((i : ℝ) + 1) * (((i : ℝ) + 1) + 1)))
           =
           ∑ i ∈ Finset.range n,
             ((1 / ((i : ℝ) + 1)) - (1 / (((i : ℝ) + 1) + 1))) := by
