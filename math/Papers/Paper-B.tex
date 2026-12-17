@@ -70,14 +70,14 @@
 \title{\textbf{Causal Experience Validation, Conditional Skill Transfer, and Bounded-Memory Knowledge Stability}\\[0.45em]
 \large Mathematical Foundations for Revocable AI Architecture (RAIA), Phases 04--06}
 \author{RAIA Research Project}
-\date{14 December 2026\\[0.25em]\small Research paper B -- expanded derivation and scope-audit draft 1.2}
+\date{17 December 2026\\[0.25em]\small Research paper B -- expanded derivation and scope-audit draft 1.3}
 
 \begin{document}
 \maketitle
 \begin{abstract}
 An experience-driven learning system must distinguish temporal association from causal effects, successful episodes from reusable procedures, and retained records from retained behaviour. This paper develops an assumption-explicit mathematical package for RAIA Phases 04--06 and states the limits of what can be guaranteed.
 
-For Phase 04, we formalise structural causal models, observational identification, non-identifiability, partial identification, and confidence regions. Beyond a finite-alphabet method-of-types construction, we prove bounded-moment confidence regions for arbitrary measurable observation spaces and arbitrary declared SCM classes using pre-registered finite or countable families of bounded measurable tests. We give calibrated contamination/model-approximation coverage and an anytime-valid Horvitz--Thompson sequence for both a running finite-population estimand and a fixed superpopulation ATE under predictable randomized assignment.
+For Phase 04, we formalise structural causal models, observational identification, non-identifiability, partial identification, and confidence regions. Beyond a finite-alphabet method-of-types construction, we prove bounded-moment confidence regions for arbitrary measurable observation spaces and arbitrary declared SCM classes using pre-registered finite or countable families of bounded measurable tests. We give calibrated contamination/model-approximation coverage and anytime-valid Horvitz--Thompson sequences for a running finite-population estimand and a fixed superpopulation ATE under predictable randomized assignment. The superpopulation proof separates assignment noise from IID unit-effect heterogeneity in a conditional moment-generating-function argument.
 
 For Phase 05, we give a concrete finite-dictionary extraction procedure that separates candidate selection from independent held-out validation. Per-decision importance sampling and a sequential doubly robust estimator yield uniform finite-class OPE guarantees under bounded horizon, bounded rewards, IID held-out episodes, independent extraction/validation and nuisance fitting, a common within-task initial-history law, unchanged environment kernels, and known or correctly modelled behaviour propensities covering target-supported actions. Effective sample size is treated only as a diagnostic, and clipping bias is explicitly charged. For options with common initiation, intra-option, termination and randomization semantics and duration at most $L$, a maximal-coupling argument derives a joint terminal-state/duration discrepancy of at most $\min\{1,L\varepsilon_P\}$ from a uniform primitive transition discrepancy, and a semi-MDP value-transfer theorem follows with an explicit within-option reward term.
 
