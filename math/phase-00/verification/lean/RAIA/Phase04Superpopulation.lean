@@ -597,7 +597,7 @@ theorem inverse_consecutive_weight_hasSum :
       Filter.Tendsto
         (fun n : ℕ ↦
           ∑ i ∈ Finset.range n,
-            (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
+            (1 : ℝ) / (((i : ℝ) + 1) * (((i : ℝ) + 1) + 1)))
         Filter.atTop (𝓝 (1 : ℝ)) := by
     convert hLimit using 1
     funext n
@@ -629,7 +629,7 @@ theorem inverse_consecutive_weight_pos (n : ℕ) :
 theorem inverse_consecutive_weight_le_one (n : ℕ) :
     inverseConsecutiveWeight n ≤ 1 := by
   unfold inverseConsecutiveWeight
-  have hDenPos : 0 < ((n : ℝ) + 1) * ((n : ℝ) + 2) := by positivity
+  have hDenPos : 0 < ((n : ℝ) + 1) * (((n : ℝ) + 1) + 1) := by positivity
   have hDen : 1 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
     have hn : 0 ≤ (n : ℝ) := by positivity
     nlinarith
