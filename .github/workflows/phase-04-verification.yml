@@ -68,6 +68,9 @@ jobs:
       - name: Build Phase 04 Lean module explicitly
         working-directory: math/phase-00/verification/lean
         run: lake build RAIA.Phase04
+      - name: Build Phase 04 superpopulation concentration module explicitly
+        working-directory: math/phase-00/verification/lean
+        run: lake build RAIA.Phase04Superpopulation
 
   sagemath-exact-checks:
     name: SageMath exact-rational checks
