@@ -573,9 +573,10 @@ theorem inverse_consecutive_weight_hasSum :
               <;> ring
       _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
         rw [Finset.sum_sub_distrib]
-        simpa [Nat.cast_add, Nat.cast_one, add_assoc] using
+        convert
           (Finset.sum_range_sub'
-            (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n)
+            (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n) using 1 <;>
+          norm_num [Nat.cast_add]
       _ = 1 - (1 / ((n : ℝ) + 1)) := by norm_num
   have hLimit :
       Filter.Tendsto (fun n : ℕ ↦ 1 - (1 / ((n : ℝ) + 1)))
@@ -612,8 +613,7 @@ theorem phase04_alpha_allocation_hasSum (alpha : ℝ≥0) :
     HasSum (phase04AlphaAllocation alpha) alpha := by
   have h := inverse_consecutive_weight_hasSum
   have hMul := h.mul_left alpha
-  change HasSum (fun n ↦ alpha * inverseConsecutiveWeight n) alpha
-  exact hMul
+  simpa [phase04AlphaAllocation] using hMul
 
 theorem inverse_consecutive_weight_pos (n : ℕ) :
     0 < inverseConsecutiveWeight n := by
