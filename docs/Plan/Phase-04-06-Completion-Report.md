@@ -311,3 +311,14 @@ After the successful run, the generated Paper B PDF was committed and the status
 The following tested sources have not changed since the successful snapshot: Paper-B.tex, both Phase 04–06 extension TeX inputs, all three Phase 04–06 Lean modules, and all Python/SageMath fixture files. Thus the successful run is current for the mathematical source and executable verification inputs; later commits only record the results and include the PDF produced by the successful build.
 
 At the time of this record, the PR is open, remains a draft, and is unmerged. No Phase 00–03 Lean regression was run. The final disposition remains **conditional mathematical package complete for the explicitly stated assumptions**, not a blanket claim that all statistical/coupling/online-learning results are Lean-formalized or that a deployed RAIA architecture has been certified.
+
+
+---
+
+## Phase 04 Lean concentration addendum — 17 December 2026
+
+This addendum supersedes the older statement above that all Phase 04 martingale concentration and alpha spending remained paper-only. The separate Lean module `RAIA.Phase04Superpopulation` now formalizes the compositional probability layer under explicit assumptions: bounded and conditional-kernel Hoeffding MGF lemmas, the centered HT residual and width-two unit-effect proxies, their conditional-MGF composition without an independence premise, the corrected proxy identity, finite-look filtration tail bounds, mean-radius inversion, countable union coverage, and the exact telescoping alpha allocation.
+
+The Lean theorem inputs retain strong adaptedness, initial/conditional MGF bounds, and the stated measurability/filtration conditions. The supplement does not yet derive every such premise in one end-to-end theorem from the full fresh-IID, pre-treatment-context, adaptive Bernoulli design plus all causal assumptions. Method-of-types coverage, general adjustment identification, contamination calibration, and unrestricted causal identification remain outside the formalization.
+
+Dedicated Phase 04 run [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) passed Python job `154421400854`, SageMath job `154421401539`, and Lean job `154421401728`, including explicit builds of `RAIA.Phase04` and `RAIA.Phase04Superpopulation`, on code commit `bd42a498a0d34f795538ef4c0b9d054039c707db`. Paper B compilation/PDF verification/commit passed in [50086638940](https://github.com/KaiArsano/RAIA/actions/runs/50086638940). The PR remains open and unmerged; no legacy Phase 00–03 Lean regression was run or counted as passing.
