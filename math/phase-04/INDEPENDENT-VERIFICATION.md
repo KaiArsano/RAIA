@@ -200,7 +200,7 @@ These calculations validate finite fixtures and constants only. They do not prov
 
 ### 7.4 Formal-verification boundary and open issues
 
-The dedicated Lean build proves the finite SCM non-identifiability construction, the HT algebraic expectation identity, posterior-odds invariance, covered-set positive/negative decision soundness, bounded-moment-region invariance under equal test signatures, and outer-interval inclusion conditional on coverage. The method-of-types, Hoeffding, martingale concentration, countable union-bound, alpha-spending, calibration, and their sampling assumptions remain paper proofs.
+The Lean verification has two distinct scopes. `RAIA.Phase04` proves the finite SCM non-identifiability construction, the HT algebraic expectation identity, posterior-odds invariance, covered-set positive/negative decision soundness, bounded-moment-region invariance under equal test signatures, and outer-interval inclusion conditional on coverage. The separate `RAIA.Phase04Superpopulation` module proves generic Hoeffding MGF lemmas (including a context-dependent conditional-kernel version), the fixed-context Bernoulli HT-residual mean-zero/range/sub-Gaussian results, a width-two unit-effect proxy, conditional-MGF composition without an independence premise, the corrected proxy identity, a finite-look two-sided sub-Gaussian martingale bound, mean-radius inversion, a countable union bound, and the exact telescoping alpha-spending sequence. The latter results assume the adaptedness, measurability, filtration, initial-MGF and conditional-MGF hypotheses encoded in their Lean types. They do not prove one end-to-end bridge deriving every sequential premise from the full fresh-IID/context-adaptive causal sampling design. Method-of-types coverage, the g-formula/adjustment theorem, calibration, and the sampling-model bridge remain paper-level.
 
 The broader unified result remains **restricted/open**: graph correctness or misspecification, uncalibrated hidden confounding, arbitrary data-adaptive test/lesson selection, shared/dependent provenance roots, unknown propensities, interference, and uncountable test classes without an appropriate complexity bound are not solved. Individual episode counterfactuals and production RAIA runtime validation are also outside this phase.
 
@@ -273,3 +273,23 @@ It is not counted as a pass. **Final independent verdict: CONDITIONAL PASS**
 for Phase 04 under the assumptions recorded in this package. The general
 probability-concentration proof remains paper-level; the Lean module verifies
 only the declarations enumerated in LEAN-FORMAL-VERIFICATION.md.
+
+
+### 7.7 Lean formalization extension and final current-source verification — 17 December 2026
+
+The separate module `RAIA.Phase04Superpopulation` now machine-checks the generic concentration chain used by corrected P04-14. Its declarations derive the centered Bernoulli HT assignment residual proxy from its fixed-context support interval, establish the width-two centered unit-effect proxy, combine these components by conditional MGF/tower-property composition without assuming independence, and identify the total proxy as
+\[
+1+(c_\eta/2)^2=(c_\eta^2+4)/4.
+\]
+The module also proves the two-sided finite-look filtration tail bound, derives the empirical-mean radius by algebraic inversion, applies a countable union bound, proves that the weights (1/((n+1)(n+2))) sum to one, scales them by alpha, and instantiates the anytime confidence sequence with the exact spending rule (\alpha/((n+1)(n+2))) at look (n+1).
+
+The scope is conditional and compositional. The filtration theorem assumes strong adaptedness, an initial sub-Gaussian MGF bound, and the per-step conditional MGF bound. The supplement includes fixed-context and kernel-level Hoeffding/composition lemmas, but does not establish a single end-to-end construction of the actual causal sampling model, filtration and every conditional MGF premise from raw assumptions. The broader boundaries in §7.4 therefore remain.
+
+Dedicated Phase 04 workflow [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) completed successfully on code commit `bd42a498a0d34f795538ef4c0b9d054039c707db`. The exact jobs were:
+- Python exact-rational checks, `154421400854`: **success**.
+- SageMath exact-rational checks, `154421401539`: **success**.
+- Lean 4 formal checks, `154421401728`: **success**, including explicit builds of both `RAIA.Phase04` and `RAIA.Phase04Superpopulation`.
+
+Paper B compilation, PDF verification and generated-artifact commit passed in [run 50086638940](https://github.com/KaiArsano/RAIA/actions/runs/50086638940), job `154421404975`. The PDF-only commit `b70a6c71cc54d5fdbd6c39bf75811dcd7a19eaa7` is the PR #11 tip after the tested source commit; comparison confirms that only `math/Papers/Paper-B.pdf` changed after the tested Lean/Python/Sage source snapshot. PR #11 remains open and unmerged because it also carries Phases 05–06.
+
+The legacy Phase 00–03 Lean regression was not run and is not counted as passing. **Current independent verdict: CONDITIONAL PASS** for the Phase 04 mathematical package under its stated SCM-class, fresh-IID sampling, pre-registered test-family, calibration, and randomized-design assumptions. No unrestricted causal-identification or deployed-system assurance claim is made.
