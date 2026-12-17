@@ -46,7 +46,7 @@ The Phase 04 scope passed independent review and was merged through [PR #6](http
 
 ### Updated acceptance boundary
 
-The two new statistical results close restricted subcases of partial identification and sequential randomized validation. The general programme-level obligation remains open for continuous/high-dimensional observational laws, candidate-class misspecification, unknown propensities, interference, and arbitrary adaptive observational logs. The new Python and SageMath tests are finite exact fixtures only.
+The two new statistical results close restricted subcases of partial identification and sequential randomized validation. Arbitrary measurable record spaces are covered only through fixed finite or countable bounded test families; a uniform guarantee over unrestricted uncountable/high-complexity test classes, adaptive test-class reuse, or data-driven candidate-class adequacy is not established. Candidate-class misspecification, unknown propensities, interference, and arbitrary adaptive observational logs remain open. The new Python and SageMath tests are finite exact fixtures only.
 
 
 ## Advanced results added on the execution branch
