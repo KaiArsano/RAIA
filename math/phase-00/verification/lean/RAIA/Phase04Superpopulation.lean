@@ -572,22 +572,23 @@ theorem inverse_consecutive_weight_hasSum :
               field_simp
               <;> ring
       _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
+        rw [Finset.sum_sub_distrib]
         simpa [Nat.cast_add, Nat.cast_one, add_assoc] using
           (Finset.sum_range_sub'
             (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n)
       _ = 1 - (1 / ((n : ℝ) + 1)) := by norm_num
   have hLimit :
-      Tendsto (fun n : ℕ ↦ 1 - (1 / ((n : ℝ) + 1)))
-        atTop (𝓝 (1 : ℝ)) := by
+      Filter.Tendsto (fun n : ℕ ↦ 1 - (1 / ((n : ℝ) + 1)))
+        Filter.atTop (𝓝 (1 : ℝ)) := by
     simpa using
       (tendsto_const_nhds.sub
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
   have hPartialLimit :
-      Tendsto
+      Filter.Tendsto
         (fun n : ℕ ↦
           ∑ i ∈ Finset.range n,
             (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
-        atTop (𝓝 (1 : ℝ)) := by
+        Filter.atTop (𝓝 (1 : ℝ)) := by
     convert hLimit using 1
     funext n
     exact hPartial n
@@ -600,7 +601,10 @@ theorem inverse_consecutive_weight_hasSum :
       (fun n ↦ by positivity) 1).2 hPartialLimit
   have hNN :=
     hReal.toNNReal (fun n ↦ by positivity)
-  simpa [inverseConsecutiveWeight] using hNN
+  change HasSum
+    (fun n : ℕ ↦ Real.toNNReal (1 / (((n : ℝ) + 1) * ((n : ℝ) + 2))))
+    (1 : ℝ≥0)
+  exact hNN
 
 /-- Multiplying the telescoping weights by alpha allocates exactly alpha
 over all positive integer looks. -/
@@ -608,7 +612,8 @@ theorem phase04_alpha_allocation_hasSum (alpha : ℝ≥0) :
     HasSum (phase04AlphaAllocation alpha) alpha := by
   have h := inverse_consecutive_weight_hasSum
   have hMul := h.mul_left alpha
-  simpa [phase04AlphaAllocation] using hMul
+  change HasSum (fun n ↦ alpha * inverseConsecutiveWeight n) alpha
+  exact hMul
 
 theorem inverse_consecutive_weight_pos (n : ℕ) :
     0 < inverseConsecutiveWeight n := by
@@ -622,9 +627,11 @@ theorem inverse_consecutive_weight_le_one (n : ℕ) :
   have hDen : 1 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
     have hn : 0 ≤ (n : ℝ) := by positivity
     nlinarith
-  apply Real.toNNReal_mono
-  rw [div_le_one₀ hDenPos]
-  exact hDen
+  have hRaw :
+      1 / (((n : ℝ) + 1) * ((n : ℝ) + 2)) ≤ 1 := by
+    rw [div_le_one₀ hDenPos]
+    exact hDen
+  simpa using Real.toNNReal_mono hRaw
 
 theorem phase04_alpha_allocation_pos
     (alpha : ℝ≥0) (hAlpha : 0 < alpha) (n : ℕ) :
