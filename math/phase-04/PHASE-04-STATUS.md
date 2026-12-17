@@ -12,14 +12,14 @@ The phase now provides:
 - Bounded-moment confidence regions on arbitrary measurable observation spaces for finite pre-registered tests.
 - A countable-test extension with positive weights summing to one and a countable union-bound coverage guarantee.
 - Calibrated contamination/model-approximation margins, with the estimand discrepancy separately charged.
-- Anytime-valid design-based confidence sequences for the running finite-population SATE and the fixed superpopulation ATE under their distinct predictable-randomization assumptions.
+- Anytime-valid design-based confidence sequences for the running finite-population SATE and the fixed superpopulation ATE under their distinct predictable-randomization assumptions. The superpopulation proof uses a corrected conditional-mgf decomposition and radius constant sqrt(c_eta^2+4); it does not apply c_eta directly to the population-centered score.
 - Repeated-look/lesson error spending and threshold-based accept/reject/abstain decisions.
 
 ## Verification scope
 
 The isolated Phase 04 Lean target checks the finite SCM non-identifiability construction, HT algebra, posterior-odds invariance, covered-set decision logic, bounded-moment region closure under equality of test signatures, and outer-interval inclusion conditional on model coverage. It does **not** formalize Hoeffding, method-of-types, martingale concentration, countable union-bound coverage, alpha spending, calibration, or the sampling assumptions.
 
-Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, and exhaustive predictable-adaptive assignment enumerations. These are finite fixtures, not general probability proofs.
+Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, exhaustive predictable-adaptive assignment enumerations, and the heterogeneous-effects range counterexample (support width 8 versus c_eta=16/3 at eta=1/4). These are finite fixtures, not general probability proofs.
 
 **Final verification:** The corrected Phase 04 source head `fb0f735035b731c64c2efbaa03540b3157ebe202` passed dedicated workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621): Python job `154111043073`, SageMath job `154111042964`, and isolated Lean 4 job `154111042603` all succeeded, including the explicit `Build Phase 04 Lean module explicitly` step. Paper B was rebuilt and its generated PDF verified/committed by [run 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Final PR head `19d517b20be15e88ce5e9b62d2ddabe7588398fa` differs from the tested mathematical/TeX source head only by the generated PDF and Phase 04 verification/status documentation.
 
