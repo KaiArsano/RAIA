@@ -120,3 +120,17 @@ The corrected Phase 04–06 code and paper sources were tested on source commit
 - [Paper B PDF build, run 49525336615](https://github.com/KaiArsano/RAIA/actions/runs/49525336615): compile-and-commit job 152475302210 passed.
 
 The Phase 04 Lean target was built explicitly using the pinned Lean/Mathlib setup. The Phase 05 and Phase 06 standalone targets are recorded in the Phase 05–06 execution log. Since this verification snapshot, the Paper B PDF artifact and status/verification documentation changed; the TeX inputs, Phase 04–06 Lean modules, Python fixtures and SageMath fixtures did not. The current PR head is therefore source-equivalent for all tested code and TeX inputs, with documentation/artifact-only differences.
+
+
+## 2026-12-17 — Independent audit of the expanded Phase 04 package
+
+- Re-read the Phase 04 roadmap requirements and independently re-derived the finite-alphabet method-of-types coverage radius, the bounded-moment Hoeffding radius, the countable test/lesson/look error allocation, and the two distinct predictable-randomization Horvitz–Thompson confidence-sequence arguments.
+- Independently checked the confounding fixture, the finite and adaptive assignment expectations, the superpopulation ATE fixture, the nested identified-set direction, and the stated contamination/model-margin triangle inequality with separately authored exact-rational calculations.
+- Found and corrected two documentation/mathematical-presentation issues: the README had conflicting “partially met” and “conditionally complete” status statements; the approximate-model corollary now distinguishes a direct total moment discrepancy from a decomposed pair of discrepancy bounds and does not double-count the observed-law term.
+- Added an endpoint-measurability qualification for identified-set intervals over arbitrary uncountable candidate SCM classes. Finite and countable model classes with measurable estimands satisfy this regularity directly.
+- Corrected R04-01 in the result register: the full joint theorem over uncertain graphs, adaptive selection, and dependent provenance remains restricted/open. The bounded finite/countable test and randomized-design subresults do not solve that broader problem.
+- Independently inspected the dedicated Phase 04 CI run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708): Python exact-rational, SageMath exact-rational, and isolated Lean 4 module jobs all completed successfully on source snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`.
+- Compared the tested source snapshot with PR #11 head `209c6f327699b4306f65420cce00d023c2bd12c2`. The Phase 04 theorem source, Lean module, Python fixture, SageMath fixture, and Paper B Phase 04 extension inputs are unchanged after the tested snapshot; later changes to Phase 04 are documentation-only.
+- The Lean result is limited to the statements listed in LEAN-FORMAL-VERIFICATION.md. The method-of-types, Hoeffding, martingale concentration, countable-union, and alpha-spending arguments remain paper proofs, not Lean-verified probability theorems.
+- The legacy aggregate Phase 00–03 Lean regression was not run; it remains excluded from this Phase 04 acceptance. The dedicated workflow builds only `RAIA.Phase04`.
+- Independent verdict: **CONDITIONAL PASS** for Phase 04 under the declared SCM-class, sampling, fixed-test-family, calibration, and randomized-design assumptions. No novelty or unrestricted observational-identification claim is made.
