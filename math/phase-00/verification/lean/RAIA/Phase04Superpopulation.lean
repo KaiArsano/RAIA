@@ -1,0 +1,300 @@
+import Mathlib
+import RAIA.Phase04
+
+/-!
+# RAIA Phase 04: Lean formalization of superpopulation concentration
+
+This supplement formalizes the concentration layer for the corrected
+superpopulation Horvitz--Thompson result. It separates the unit-effect
+fluctuation from the assignment residual, derives their sub-Gaussian
+parameters from Hoeffding's lemma, composes their conditional laws without
+an independence premise, proves finite-look Azuma--Hoeffding bounds, and
+provides a countable error-spending theorem.
+
+The sampling model is exposed through explicit Markov-kernel and filtration
+premises. These premises are not inferred from observational data.
+-/
+
+namespace RAIA.Phase04.Superpopulation
+
+open MeasureTheory ProbabilityTheory Real
+open scoped ENNReal NNReal
+
+/-- Bounded centered variables have sub-Gaussian proxy (width / 2)^2,
+using Mathlib's convention mgf X t ≤ exp (proxy * t^2 / 2). -/
+theorem bounded_centered_subgaussian
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Ω → ℝ) (a b : ℝ)
+    (hMeas : AEMeasurable X μ)
+    (hBound : ∀ᵐ ω ∂μ, X ω ∈ Set.Icc a b)
+    (hMean : ∫ ω, X ω ∂μ = 0) :
+    HasSubgaussianMGF X ((‖b - a‖₊ / 2) ^ 2) μ :=
+  ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero
+    hMeas hBound hMean
+
+/-- Kernel-valued Hoeffding lemma. The interval may depend on the state
+being conditioned on, which is essential when the propensity depends on
+the current pre-treatment context. -/
+theorem kernel_bounded_centered_subgaussian
+    {S Ω : Type*} [MeasurableSpace S] [MeasurableSpace Ω]
+    (κ : Kernel S Ω) [IsMarkovKernel κ] (ν : Measure S)
+    (X : Ω → ℝ) (a b : S → ℝ) (d : ℝ≥0)
+    (hIntegrable : ∀ t : ℝ, Integrable (fun ω ↦ exp (t * X ω)) (κ ∘ₘ ν))
+    (hMeas : ∀ᵐ s ∂ν, AEMeasurable X (κ s))
+    (hBound : ∀ᵐ s ∂ν, ∀ᵐ ω ∂κ s, X ω ∈ Set.Icc (a s) (b s))
+    (hMean : ∀ᵐ s ∂ν, ∫ ω, X ω ∂κ s = 0)
+    (hWidth : ∀ᵐ s ∂ν, ‖b s - a s‖₊ ≤ d) :
+    Kernel.HasSubgaussianMGF X ((d / 2) ^ 2) κ ν := by
+  refine Kernel.HasSubgaussianMGF.of_rat hIntegrable ?_
+  intro q
+  filter_upwards [hMeas, hBound, hMean, hWidth] with s hXs hBounds hXsMean hWidth
+  have hHoeffding : HasSubgaussianMGF X ((‖b s - a s‖₊ / 2) ^ 2) (κ s) :=
+    ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero
+      hXs hBounds hXsMean
+  have hProxy : (‖b s - a s‖₊ / 2) ^ 2 ≤ (d / 2) ^ 2 := by
+    gcongr
+  calc
+    mgf X (κ s) q
+        ≤ exp (((‖b s - a s‖₊ / 2) ^ 2) * q ^ 2 / 2) :=
+          hHoeffding.mgf_le q
+    _ ≤ exp ((d / 2) ^ 2 * q ^ 2 / 2) := by
+          gcongr
+
+/-! ## Horvitz--Thompson residual identities -/
+
+/-- The observed Horvitz--Thompson score for a unit with potential outcomes
+y0, y1, propensity e, and binary treatment assignment. -/
+def htScore (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
+  if treated then y1 / e else -y0 / (1 - e)
+
+/-- The unit-level treatment effect. -/
+def unitEffect (y0 y1 : ℝ) : ℝ := y1 - y0
+
+/-- The randomization residual after subtracting the unit's own effect. -/
+def htResidual (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
+  htScore e y0 y1 treated - unitEffect y0 y1
+
+/-- Lower endpoint of the support interval for the HT residual. -/
+def htResidualLower (e y0 y1 : ℝ) : ℝ :=
+  -y0 / (1 - e) - unitEffect y0 y1
+
+/-- Upper endpoint of the support interval for the HT residual. -/
+def htResidualUpper (e y0 y1 : ℝ) : ℝ :=
+  y1 / e - unitEffect y0 y1
+
+/-- The Bernoulli assignment expectation of the HT residual is zero. -/
+theorem ht_residual_bernoulli_centered
+    (e y0 y1 : ℝ) (he0 : e ≠ 0) (he1 : e ≠ 1) :
+    e * htResidual e y0 y1 true +
+      (1 - e) * htResidual e y0 y1 false = 0 := by
+  simp [htResidual, htScore, unitEffect]
+  field_simp
+  ring
+
+/-- The residual support interval has width at most
+1 / (eta * (1 - eta)) for bounded potential outcomes and overlap. -/
+theorem ht_residual_width_le
+    (eta e y0 y1 : ℝ)
+    (hEta : 0 < eta) (hEtaHalf : eta ≤ 1 / 2)
+    (hPropensity : eta ≤ e ∧ e ≤ 1 - eta)
+    (hY0 : y0 ∈ Set.Icc 0 1) (hY1 : y1 ∈ Set.Icc 0 1) :
+    htResidualUpper e y0 y1 - htResidualLower e y0 y1
+      ≤ 1 / (eta * (1 - eta)) := by
+  have he0 : 0 < e := lt_of_lt_of_le hEta hPropensity.1
+  have he1 : 0 < 1 - e := by linarith [hPropensity.2]
+  have hEtaProd : 0 < eta * (1 - eta) := by positivity
+  have heProd : 0 < e * (1 - e) := by positivity
+  have hProd : eta * (1 - eta) ≤ e * (1 - e) := by
+    have hleft : 0 ≤ e - eta := sub_nonneg.mpr hPropensity.1
+    have hright : 0 ≤ 1 - eta - e := by linarith [hPropensity.2]
+    nlinarith [mul_nonneg hleft hright]
+  have hInv : 1 / (e * (1 - e)) ≤ 1 / (eta * (1 - eta)) := by
+    rw [div_le_div_iff₀ heProd hEtaProd]
+    nlinarith
+  have hOutcomes :
+      y1 / e + y0 / (1 - e) ≤ 1 / e + 1 / (1 - e) := by
+    apply add_le_add
+    · exact div_le_div_of_nonneg_right hY1.2 (le_of_lt he0)
+    · exact div_le_div_of_nonneg_right hY0.2 (le_of_lt he1)
+  have hWidth :
+      1 / e + 1 / (1 - e) = 1 / (e * (1 - e)) := by
+    field_simp
+    ring
+  unfold htResidualUpper htResidualLower unitEffect
+  calc
+    y1 / e - (y1 - y0) - (-y0 / (1 - e) - (y1 - y0))
+        = y1 / e + y0 / (1 - e) := by ring
+    _ ≤ 1 / e + 1 / (1 - e) := hOutcomes
+    _ = 1 / (e * (1 - e)) := hWidth
+    _ ≤ 1 / (eta * (1 - eta)) := hInv
+
+/-- Each realized HT residual is in the interval used in the width result. -/
+theorem ht_residual_mem_interval
+    (eta e y0 y1 : ℝ)
+    (hEta : 0 < eta) (hEtaHalf : eta ≤ 1 / 2)
+    (hPropensity : eta ≤ e ∧ e ≤ 1 - eta)
+    (hY0 : y0 ∈ Set.Icc 0 1) (hY1 : y1 ∈ Set.Icc 0 1)
+    (treated : Bool) :
+    htResidual e y0 y1 treated ∈
+      Set.Icc (htResidualLower e y0 y1) (htResidualUpper e y0 y1) := by
+  have hWidth := ht_residual_width_le eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1
+  have hOrder : htResidualLower e y0 y1 ≤ htResidualUpper e y0 y1 := by
+    have hNonneg : 0 ≤ 1 / (eta * (1 - eta)) := by positivity
+    unfold htResidualLower htResidualUpper unitEffect
+    linarith
+  cases treated <;>
+    simp [htResidual, htScore, unitEffect, htResidualLower, htResidualUpper,
+      hOrder]
+
+/-- A unit effect in [-1,1], centered at the superpopulation ATE, lies
+in an interval of width two. -/
+theorem unit_effect_fluctuation_mem_interval
+    (tau tauPop : ℝ) (hTau : tau ∈ Set.Icc (-1) 1) :
+    tau - tauPop ∈ Set.Icc (-1 - tauPop) (1 - tauPop) := by
+  exact ⟨by linarith [hTau.1], by linarith [hTau.2]⟩
+
+/-- Hoeffding's lemma gives proxy one for a centered unit-effect fluctuation
+supported on an interval of width two. -/
+theorem unit_effect_proxy_is_one :
+    ((2 : ℝ≥0) / 2) ^ 2 = 1 := by norm_num
+
+/-! ## Corrected decomposition: conditional mgfs add without independence -/
+
+/-- If the unit-effect fluctuation is sub-Gaussian under the unit kernel and
+the assignment residual is conditionally sub-Gaussian under the assignment
+kernel given the unit, their sum has the sum of the proxies. This is a
+kernel/tower-property result; no independence premise is present. -/
+theorem ht_increment_kernel_subgaussian
+    {S A Ω : Type*} [MeasurableSpace S] [MeasurableSpace A]
+    [MeasurableSpace Ω]
+    (unitKernel : Kernel S A) [IsMarkovKernel unitKernel]
+    (assignmentKernel : Kernel A Ω) [IsMarkovKernel assignmentKernel]
+    (ν : Measure S)
+    (unitFluctuation : A → ℝ) (randomizationResidual : Ω → ℝ)
+    (unitProxy residualProxy : ℝ≥0)
+    (hUnit : Kernel.HasSubgaussianMGF unitFluctuation unitProxy unitKernel ν)
+    (hResidual : Kernel.HasSubgaussianMGF randomizationResidual residualProxy
+      assignmentKernel (unitKernel ∘ₘ ν)) :
+    Kernel.HasSubgaussianMGF
+      (fun p : A × Ω ↦ unitFluctuation p.1 + randomizationResidual p.2)
+      (unitProxy + residualProxy)
+      (unitKernel ⊗ₖ Kernel.prodMkLeft S assignmentKernel) ν :=
+  hUnit.add_comp hResidual
+
+/-- The corrected variance proxy is 1 + (cEta/2)^2, equal to
+(cEta^2+4)/4. Here cEta is the residual interval-width bound. -/
+theorem corrected_proxy_identity (cEta : ℝ≥0) :
+    1 + (cEta / 2) ^ 2 = (cEta ^ 2 + 4) / 4 := by
+  ring
+
+/-! ## Finite-look Azuma--Hoeffding concentration -/
+
+/-- Two-sided Azuma--Hoeffding bound for a finite partial sum of strongly
+adapted increments with a common conditional sub-Gaussian proxy. -/
+theorem sum_abs_tail_bound
+    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsZeroOrProbabilityMeasure μ]
+    (ℱ : Filtration ℕ mΩ)
+    (Y : ℕ → Ω → ℝ) (proxy : ℝ≥0)
+    (hAdapted : StronglyAdapted ℱ Y)
+    (hInitial : HasSubgaussianMGF (Y 0) proxy μ)
+    (hConditional : ∀ i : ℕ,
+      HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (Y (i + 1)) proxy μ)
+    (n : ℕ) (epsilon : ℝ) (hEpsilon : 0 ≤ epsilon) :
+    μ.real {ω | epsilon ≤ |∑ i ∈ Finset.range n, Y i ω|}
+      ≤ 2 * exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) := by
+  let Z : Ω → ℝ := fun ω ↦ ∑ i ∈ Finset.range n, Y i ω
+  have hSum : HasSubgaussianMGF Z (∑ _i ∈ Finset.range n, proxy) μ :=
+    ProbabilityTheory.HasSubgaussianMGF.sum_of_hasCondSubgaussianMGF
+      hAdapted hInitial n (fun i _hi ↦ hConditional i)
+  have hUpper :
+      μ.real {ω | epsilon ≤ Z ω}
+        ≤ exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) := by
+    simpa [Z, Finset.sum_const_zero, Finset.sum_const, nsmul_eq_mul] using
+      hSum.measure_ge_le hEpsilon
+  have hLower :
+      μ.real {ω | epsilon ≤ -Z ω}
+        ≤ exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) := by
+    simpa [Z, Finset.sum_const_zero, Finset.sum_const, nsmul_eq_mul] using
+      hSum.neg.measure_ge_le hEpsilon
+  have hSubset :
+      {ω | epsilon ≤ |Z ω|}
+        ⊆ {ω | epsilon ≤ Z ω} ∪ {ω | epsilon ≤ -Z ω} := by
+    intro ω hω
+    by_cases hZ : 0 ≤ Z ω
+    · left
+      simpa [abs_of_nonneg hZ] using hω
+    · right
+      have hNeg : 0 ≤ -Z ω := le_of_lt (lt_of_not_ge hZ)
+      simpa [abs_of_nonneg hNeg] using hω
+  calc
+    μ.real {ω | epsilon ≤ |Z ω|}
+        ≤ μ.real ({ω | epsilon ≤ Z ω} ∪ {ω | epsilon ≤ -Z ω}) :=
+          measureReal_mono hSubset
+    _ ≤ μ.real {ω | epsilon ≤ Z ω} + μ.real {ω | epsilon ≤ -Z ω} :=
+          measureReal_union_le _ _
+    _ ≤ exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) +
+        exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) :=
+          add_le_add hUpper hLower
+    _ = 2 * exp (-epsilon ^ 2 / (2 * (∑ _i ∈ Finset.range n, (proxy : ℝ)))) := by ring
+
+/-! ## Countable error spending -/
+
+/-- Countable union bound with a summable nonnegative error allocation.
+This is the measure-theoretic step that turns finite-look tail bounds into
+a time-uniform statement. -/
+theorem anytime_union_bound
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (bad : ℕ → Set Ω) (allocation : ℕ → ℝ≥0) (budget : ℝ)
+    (hAllocationSummable : Summable allocation)
+    (hAllocationTotal : (∑' n, allocation n) ≤ NNReal.ofReal budget)
+    (hBudget : 0 ≤ budget)
+    (hMarginal : ∀ n, μ.real (bad n) ≤ (allocation n : ℝ)) :
+    μ.real (⋃ n, bad n) ≤ budget := by
+  have hUnion : μ (⋃ n, bad n) ≤ ∑' n, μ (bad n) :=
+    measure_iUnion_le bad
+  have hEach : ∀ n, μ (bad n) ≤ (allocation n : ℝ≥0∞) := by
+    intro n
+    have hReal := hMarginal n
+    rw [measureReal_def] at hReal
+    calc
+      μ (bad n) = ENNReal.ofReal ((μ (bad n)).toReal) := by
+        rw [ENNReal.ofReal_toReal (measure_ne_top μ (bad n))]
+      _ ≤ ENNReal.ofReal (allocation n : ℝ) :=
+        ENNReal.ofReal_le_ofReal hReal
+      _ = (allocation n : ℝ≥0∞) := by simp
+  have hTsum :
+      (∑' n, μ (bad n)) ≤ ∑' n, (allocation n : ℝ≥0∞) :=
+    ENNReal.tsum_le_tsum hEach
+  have hTsumCoercion :
+      (∑' n, (allocation n : ℝ≥0∞)) =
+        ((∑' n, allocation n : ℝ≥0) : ℝ≥0∞) :=
+    ENNReal.tsum_coe_eq hAllocationSummable.hasSum
+  have hBound :
+      μ (⋃ n, bad n) ≤ ENNReal.ofReal budget := by
+    calc
+      μ (⋃ n, bad n) ≤ ∑' n, μ (bad n) := hUnion
+      _ ≤ ∑' n, (allocation n : ℝ≥0∞) := hTsum
+      _ = ((∑' n, allocation n : ℝ≥0) : ℝ≥0∞) := hTsumCoercion
+      _ ≤ ENNReal.ofReal budget := by
+        exact_mod_cast hAllocationTotal
+  exact ENNReal.toReal_le_of_le_ofReal hBudget hBound
+
+/-- Anytime confidence-sequence coverage from marginal failure bounds.
+Each bad event is a look at which the absolute estimation error exceeds
+its declared radius. The allocation may be any pre-registered summable
+sequence, including alpha divided by n times n+1. -/
+theorem anytime_confidence_sequence
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (estimateError : ℕ → Ω → ℝ) (radius : ℕ → ℝ)
+    (allocation : ℕ → ℝ≥0) (budget : ℝ)
+    (hAllocationSummable : Summable allocation)
+    (hAllocationTotal : (∑' n, allocation n) ≤ NNReal.ofReal budget)
+    (hBudget : 0 ≤ budget)
+    (hMarginal : ∀ n, μ.real {ω | radius n ≤ |estimateError n ω|}
+      ≤ (allocation n : ℝ)) :
+    μ.real (⋃ n, {ω | radius n ≤ |estimateError n ω|}) ≤ budget :=
+  anytime_union_bound μ (fun n ↦ {ω | radius n ≤ |estimateError n ω|})
+    allocation budget hAllocationSummable hAllocationTotal hBudget hMarginal
+
+end RAIA.Phase04.Superpopulation
