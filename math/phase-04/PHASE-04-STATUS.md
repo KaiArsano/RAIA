@@ -17,7 +17,7 @@ The phase now provides:
 
 ## Verification scope
 
-The isolated Phase 04 Lean target checks the finite SCM non-identifiability construction, HT algebra, posterior-odds invariance, covered-set decision logic, bounded-moment region closure under equality of test signatures, and outer-interval inclusion conditional on model coverage. It does **not** formalize Hoeffding, method-of-types, martingale concentration, countable union-bound coverage, alpha spending, calibration, or the sampling assumptions.
+The Lean verification uses two isolated modules. `RAIA.Phase04` checks the finite SCM non-identifiability construction, HT algebra, posterior-odds invariance, covered-set decision logic, bounded-moment region closure under equality of test signatures, and outer-interval inclusion conditional on model coverage. `RAIA.Phase04Superpopulation` additionally proves bounded-centred and conditional-kernel Hoeffding MGF lemmas, the residual/unit-effect MGF decomposition, a generic finite-look sub-Gaussian martingale tail bound, the derived mean radius, a countable union bound, and the exact telescoping alpha-spending schedule. Those concentration results are conditional on the filtration/adaptedness/MGF premises in their Lean types. The end-to-end construction of all these premises from the complete fresh-IID/context-adaptive randomized causal design is not yet a single Lean theorem. Method-of-types coverage, adjustment identification, calibration, and the substantive sampling assumptions remain paper-level.
 
 Python and SageMath fixtures check finite rational examples, finite bounded-moment sets, calibrated margin arithmetic, countable error-weight sums, exhaustive predictable-adaptive assignment enumerations, and the heterogeneous-effects range counterexample (support width 8 versus c_eta=16/3 at eta=1/4). These are finite fixtures, not general probability proofs.
 
@@ -71,3 +71,12 @@ finite/countable test-family, calibration, and randomized-design assumptions.
 The superpopulation ATE concentration theorem is a corrected paper proof;
 the current Lean module does not formalise its Hoeffding/martingale
 concentration argument. The open issues listed above remain open.
+
+
+## Lean concentration supplement and current-source verification — 17 December 2026
+
+The separate Lean supplement now contains a machine-checked generic concentration chain for the corrected superpopulation HT decomposition. In particular, it proves the proxy addition (1+(c_\eta/2)^2=(c_\eta^2+4)/4), the two-sided finite-look bound, the empirical-mean radius obtained by inversion, countable error spending, and the exact allocation (\alpha/[(n+1)(n+2)]) for look (n+1). The hypotheses remain explicit rather than being hidden or weakened.
+
+Dedicated run [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) passed on code commit `bd42a498a0d34f795538ef4c0b9d054039c707db`: Python job `154421400854`, SageMath job `154421401539`, and Lean job `154421401728` all succeeded. Lean explicitly built both `RAIA.Phase04` and `RAIA.Phase04Superpopulation`. The legacy Phase 00–03 Lean regression was not run and is not counted as a pass.
+
+Paper B compilation/PDF validation/commit succeeded in [run 50086638940](https://github.com/KaiArsano/RAIA/actions/runs/50086638940). PR #11 remains open and unmerged; the current tip after the tested source commit contains only the generated Paper B PDF. The independent verdict remains **CONDITIONAL PASS**, not unrestricted causal identification or a full Lean proof of every sampling-model bridge.
