@@ -55,7 +55,7 @@ Adaptive and repeatedly inspected causal analyses have their own confidence-sequ
 - Cook, Mishler, and Ramdas, “Semiparametric Efficient Inference in Adaptive Experiments,” *PMLR* 236, 2024. https://proceedings.mlr.press/v236/cook24a.html
 - Waudby-Smith et al., “Time-uniform central limit theory and asymptotic confidence sequences,” 2021. https://arxiv.org/abs/2103.06476
 
-The current Phase 04 theorem assumes a pre-specified fixed analysis. It does not claim anytime validity.
+This paragraph describes the original fixed-analysis Phase 04 result. The later Phase 04 extension adds separate anytime-valid statements for the running finite-population SATE and the fixed superpopulation ATE. The latter requires fresh IID units, pre-treatment context, and known predictable context-adaptive propensities; its proof combines a bounded randomization residual with the IID unit-effect fluctuation through conditional moment-generating functions. Neither result makes an ordinary fixed-time interval valid under repeated inspection without its stated error allocation.
 
 ## 7. Novelty conclusion
 
