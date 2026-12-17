@@ -144,13 +144,13 @@ PR #6 was merged on 13 December 2026. The final dedicated Phase 04 PR run [49068
 
 ### 7.1 Source snapshot and change-control check
 
-The expanded Phase 04 mathematical/code snapshot audited here is \`435c83d6f66e9ccbc7bbf63de1858fecec1d667b\`. Dedicated workflow run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708) is attached to that source snapshot and reports success. Its three relevant jobs were inspected individually:
+The expanded Phase 04 mathematical/code snapshot audited here is `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`. Dedicated workflow run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708) is attached to that source snapshot and reports success. Its three relevant jobs were inspected individually:
 
-- Python exact-rational causal checks — job \`152475302780\`: success.
-- SageMath exact-rational causal checks — job \`152475302487\`: success.
-- Lean 4 Phase 04 module — job \`152475302926\`: success, including the explicit \`lake build RAIA.Phase04\` step.
+- Python exact-rational causal checks — job `152475302780`: success.
+- SageMath exact-rational causal checks — job `152475302487`: success.
+- Lean 4 Phase 04 module — job `152475302926`: success, including the explicit `lake build RAIA.Phase04` step.
 
-The extension PR head at the time of this audit is \`209c6f327699b4306f65420cce00d023c2bd12c2\`. A Git comparison from the tested source snapshot to that head shows that the Phase 04 foundations, extended-results proofs, Phase 04 Lean source, Python/Sage fixtures, and Paper B Phase 04 extension inputs did not change after the tested snapshot. Later Phase 04 changes in that comparison are documentation updates. This establishes source equivalence for the Phase 04 targets, not a fresh CI run on the later documentation commit.
+At the time of the initial audit addendum, the branch head was `209c6f327699b4306f65420cce00d023c2bd12c2`; that historical comparison is superseded by the final corrected-source verification in §7.5 below. Subsequent review found and corrected the calibration-margin presentation in both the Phase 04 derivation and Paper B, then reran the dedicated tests on the corrected source head.
 
 ### 7.2 Independent review of the statistical arguments
 
@@ -205,3 +205,24 @@ The dedicated Lean build proves the finite SCM non-identifiability construction,
 The broader unified result remains **restricted/open**: graph correctness or misspecification, uncalibrated hidden confounding, arbitrary data-adaptive test/lesson selection, shared/dependent provenance roots, unknown propensities, interference, and uncountable test classes without an appropriate complexity bound are not solved. Individual episode counterfactuals and production RAIA runtime validation are also outside this phase.
 
 The legacy aggregate Phase 00–03 Lean regression was not run; it is not counted as a pass. Only the isolated Phase 04 target is included in this verdict. No novelty or priority claim is made.
+
+
+### 7.5 Final corrected-source verification — 17 December 2026
+
+The final corrected mathematical and TeX source head audited in this pass is `fb0f735035b731c64c2efbaa03540b3157ebe202`.
+
+Dedicated Phase 04 workflow [49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621) completed with conclusion **success** on that exact head. Its three jobs were inspected individually:
+
+- Python exact-rational causal checks — job `154111043073`: success.
+- SageMath exact-rational checks — job `154111042964`: success.
+- Lean 4 formal checks — job `154111042603`: success. The pinned toolchain and Mathlib dependency/cache steps completed, and the explicit `Build Phase 04 Lean module explicitly` step passed.
+
+Paper B was rebuilt from the corrected TeX source in workflow [49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Its `compile-and-commit` job `154111542365` completed successfully, including both `Compile Paper B in the Papers directory` and `Verify and commit the generated PDF`.
+
+The current PR #11 branch head is `8330c1707a0d162a82146dd0c54b17c1efb302bc`. A Git comparison from the tested source head `fb0f735035b731c64c2efbaa03540b3157ebe202` to this current head reports exactly one changed file: `math/Papers/Paper-B.pdf`. The corrected Phase 04 derivation, Paper B TeX source, Lean module, and Python/Sage fixtures are therefore unchanged from the final successful Phase 04 CI source. The generated PDF is the artifact committed by the successful Paper B build.
+
+The current extension branch remains in PR [#11](https://github.com/KaiArsano/RAIA/pull/11), which is open and unmerged. The PR also carries Phase 05–06 work, so this Phase 04 audit does not merge it.
+
+For completeness, the aggregate Phase 00–03 Lean jobs remained skipped (manual opt-in) in the aggregate workflow runs [49996104750](https://github.com/KaiArsano/RAIA/actions/runs/49996104750) and [49996104654](https://github.com/KaiArsano/RAIA/actions/runs/49996104654). They were not run and are not counted as passes. The Phase 04 verdict relies only on the isolated Phase 04 target.
+
+**Final independent verdict: CONDITIONAL PASS** for Phase 04 under the declared SCM-class, IID sampling, pre-registered finite/countable test-family, calibration, and randomized-design assumptions. The statistical coverage theorems remain paper proofs, not fully Lean-formalized results. The open issues listed in §7.4 remain open.
