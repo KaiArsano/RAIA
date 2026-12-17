@@ -271,29 +271,37 @@ Then
 
 **Proof.** On the coverage event of Theorem 8.2, \(M_0\in\widetilde{\mathcal C}_n\). Every \(M\) with \(P_M=P_0\) has exactly the same expectation of each \(\phi_j\) as \(M_0\); hence it satisfies every defining inequality of \(\mathcal C_n\). Thus every model in the exact observational equivalence class is in the confidence model set. Applying the estimand map and taking its infimum and supremum yields the interval inclusion. The fallback only enlarges the set. \(\square\)
 
+For an arbitrary uncountable candidate class, interpret the interval endpoints and the displayed interval-coverage event under an appropriate measurability/selection condition, or use outer probability. This regularity is automatic for a finite candidate class and for a countable class with measurable model-wise estimands. The model-membership coverage statement of Theorem 8.2 itself is a finite intersection of measurable bounded-moment events and does not, by itself, guarantee measurability of an uncountable infimum or supremum.
+
 This is an outer interval for the entire identified set, not a point estimator. It may be conservative when the test functions do not distinguish models that imply different effects. Its width is meaningful only relative to the declared model class and test-function family.
 
 ## 8.4 Corollary — bounded observational contamination and approximate model classes
 
-Suppose the evaluation records are IID from \(P_{\rm obs}\), not necessarily \(P_0\), and a declared bound satisfies
+There are two distinct ways to account for mismatch between the validation sample, a target observational law, and the declared SCM class. The discrepancy terms must correspond to the stated links in the triangle inequality; a direct discrepancy must not be counted again as two separate margins.
+
+**Case A — target observational law is represented exactly.** Suppose the evaluation records are IID from \(P_{\rm obs}\), the target observational law is \(P_0=P_{M_0}\) for some \(M_0\in\mathfrak M\), and an externally justified bound satisfies
 \[
 \max_{j\leq m}
 |\mathbb E_{P_{\rm obs}}\phi_j-\mathbb E_{P_0}\phi_j|
 \leq\varepsilon_{\rm obs}.
 \]
-Replace the confidence radius by \(r_n+\varepsilon_{\rm obs}\). The coverage proof above is unchanged after applying the triangle inequality, so the true observational model is included with probability at least \(1-\alpha_n\).
+Using radius \(r_n+\varepsilon_{\rm obs}\) in the moment confidence set gives
+\[
+\Pr\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n
+\]
+by Hoeffding's inequality and the triangle inequality.
 
-More generally, suppose the true data-generating law has an approximate representative \(M^\star\in\mathfrak M\) satisfying
+**Case B — target law has an approximate representative in the model class.** Suppose the evaluation records are IID from \(P_{\rm obs}\), there is an \(M^\star\in\mathfrak M\) and a declared total moment-discrepancy bound
 \[
 \max_{j\leq m}
 |\mathbb E_{P_{\rm obs}}\phi_j-\mu_j(M^\star)|
-\leq\delta_{\rm model},
+\leq\delta_{\rm total},
 \]
 and the scientific estimand discrepancy is separately calibrated:
 \[
 |\psi(M^\star)-\psi_{\rm true}|\leq\kappa_{\rm model}.
 \]
-Use radius \(r_n+\varepsilon_{\rm obs}+\delta_{\rm model}\), and enlarge the endpoints by \(\kappa_{\rm model}\):
+Use radius \(r_n+\delta_{\rm total}\) to define the confidence model set and enlarge its estimand endpoints by \(\kappa_{\rm model}\):
 \[
 C_{n,\rm robust}^\psi
 =\left[
@@ -301,14 +309,26 @@ C_{n,\rm robust}^\psi
 \sup_{M\in\widetilde{\mathcal C}_n}\psi(M)+\kappa_{\rm model}
 \right].
 \]
-Then
+Then, subject to the endpoint-measurability qualification after Corollary 8.3,
 \[
 \Pr\{\psi_{\rm true}\in C_{n,\rm robust}^\psi\}\geq1-\alpha_n.
 \]
 
-**Proof.** Hoeffding controls the empirical moment error relative to \(P_{\rm obs}\) by \(r_n\), simultaneously for all \(m\) functions. The two deterministic moment-discrepancy assumptions add at most \(\varepsilon_{\rm obs}+\delta_{\rm model}\). Thus \(M^\star\) belongs to the enlarged confidence model set on that event. Its estimand differs from the target by at most \(\kappa_{\rm model}\), so the expanded interval contains \(\psi_{\rm true}\). \(\square\)
+**Proof.** In Case A, the empirical moment error relative to \(P_{\rm obs}\) is at most \(r_n\) simultaneously for the fixed test family with probability at least \(1-\alpha_n\). Adding the externally bounded discrepancy from \(P_{\rm obs}\) to \(P_0\) places \(M_0\) in the enlarged moment region.
 
-The calibration terms \(\varepsilon_{\rm obs},\delta_{\rm model},\kappa_{\rm model}\) must be justified independently. No data-only procedure can infer an unrestricted hidden-confounding or model-misspecification bound without additional assumptions. A sensitivity parameter is not made valid by being included in notation.
+In Case B, Hoeffding bounds the empirical moment error relative to \(P_{\rm obs}\) by \(r_n\). Adding the single total discrepancy \(\delta_{\rm total}\) places \(M^\star\) in the enlarged model confidence set. The outer interval then contains \(\psi(M^\star)\) on the coverage event, and the separately calibrated \(\kappa_{\rm model}\) margin expands it to include \(\psi_{\rm true}\). \(\square\)
+
+If the Case B total discrepancy is itself decomposed into two independently justified bounds,
+\[
+\max_j|\mathbb E_{P_{\rm obs}}\phi_j-\mathbb E_{P_0}\phi_j|
+\leq\varepsilon_{\rm obs},
+\qquad
+\max_j|\mathbb E_{P_0}\phi_j-\mu_j(M^\star)|
+\leq\delta_{\rm model},
+\]
+then one may set \(\delta_{\rm total}=\varepsilon_{\rm obs}+\delta_{\rm model}\). Do not add \(\varepsilon_{\rm obs}\) again if \(\delta_{\rm total}\) already bounds the direct discrepancy between \(P_{\rm obs}\) and \(M^\star\).
+
+The calibration terms must be justified independently. No data-only procedure can infer an unrestricted hidden-confounding or model-misspecification bound without additional assumptions. A sensitivity parameter is not made valid by being included in notation.
 
 ## 8.5 Repeated looks and multiple causal lessons
 
