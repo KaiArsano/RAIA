@@ -279,17 +279,29 @@ This is an outer interval for the entire identified set, not a point estimator. 
 
 There are two distinct ways to account for mismatch between the validation sample, a target observational law, and the declared SCM class. The discrepancy terms must correspond to the stated links in the triangle inequality; a direct discrepancy must not be counted again as two separate margins.
 
+Let
+\[
+r_n=\sqrt{\frac{\log(2m/\alpha_n)}{2n}}
+\]
+be the base bounded-moment radius from Theorem 8.2.
+
 **Case A — target observational law is represented exactly.** Suppose the evaluation records are IID from \(P_{\rm obs}\), the target observational law is \(P_0=P_{M_0}\) for some \(M_0\in\mathfrak M\), and an externally justified bound satisfies
 \[
 \max_{j\leq m}
 |\mathbb E_{P_{\rm obs}}\phi_j-\mathbb E_{P_0}\phi_j|
 \leq\varepsilon_{\rm obs}.
 \]
-Using radius \(r_n+\varepsilon_{\rm obs}\) in the moment confidence set gives
+Define the enlarged confidence model set
 \[
-\Pr\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n
+\mathcal C_{n,\varepsilon}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\varepsilon_{\rm obs}\right\},
 \]
-by Hoeffding's inequality and the triangle inequality.
+with the same empty-set fallback to \(\mathfrak M\). Hoeffding's inequality and the discrepancy bound give
+\[
+\Pr\{M_0\in\widetilde{\mathcal C}_{n,\varepsilon}\}\geq1-\alpha_n.
+\]
 
 **Case B — target law has an approximate representative in the model class.** Suppose the evaluation records are IID from \(P_{\rm obs}\), there is an \(M^\star\in\mathfrak M\) and a declared total moment-discrepancy bound
 \[
@@ -301,22 +313,29 @@ and the scientific estimand discrepancy is separately calibrated:
 \[
 |\psi(M^\star)-\psi_{\rm true}|\leq\kappa_{\rm model}.
 \]
-Use radius \(r_n+\delta_{\rm total}\) to define the confidence model set and enlarge its estimand endpoints by \(\kappa_{\rm model}\):
+Define
+\[
+\mathcal C_{n,\delta}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\delta_{\rm total}\right\},
+\]
+again replacing an empty set by the full class \(\mathfrak M\). The robust estimand interval is
 \[
 C_{n,\rm robust}^\psi
 =\left[
-\inf_{M\in\widetilde{\mathcal C}_n}\psi(M)-\kappa_{\rm model},
-\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)+\kappa_{\rm model}
+\inf_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)-\kappa_{\rm model},
+\sup_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)+\kappa_{\rm model}
 \right].
 \]
-Then, subject to the endpoint-measurability qualification after Corollary 8.3,
+Subject to the endpoint-measurability qualification after Corollary 8.3,
 \[
 \Pr\{\psi_{\rm true}\in C_{n,\rm robust}^\psi\}\geq1-\alpha_n.
 \]
 
-**Proof.** In Case A, the empirical moment error relative to \(P_{\rm obs}\) is at most \(r_n\) simultaneously for the fixed test family with probability at least \(1-\alpha_n\). Adding the externally bounded discrepancy from \(P_{\rm obs}\) to \(P_0\) places \(M_0\) in the enlarged moment region.
+**Proof.** In Case A, the empirical moment error relative to \(P_{\rm obs}\) is at most \(r_n\) simultaneously for the fixed test family with probability at least \(1-\alpha_n\). Adding the externally bounded discrepancy from \(P_{\rm obs}\) to \(P_0\) places \(M_0\) in \(\widetilde{\mathcal C}_{n,\varepsilon}\).
 
-In Case B, Hoeffding bounds the empirical moment error relative to \(P_{\rm obs}\) by \(r_n\). Adding the single total discrepancy \(\delta_{\rm total}\) places \(M^\star\) in the enlarged model confidence set. The outer interval then contains \(\psi(M^\star)\) on the coverage event, and the separately calibrated \(\kappa_{\rm model}\) margin expands it to include \(\psi_{\rm true}\). \(\square\)
+In Case B, Hoeffding bounds the empirical moment error relative to \(P_{\rm obs}\) by \(r_n\). Adding the single total discrepancy \(\delta_{\rm total}\) places \(M^\star\) in \(\widetilde{\mathcal C}_{n,\delta}\). The outer interval then contains \(\psi(M^\star)\) on the coverage event, and the separately calibrated \(\kappa_{\rm model}\) margin expands it to include \(\psi_{\rm true}\). \(\square\)
 
 If the Case B total discrepancy is itself decomposed into two independently justified bounds,
 \[
