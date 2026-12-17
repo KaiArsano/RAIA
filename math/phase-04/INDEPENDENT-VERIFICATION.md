@@ -281,7 +281,7 @@ The separate module `RAIA.Phase04Superpopulation` now machine-checks the generic
 \[
 1+(c_\eta/2)^2=(c_\eta^2+4)/4.
 \]
-The module also proves the two-sided finite-look filtration tail bound, derives the empirical-mean radius by algebraic inversion, applies a countable union bound, proves that the weights (1/((n+1)(n+2))) sum to one, scales them by alpha, and instantiates the anytime confidence sequence with the exact spending rule (\alpha/((n+1)(n+2))) at look (n+1).
+The module also proves the two-sided finite-look filtration tail bound, derives the empirical-mean radius by algebraic inversion, applies a countable union bound, proves that the weights `1/((n+1)(n+2))` sum to one, scales them by `alpha`, and instantiates the anytime confidence sequence with the exact spending rule `alpha/((n+1)(n+2))` at look `n+1`.
 
 The scope is conditional and compositional. The filtration theorem assumes strong adaptedness, an initial sub-Gaussian MGF bound, and the per-step conditional MGF bound. The supplement includes fixed-context and kernel-level Hoeffding/composition lemmas, but does not establish a single end-to-end construction of the actual causal sampling model, filtration and every conditional MGF premise from raw assumptions. The broader boundaries in §7.4 therefore remain.
 
