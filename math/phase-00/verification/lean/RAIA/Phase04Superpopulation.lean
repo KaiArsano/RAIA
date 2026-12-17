@@ -537,4 +537,135 @@ theorem anytime_mean_confidence_sequence
     (n + 1) (Nat.zero_lt_succ n) (allocation n)
     (hAllocationPositive n) (hAllocationLtTwo n) hProxy
 
+
+/-! ## The paper's explicit alpha-spending schedule -/
+
+/-- Reciprocal consecutive-product weights. At look n + 1 this is
+1 / ((n + 1) * (n + 2)), the index-shifted form of 1 / (n * (n + 1))
+used in the paper. -/
+noncomputable def inverseConsecutiveWeight (n : ℕ) : ℝ≥0 :=
+  Real.toNNReal (1 / (((n : ℝ) + 1) * ((n : ℝ) + 2)))
+
+/-- The exact Phase 04 alpha-spending allocation. -/
+noncomputable def phase04AlphaAllocation (alpha : ℝ≥0) (n : ℕ) : ℝ≥0 :=
+  alpha * inverseConsecutiveWeight n
+
+/-- The reciprocal consecutive-product series sums to one. The proof is
+the telescoping identity
+1/((n+1)(n+2)) = 1/(n+1) - 1/(n+2). -/
+theorem inverse_consecutive_weight_hasSum :
+    HasSum inverseConsecutiveWeight 1 := by
+  have hPartial (n : ℕ) :
+      (∑ i ∈ Finset.range n,
+        (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2))) =
+        1 - (1 / ((n : ℝ) + 1)) := by
+    calc
+      (∑ i ∈ Finset.range n,
+          (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
+          =
+          ∑ i ∈ Finset.range n,
+            ((1 / ((i : ℝ) + 1)) - (1 / ((i : ℝ) + 2))) := by
+              apply Finset.sum_congr rfl
+              intro i hi
+              have h1 : (i : ℝ) + 1 ≠ 0 := by positivity
+              have h2 : (i : ℝ) + 2 ≠ 0 := by positivity
+              field_simp
+              <;> ring
+      _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
+        simpa [Nat.cast_add, Nat.cast_one, add_assoc] using
+          (Finset.sum_range_sub'
+            (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n)
+      _ = 1 - (1 / ((n : ℝ) + 1)) := by norm_num
+  have hLimit :
+      Tendsto (fun n : ℕ ↦ 1 - (1 / ((n : ℝ) + 1)))
+        atTop (𝓝 (1 : ℝ)) := by
+    simpa using
+      (tendsto_const_nhds.sub
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
+  have hPartialLimit :
+      Tendsto
+        (fun n : ℕ ↦
+          ∑ i ∈ Finset.range n,
+            (1 : ℝ) / (((i : ℝ) + 1) * ((i : ℝ) + 2)))
+        atTop (𝓝 (1 : ℝ)) := by
+    convert hLimit using 1
+    funext n
+    exact hPartial n
+  have hReal :
+      HasSum
+        (fun n : ℕ ↦
+          (1 : ℝ) / (((n : ℝ) + 1) * ((n : ℝ) + 2)))
+        1 :=
+    (hasSum_iff_tendsto_nat_of_nonneg
+      (fun n ↦ by positivity) 1).2 hPartialLimit
+  have hNN :=
+    hReal.toNNReal (fun n ↦ by positivity)
+  simpa [inverseConsecutiveWeight] using hNN
+
+/-- Multiplying the telescoping weights by alpha allocates exactly alpha
+over all positive integer looks. -/
+theorem phase04_alpha_allocation_hasSum (alpha : ℝ≥0) :
+    HasSum (phase04AlphaAllocation alpha) alpha := by
+  have h := inverse_consecutive_weight_hasSum
+  have hMul := h.mul_left alpha
+  simpa [phase04AlphaAllocation] using hMul
+
+theorem inverse_consecutive_weight_pos (n : ℕ) :
+    0 < inverseConsecutiveWeight n := by
+  unfold inverseConsecutiveWeight
+  positivity
+
+theorem inverse_consecutive_weight_le_one (n : ℕ) :
+    inverseConsecutiveWeight n ≤ 1 := by
+  unfold inverseConsecutiveWeight
+  have hDenPos : 0 < ((n : ℝ) + 1) * ((n : ℝ) + 2) := by positivity
+  have hDen : 1 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
+    have hn : 0 ≤ (n : ℝ) := by positivity
+    nlinarith
+  apply Real.toNNReal_mono
+  rw [div_le_one₀ hDenPos]
+  exact hDen
+
+theorem phase04_alpha_allocation_pos
+    (alpha : ℝ≥0) (hAlpha : 0 < alpha) (n : ℕ) :
+    0 < phase04AlphaAllocation alpha n := by
+  exact mul_pos hAlpha (inverse_consecutive_weight_pos n)
+
+theorem phase04_alpha_allocation_lt_two
+    (alpha : ℝ≥0) (hAlpha : alpha < 1) (n : ℕ) :
+    phase04AlphaAllocation alpha n < 2 := by
+  have hMul :
+      alpha * inverseConsecutiveWeight n ≤ alpha * 1 :=
+    mul_le_mul_of_nonneg_left (inverse_consecutive_weight_le_one n) alpha.2
+  have hLe : phase04AlphaAllocation alpha n ≤ alpha := by
+    simpa [phase04AlphaAllocation] using hMul
+  exact lt_of_le_of_lt hLe (lt_trans hAlpha (by norm_num))
+
+/-- The empirical-mean confidence sequence with the exact Phase 04
+allocation alpha / ((n+1)(n+2)). Its total failure budget is alpha,
+proved by the telescoping series above. -/
+theorem phase04_anytime_mean_confidence_sequence
+    {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (μ : Measure Ω) [IsProbabilityMeasure μ] [StandardBorelSpace Ω]
+    (ℱ : Filtration ℕ mΩ)
+    (Y : ℕ → Ω → ℝ) (proxy : ℝ≥0)
+    (hAdapted : StronglyAdapted ℱ Y)
+    (hInitial : HasSubgaussianMGF (Y 0) proxy μ)
+    (hConditional : ∀ i : ℕ,
+      HasCondSubgaussianMGF (ℱ i) (ℱ.le i) (Y (i + 1)) proxy μ)
+    (hProxy : 0 < proxy)
+    (alpha : ℝ≥0) (hAlpha : 0 < alpha) (hAlphaLt : alpha < 1) :
+    μ.real (⋃ n, {ω |
+      subgaussianMeanRadius proxy (phase04AlphaAllocation alpha n) (n + 1)
+        ≤ |meanError Y (n + 1) ω|}) ≤ (alpha : ℝ) := by
+  have hAlloc := phase04_alpha_allocation_hasSum alpha
+  have hSummable : Summable (phase04AlphaAllocation alpha) := hAlloc.summable
+  have hTotal :
+      (∑' n, phase04AlphaAllocation alpha n) ≤ alpha :=
+    hAlloc.tsum_eq.le
+  exact anytime_mean_confidence_sequence μ ℱ Y proxy hAdapted hInitial
+    hConditional hProxy (phase04AlphaAllocation alpha) alpha hSummable hTotal
+    (phase04_alpha_allocation_pos alpha hAlpha)
+    (phase04_alpha_allocation_lt_two alpha hAlphaLt)
+
 end RAIA.Phase04.Superpopulation
