@@ -144,42 +144,42 @@ PR #6 was merged on 13 December 2026. The final dedicated Phase 04 PR run [49068
 
 ### 7.1 Source snapshot and change-control check
 
-The expanded Phase 04 mathematical/code snapshot audited here is `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`. Dedicated workflow run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708) is attached to that source snapshot and reports success. Its three relevant jobs were inspected individually:
+The expanded Phase 04 mathematical/code snapshot audited here is \`435c83d6f66e9ccbc7bbf63de1858fecec1d667b\`. Dedicated workflow run [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708) is attached to that source snapshot and reports success. Its three relevant jobs were inspected individually:
 
-- Python exact-rational causal checks — job `152475302780`: success.
-- SageMath exact-rational causal checks — job `152475302487`: success.
-- Lean 4 Phase 04 module — job `152475302926`: success, including the explicit `lake build RAIA.Phase04` step.
+- Python exact-rational causal checks — job \`152475302780\`: success.
+- SageMath exact-rational causal checks — job \`152475302487\`: success.
+- Lean 4 Phase 04 module — job \`152475302926\`: success, including the explicit \`lake build RAIA.Phase04\` step.
 
-The extension PR head at the time of this audit is `209c6f327699b4306f65420cce00d023c2bd12c2`. A Git comparison from the tested source snapshot to that head shows that the Phase 04 foundations, extended-results proofs, Phase 04 Lean source, Python/Sage fixtures, and Paper B Phase 04 extension inputs did not change after the tested snapshot. Later Phase 04 changes in that comparison are documentation updates. This establishes source equivalence for the Phase 04 targets, not a fresh CI run on the later documentation commit.
+The extension PR head at the time of this audit is \`209c6f327699b4306f65420cce00d023c2bd12c2\`. A Git comparison from the tested source snapshot to that head shows that the Phase 04 foundations, extended-results proofs, Phase 04 Lean source, Python/Sage fixtures, and Paper B Phase 04 extension inputs did not change after the tested snapshot. Later Phase 04 changes in that comparison are documentation updates. This establishes source equivalence for the Phase 04 targets, not a fresh CI run on the later documentation commit.
 
 ### 7.2 Independent review of the statistical arguments
 
-**Finite-alphabet model-set coverage.** For (d) observable symbols, the method-of-types bound
-[
-Pr{D_{\mathrm{KL}}(\widehat p_n\Vert p_{M_0})>\epsilon\}
+**Finite-alphabet model-set coverage.** For \(d\) observable symbols, the method-of-types bound
+\[
+\Pr\{D_{\mathrm{KL}}(\widehat p_n\Vert p_{M_0})>\epsilon\}
 \leq(n+1)^d e^{-n\epsilon}
-]
+\]
 with
-[
+\[
 \epsilon=\frac{d\log(n+1)+\log(1/\alpha_n)}{n}
-]
-has right-hand side exactly (alpha_n). The empty-set fallback to the full declared model class cannot remove the true model. If the true SCM belongs to the declared class, the resulting model set has the stated coverage. On that event, every model with the exact same observational law has the same empirical KL divergence, so the outer estimand interval contains the entire observationally identified set. The interval endpoint operation is valid for a finite candidate class; arbitrary uncountable classes require the stated measurability/outer-probability regularity.
+\]
+has right-hand side exactly \(\alpha_n\). The empty-set fallback to the full declared model class cannot remove the true model. If the true SCM belongs to the declared class, the resulting model set has the stated coverage. On that event, every model with the exact same observational law has the same empirical KL divergence, so the outer estimand interval contains the entire observationally identified set. The interval endpoint operation is valid for a finite candidate class; arbitrary uncountable classes require the stated measurability/outer-probability regularity.
 
-**Bounded-moment coverage on arbitrary measurable record spaces.** For each pre-registered measurable (phi_j:mathcal Z\to[0,1]), Hoeffding gives
-[
-Pr\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r\}\leq2e^{-2nr^2}.
-]
-At (r=\sqrt{\log(2m/\alpha_n)/(2n)}), the one-test failure probability is (alpha_n/m); the union bound over (m) tests gives (alpha_n). Observationally equivalent SCMs have exactly the same expectations for all fixed tests, so on the true-model coverage event they all belong to the moment confidence set. This is a partial-identification outer-set result, not a point-identification or unrestricted test-class guarantee.
+**Bounded-moment coverage on arbitrary measurable record spaces.** For each pre-registered measurable \(\phi_j:\mathcal Z\to[0,1]\), Hoeffding gives
+\[
+\Pr\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r\}\leq2e^{-2nr^2}.
+\]
+At \(r=\sqrt{\log(2m/\alpha_n)/(2n)}\), the one-test failure probability is \(\alpha_n/m\); the union bound over \(m\) tests gives \(\alpha_n\). Observationally equivalent SCMs have exactly the same expectations for all fixed tests, so on the true-model coverage event they all belong to the moment confidence set. This is a partial-identification outer-set result, not a point-identification or unrestricted test-class guarantee.
 
-**Countable tests, lessons, and repeated looks.** The allocation (alpha_{j,n}=\alpha/[j(j+1)n(n+1)]) has total sum (alpha), because each reciprocal-product series telescopes to one. The same argument applies to a countable pre-indexed (lesson, test) family with weights summing to one. This is valid without independence between tests or repeated looks, but the family and budget must be fixed before inspecting the corresponding validation outcomes. It does not cover arbitrary data-adaptive test construction or post-hoc unbudgeted lesson creation.
+**Countable tests, lessons, and repeated looks.** The allocation \(\alpha_{j,n}=\alpha/[j(j+1)n(n+1)]\) has total sum \(\alpha\), because each reciprocal-product series telescopes to one. The same argument applies to a countable pre-indexed (lesson, test) family with weights summing to one. This is valid without independence between tests or repeated looks, but the family and budget must be fixed before inspecting the corresponding validation outcomes. It does not cover arbitrary data-adaptive test construction or post-hoc unbudgeted lesson creation.
 
-**Approximation and contamination margins.** The revised corollary separates (i) a target-law decomposition (arepsilon_{\rm obs}+delta_{\rm model}) from (ii) a direct total moment discrepancy (delta_{\rm total}). In either case, Hoeffding's empirical radius plus the applicable deterministic moment discrepancy contains the representative model on the coverage event; the independently calibrated estimand discrepancy (kappa_{\rm model}) then expands the outer interval to cover the target estimand. Each deterministic margin must be justified outside the concentration argument. The theorem cannot infer an unrestricted hidden-confounding bound from the same observational sample.
+**Approximation and contamination margins.** The revised corollary separates (i) a target-law decomposition \(\varepsilon_{\rm obs}+\delta_{\rm model}\) from (ii) a direct total moment discrepancy \(\delta_{\rm total}\). In either case, Hoeffding's empirical radius plus the applicable deterministic moment discrepancy contains the representative model on the coverage event; the independently calibrated estimand discrepancy \(\kappa_{\rm model}\) then expands the outer interval to cover the target estimand. Each deterministic margin must be justified outside the concentration argument. The theorem cannot infer an unrestricted hidden-confounding bound from the same observational sample.
 
 **Predictable randomized designs.** For the score
-[
+\[
 W_i=\frac{A_iY_i}{p_i}-\frac{(1-A_i)Y_i}{1-p_i},
-]
-conditional randomization yields (mathbb E[W_i\mid\mathcal F_{i-1}]=Y_i(1)-Y_i(0)) for the running finite-population design when the unit and potential outcomes are predictable. The conditional score range width is (1/[p_i(1-p_i)]\leq1/[\eta(1-\eta)]). Conditional Hoeffding–Azuma followed by (alpha_n=\alpha/[n(n+1)]) error spending gives the stated time-uniform interval for the running SATE. For the superpopulation theorem, fresh IID units and pre-treatment context imply (mathbb E[W_i\mid\mathcal F_{i-1}]=\tau_{\rm pop}), so the martingale is centered at the fixed population ATE instead. These two estimands and their information assumptions are distinct; the package states this correctly.
+\]
+conditional randomization yields \(\mathbb E[W_i\mid\mathcal F_{i-1}]=Y_i(1)-Y_i(0)\) for the running finite-population design when the unit and potential outcomes are predictable. The conditional score range width is \(1/[p_i(1-p_i)]\leq1/[\eta(1-\eta)]\). Conditional Hoeffding–Azuma followed by \(\alpha_n=\alpha/[n(n+1)]\) error spending gives the stated time-uniform interval for the running SATE. For the superpopulation theorem, fresh IID units and pre-treatment context imply \(\mathbb E[W_i\mid\mathcal F_{i-1}]=\tau_{\rm pop}\), so the martingale is centered at the fixed population ATE instead. These two estimands and their information assumptions are distinct; the package states this correctly.
 
 **Decision soundness and non-identifiability.** The accept/reject/abstain rule is sound on a coverage event: if the interval contains the true estimand, a lower endpoint above the threshold cannot accept a null/below-threshold effect, and an upper endpoint below the threshold cannot reject an above-threshold effect. The Lean theorems encode this set-inclusion consequence. The Lean source does not construct the statistical confidence set or prove its coverage. The two-SCM example correctly exhibits equal observational laws and different intervention effects, so no estimator based solely on the unrestricted observational law can identify the effect over both models.
 
@@ -187,11 +187,11 @@ conditional randomization yields (mathbb E[W_i\mid\mathcal F_{i-1}]=Y_i(1)-Y_i(0
 
 Separate exact-rational calculations, independently re-written from the theorem definitions, confirmed:
 
-- the confounding example has observational risk difference (3/5) while both intervention means equal (1/2);
-- the method-of-types radius gives the advertised ((n+1)^d e^{-n\epsilon}=alpha_n) bound;
-- the bounded-moment radius gives (2e^{-2nr_n^2}=alpha_n/m);
+- the confounding example has observational risk difference \(3/5\) while both intervention means equal \(1/2\);
+- the method-of-types radius gives the advertised \((n+1)^d e^{-n\epsilon}=\alpha_n\) bound;
+- the bounded-moment radius gives \(2e^{-2nr_n^2}=\alpha_n/m\);
 - the finite and countable alpha-allocation identities;
-- exhaustive predictable-propensity assignment enumeration gives (mathbb E[\widehat\tau_n]=\bar\tau_n);
+- exhaustive predictable-propensity assignment enumeration gives \(\mathbb E[\widehat\tau_n]=\bar\tau_n\);
 - exhaustive fresh-unit/context enumeration gives the HT mean equal to the fixed superpopulation ATE in the declared fixture;
 - the calibrated moment-discrepancy margins satisfy the triangle inequality;
 - the coverage-set decision contracts have the stated set-theoretic direction.
