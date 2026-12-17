@@ -17,7 +17,7 @@ premises. These premises are not inferred from observational data.
 
 namespace RAIA.Phase04.Superpopulation
 
-open MeasureTheory ProbabilityTheory Real
+open MeasureTheory ProbabilityTheory Real unitInterval
 open scoped ENNReal NNReal
 
 /-- Bounded centered variables have sub-Gaussian proxy (width / 2)^2,
@@ -149,6 +149,121 @@ theorem ht_residual_mem_interval
     simp [htResidual, htScore, unitEffect, htResidualLower, htResidualUpper,
       hOrder]
 
+/-- Under the actual Bernoulli assignment law, the HT residual has
+conditional mean zero. The measure assigns probability e to treatment
+and 1-e to control. -/
+theorem ht_residual_bernoulli_mean_zero
+    (eta e y0 y1 : ℝ)
+    (hEta : 0 < eta) (hEtaHalf : eta ≤ 1 / 2)
+    (hPropensity : eta ≤ e ∧ e ≤ 1 - eta)
+    (p : I) (hp : (p : ℝ) = e) :
+    ∫ treated, htResidual e y0 y1 treated
+      ∂ProbabilityTheory.bernoulliMeasure true false p = 0 := by
+  have he0 : e ≠ 0 := ne_of_gt (lt_of_lt_of_le hEta hPropensity.1)
+  have he1 : e ≠ 1 := by
+    intro h
+    have : e < 1 := by linarith [hPropensity.2, hEta]
+    linarith
+  rw [ProbabilityTheory.integral_bernoulliMeasure]
+  rw [hp]
+  simp only [smul_eq_mul]
+  exact ht_residual_bernoulli_centered e y0 y1 he0 he1
+
+/-- Hoeffding's lemma applied to the actual Bernoulli assignment measure.
+The resulting proxy is bounded by (cEta / 2)^2, where
+cEta = 1 / (eta * (1-eta)). This is a fixed-context theorem; the context
+may vary across units and is handled by the conditional-kernel interface
+below. -/
+theorem ht_residual_bernoulli_subgaussian
+    (eta e y0 y1 : ℝ)
+    (hEta : 0 < eta) (hEtaHalf : eta ≤ 1 / 2)
+    (hPropensity : eta ≤ e ∧ e ≤ 1 - eta)
+    (hY0 : y0 ∈ Set.Icc 0 1) (hY1 : y1 ∈ Set.Icc 0 1)
+    (p : I) (hp : (p : ℝ) = e) :
+    HasSubgaussianMGF (htResidual e y0 y1)
+      ((Real.toNNReal (1 / (eta * (1 - eta))) / 2) ^ 2)
+      (ProbabilityTheory.bernoulliMeasure true false p) := by
+  let lower := htResidualLower e y0 y1
+  let upper := htResidualUpper e y0 y1
+  have hIn : htResidual e y0 y1 false ∈ Set.Icc lower upper := by
+    simpa [lower, upper] using
+      ht_residual_mem_interval eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1 false
+  have hOrder : lower ≤ upper := hIn.1.trans hIn.2
+  have hWidthReal : upper - lower ≤ 1 / (eta * (1 - eta)) := by
+    simpa [lower, upper] using
+      ht_residual_width_le eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1
+  have hWidthNN :
+      ‖upper - lower‖₊ ≤ (1 / (eta * (1 - eta))).toNNReal := by
+    rw [← Real.toNNReal_eq_nnnorm_of_nonneg (sub_nonneg.mpr hOrder)]
+    exact Real.toNNReal_mono hWidthReal
+  have hMeas : AEMeasurable (htResidual e y0 y1)
+      (ProbabilityTheory.bernoulliMeasure true false p) := by
+    fun_prop
+  have hBound : ∀ᵐ treated ∂(ProbabilityTheory.bernoulliMeasure true false p),
+      htResidual e y0 y1 treated ∈ Set.Icc lower upper := by
+    filter_upwards [] with treated
+    simpa [lower, upper] using
+      ht_residual_mem_interval eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1 treated
+  have hMean :
+      ∫ treated, htResidual e y0 y1 treated
+        ∂ProbabilityTheory.bernoulliMeasure true false p = 0 :=
+    ht_residual_bernoulli_mean_zero eta e y0 y1 hEta hEtaHalf hPropensity p hp
+  have hHoeffding :
+      HasSubgaussianMGF (htResidual e y0 y1)
+        ((‖upper - lower‖₊ / 2) ^ 2)
+        (ProbabilityTheory.bernoulliMeasure true false p) :=
+    ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc_of_integral_eq_zero
+      hMeas hBound hMean
+  have hProxy :
+      (‖upper - lower‖₊ / 2) ^ 2
+        ≤ (Real.toNNReal (1 / (eta * (1 - eta))) / 2) ^ 2 := by
+    gcongr
+  refine ⟨hHoeffding.integrable_exp_mul, ?_⟩
+  intro t
+  calc
+    mgf (htResidual e y0 y1)
+        (ProbabilityTheory.bernoulliMeasure true false p) t
+      ≤ exp (((‖upper - lower‖₊ / 2) ^ 2) * t ^ 2 / 2) :=
+        hHoeffding.mgf_le t
+    _ ≤ exp (((Real.toNNReal (1 / (eta * (1 - eta))) / 2) ^ 2) * t ^ 2 / 2) := by
+      gcongr
+
+/-- A fresh unit's centered treatment effect is sub-Gaussian with proxy one:
+the unit effect lies in [-1,1], an interval of width two. -/
+theorem unit_effect_centered_subgaussian
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (tau : Ω → ℝ) (tauPop : ℝ)
+    (hMeas : AEMeasurable (fun ω ↦ tau ω - tauPop) μ)
+    (hRange : ∀ᵐ ω ∂μ, tau ω ∈ Set.Icc (-1) 1)
+    (hMean : ∫ ω, (tau ω - tauPop) ∂μ = 0) :
+    HasSubgaussianMGF (fun ω ↦ tau ω - tauPop) 1 μ := by
+  have hBound : ∀ᵐ ω ∂μ,
+      tau ω - tauPop ∈ Set.Icc (-1 - tauPop) (1 - tauPop) := by
+    filter_upwards [hRange] with ω hω
+    exact ⟨by linarith [hω.1], by linarith [hω.2]⟩
+  have h :=
+    bounded_centered_subgaussian μ (fun ω ↦ tau ω - tauPop)
+      (-1 - tauPop) (1 - tauPop) hMeas hBound hMean
+  convert h using 1 <;> norm_num [Real.norm_eq_abs]
+
+/-- The two parts of the superpopulation score combine by conditional
+expectation, not by assuming independence. The unit-effect term is
+measurable with respect to the sigma-algebra containing the unit context;
+the assignment residual is conditionally sub-Gaussian given that context. -/
+theorem superpopulation_increment_subgaussian
+    {Ω : Type*} {m mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [StandardBorelSpace Ω] [IsFiniteMeasure μ]
+    (hm : m ≤ mΩ)
+    (unitFluctuation residual : Ω → ℝ)
+    (cEta : ℝ≥0)
+    (hUnit : HasSubgaussianMGF unitFluctuation 1 μ)
+    (hUnitMeas : AEStronglyMeasurable unitFluctuation (μ.trim hm))
+    (hResidual : HasCondSubgaussianMGF m hm residual ((cEta / 2) ^ 2) μ) :
+    HasSubgaussianMGF (unitFluctuation + residual)
+      (1 + (cEta / 2) ^ 2) μ := by
+  exact HasSubgaussianMGF.add_of_hasCondSubgaussianMGF hm
+    (hUnit.trim hm hUnitMeas) hResidual
+
 /-- A unit effect in [-1,1], centered at the superpopulation ATE, lies
 in an interval of width two. -/
 theorem unit_effect_fluctuation_mem_interval
@@ -171,15 +286,15 @@ theorem ht_increment_kernel_subgaussian
     {S A Ω : Type*} [MeasurableSpace S] [MeasurableSpace A]
     [MeasurableSpace Ω]
     (unitKernel : Kernel S A) [IsMarkovKernel unitKernel]
-    (assignmentKernel : Kernel A Ω) [IsMarkovKernel assignmentKernel]
+    (assignmentKernel : Kernel A (A × Ω)) [IsMarkovKernel assignmentKernel]
     (ν : Measure S) [SFinite ν]
-    (unitFluctuation : A → ℝ) (randomizationResidual : Ω → ℝ)
+    (unitFluctuation : A → ℝ) (randomizationResidual : A × Ω → ℝ)
     (unitProxy residualProxy : ℝ≥0)
     (hUnit : Kernel.HasSubgaussianMGF unitFluctuation unitProxy unitKernel ν)
     (hResidual : Kernel.HasSubgaussianMGF randomizationResidual residualProxy
       assignmentKernel (unitKernel ∘ₘ ν)) :
     Kernel.HasSubgaussianMGF
-      (fun p : A × Ω ↦ unitFluctuation p.1 + randomizationResidual p.2)
+      (fun p : A × (A × Ω) ↦ unitFluctuation p.1 + randomizationResidual p.2)
       (unitProxy + residualProxy)
       (unitKernel ⊗ₖ Kernel.prodMkLeft S assignmentKernel) ν :=
   hUnit.add_comp hResidual
