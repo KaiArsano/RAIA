@@ -109,47 +109,85 @@ coverage.
 
 \subsection{Contamination and approximate model-class coverage}
 
-Let the actual records be IID from an observed law $P_{\mathrm{obs}}$, and let
-$P_0$ denote the scientific target observational law. Suppose a deterministic
-contamination bound is available:
+There are two distinct ways to account for mismatch between the validation
+sample, a target observational law, and the declared SCM class. The
+discrepancy terms below correspond to explicit links in the triangle
+inequality; a direct discrepancy is not counted a second time as two margins.
+
+\paragraph{Exact target representative.}
+Let the actual records be IID from an observed law $P_{\mathrm{obs}}$, and
+suppose the scientific target law has an exact representative
+$M_0\in\mathfrak M$, with $P_{M_0}=P_0$. If an externally justified bound
+satisfies
 \[
 \max_{j\leq m}
 |\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
-\leq\varepsilon_{\mathrm{obs}}.
+\leq\varepsilon_{\mathrm{obs}},
 \]
+then using radius $r_n+\varepsilon_{\mathrm{obs}}$ gives
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n.
+\]
+
+\paragraph{Approximate model representative.}
 If $P_0$ has no exact representative in $\mathfrak M$, suppose there is a
-declared $M^\star\in\mathfrak M$ and two calibrated bounds
+declared $M^\star\in\mathfrak M$ and a calibrated total moment-discrepancy
+bound
 \[
 \max_{j\leq m}
 |\E_{P_{\mathrm{obs}}}\phi_j-\mu_j(M^\star)|
-\leq\delta_{\mathrm{model}},
-\qquad
+\leq\delta_{\mathrm{total}},
+\]
+together with a separately calibrated estimand discrepancy
+\[
 |\psi(M^\star)-\psi_{\mathrm{true}}|
 \leq\kappa_{\mathrm{model}}.
 \]
-Use the enlarged moment radius
+Use radius $r_n+\delta_{\mathrm{total}}$ and expand the estimand interval by
+$\kappa_{\mathrm{model}}$ on both sides:
 \[
-r_n+\varepsilon_{\mathrm{obs}}+\delta_{\mathrm{model}}
+C_{n,\mathrm{robust}}^\psi=
+\left[
+\inf_{M\in\widetilde{\mathcal C}_n}\psi(M)-\kappa_{\mathrm{model}},
+\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)+\kappa_{\mathrm{model}}
+\right].
 \]
-and expand the estimand interval by $\kappa_{\mathrm{model}}$ on both sides.
+Assuming the endpoint statistics are measurable (or interpreting coverage
+with outer probability), the enlarged interval covers
+$\psi_{\mathrm{true}}$ with probability at least $1-\alpha_n$.
 
 \begin{corollary}[Contamination- and model-approximation-robust estimand interval]
-Under the preceding bounds, the enlarged interval covers
-$\psi_{\mathrm{true}}$ with probability at least $1-\alpha_n$.
+Under the exact-representative or approximate-representative conditions
+above, the corresponding enlarged interval has coverage at least
+$1-\alpha_n$.
 \end{corollary}
 \begin{proof}
 Hoeffding and a union bound control the empirical moment deviations from
-$P_{\mathrm{obs}}$ by $r_n$ simultaneously. The two deterministic moment
-discrepancies add at most
-$\varepsilon_{\mathrm{obs}}+\delta_{\mathrm{model}}$ by the triangle
-inequality. Hence $M^\star$ belongs to the enlarged confidence model set on
-that event. Its estimand differs from $\psi_{\mathrm{true}}$ by at most
-$\kappa_{\mathrm{model}}$, so expanding the set-value endpoints by that
-amount covers the target estimand.
+$P_{\mathrm{obs}}$ by $r_n$ simultaneously. In the exact-representative
+case, adding the observed-law discrepancy $\varepsilon_{\mathrm{obs}}$
+places $M_0$ in the enlarged confidence model set. In the approximate
+case, adding the direct total discrepancy $\delta_{\mathrm{total}}$ places
+$M^\star$ in the enlarged set. The interval then contains
+$\psi(M^\star)$, and the separate $\kappa_{\mathrm{model}}$ margin expands it
+to contain $\psi_{\mathrm{true}}$.
 \end{proof}
 
-The three calibration quantities must be justified independently. A
-data-only procedure cannot infer an unrestricted hidden-confounding or
+If the approximate-case total discrepancy is itself decomposed as
+\[
+\max_j|\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
+\leq\varepsilon_{\mathrm{obs}},
+\qquad
+\max_j|\E_{P_0}\phi_j-\mu_j(M^\star)|
+\leq\delta_{\mathrm{model}},
+\]
+then one may take
+$\delta_{\mathrm{total}}=\varepsilon_{\mathrm{obs}}+\delta_{\mathrm{model}}$.
+Do not add $\varepsilon_{\mathrm{obs}}$ again when
+$\delta_{\mathrm{total}}$ already bounds the direct discrepancy between
+$P_{\mathrm{obs}}$ and $M^\star$.
+
+All calibration quantities must be justified independently. A data-only
+procedure cannot infer an unrestricted hidden-confounding or
 model-misspecification bound without additional assumptions. A sensitivity
 parameter included in notation is not thereby calibrated.
 
@@ -164,6 +202,7 @@ holds. A newly selected lesson or test family must receive its error budget
 before evaluation outcomes are inspected; reusing the same outcomes to adapt
 the test class requires an independent holdout or an appropriate
 empirical-process/sequential result.
+
 
 \subsection{A fixed superpopulation ATE under adaptive predictable assignment}
 
