@@ -134,3 +134,14 @@ The Phase 04 Lean target was built explicitly using the pinned Lean/Mathlib setu
 - The Lean result is limited to the statements listed in LEAN-FORMAL-VERIFICATION.md. The method-of-types, Hoeffding, martingale concentration, countable-union, and alpha-spending arguments remain paper proofs, not Lean-verified probability theorems.
 - The legacy aggregate Phase 00–03 Lean regression was not run; it remains excluded from this Phase 04 acceptance. The dedicated workflow builds only `RAIA.Phase04`.
 - Independent verdict: **CONDITIONAL PASS** for Phase 04 under the declared SCM-class, sampling, fixed-test-family, calibration, and randomized-design assumptions. No novelty or unrestricted observational-identification claim is made.
+
+
+## Final corrected Phase 04 verification — 2026-12-17
+
+The Phase 04 derivation and Paper B TeX were corrected to make the contamination/model-approximation cases use explicitly named widened confidence sets and outer intervals, including the exact-target identified-set interval. The current independent verification record documents the complete derivations and their calibration assumptions.
+
+- [Dedicated Phase 04 run 49996104621](https://github.com/KaiArsano/RAIA/actions/runs/49996104621), tested source \`fb0f735035b731c64c2efbaa03540b3157ebe202\`: Python job 154111043073 passed; SageMath job 154111042964 passed; isolated Lean 4 job 154111042603 passed, including the explicit Phase 04 module build.
+- [Paper B build 49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652): TeX compilation, PDF validation, and PDF commit all passed.
+- Current PR #11 head: \`8330c1707a0d162a82146dd0c54b17c1efb302bc\`. The compare against the tested source head reports only \`math/Papers/Paper-B.pdf\` changed; no Phase 04 mathematical source, TeX input, Lean module, Python fixture, or SageMath fixture changed after the successful test.
+
+The aggregate Phase 00–03 Lean regression remained skipped (manual opt-in) in runs 49996104750 and 49996104654. This is intentional and is not counted as a successful Lean regression. Phase 04 completion remains conditional; the concentration/coverage results are paper proofs, while Lean verifies the isolated propositions enumerated in LEAN-FORMAL-VERIFICATION.md.
