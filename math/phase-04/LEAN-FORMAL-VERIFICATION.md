@@ -78,11 +78,11 @@ The same workflow's Python causal checks (job 152475302780) and SageMath exact-r
 The separate source file `math/phase-00/verification/lean/RAIA/Phase04Superpopulation.lean` adds a compositional Lean-checked probability layer. Under the explicit hypotheses encoded in its declarations, it proves:
 
 - Hoeffding's bounded-centred-variable MGF lemma and a context-dependent conditional-kernel version with a measurable width bound.
-- The unit-level Horvitz–Thompson residual's Bernoulli centering, support-width bound (c_\eta=1/[\eta(1-\eta)]), and fixed-context sub-Gaussian proxy.
+- The unit-level Horvitz–Thompson residual's Bernoulli centering, support-width bound `c_eta = 1/(eta(1-eta))`, and fixed-context sub-Gaussian proxy.
 - A proxy-one bound for the centered unit-effect term (width two), plus conditional-MGF composition of that term and the assignment residual without an independence premise; a separate kernel-composition lemma records the same tower-property structure.
-- The corrected proxy identity (1+(c_\eta/2)^2=(c_\eta^2+4)/4).
+- The corrected proxy identity `1 + (c_eta/2)^2 = (c_eta^2+4)/4`.
 - A two-sided finite-look sub-Gaussian martingale tail bound, the derived empirical-mean radius, a countable union bound, and an anytime mean-confidence-sequence theorem.
-- The exact telescoping allocation (\alpha/[(n+1)(n+2)]) at look (n+1), including its total mass (\alpha), and the resulting anytime theorem under the declared filtration/MGF premises.
+- The exact telescoping allocation `alpha/((n+1)(n+2))` at look `n+1`, including its total mass `alpha`, and the resulting anytime theorem under the declared filtration/MGF premises.
 
 These are real Lean declarations, not assumptions hidden behind a claimed CI pass. The scope remains conditional: the generic filtration results take adaptedness, initial and conditional MGF bounds as explicit premises. The file supplies fixed-context and kernel-level lemmas that support the corrected decomposition, but it does not prove one end-to-end theorem deriving every such sequential premise from the full fresh-IID, context-adaptive causal sampling model and its no-interference/consistency assumptions. General adjustment identification, method-of-types coverage, graph correctness, calibration of misspecification margins, and unrestricted SCM identification also remain outside this Lean supplement.
 
