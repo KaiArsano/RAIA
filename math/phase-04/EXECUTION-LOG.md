@@ -188,3 +188,17 @@ The aggregate Phase 00–03 Lean regression remained skipped (manual opt-in) in 
   [50009650196](https://github.com/KaiArsano/RAIA/actions/runs/50009650196).
   It is not counted as passing. Phase 04 acceptance relies on the isolated
   Phase 04 target only.
+
+
+## 2026-12-17 — Lean concentration and exact alpha-spending supplement
+
+- Added `RAIA.Phase04Superpopulation` as a separate formalization supplement, without changing or simplifying the accepted Phase 0–3 Lean sources.
+- Formalized the bounded-centred-variable Hoeffding MGF lemma and a conditional-kernel version whose interval endpoints may depend on the conditioning state.
+- Formalized the Bernoulli HT assignment residual's zero mean, support width (c_\eta=1/[\eta(1-\eta)]), and fixed-context sub-Gaussian proxy; formalized the centered unit-effect term's width-two proxy.
+- Formalized conditional-MGF composition of the unit-effect fluctuation and assignment residual without an independence premise, plus the kernel-composition analogue and the identity (1+(c_\eta/2)^2=(c_\eta^2+4)/4).
+- Added the finite-look two-sided filtration tail bound, a derived empirical-mean radius, a generic countable union bound, and a generic anytime mean-confidence-sequence theorem.
+- Proved the exact telescoping series (\sum_{n\geq0}1/((n+1)(n+2))=1), its alpha-scaled allocation, and the anytime theorem instantiated with that allocation.
+- Kept all filtration, adaptedness, measurability, initial-MGF, and conditional-MGF premises explicit. The concrete causal design's full end-to-end derivation of these sequential premises remains a separate proof obligation; the Lean supplement does not claim it away.
+- Dedicated Phase 04 run [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733), tested source `bd42a498a0d34f795538ef4c0b9d054039c707db`: Python job `154421400854` passed; SageMath job `154421401539` passed; Lean job `154421401728` passed, including explicit `lake build RAIA.Phase04` and `lake build RAIA.Phase04Superpopulation`.
+- Paper B build [50086638940](https://github.com/KaiArsano/RAIA/actions/runs/50086638940), job `154421404975`, passed TeX compilation, PDF validation, and PDF commit. Commit `b70a6c71cc54d5fdbd6c39bf75811dcd7a19eaa7` is a PDF-only child of the tested source commit.
+- The legacy Phase 00–03 Lean regression was not run and is not counted as a pass. PR #11 remains open and unmerged because Phase 05–06 work is bundled in that PR.
