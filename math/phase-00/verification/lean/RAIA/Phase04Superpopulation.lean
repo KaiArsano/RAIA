@@ -431,7 +431,9 @@ theorem mean_error_tail_bound
       -(epsilon ^ 2) /
           (2 * (∑ _i ∈ Finset.range look, (proxy : ℝ))) =
         -Real.log (2 / (delta : ℝ)) := by
-    rw [hProxySum, epsilon, mul_pow, hrSq]
+    rw [hProxySum]
+    dsimp [epsilon]
+    rw [mul_pow, hrSq]
     field_simp [ne_of_gt hLookReal, ne_of_gt hProxyReal]
     <;> ring
   have hExp :
