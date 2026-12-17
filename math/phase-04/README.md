@@ -37,7 +37,7 @@ The package does **not** establish unrestricted latent-confounding or graph corr
 
 ## Machine-verification boundary
 
-The isolated Lean 4 module compiles the finite SCM non-identifiability construction, the Horvitz–Thompson algebraic identity, posterior-odds invariance, covered-set decision soundness, and bounded-moment/set-inclusion contracts. It does **not** formalize the probability inequalities or their sampling assumptions: the method-of-types, Hoeffding, martingale, countable-union, and error-spending arguments remain paper proofs.
+The Lean verification has two layers. `RAIA.Phase04` checks the finite SCM non-identifiability construction, the Horvitz–Thompson algebraic identity, posterior-odds invariance, covered-set decision soundness, and bounded-moment/set-inclusion contracts. The separate `RAIA.Phase04Superpopulation` supplement now checks bounded-variable and conditional-kernel Hoeffding MGF lemmas, the centered HT-residual and unit-effect components, their conditional-MGF composition without an independence premise, finite-look martingale concentration, the derived empirical-mean radius, a countable union bound, and the exact telescoping alpha-spending sequence. These generic probability theorems are proved under their encoded filtration, adaptedness, measurability, and MGF premises; the full derivation of those premises from every assumption of the concrete fresh-IID/context-adaptive causal design is not yet one end-to-end Lean theorem. Method-of-types coverage, general adjustment identification, graph adequacy, and calibration remain paper-level.
 
 Python and SageMath scripts exercise exact-rational finite fixtures, exhaustive finite assignment enumerations, and a heterogeneous-effects counterexample to the former superpopulation range step. They are regression checks, not proofs of the general probability theorems.
 
@@ -54,7 +54,8 @@ Python and SageMath scripts exercise exact-rational finite fixtures, exhaustive 
 - [Execution log](EXECUTION-LOG.md)
 - [Python exact-rational checks](verification/python/phase04_causal_validation.py)
 - [SageMath exact-rational checks](verification/sage/phase04_causal_validation.sage)
-- [Lean 4 source](../phase-00/verification/lean/RAIA/Phase04.lean)
+- [Lean 4 core source](../phase-00/verification/lean/RAIA/Phase04.lean)
+- [Lean 4 superpopulation concentration supplement](../phase-00/verification/lean/RAIA/Phase04Superpopulation.lean)
 
 ## Verification record
 
@@ -63,3 +64,10 @@ The corrected Phase 04 mathematical and Paper B TeX source snapshot `5d4c483c51d
 The expanded Phase 04 package is being carried by [PR #11](https://github.com/KaiArsano/RAIA/pull/11), which remains separate from the already merged original Phase 04 work in PR #6. The PR's broader Phase 05–06 changes are not part of this Phase 04 acceptance statement.
 
 **Novelty:** no novelty or priority claim is made. The confidence bounds use established concentration and union-bound arguments; the contribution here is the scoped RAIA mathematical specification and its explicit assumptions, limitations, and evidence-state discipline.
+
+
+## Superpopulation Lean supplement — current verification
+
+The corrected P04-14 argument is reflected in `RAIA.Phase04Superpopulation`: the randomization residual uses width (c_\eta), the fresh unit-effect fluctuation uses width (2), and the resulting proxy is ((c_\eta^2+4)/4). The module proves the finite-look tail/radius implication and the paper's exact alpha-spending schedule at the generic filtration/MGF level. See [LEAN-FORMAL-VERIFICATION.md](LEAN-FORMAL-VERIFICATION.md) for the theorem-by-theorem scope and the remaining model-to-filtration boundary.
+
+Dedicated run [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) passed Python, SageMath and both explicit Lean targets on source commit `bd42a498a0d34f795538ef4c0b9d054039c707db`. Paper B was compiled and its PDF validation/commit passed in [run 50086638940](https://github.com/KaiArsano/RAIA/actions/runs/50086638940). The current PR tip is a PDF-only child of the tested source; PR #11 remains open and unmerged.
