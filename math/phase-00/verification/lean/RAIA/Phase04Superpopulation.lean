@@ -573,16 +573,6 @@ theorem inverse_consecutive_weight_hasSum :
               <;> ring
       _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
         rw [Finset.sum_sub_distrib]
-        have hShift :
-            (∑ i ∈ Finset.range n,
-              (1 : ℝ) / (((i : ℝ) + 1) + 1)) =
-            (∑ i ∈ Finset.range n,
-              (1 : ℝ) / ((i : ℝ) + (1 + 1))) := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          congr 1
-          ring
-        rw [hShift]
         simpa using
           (Finset.sum_range_sub'
             (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n)
@@ -611,7 +601,23 @@ theorem inverse_consecutive_weight_hasSum :
       (fun n ↦ by positivity) 1).2 hPartialLimit
   have hNN :=
     hReal.toNNReal (fun n ↦ by positivity)
-  simpa [inverseConsecutiveWeight] using hNN
+  have hNN' :
+      HasSum
+        (fun n : ℕ ↦ Real.toNNReal
+          (1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1))))
+        (1 : ℝ≥0) := by
+    convert hNN using 1
+    funext n
+    congr 1
+    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
+    have h2 : ((n : ℝ) + 1) + 1 ≠ 0 := by positivity
+    field_simp [h1, h2]
+    <;> ring
+  change HasSum
+    (fun n : ℕ ↦ Real.toNNReal
+      (1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1))))
+    (1 : ℝ≥0)
+  exact hNN'
 
 /-- Multiplying the telescoping weights by alpha allocates exactly alpha
 over all positive integer looks. -/
@@ -619,7 +625,9 @@ theorem phase04_alpha_allocation_hasSum (alpha : ℝ≥0) :
     HasSum (phase04AlphaAllocation alpha) alpha := by
   have h := inverse_consecutive_weight_hasSum
   have hMul := h.mul_left alpha
-  convert hMul using 1 <;> simp [phase04AlphaAllocation]
+  rw [mul_one] at hMul
+  change HasSum (fun n ↦ alpha * inverseConsecutiveWeight n) alpha
+  exact hMul
 
 theorem inverse_consecutive_weight_pos (n : ℕ) :
     0 < inverseConsecutiveWeight n := by
