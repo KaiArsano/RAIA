@@ -75,7 +75,7 @@ concentration argument. The open issues listed above remain open.
 
 ## Lean concentration supplement and current-source verification — 17 December 2026
 
-The separate Lean supplement now contains a machine-checked generic concentration chain for the corrected superpopulation HT decomposition. In particular, it proves the proxy addition (1+(c_\eta/2)^2=(c_\eta^2+4)/4), the two-sided finite-look bound, the empirical-mean radius obtained by inversion, countable error spending, and the exact allocation (\alpha/[(n+1)(n+2)]) for look (n+1). The hypotheses remain explicit rather than being hidden or weakened.
+The separate Lean supplement now contains a machine-checked generic concentration chain for the corrected superpopulation HT decomposition. In particular, it proves the proxy addition `1 + (c_eta/2)^2 = (c_eta^2+4)/4`, the two-sided finite-look bound, the empirical-mean radius obtained by inversion, countable error spending, and the exact allocation `alpha/((n+1)(n+2))` for look `n+1`. The hypotheses remain explicit rather than being hidden or weakened.
 
 Dedicated run [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) passed on code commit `bd42a498a0d34f795538ef4c0b9d054039c707db`: Python job `154421400854`, SageMath job `154421401539`, and Lean job `154421401728` all succeeded. Lean explicitly built both `RAIA.Phase04` and `RAIA.Phase04Superpopulation`. The legacy Phase 00–03 Lean regression was not run and is not counted as a pass.
 
