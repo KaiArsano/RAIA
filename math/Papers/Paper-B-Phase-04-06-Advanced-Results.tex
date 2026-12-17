@@ -240,36 +240,59 @@ empirical-process/sequential result.
 
 \subsection{A fixed superpopulation ATE under adaptive predictable assignment}
 
-The finite-population confidence sequence earlier in this section targets the
-running finite-population mean effect. A distinct target is the fixed
-superpopulation ATE. Let
-$(X_i,Y_i(0),Y_i(1))_{i\geq1}$ be IID from a fixed unit-population law, with
-$Y_i(a)\in[0,1]$. Each new unit is independent of the past filtration
-$\mathcal F_{i-1}$. Its context $X_i$ is observed before treatment and a known
-propensity $e_i=e_i(\mathcal F_{i-1},X_i)$ is measurable before assignment,
-with
+The finite-population result earlier in this section targets the running
+finite-population mean effect. A distinct target is the fixed superpopulation
+ATE. Let $(X_i,Y_i(0),Y_i(1))_{i\geq1}$ be IID from a fixed unit-population
+law, with $Y_i(a)\in[0,1]$. Each new unit is independent of the past
+filtration $\mathcal F_{i-1}$. Its context $X_i$ is observed before treatment.
+A known propensity $e_i=e_i(\mathcal F_{i-1},X_i)$ is measurable before
+assignment and satisfies
 \[
 \eta\leq e_i\leq1-\eta,\qquad 0<\eta\leq\tfrac12.
 \]
 Conditional on the past, context, and potential outcomes, treatment is
 randomized as $\operatorname{Bernoulli}(e_i)$ independently of the potential
-outcomes. Assume consistency and no interference. The fixed target is
+outcomes. Assume consistency and no interference. Define the fixed target
 \[
 \tau_{\mathrm{pop}}=\E[Y(1)-Y(0)].
 \]
-For observed $Y_i=Y_i(A_i)$, define
+For observed $Y_i=Y_i(A_i)$, put
 \[
 W_i=\frac{A_iY_i}{e_i}
--\frac{(1-A_i)Y_i}{1-e_i}.
+-\frac{(1-A_i)Y_i}{1-e_i},\qquad
+\tau_i=Y_i(1)-Y_i(0).
 \]
+Let
+\[
+\mathcal G_i=\sigma(\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)),\quad
+R_i=W_i-\tau_i,\quad
+U_i=\tau_i-\tau_{\mathrm{pop}}.
+\]
+Conditional randomization gives $\E[R_i\mid\mathcal G_i]=0$. Given
+$\mathcal G_i$, the support of $W_i$ is contained in
+\[
+\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right],
+\]
+whose width is at most
+\[
+\frac{Y_i(1)}{e_i}+\frac{Y_i(0)}{1-e_i}
+\leq\frac{1}{e_i}+\frac{1}{1-e_i}
+=\frac{1}{e_i(1-e_i)}
+\leq c_\eta:=\frac{1}{\eta(1-\eta)}.
+\]
+Thus $R_i$ is conditionally mean-zero with range width at most $c_\eta$.
+The unit-level effect $\tau_i$ lies in $[-1,1]$ and is independent of the
+past with mean $\tau_{\mathrm{pop}}$, so $U_i$ is conditionally mean-zero
+given $\mathcal F_{i-1}$ with range width at most $2$.
 
-\begin{theorem}[Anytime-valid confidence sequence for the superpopulation ATE]\label{thm:superpop-ate-cs}
+\begin{theorem}[Anytime-valid confidence sequence for the superpopulation ATE]
+\label{thm:superpop-ate-cs}
 Let
 \[
 \widehat\tau_n=\frac1n\sum_{i=1}^nW_i,\quad
 \alpha_n=\frac{\alpha}{n(n+1)},\quad
-c_\eta=\frac1{\eta(1-\eta)},\quad
-r_n=c_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
+s_\eta=\sqrt{c_\eta^2+4},\quad
+r_n=s_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
 \]
 Then
 \[
@@ -279,34 +302,65 @@ Then
 \]
 \end{theorem}
 \begin{proof}
-Conditional on the pre-assignment information and the potential outcomes,
-randomization gives
+Conditional Hoeffding's lemma applied to the randomization residual gives
 \[
-\E[W_i\mid\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)]
-=Y_i(1)-Y_i(0).
+\E[\exp(\lambda R_i)\mid\mathcal G_i]
+\leq\exp\left(\frac{\lambda^2c_\eta^2}{8}\right).
 \]
-Taking conditional expectation over the fresh IID unit yields
-$\E[W_i\mid\mathcal F_{i-1}]=\tau_{\mathrm{pop}}$. Thus
-$D_i=W_i-\tau_{\mathrm{pop}}$ is a martingale difference. Its conditional
-range width is at most $c_\eta$, since $W_i$ lies in
+The IID fresh-unit effect satisfies a second conditional Hoeffding bound
 \[
-\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right].
+\E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]
+\leq\exp\left(\frac{4\lambda^2}{8}\right).
 \]
-Conditional Hoeffding--Azuma gives, for fixed $n$,
+Since $U_i$ is $\mathcal G_i$-measurable, the tower property gives
+\[
+\begin{aligned}
+\E[\exp(\lambda(W_i-\tau_{\mathrm{pop}}))\mid\mathcal F_{i-1}]
+&=\E[\exp(\lambda U_i)
+ \E[\exp(\lambda R_i)\mid\mathcal G_i]
+ \mid\mathcal F_{i-1}]\\
+&\leq\exp\left(\frac{\lambda^2c_\eta^2}{8}\right)
+ \E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]\\
+&\leq\exp\left(\frac{\lambda^2(c_\eta^2+4)}{8}\right).
+\end{aligned}
+\]
+Iterating this conditional moment-generating-function bound and applying
+Chernoff's method to both tails yields, for every $r>0$ and fixed $n$,
 \[
 \Pp\{|\widehat\tau_n-\tau_{\mathrm{pop}}|\geq r\}
-\leq2\exp\left(-\frac{2nr^2}{c_\eta^2}\right).
+\leq2\exp\left(-\frac{2nr^2}{c_\eta^2+4}\right).
 \]
-At $r=r_n$ this is $\alpha_n$. Summing the failure probabilities over
-$n\geq1$ gives $\sum_n\alpha_n=\alpha$.
+At $r=r_n$ the right-hand side is $\alpha_n$. The union bound over
+$n\geq1$, using $\sum_n\alpha_n=\alpha$, proves simultaneous coverage.
+No independence between $R_i$ and $U_i$ is required.
 \end{proof}
 
-The fixed superpopulation ATE in this theorem must not be confused with the
-running SATE $\bar\tau_n$ in \Cref{thm:adaptive-ht-cs}; they are different
-estimands. Predictable adaptive allocation is permitted because the assignment
-probabilities are known before treatment and randomization remains conditionally
-valid. Unknown propensities, interference, or outcome-dependent assignment
-outside the stated conditioning require a different argument.
+The fixed superpopulation ATE must not be confused with the running SATE
+$\bar\tau_n$ in \Cref{thm:adaptive-ht-cs}; these are different estimands.
+The result permits context-adaptive predictable allocation. It charges both
+assignment noise and fresh-unit treatment-effect heterogeneity.
+
+\paragraph{Counterexample to the former direct-range proof step.}
+Take $\eta=1/4$, let $X$ be Bernoulli$(1/2)$, and set
+\[
+(Y(0),Y(1))=
+\begin{cases}
+(0,1),&X=0,\\
+(1,0),&X=1,
+\end{cases}
+\qquad
+e(X)=
+\begin{cases}
+1/4,&X=0,\\
+3/4,&X=1.
+\end{cases}
+\]
+Then $\tau_{\mathrm{pop}}=0$ and $W$ has probabilities $1/8,3/4,1/8$
+at $4,0,-4$, respectively. Its support width is $8$, while
+$c_\eta=16/3<8$. Hence $c_\eta$ does not bound the past-conditional range
+width of $W-\tau_{\mathrm{pop}}$. This exposes the former proof gap; it does
+not alone disprove the former numerical coverage claim. The corrected
+constant is $s_\eta=\sqrt{c_\eta^2+4}$.
 
 \subsection{Countably infinite pre-registered test families}
 
