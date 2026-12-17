@@ -219,7 +219,7 @@ Dedicated Phase 04 workflow [49996104621](https://github.com/KaiArsano/RAIA/acti
 
 Paper B was rebuilt from the corrected TeX source in workflow [49996104652](https://github.com/KaiArsano/RAIA/actions/runs/49996104652). Its `compile-and-commit` job `154111542365` completed successfully, including both `Compile Paper B in the Papers directory` and `Verify and commit the generated PDF`.
 
-The current PR #11 branch head is `8330c1707a0d162a82146dd0c54b17c1efb302bc`. A Git comparison from the tested source head `fb0f735035b731c64c2efbaa03540b3157ebe202` to this current head reports exactly one changed file: `math/Papers/Paper-B.pdf`. The corrected Phase 04 derivation, Paper B TeX source, Lean module, and Python/Sage fixtures are therefore unchanged from the final successful Phase 04 CI source. The generated PDF is the artifact committed by the successful Paper B build.
+The final PR #11 branch head is `19d517b20be15e88ce5e9b62d2ddabe7588398fa`. A Git comparison from the tested source head `fb0f735035b731c64c2efbaa03540b3157ebe202` to this final head reports only the generated `math/Papers/Paper-B.pdf` and Phase 04 verification/status documentation (`README.md`, `INDEPENDENT-VERIFICATION.md`, `EXECUTION-LOG.md`, `PHASE-04-STATUS.md`, and `RESULT-REGISTER.md`). The corrected Phase 04 derivation, Paper B TeX source, Lean module, and Python/Sage fixtures are unchanged from the successful Phase 04 CI source. The generated PDF is the artifact committed by the successful Paper B build.
 
 The current extension branch remains in PR [#11](https://github.com/KaiArsano/RAIA/pull/11), which is open and unmerged. The PR also carries Phase 05–06 work, so this Phase 04 audit does not merge it.
 
