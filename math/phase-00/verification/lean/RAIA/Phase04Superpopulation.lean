@@ -64,22 +64,22 @@ theorem kernel_bounded_centered_subgaussian
 
 /-- The observed Horvitz--Thompson score for a unit with potential outcomes
 y0, y1, propensity e, and binary treatment assignment. -/
-def htScore (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
+noncomputable def htScore (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
   if treated then y1 / e else -y0 / (1 - e)
 
 /-- The unit-level treatment effect. -/
 def unitEffect (y0 y1 : ℝ) : ℝ := y1 - y0
 
 /-- The randomization residual after subtracting the unit's own effect. -/
-def htResidual (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
+noncomputable def htResidual (e y0 y1 : ℝ) (treated : Bool) : ℝ :=
   htScore e y0 y1 treated - unitEffect y0 y1
 
 /-- Lower endpoint of the support interval for the HT residual. -/
-def htResidualLower (e y0 y1 : ℝ) : ℝ :=
+noncomputable def htResidualLower (e y0 y1 : ℝ) : ℝ :=
   -y0 / (1 - e) - unitEffect y0 y1
 
 /-- Upper endpoint of the support interval for the HT residual. -/
-def htResidualUpper (e y0 y1 : ℝ) : ℝ :=
+noncomputable def htResidualUpper (e y0 y1 : ℝ) : ℝ :=
   y1 / e - unitEffect y0 y1
 
 /-- The Bernoulli assignment expectation of the HT residual is zero. -/
@@ -102,6 +102,7 @@ theorem ht_residual_width_le
       ≤ 1 / (eta * (1 - eta)) := by
   have he0 : 0 < e := lt_of_lt_of_le hEta hPropensity.1
   have he1 : 0 < 1 - e := by linarith [hPropensity.2]
+  have hOneMinusEta : 0 < 1 - eta := by linarith [hEtaHalf]
   have hEtaProd : 0 < eta * (1 - eta) := by positivity
   have heProd : 0 < e * (1 - e) := by positivity
   have hProd : eta * (1 - eta) ≤ e * (1 - e) := by
@@ -138,10 +139,9 @@ theorem ht_residual_mem_interval
     htResidual e y0 y1 treated ∈
       Set.Icc (htResidualLower e y0 y1) (htResidualUpper e y0 y1) := by
   have hWidth := ht_residual_width_le eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1
-  have hOrder : htResidualLower e y0 y1 ≤ htResidualUpper e y0 y1 := by
-    have hNonneg : 0 ≤ 1 / (eta * (1 - eta)) := by positivity
-    unfold htResidualLower htResidualUpper unitEffect
-    linarith
+  have hLeft : -y0 / (1 - e) ≤ 0 := by positivity
+  have hRight : 0 ≤ y1 / e := by positivity
+  have hOrder : -y0 / (1 - e) ≤ y1 / e := le_trans hLeft hRight
   cases treated <;>
     simp [htResidual, htScore, unitEffect, htResidualLower, htResidualUpper,
       hOrder]
@@ -166,7 +166,7 @@ kernel given the unit, their sum has the sum of the proxies. This is a
 kernel/tower-property result; no independence premise is present. -/
 theorem ht_increment_kernel_subgaussian
     {S A Ω : Type*} [MeasurableSpace S] [MeasurableSpace A]
-    [MeasurableSpace Ω]
+    [MeasurableSpace Ω] [SFinite ν]
     (unitKernel : Kernel S A) [IsMarkovKernel unitKernel]
     (assignmentKernel : Kernel A Ω) [IsMarkovKernel assignmentKernel]
     (ν : Measure S)
@@ -193,7 +193,7 @@ theorem corrected_proxy_identity (cEta : ℝ≥0) :
 adapted increments with a common conditional sub-Gaussian proxy. -/
 theorem sum_abs_tail_bound
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsZeroOrProbabilityMeasure μ]
+    [StandardBorelSpace Ω] [IsZeroOrProbabilityMeasure μ]
     (ℱ : Filtration ℕ mΩ)
     (Y : ℕ → Ω → ℝ) (proxy : ℝ≥0)
     (hAdapted : StronglyAdapted ℱ Y)
@@ -225,7 +225,7 @@ theorem sum_abs_tail_bound
     · left
       simpa [abs_of_nonneg hZ] using hω
     · right
-      have hNeg : 0 ≤ -Z ω := le_of_lt (lt_of_not_ge hZ)
+      have hNeg : 0 ≤ -Z ω := neg_nonneg.mpr (le_of_lt (lt_of_not_ge hZ))
       simpa [abs_of_nonneg hNeg] using hω
   calc
     μ.real {ω | epsilon ≤ |Z ω|}
@@ -247,7 +247,7 @@ theorem anytime_union_bound
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (bad : ℕ → Set Ω) (allocation : ℕ → ℝ≥0) (budget : ℝ)
     (hAllocationSummable : Summable allocation)
-    (hAllocationTotal : (∑' n, allocation n) ≤ NNReal.ofReal budget)
+    (hAllocationTotal : (∑' n, allocation n) ≤ Real.toNNReal budget)
     (hBudget : 0 ≤ budget)
     (hMarginal : ∀ n, μ.real (bad n) ≤ (allocation n : ℝ)) :
     μ.real (⋃ n, bad n) ≤ budget := by
@@ -265,7 +265,7 @@ theorem anytime_union_bound
       _ = (allocation n : ℝ≥0∞) := by simp
   have hTsum :
       (∑' n, μ (bad n)) ≤ ∑' n, (allocation n : ℝ≥0∞) :=
-    ENNReal.tsum_le_tsum hEach
+    tsum_le_tsum hEach
   have hTsumCoercion :
       (∑' n, (allocation n : ℝ≥0∞)) =
         ((∑' n, allocation n : ℝ≥0) : ℝ≥0∞) :=
