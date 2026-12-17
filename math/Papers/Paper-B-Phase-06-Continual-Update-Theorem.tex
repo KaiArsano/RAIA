@@ -1,0 +1,144 @@
+\section{Phase 06: bounded-memory continual improvement}\label{sec:continual-improvement}
+
+The preceding Phase 06 results separate registry capacity, skill-selection regret, and protected behavioural drift. They do not by themselves specify a parameter-learning update with an algorithmic regret guarantee. We now give a restricted stochastic-convex model in which skill parameters are refined from experience and expected improvement is charged for selection, memory omission, and protected-task drift.
+
+\subsection{Memory and skill-specific risks}
+
+Fix a target task distribution $D$ and a finite nonempty catalogue $\mathcal K_{\mathrm{elig}}$ of skills whose applicability to $D$ has been accepted under the Phase 05 transfer contract. The active registry is a nonempty set $M\subseteq\mathcal K_{\mathrm{elig}}$, with $K=|M|$, and has a protected subset $P\subseteq M$.
+
+Let $W_k\subseteq\mathbb R^{d_k}$ be nonempty, compact, and convex, and define
+\[
+F_k(w)=\mathbb E_{Z\sim D}[\ell_k(w;Z)],\qquad
+\ell_k(w;Z)\in[0,1].
+\]
+Assume $F_k$ is $\mu_k$-strongly convex, $\mu_k>0$, and let $F_k^\star=\min_{w\in W_k}F_k(w)$. At round $t$, each active skill has a pre-update parameter $w_{t,k}$ and a stochastic subgradient satisfying
+\[
+\mathbb E[g_{t,k}\mid\mathcal F_t]\in\partial F_k(w_{t,k}),
+\qquad
+\mathbb E[\|g_{t,k}\|^2\mid\mathcal F_t]\leq G_k^2.
+\]
+Use projected stochastic gradient descent with
+\[
+w_{t+1,k}=\Pi_{W_k}\left(w_{t,k}-\frac{g_{t,k}}{\mu_k t}\right).
+\]
+After each round, assume the complete active loss vector is observed:
+$\ell_{t,k}\in[0,1]$ and
+$\mathbb E[\ell_{t,k}\mid\mathcal F_t]=F_k(w_{t,k})$.
+This is full-information feedback, not ordinary selected-action-only bandit feedback.
+
+The total memory budget counts all active policy parameters, optimizer states, selector and validation metadata, and active lineage payloads:
+\[
+B_{\mathrm{fix}}+\sum_{k\in M}m_k\leq B_{\mathrm{tot}},
+\qquad m_k\geq m_{\min}>0.
+\]
+Thus $K\leq K_{\max}:=\lfloor(B_{\mathrm{tot}}-B_{\mathrm{fix}})/m_{\min}\rfloor$. Shadow refinement state is counted in the reserved workspace, and the provenance/tombstone archive has its separate budget $B_G$.
+
+\begin{lemma}[Strongly-convex stochastic OGD regret]\label{lem:raia-sc-ogd}
+For $H_T=\sum_{t=1}^T1/t$,
+\[
+\mathbb E\sum_{t=1}^T(F_k(w_{t,k})-F_k^\star)
+\leq \frac{G_k^2}{2\mu_k}H_T
+\leq \frac{G_k^2}{2\mu_k}(1+\log T).
+\]
+\end{lemma}
+\begin{proof}
+Let $w^\star$ minimize $F_k$ on $W_k$, put $d_t=w_{t,k}-w^\star$, and set
+$\eta_t=(\mu_kt)^{-1}$. Projection non-expansiveness gives
+\[
+\|d_{t+1}\|^2\leq\|d_t\|^2
+-2\eta_t\langle g_{t,k},d_t\rangle+\eta_t^2\|g_{t,k}\|^2.
+\]
+Take conditional expectations, use the subgradient condition and strong convexity:
+\[
+\mathbb E[F_k(w_{t,k})-F_k^\star]
+\leq \frac{\mu_k(t-1)}2\mathbb E\|d_t\|^2
+-\frac{\mu_kt}2\mathbb E\|d_{t+1}\|^2
++\frac{G_k^2}{2\mu_kt}.
+\]
+Summing telescopes the squared-distance terms to a nonpositive terminal term. Integral comparison gives $H_T\leq1+\log T$.
+\end{proof}
+
+Convexity and convexity of $W_k$ imply that $\bar w_{T,k}=T^{-1}\sum_tw_{t,k}$ belongs to $W_k$ and
+\[
+\mathbb E[F_k(\bar w_{T,k})]-F_k^\star
+\leq\frac{G_k^2(1+\log T)}{2\mu_kT}.
+\]
+This averaged-parameter statement requires the declared convex policy parameterization; it is not automatic for a general neural policy class.
+
+\subsection{Selection regret and memory approximation}
+
+Hedge uses $p_{t,k}=v_{t,k}/\sum_jv_{t,j}$, $v_{1,k}=1$, and
+$v_{t+1,k}=v_{t,k}e^{-\eta\ell_{t,k}}$. For $K>1$, the choice
+$\eta=\sqrt{8\log K/T}$ gives the pathwise selector regret
+\[
+S_T(K)=\sqrt{\frac{T\log K}{2}},
+\]
+while $S_T(1)=0$. Define
+\[
+\bar L_T=\frac1T\sum_{t=1}^T\sum_{k\in M}p_{t,k}\ell_{t,k},
+\quad
+F_M^\star=\min_{k\in M}F_k^\star,
+\quad
+F_{\mathrm{all}}^\star=\min_{k\in\mathcal K_{\mathrm{elig}}}F_k^\star,
+\]
+and $A_{\mathrm{mem}}(M)=F_M^\star-F_{\mathrm{all}}^\star\geq0$.
+
+\begin{theorem}[Bounded-memory continual improvement with protected-drift charge]
+\label{thm:raia-bounded-memory-continual-improvement}
+Let $F_{\mathrm{base}}$ be the baseline risk on $D$, and put
+$\Delta=F_{\mathrm{base}}-F_{\mathrm{all}}^\star$ and
+\[
+R_{\mathrm{learn}}(T,M)=
+\max_{k\in M}\frac{G_k^2}{2\mu_k}(1+\log T).
+\]
+Suppose the shared parameter is $\theta_t$ and every protected skill
+$i\in P\setminus\{j\}$ retains a fixed private parameter $u_i$. Its risk
+$F_i(\theta,u_i)$ is $L_i$-Lipschitz in $\theta$, and
+\[
+\sum_{t=1}^T\|\theta_t-\theta_{t-1}\|\leq\bar V_T
+\]
+almost surely. Let $q_i\geq0$ with $\sum_iq_i\leq1$, where $j$ is the skill being acquired or refined. Define
+\[
+\mathcal G_T=F_{\mathrm{base}}-\bar L_T
+-\sum_{i\in P\setminus\{j\}}q_i
+[F_i(\theta_T,u_i)-F_i(\theta_0,u_i)]_+.
+\]
+Then
+\[
+\boxed{
+\mathbb E[\mathcal G_T]\geq
+\Delta-A_{\mathrm{mem}}(M)
+-\frac{S_T(K)}T-\frac{R_{\mathrm{learn}}(T,M)}T
+-\bar V_T\sum_{i\in P\setminus\{j\}}q_iL_i.}
+\]
+\end{theorem}
+\begin{proof}
+Let $L_{T,k}=\sum_t\ell_{t,k}$. The pathwise Hedge guarantee and
+$\mathbb E[\min_kL_{T,k}]\leq\min_k\mathbb E[L_{T,k}]$ imply
+\[
+\mathbb E[T\bar L_T]\leq
+\min_{k\in M}\mathbb E[L_{T,k}]+S_T(K).
+\]
+The stochastic OGD lemma and the conditional loss-observation assumption give
+\[
+\mathbb E[L_{T,k}]
+\leq TF_k^\star+\frac{G_k^2}{2\mu_k}(1+\log T).
+\]
+Consequently,
+\[
+\mathbb E[T\bar L_T]\leq
+TF_M^\star+S_T(K)+R_{\mathrm{learn}}(T,M).
+\]
+Substitute $F_M^\star=F_{\mathrm{all}}^\star+A_{\mathrm{mem}}(M)$ to obtain the target-risk term. For each protected $i\ne j$, Lipschitz continuity and the triangle inequality give
+\[
+[F_i(\theta_T,u_i)-F_i(\theta_0,u_i)]_+
+\leq L_i\|\theta_T-\theta_0\|
+\leq L_i\bar V_T.
+\]
+Weight, sum, and subtract this drift charge to obtain the displayed result.
+\end{proof}
+
+For acquisition, $j\notin M$ and the baseline is the current fallback risk. For refinement, $j\in M$ and the baseline is the current version's risk; the candidate is learned in a shadow state and committed only after the independent Phase 05 validation gate accepts it. Shadow storage and version/lineage metadata count against the memory budgets. Conflicting evidence or a changed target distribution starts a separately keyed epoch or triggers abstention/revalidation.
+
+\paragraph{Scope and open boundaries.}
+The result requires a fixed target distribution, strongly-convex per-skill risks, bounded-second-moment unbiased stochastic subgradients, and full-information losses for every active skill. Capacity does not bound $A_{\mathrm{mem}}(M)$; an omitted skill can remain uniquely optimal. The path-length bound is an assumption and must be justified for the complete shared execution dependencies. This does not establish strong convexity for neural networks, selected-action-only bandit learning, arbitrary task drift, optimal memory allocation, compressed-memory fidelity, or a deployed RAIA model. The component methods are established online-learning tools; no novelty or priority claim is made.

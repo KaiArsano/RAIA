@@ -18,3 +18,17 @@ Possible future work includes finite-sample certification of the task-distance b
 ## 4. Final decision
 
 Retain the conditional mathematics and machine-checked consequences. Do not claim firstness, novelty, or universal transfer safety.
+
+
+## 2026-12-14 extension novelty disposition
+
+No novelty or priority claim is made for trajectory importance sampling, Hoeffding plus a finite-class union bound, option/semi-MDP Bellman semantics, or a TV-based Bellman perturbation argument. The presented finite-horizon OPE and direct semi-MDP comparison are scoped derivations of established tools. The candidate split and direct duration-kernel assumption are explicit applicability conditions, not novelty claims.
+
+
+## Final Phase 05 novelty-risk disposition — 14 December 2026
+
+- Finite-dictionary selection with an independent holdout, per-decision importance sampling and finite-class Hoeffding are standard specializations.
+- The target-applicability rule and contradictory-evidence freeze are direct confidence-interval/version-state consequences.
+- The bounded-duration primitive-to-option result is a maximal-coupling and union-bound derivation followed by a semi-MDP Bellman perturbation argument. It is not claimed as a new coupling principle.
+- Offline hierarchical skill discovery from trajectories is active prior art (including the 2026 LOKI and HiSD works in the literature map); the RAIA finite dictionary is not a new unsupervised discovery algorithm.
+- No Phase 05 theorem is claimed as novel or priority-establishing. Unbounded options or changed/hidden option semantics are outside the coupling result.

@@ -35,3 +35,13 @@ The original roadmap objective remains partially met. There is no specified cont
 Preserving a skill record is not automatically preserving the behavior of a model that uses it. Behavioral retention additionally requires execution and dependency isolation, or a verified bound on interference. This phase formalizes the record-level invariant and conditional performance-drift accounting; it does not claim an architecture-level non-interference theorem.
 
 No training, runtime implementation, empirical benchmark, external peer review, or novelty claim is made.
+
+
+## 2026-12-14 restricted extensions
+
+The execution branch adds a bounded-memory admission rule with a separate provenance archive, DAG path-sum sensitivity, policy-head return sensitivity, fixed-epoch full-information Hedge regret, and aggregate stability–plasticity accounting in EXTENDED-RESULTS.md. These are conditional paper proofs. Lean checks only a scalar monotonicity consequence; no concrete RAIA architecture's dependencies or constants have been certified. The full programme-level Phase 06 target remains partially met.
+
+
+## Advanced conditional results (2026-12-14)
+
+The phase now includes fixed-share tracking regret with explicit K≤C, horizon T, and comparator switch count S; a registry-projection loss penalty; an omitted-skill linear-regret lower bound; and a fixed-comparator Exp3 alternative for bandit feedback. See EXTENDED-RESULTS.md and PHASE-06-STATUS.md. Lean checks the potential-to-regret algebra and registry-gap composition, not the full online-learning potential proofs. Optimal memory allocation and architecture-specific behavioural stability remain outside the theorem.

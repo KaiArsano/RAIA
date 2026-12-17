@@ -163,3 +163,57 @@ The transfer theorem needs common state/action semantics, a shared discount fact
 Counterexamples are immediate when these assumptions are removed: an action label can reverse meaning; an arbitrarily large reward shift can reverse any finite source advantage; a transition shift can move all mass to states where the source policy performs poorly; or a source estimate without valid coverage can have the wrong sign.
 
 No general claim is made that every skill can transfer, that all transfer is beneficial, that a skill can be extracted from arbitrary episodes, or that an arbitrary hierarchy of policies improves global return. No novelty claim is made.
+
+
+## 9. Finite-dictionary extraction and per-decision evaluation
+
+The extension document EXTENDED-RESULTS.md defines a fixed, nonempty policy dictionary \(\Pi_0\), selects the empirical best policy on an extraction sample, and evaluates it on an independent held-out sample. The per-decision likelihood ratio for the prefix through time \(t\) yields
+\[
+Z_{\mathrm{PD}}^\pi=\sum_{t=0}^{H-1}\gamma^t
+\left(\prod_{u=0}^t\frac{\pi_u(A_u\mid h_u)}{b_u(A_u\mid h_u)}\right)R_t.
+\]
+With a common initial-history law, common environment kernels, IID episodes, bounded rewards, finite horizon, known behaviour propensities bounded below on target support, this estimator is unbiased and bounded by
+\[
+B_{\mathrm{PD}}=R\sum_{t=0}^{H-1}\gamma^t\beta^{-(t+1)}.
+\]
+Hoeffding and a finite union bound give uniform finite-class coverage. Extraction and validation are separated; positive validation is accepted only when the lower confidence endpoint for gain over baseline is positive. The result is within-dictionary and does not imply discovery of an optimal policy outside the declared class.
+
+A composite policy must be evaluated as a complete candidate. Component-wise gains are not additive guarantees when routing changes the state-visitation distribution.
+
+## 10. Primitive-to-option coupling for bounded-duration options
+
+The extension derives rather than assumes a semi-MDP option discrepancy. If two primitive tasks have uniform one-step transition TV discrepancy \(\varepsilon_P\), common reward/transition semantics, and the same option policy, initiation rule, termination rule, and internal randomization whenever observed histories agree, then maximal coupling over at most \(L\) transitions gives
+\[
+d_{\mathrm{TV}}(Q_M^\omega,Q_N^\omega)\leq\min(1,L\varepsilon_P).
+\]
+If one-step expected rewards differ by at most \(\varepsilon_r\), the within-option discounted reward discrepancy is bounded by
+\[
+\varepsilon_R^\omega=
+\sum_{u=0}^{L-1}\gamma^u
+[\varepsilon_r+R\min(1,u\varepsilon_P)].
+\]
+The fixed-meta-policy semi-MDP value gap is at most
+\[
+\frac{\varepsilon_R^\omega}{1-\gamma}
++\frac{\gamma R\min(1,L\varepsilon_P)}{(1-\gamma)^2}.
+\]
+A different initial decision-state law with TV distance \(\varepsilon_\mu\) adds \(R\varepsilon_\mu/(1-\gamma)\).
+
+The theorem does not cover task-specific hidden controller inputs, different termination semantics, non-uniform errors on reachable state/action pairs, or unbounded durations without a tail/coupling condition. The coupling derivation uses standard maximal coupling and a union bound; no novelty claim is made.
+
+
+## 11. Per-decision doubly robust OPE and diagnostics
+
+A second held-out evaluator augments per-decision importance sampling with a fitted target-policy action-value model. Define \(\widehat V_t(h)=\sum_a\pi_t(a\mid h)\widehat Q_t(h,a)\), \(\widehat V_H=0\), and
+\[
+Z_{\rm DR}^\pi=\widehat V_0(H_0)+
+\sum_{t=0}^{H-1}\gamma^t\widehat W_{0:t}^\pi
+[R_t+\gamma\widehat V_{t+1}(H_{t+1})-\widehat Q_t(H_t,A_t)].
+\]
+Nuisance models are fitted independently of validation episodes. Under the shared initial-history/environment-kernel assumptions and target-support overlap, the score is unbiased if either the fitted behaviour propensity is correct on target support or the fitted action-value model is the correct target-policy Bellman Q-function. When both are misspecified, the theorem does not assert zero bias.
+
+With bounded fitted Q/V and \(\widehat b\geq\beta\), the score range is at most \(B_H+2D_{\rm DR}\), where \(D_{\rm DR}=\sum_t\gamma^t\beta^{-(t+1)}B_{H-t}\). Hoeffding and a finite-class union bound give a uniform interval for IID held-out episodes. The Lean module now checks the residual telescoping identity algebraically; it does not formalize the likelihood-ratio change of measure, correctness of a nuisance model, or concentration.
+
+Effective sample size \((\sum W_i)^2/\sum W_i^2\) is reported as a diagnostic only. Clipping a nonnegative prefix weight at \(c_t\) creates a nonnegative bias bounded by \(R\sum_t\gamma^t\mathbb E[(W_{0:t}-c_t)_+]\); a clipped confidence interval must add a separately justified upper bound on this tail. ESS does not fix support failure or replace a confidence argument.
+
+Demonstrations can narrow a candidate policy dictionary. They do not generally identify a unique reward function, so RAIA validates executable policies rather than assuming a unique latent reward. A demonstration-derived dictionary must be frozen independently of the validation set.

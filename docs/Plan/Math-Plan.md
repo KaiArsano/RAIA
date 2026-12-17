@@ -375,6 +375,8 @@ A formal theory of causal attribution and evidence-based experience acceptance.
 
 An important target is to establish when causal attribution is impossible from observational experience alone.
 
+**Execution status — 17 December 2026: CONDITIONAL MATHEMATICAL RESULT COMPLETE.** Paper B and the Phase 04 foundations provide SCM/potential-outcome semantics, adjustment conditions, an observationally equivalent SCM counterexample, finite-alphabet confidence regions, arbitrary-measurable-space bounded-moment regions for finite or countable pre-registered test families, calibrated contamination/model-approximation margins, and separate anytime-valid confidence sequences for the running finite-population SATE and fixed superpopulation ATE. The superpopulation ATE proof has been corrected: its radius uses the conditional-MGF constant `s_eta=sqrt(c_eta^2+4)`, combining assignment-randomization variation and IID unit-effect heterogeneity; a heterogeneous-effects counterexample is included in both exact-check suites. The generic concentration chain and exact alpha-spending schedule are now Lean-checked in `RAIA.Phase04Superpopulation` under explicit filtration/MGF premises. The full mapping from all causal sampling-design assumptions into those sequential premises remains an open formalization obligation. Countable-test coverage uses a weighted union bound; it is not a VC/pseudodimension theorem. No unrestricted observational-identification theorem or novelty claim is made.
+
 ## **Phase 05 — Skill formation and cross-task generalization**
 
 **Objective:** Establish how individual experiences can become reusable capabilities.
@@ -423,6 +425,8 @@ A mathematical theory of skill acquisition, validation, composition and transfer
 
 This should account for uncertainty about whether two tasks are sufficiently similar.
 
+**Execution status — 15 December 2026: CONDITIONAL MATHEMATICAL RESULT COMPLETE.** The Phase 05 package specifies finite-dictionary extraction, independent extraction/validation, uniform finite-class per-decision OPE, a per-decision doubly robust alternative with independent nuisance fitting, explicit ESS diagnostics and clipping-bias charges, positive-gain acceptance, task-transfer/negative-transfer intervals, guarded composition and contradictory-evidence revision. It also derives primitive-to-option terminal-state/duration discrepancy and the semi-MDP value bound under shared option semantics and deterministic duration cap \(L\). The doubly robust guarantee requires, for each evaluated policy, either a correct logging propensity model or a correct target Bellman Q model; it does not infer which holds. Exact support, sampling and option assumptions are recorded in the [Phase 04–06 completion report](Phase-04-06-Completion-Report.md). No optimal-skill discovery beyond the fixed dictionary is claimed.
+
 ## **Phase 06 — Continual learning and knowledge stability**
 
 **Objective:** Establish how an AI can improve over time without continuously destroying previously acquired capabilities.
@@ -468,6 +472,8 @@ A formal mathematical model of continual experience-driven improvement.
 **Candidate novel result:** A stability–plasticity theorem establishing conditions under which a bounded-memory learning system can acquire new validated capabilities while limiting degradation of previously retained capabilities.
 
 Ideally, we will derive a bound relating learning improvement, memory capacity and accumulated regret.
+
+**Execution status — 15 December 2026: CONDITIONAL MATHEMATICAL RESULT COMPLETE.** The Phase 06 package specifies separate active-skill and provenance capacities, protected admission, dependency-DAG behavioural sensitivity, fixed-share tracking regret with active capacity \(K\leq C\), horizon \(T\), and comparator switch count \(S\), a registry-approximation penalty for unavailable skills, an omitted-skill lower bound, and fixed-comparator Exp3 under non-anticipating bandit feedback. It also adds availability-segmented fixed-share selection for known awake skill sets and a weighted active-storage budget with selector metadata and an associated capacity-dependent regret bound. The availability-segmented reduction may be linear when availability changes every round; it is not a general sleeping-experts theorem. Cumulative protected drift and net stability–plasticity utility remain separate terms. Assumptions and non-claims are in the [Phase 04–06 completion report](Phase-04-06-Completion-Report.md). No optimal memory-allocation theorem or architecture-specific guarantee is claimed.
 
 ## **Phase 07 — Selective forgetting and mathematical unlearning**
 

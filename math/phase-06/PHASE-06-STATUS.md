@@ -1,41 +1,35 @@
 # Phase 06 — Status and Acceptance
 
-**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's bounded-memory continual-improvement result is specified under explicit registry, feedback, availability, storage-cost and behavioural-drift assumptions. Universal catastrophic-forgetting prevention and optimal memory allocation are not claimed.
 
-The completed package is the finite-registry and conditional stability
-foundation declared below. It is not yet a full mathematical model of
-continual experience-driven improvement.
+## Required result
 
-- **Mathematical package:** complete.
-- **Lean 4:** passed. The isolated target `RAIA.Phase06` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
-- **Python exact-rational checks:** passed.
-- **SageMath exact-rational checks:** passed.
-- **Novelty:** no novelty or priority claim.
-- **External independent peer review:** not performed.
+The learning state separates shared parameters, external memory, active skill records and provenance/dependency records. The admission controller maintains distinct active-skill and provenance-archive budgets, preserves protected skills, and refuses infeasible updates.
 
-**Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
-**Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
-**Branch:** `research/phase-05-06-final-verification`
+The package provides:
+- Two-budget admission and protected-set invariants.
+- Dependency-DAG Lipschitz sensitivity and a policy-head return-drift bound, conditional on complete execution dependencies and verified local constants/movements.
+- Full-information fixed-share tracking for a fixed validated pool within each epoch, with regret depending on active size K≤C, horizon T, and comparator switches S.
+- A registry-projection penalty when a global comparator is unavailable in active memory, plus a no-reload omitted-skill lower bound.
+- An Exp3 fixed-comparator alternative under non-anticipating bandit feedback; it is not a switching-aware bandit result.
+- Availability-segmented selection when applicability/validation makes only a known nonempty skill set available, with a safe fallback and explicit reset cost.
+- Weighted active-storage capacity with per-skill metadata cost, a capacity-dependent fixed-share upper bound, and a weighted omitted-skill lower bound.
+- Epoch-wise replacement bounds and cumulative stability–plasticity accounting that separate selector regret, missing-skill approximation and protected behavioural drift.
 
-## Programme-level required-result audit
+## Verification scope
 
-The original roadmap asks for a formal model of continual
-experience-driven improvement, including acquisition of new validated
-capabilities and bounded degradation of retained capabilities, with an
-aspirational relation among capacity and accumulated regret. The current
-package proves finite-registry replacement and capacity statements and gives
-a cumulative drift inequality **conditional on** per-update behavioural
-certificates. The revised Paper B adds a sufficient Lipschitz dependency-
-sensitivity theorem that derives a per-update bound from movement in a
-complete execution-dependency projection. Its assumptions (complete
-projection, Lipschitz evaluation, and certified movement) are not verified
-for an implemented RAIA system. The paper still does not specify a learning/
-update algorithm, establish an algorithm-specific regret rate, or prove that
-newly validated capabilities are acquired while protected capabilities
-remain behaviourally stable. Therefore the package is
-complete at its declared finite-registry scope, while the broader
-roadmap-level required result is only partially met.
+The Phase 06 Lean source contains registry invariants, finite-capacity omission, drift-sum and stability–plasticity arithmetic, potential-to-regret algebra, projection-gap composition, weighted storage/cardinality inequalities, availability-segment summation and a finite omitted-skill witness. The first isolated build exposed two errors in new declarations: multiplication order in `regret_bound_from_potential` and unsupported Finset summation syntax in `resident_storage_lower_bound`. These were corrected with `simpa [mul_comm]` and membership-binder notation. The corrected module passed its explicit `lake build RAIA.Phase06` step in workflow [49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), job `152475302245`, on code snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`.
 
-## Acceptance boundary
+Python/Sage fixtures check fixed-share path-prior normalization, finite one-switch regret, capacity/projection costs, exhaustive finite Exp3 feedback, availability segments and weighted storage capacity. Both suites passed in the same workflow: Python job `152475302971` and SageMath job `152475302708`.
 
-The Lean target verifies the finite-set replacement invariants, finite-capacity limitation, finite-sum stability bound, stability–plasticity arithmetic, and average-regret consequence. The revised paper proves an additional sufficient dependency-sensitivity bound under a complete projection, Lipschitz evaluation, and bounded dependency movement; this result is not Lean-formalized and supplies no verified constants for an implemented system. The original per-update behavioural-drift bounds therefore remain premises unless those additional assumptions are established for the actual execution path. Record preservation does not establish behavioural non-interference. An actual learning algorithm's regret rate and the memory cost of compressed or shared representations remain open obligations. Phase completion is conditional on the declared finite-registry model and does not claim a solution to catastrophic forgetting, a concrete continual-learning algorithm, or an optimal memory policy. External peer review is not a completion claim.
+The full fixed-share potential proof, Exp3 potential proof, specialist/sleeping-expert regret theorem, complete DAG recursion and architecture-specific dependency certification remain paper-level or assumption-dependent; no concrete neural architecture is certified.
+
+## Assumptions and boundaries
+
+Fixed-share assumes full information and a fixed active pool within an epoch. Availability-segmented tracking is a conservative reset construction and can have linear total bound when availability changes every round; it is not a general specialist/sleeping-experts guarantee. Exp3 is for a fixed comparator under non-anticipating bandit feedback. The projection penalty is essential for a global comparator outside the active registry.
+
+Weighted storage is a persistent storage-cost model, not a compression/retrieval-fidelity theorem. The omitted-skill lower bounds assume no mid-epoch loading. Behavioural retention requires a complete execution graph, valid local Lipschitz constants, certified movements and the actual policy-head sensitivity map. Record retention alone is not behavioural preservation.
+
+**Novelty:** no novelty or priority claim. Fixed-share, tracking regret, Exp3, sleeping-expert methods, weighted budget models and Lipschitz path composition are established ingredients.
+
+**Acceptance:** the Phase 06 required mathematical result is complete for the stated finite-registry/feedback/storage model. The broader open items are architecture-specific dependency certification, dynamic-comparator bandit tracking, optimal memory allocation, bit-level compression/retrieval and later-phase revocation semantics.

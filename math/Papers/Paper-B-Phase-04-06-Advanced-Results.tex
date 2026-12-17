@@ -1,0 +1,1149 @@
+\section{Advanced Phase 04 results: continuous observations and adaptive superpopulation inference}\label{sec:phase04-advanced}
+
+\subsection{Bounded-moment confidence regions on arbitrary measurable observation spaces}
+
+The finite-alphabet method-of-types result in \Cref{sec:phase04-extensions} is one exact route to a model confidence set. It is not necessary to assume a finite alphabet if the system commits in advance to a finite set of bounded measurable tests.
+
+Let $(\mathcal Z,\mathcal A)$ be an arbitrary measurable record space, and let
+$\mathfrak M\ne\varnothing$ be a declared class of candidate structural causal
+models. A model $M\in\mathfrak M$ induces an observed-data law $P_M$ on this
+space and a causal estimand $\psi(M)\in[\psi_-,\psi_+]$, where the finite bounds
+are declared before examining the evaluation sample. Fix measurable functions
+\[
+\phi_1,\ldots,\phi_m:\mathcal Z\to[0,1],\qquad m\geq1,
+\]
+before observing any validation outcomes. These tests may be indicators or
+bounded functions of continuous observations. Define
+\[
+\mu_j(M)=\E_{P_M}[\phi_j(Z)],\qquad
+\widehat\mu_{j,n}=\frac1n\sum_{i=1}^n\phi_j(Z_i).
+\]
+
+\begin{assumption}[IID observed records and a declared true SCM]\label{ass:bounded-moment}
+The records $Z_1,\ldots,Z_n$ are IID from $P_0=P_{M_0}$ for some
+$M_0\in\mathfrak M$. The finite test family
+$\{\phi_j\}_{j=1}^m$ is measurable and fixed independently of these records.
+\end{assumption}
+
+For $\alpha_n\in(0,1)$, set
+\[
+r_n(\alpha_n,m)=
+\sqrt{\frac{\log(2m/\alpha_n)}{2n}},
+\]
+and define
+\[
+\mathcal C_n=
+\left\{M\in\mathfrak M:
+\max_{1\leq j\leq m}
+|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n(\alpha_n,m)\right\}.
+\]
+If $\mathcal C_n$ is empty, define
+$\widetilde{\mathcal C}_n=\mathfrak M$; otherwise set
+$\widetilde{\mathcal C}_n=\mathcal C_n$. The fallback can only enlarge the
+candidate set.
+
+\begin{theorem}[Bounded-moment coverage for an arbitrary SCM class]\label{thm:bounded-moment}
+Under \Cref{ass:bounded-moment},
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n.
+\]
+\end{theorem}
+\begin{proof}
+For each fixed $j$, the variables $\phi_j(Z_i)$ are IID and take values in
+$[0,1]$. Hoeffding's inequality gives
+\[
+\Pp\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r\}
+\leq2e^{-2nr^2}.
+\]
+At $r=r_n(\alpha_n,m)$, the right-hand side is $\alpha_n/m$. A union bound
+over the $m$ pre-registered tests yields
+\[
+\Pp\left\{
+\max_{1\leq j\leq m}
+|\widehat\mu_{j,n}-\mu_j(M_0)|>r_n
+\right\}\leq\alpha_n.
+\]
+On the complementary event, $M_0\in\mathcal C_n$. If the raw set is empty,
+the fallback is the full class and contains $M_0$ as well.
+\end{proof}
+
+For the exact observational law $P_0$, let
+\[
+\Psi(P_0;\mathfrak M)
+=\{\psi(M):M\in\mathfrak M,\ P_M=P_0\}
+\]
+be the partially identified set. Define the outer confidence interval
+\[
+C_n^\psi=
+\left[
+\inf_{M\in\widetilde{\mathcal C}_n}\psi(M),
+\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)
+\right].
+\]
+The declared bounded range of $\psi$ ensures finite endpoints; measurable
+endpoint functions are assumed.
+
+\begin{corollary}[Outer confidence interval for the identified set]\label{cor:bounded-moment-identified}
+Under \Cref{ass:bounded-moment},
+\[
+\Pp\{\Psi(P_0;\mathfrak M)\subseteq C_n^\psi\}\geq1-\alpha_n.
+\]
+\end{corollary}
+\begin{proof}
+On the coverage event of \Cref{thm:bounded-moment}, $M_0$ is in
+$\widetilde{\mathcal C}_n$. Every model $M$ satisfying $P_M=P_0$ has exactly
+the same expectation of each $\phi_j$ as $M_0$, and consequently satisfies
+all the defining inequalities of the confidence model set. Thus the entire
+observational equivalence class is contained in
+$\widetilde{\mathcal C}_n$. Taking its image under $\psi$ and then the
+infimum and supremum proves the interval inclusion.
+\end{proof}
+
+This result allows arbitrary measurable observation spaces and an infinite
+candidate SCM class, but it controls complexity through a finite,
+pre-registered moment signature. It does not say that the finite signature
+identifies the full observational law or that the confidence set is sharp.
+The class must contain the true SCM; model adequacy is not inferred from
+coverage.
+
+\subsection{Contamination and approximate model-class coverage}
+
+There are two distinct ways to account for mismatch between the validation
+sample, a target observational law, and the declared SCM class. The
+discrepancy terms below correspond to explicit links in the triangle
+inequality; a direct discrepancy is not counted a second time as two margins.
+Let
+\[
+r_n=\sqrt{\frac{\log(2m/\alpha_n)}{2n}}
+\]
+denote the base bounded-moment radius.
+
+\paragraph{Exact target representative.}
+Let the actual records be IID from an observed law $P_{\mathrm{obs}}$, and
+suppose the scientific target law has an exact representative
+$M_0\in\mathfrak M$, with $P_{M_0}=P_0$. If an externally justified bound
+satisfies
+\[
+\max_{j\leq m}
+|\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
+\leq\varepsilon_{\mathrm{obs}},
+\]
+define the enlarged confidence model set
+\[
+\mathcal C_{n,\varepsilon}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\varepsilon_{\mathrm{obs}}\right\},
+\]
+with the same empty-set fallback to $\mathfrak M$. Then
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_{n,\varepsilon}\}
+\geq1-\alpha_n.
+\]
+The corresponding outer estimand interval is
+\[
+C_{n,\varepsilon}^{\psi}
+=
+\left[
+\inf_{M\in\widetilde{\mathcal C}_{n,\varepsilon}}\psi(M),
+\sup_{M\in\widetilde{\mathcal C}_{n,\varepsilon}}\psi(M)
+\right],
+\]
+and, under the endpoint-measurability condition stated earlier,
+\[
+\Pp\{\Psi(P_0;\mathfrak M)\subseteq C_{n,\varepsilon}^{\psi}\}
+\geq1-\alpha_n.
+\]
+
+\paragraph{Approximate model representative.}
+If $P_0$ has no exact representative in $\mathfrak M$, suppose there is a
+declared $M^\star\in\mathfrak M$ and a calibrated total moment-discrepancy
+bound
+\[
+\max_{j\leq m}
+|\E_{P_{\mathrm{obs}}}\phi_j-\mu_j(M^\star)|
+\leq\delta_{\mathrm{total}},
+\]
+together with a separately calibrated estimand discrepancy
+\[
+|\psi(M^\star)-\psi_{\mathrm{true}}|
+\leq\kappa_{\mathrm{model}}.
+\]
+Define
+\[
+\mathcal C_{n,\delta}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\delta_{\mathrm{total}}\right\},
+\]
+again replacing an empty set by $\mathfrak M$. The robust estimand interval is
+\[
+C_{n,\mathrm{robust}}^\psi=
+\left[
+\inf_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)-\kappa_{\mathrm{model}},
+\sup_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)+\kappa_{\mathrm{model}}
+\right].
+\]
+Assuming the endpoint statistics are measurable (or interpreting coverage
+with outer probability), the interval covers $\psi_{\mathrm{true}}$ with
+probability at least $1-\alpha_n$.
+
+\begin{corollary}[Contamination- and model-approximation-robust estimand interval]
+Under the exact-representative or approximate-representative conditions
+above, the corresponding enlarged interval has coverage at least
+$1-\alpha_n$.
+\end{corollary}
+\begin{proof}
+Hoeffding and a union bound control the empirical moment deviations from
+$P_{\mathrm{obs}}$ by $r_n$ simultaneously. In the exact-representative
+case, adding the observed-law discrepancy $\varepsilon_{\mathrm{obs}}$
+places $M_0$ in $\widetilde{\mathcal C}_{n,\varepsilon}$. In the approximate
+case, adding the direct total discrepancy $\delta_{\mathrm{total}}$ places
+$M^\star$ in $\widetilde{\mathcal C}_{n,\delta}$. The interval then contains
+$\psi(M^\star)$, and the separate $\kappa_{\mathrm{model}}$ margin expands it
+to contain $\psi_{\mathrm{true}}$.
+\end{proof}
+
+If the approximate-case total discrepancy is itself decomposed into two
+independently justified bounds,
+\[
+\max_j|\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
+\leq\varepsilon_{\mathrm{obs}},
+\qquad
+\max_j|\E_{P_0}\phi_j-\mu_j(M^\star)|
+\leq\delta_{\mathrm{model}},
+\]
+then one may take
+$\delta_{\mathrm{total}}=\varepsilon_{\mathrm{obs}}+\delta_{\mathrm{model}}$.
+Do not add $\varepsilon_{\mathrm{obs}}$ again when
+$\delta_{\mathrm{total}}$ already bounds the direct discrepancy between
+$P_{\mathrm{obs}}$ and $M^\star$.
+
+All calibration quantities must be justified independently. A data-only
+procedure cannot infer an unrestricted hidden-confounding or
+model-misspecification bound without additional assumptions. A sensitivity
+parameter included in notation is not thereby calibrated.
+
+For countably many pre-indexed lessons $j$ and looks $n$, one valid allocation
+is
+\[
+\alpha_{j,n}=\frac{\alpha}{j(j+1)n(n+1)}.
+\]
+The double sum equals $\alpha$. This union-bound construction remains valid
+when the lesson streams are dependent, provided each marginal coverage result
+holds. A newly selected lesson or test family must receive its error budget
+before evaluation outcomes are inspected; reusing the same outcomes to adapt
+the test class requires an independent holdout or an appropriate
+empirical-process/sequential result.
+
+
+\subsection{A fixed superpopulation ATE under adaptive predictable assignment}
+
+The finite-population result earlier in this section targets the running
+finite-population mean effect. A distinct target is the fixed superpopulation
+ATE. Let $(X_i,Y_i(0),Y_i(1))_{i\geq1}$ be IID from a fixed unit-population
+law, with $Y_i(a)\in[0,1]$. Each new unit is independent of the past
+filtration $\mathcal F_{i-1}$. Its context $X_i$ is observed before treatment.
+A known propensity $e_i=e_i(\mathcal F_{i-1},X_i)$ is measurable before
+assignment and satisfies
+\[
+\eta\leq e_i\leq1-\eta,\qquad 0<\eta\leq\tfrac12.
+\]
+Conditional on the past, context, and potential outcomes, treatment is
+randomized as $\operatorname{Bernoulli}(e_i)$ independently of the potential
+outcomes. Assume consistency and no interference. Define the fixed target
+\[
+\tau_{\mathrm{pop}}=\E[Y(1)-Y(0)].
+\]
+For observed $Y_i=Y_i(A_i)$, put
+\[
+W_i=\frac{A_iY_i}{e_i}
+-\frac{(1-A_i)Y_i}{1-e_i},\qquad
+\tau_i=Y_i(1)-Y_i(0).
+\]
+Let
+\[
+\mathcal G_i=\sigma(\mathcal F_{i-1},X_i,Y_i(0),Y_i(1)),\quad
+R_i=W_i-\tau_i,\quad
+U_i=\tau_i-\tau_{\mathrm{pop}}.
+\]
+Conditional randomization gives $\E[R_i\mid\mathcal G_i]=0$. Given
+$\mathcal G_i$, the support of $W_i$ is contained in
+\[
+\left[-\frac{Y_i(0)}{1-e_i},\frac{Y_i(1)}{e_i}\right],
+\]
+whose width is at most
+\[
+\frac{Y_i(1)}{e_i}+\frac{Y_i(0)}{1-e_i}
+\leq\frac{1}{e_i}+\frac{1}{1-e_i}
+=\frac{1}{e_i(1-e_i)}
+\leq c_\eta:=\frac{1}{\eta(1-\eta)}.
+\]
+Thus $R_i$ is conditionally mean-zero with range width at most $c_\eta$.
+The unit-level effect $\tau_i$ lies in $[-1,1]$ and is independent of the
+past with mean $\tau_{\mathrm{pop}}$, so $U_i$ is conditionally mean-zero
+given $\mathcal F_{i-1}$ with range width at most $2$.
+
+\begin{theorem}[Anytime-valid confidence sequence for the superpopulation ATE]
+\label{thm:superpop-ate-cs}
+Let
+\[
+\widehat\tau_n=\frac1n\sum_{i=1}^nW_i,\quad
+\alpha_n=\frac{\alpha}{n(n+1)},\quad
+s_\eta=\sqrt{c_\eta^2+4},\quad
+r_n=s_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
+\]
+Then
+\[
+\Pp\{\forall n\geq1:
+\tau_{\mathrm{pop}}\in[\widehat\tau_n-r_n,\widehat\tau_n+r_n]\}
+\geq1-\alpha.
+\]
+\end{theorem}
+\begin{proof}
+Conditional Hoeffding's lemma applied to the randomization residual gives
+\[
+\E[\exp(\lambda R_i)\mid\mathcal G_i]
+\leq\exp\left(\frac{\lambda^2c_\eta^2}{8}\right).
+\]
+The IID fresh-unit effect satisfies a second conditional Hoeffding bound
+\[
+\E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]
+\leq\exp\left(\frac{4\lambda^2}{8}\right).
+\]
+Since $U_i$ is $\mathcal G_i$-measurable, the tower property gives
+\[
+\begin{aligned}
+\E[\exp(\lambda(W_i-\tau_{\mathrm{pop}}))\mid\mathcal F_{i-1}]
+&=\E[\exp(\lambda U_i)
+ \E[\exp(\lambda R_i)\mid\mathcal G_i]
+ \mid\mathcal F_{i-1}]\\
+&\leq\exp\left(\frac{\lambda^2c_\eta^2}{8}\right)
+ \E[\exp(\lambda U_i)\mid\mathcal F_{i-1}]\\
+&\leq\exp\left(\frac{\lambda^2(c_\eta^2+4)}{8}\right).
+\end{aligned}
+\]
+Iterating this conditional moment-generating-function bound and applying
+Chernoff's method to both tails yields, for every $r>0$ and fixed $n$,
+\[
+\Pp\{|\widehat\tau_n-\tau_{\mathrm{pop}}|\geq r\}
+\leq2\exp\left(-\frac{2nr^2}{c_\eta^2+4}\right).
+\]
+At $r=r_n$ the right-hand side is $\alpha_n$. The union bound over
+$n\geq1$, using $\sum_n\alpha_n=\alpha$, proves simultaneous coverage.
+No independence between $R_i$ and $U_i$ is required.
+\end{proof}
+
+The fixed superpopulation ATE must not be confused with the running SATE
+$\bar\tau_n$ in \Cref{thm:adaptive-ht-cs}; these are different estimands.
+The result permits context-adaptive predictable allocation. It charges both
+assignment noise and fresh-unit treatment-effect heterogeneity.
+
+\paragraph{Counterexample to the former direct-range proof step.}
+Take $\eta=1/4$, let $X$ be Bernoulli$(1/2)$, and set
+\[
+(Y(0),Y(1))=
+\begin{cases}
+(0,1),&X=0,\\
+(1,0),&X=1,
+\end{cases}
+\qquad
+e(X)=
+\begin{cases}
+1/4,&X=0,\\
+3/4,&X=1.
+\end{cases}
+\]
+Then $\tau_{\mathrm{pop}}=0$ and $W$ has probabilities $1/8,3/4,1/8$
+at $4,0,-4$, respectively. Its support width is $8$, while
+$c_\eta=16/3<8$. Hence $c_\eta$ does not bound the past-conditional range
+width of $W-\tau_{\mathrm{pop}}$. This exposes the former proof gap; it does
+not alone disprove the former numerical coverage claim. The corrected
+constant is $s_\eta=\sqrt{c_\eta^2+4}$.
+
+\subsection{Countably infinite pre-registered test families}
+
+A countable test family can replace a finite family if the system allocates
+the error probability over its members. Let
+$\mathcal F=\{\phi_j:j\in\mathbb N\}$ be measurable functions
+$\phi_j:\mathcal Z\to[0,1]$, fixed before the validation sample, and choose
+weights $\omega_j>0$ with $\sum_{j\geq1}\omega_j=1$. Define
+\[
+r_{j,n}=
+\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}},
+\qquad
+\mathcal C_n^\infty=
+\left\{M\in\mathfrak M:
+\forall j\geq1,\
+|\mu_j(M)-\widehat\mu_{j,n}|\leq r_{j,n}
+\right\}.
+\]
+Replace an empty raw set by the full declared model class.
+
+\begin{theorem}[Countable-test confidence-region coverage]\label{thm:countable-moment}
+If the records are IID from $P_{M_0}$ for some $M_0\in\mathfrak M$, then
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_n^\infty\}\geq1-\alpha_n.
+\]
+\end{theorem}
+\begin{proof}
+For each fixed $j$, Hoeffding gives
+\[
+\Pp\{|\widehat\mu_{j,n}-\mu_j(M_0)|>r_{j,n}\}
+\leq2e^{-2nr_{j,n}^2}
+=\alpha_n\omega_j.
+\]
+The countable union bound gives total failure probability at most
+$\sum_j\alpha_n\omega_j=\alpha_n$. On the complementary event every
+constraint holds for $M_0$. The empty-set fallback also contains $M_0$.
+\end{proof}
+
+Every model with the same observed-data law as $M_0$ has the same expectation
+for each $\phi_j$, so the outer estimand interval formed from
+$\widetilde{\mathcal C}_n^\infty$ covers the entire identified set. The
+weights make the complexity cost explicit: tests with small $\omega_j$
+receive larger radii. This result is not uniform over all measurable test
+functions.
+
+For countably many pre-indexed lessons $k$, one may choose positive weights
+$\omega_{k,j}$ over all lesson/test pairs with
+$\sum_{k,j}\omega_{k,j}=1$ and allocate
+$\alpha_{k,n}=\alpha/[n(n+1)]$. The same countable union bound over
+$(k,j,n)$ gives total failure probability at most $\alpha$. The lesson/test
+family must be pre-indexed; adaptively selecting new tests from the same
+validation outcomes requires a separate empirical-process or sequential
+argument.
+
+For an uncountable test class, a uniform radius needs a genuine
+empirical-process complexity bound, for example based on VC-subgraph or
+pseudo-dimension, covering numbers, or Rademacher complexity. The finite
+and countable results above do not supply such a bound. No VC-class theorem
+is claimed here.
+
+\section{Extended Phase 05 results: explicit extraction and primitive-to-option transfer}\label{sec:phase05-advanced}
+
+\subsection{Finite-dictionary extraction and held-out skill certification}
+
+Fix a finite nonempty policy dictionary
+\[
+\Pi_0=\{\pi_1,\ldots,\pi_K\},\qquad K\geq1,
+\]
+and a declared baseline $\pi_0$. Every dictionary element is a primitive
+action policy or a history-dependent controller whose option state and
+termination state are included in the logged history. A skill record is
+\[
+\mathsf{Skill}_k=(\pi_k,\Omega_k,\mathcal L_k,\mathcal E_k,
+\mathcal V_k,v_k,c_k),
+\]
+where $\Omega_k$ is its applicability domain, $\mathcal L_k$ its provenance,
+$\mathcal E_k$ its evaluation evidence, $\mathcal V_k$ its validation state,
+$v_k$ its version and $c_k$ its active storage cost.
+
+For one behaviour-policy episode, let $h_t$ be the history before action $t$.
+Assume the target and behaviour policies have the same initial-history law and
+share the environment's conditional transition and reward kernels. Only their
+action-selection rule differs. For every target-supported action, the known
+behaviour propensity is at least $\beta>0$. Define the prefix likelihood ratio
+and per-decision score
+\[
+W_{0:t}^{\pi}
+=\prod_{u=0}^{t}
+\frac{\pi_u(A_u\mid h_u)}{b_u(A_u\mid h_u)},\qquad
+Z_{\mathrm{PD}}^\pi
+=\sum_{t=0}^{H-1}\gamma^tW_{0:t}^{\pi}R_t.
+\]
+Let $0\leq R_t\leq R$ and set
+\[
+B_{\mathrm{PD}}
+=R\sum_{t=0}^{H-1}\gamma^t\beta^{-(t+1)}.
+\]
+Then $Z_{\mathrm{PD}}^\pi\in[0,B_{\mathrm{PD}}]$.
+
+\begin{lemma}[Per-decision importance-sampling identity]\label{lem:pdis-unbiased}
+For every fixed target policy satisfying the support condition,
+\[
+\E_b[Z_{\mathrm{PD}}^\pi]=J_H^\pi.
+\]
+\end{lemma}
+\begin{proof}
+For each $t$, the prefix product $W_{0:t}^\pi$ is the likelihood ratio of
+the target action-selection law on the trajectory prefix through action $t$
+relative to the behaviour law. The initial law and environment kernels are
+common. Therefore
+$\E_b[W_{0:t}^\pi R_t]=\E_\pi[R_t]$. Multiplying by $\gamma^t$, summing
+over the finite horizon, and using linearity of expectation proves the
+identity.
+\end{proof}
+
+\begin{theorem}[Uniform finite-class per-decision off-policy evaluation]\label{thm:pdis-ope}
+Let $\Pi^+$ be a fixed nonempty policy class with $|\Pi^+|=K^+$, and let the
+validation dataset consist of $n$ IID behaviour-policy episodes. Define
+\[
+\widehat J_{\mathrm{PD}}^\pi
+=\frac1n\sum_{i=1}^nZ_{i,\mathrm{PD}}^\pi,\qquad
+r_{\mathrm{PD}}
+=B_{\mathrm{PD}}
+\sqrt{\frac{\log(2K^+/\alpha)}{2n}}.
+\]
+Then, with probability at least $1-\alpha$,
+\[
+\forall\pi\in\Pi^+:\quad
+|\widehat J_{\mathrm{PD}}^\pi-J_H^\pi|
+\leq r_{\mathrm{PD}}.
+\]
+\end{theorem}
+\begin{proof}
+The summands are IID, are unbiased by \Cref{lem:pdis-unbiased}, and lie in
+an interval of width $B_{\mathrm{PD}}$. Hoeffding's inequality gives a
+two-sided error probability of at most $\alpha/K^+$ for one policy.
+A union bound over $\Pi^+$ proves the simultaneous result.
+\end{proof}
+
+Moreover,
+\[
+B_{\mathrm{PD}}
+\leq R\beta^{-H}\sum_{t=0}^{H-1}\gamma^t
+=B_H\beta^{-H},
+\]
+so this per-decision construction has no larger worst-case range bound than
+the full-trajectory product estimator under the same assumptions. Both may
+remain conservative at long horizons. Clipping an importance weight generally
+introduces bias; a valid interval must add a justified clipping-bias bound.
+Clipping without such a term is not covered by the theorem.
+
+For explicit extraction, let $D_{\mathrm{ext}}$ contain $n_{\mathrm{ext}}$
+IID episodes and let $D_{\mathrm{val}}$ contain $n_{\mathrm{val}}$ independent
+IID episodes from the same behaviour process. Define
+\[
+\widehat k
+=\operatorname*{arg\,max}_{1\leq k\leq K}
+\widehat J_{\mathrm{PD},D_{\mathrm{ext}}}^{\pi_k},
+\]
+with a fixed deterministic tie-break. The class is a finite dictionary fixed
+before the samples are examined. Uniform coverage on the extraction sample
+gives
+\[
+J_H^{\widehat k}
+\geq\max_{k\leq K}J_H^{\pi_k}-2r_{\mathrm{ext}}
+\]
+with probability at least $1-\alpha_{\mathrm{ext}}$. This is a within-dictionary
+guarantee, not a claim that the dictionary contains an optimal policy.
+
+On the independent validation sample, evaluate
+$\Pi^+=\Pi_0\cup\{\pi_0\}$ uniformly and define
+\[
+\widehat g_{\mathrm{val}}
+=\widehat J_{\mathrm{PD},D_{\mathrm{val}}}^{\pi_{\widehat k}}
+-\widehat J_{\mathrm{PD},D_{\mathrm{val}}}^{\pi_0}.
+\]
+On the simultaneous validation event,
+\[
+\left|\widehat g_{\mathrm{val}}-
+(J_H^{\pi_{\widehat k}}-J_H^{\pi_0})\right|
+\leq2r_{\mathrm{val}}.
+\]
+Accept the skill on the source task only when
+$\widehat g_{\mathrm{val}}-2r_{\mathrm{val}}>0$. The joint probability of
+the extraction and validation events is at least
+$1-\alpha_{\mathrm{ext}}-\alpha_{\mathrm{val}}$. Conditional on extraction,
+the selected policy is fixed, and the uniform validation event covers it.
+
+For a finite declared target-task list $\mathcal Q$, define a skill's certified
+applicability domain to contain only those tasks whose simultaneous
+target-advantage interval has a strictly positive lower endpoint. An
+uncertified task is not necessarily incompatible; it simply has not passed
+the declared statistical gate. A composite of multiple skills must itself be
+included as a candidate policy and evaluated globally: component-wise gains
+do not imply a global gain when routing changes the state-visitation law.
+
+\subsection{A bounded-duration coupling from primitive MDPs to option semi-MDPs}
+
+Let tasks $\mathsf M,\mathsf N$ share finite state and action spaces, discount
+$\gamma\in[0,1)$, and primitive rewards in $[0,R]$. Write their expected
+one-step reward functions and transition kernels as $r_q(s,a)$ and
+$P_q(\cdot\mid s,a)$ for $q\in\{\mathsf M,\mathsf N\}$. Assume
+\[
+\sup_{s,a}|r_{\mathsf M}(s,a)-r_{\mathsf N}(s,a)|
+\leq\varepsilon_r,\qquad
+\sup_{s,a}d_{\mathrm{TV}}(
+P_{\mathsf M}(\cdot\mid s,a),P_{\mathsf N}(\cdot\mid s,a))
+\leq\varepsilon_P.
+\]
+
+An option $\omega=(I_\omega,\pi_\omega,\beta_\omega)$ uses identical
+initiation, intra-option action, and termination semantics in both tasks.
+Its randomized decisions are generated from the same conditional law whenever
+the observed histories agree; it has no task-specific hidden input. Its
+duration satisfies $1\leq\tau_\omega\leq L$ almost surely for a fixed
+positive integer $L$. Let
+$Q_q^\omega(s',d\mid s)$ be the joint terminal-state/duration law when the
+option starts at $s$, and let
+\[
+\bar r_q^\omega(s)
+=\E_q\left[
+\sum_{u=0}^{\tau_\omega-1}\gamma^u r_q(S_u,A_u)
+\ \middle|\ S_0=s,\omega\right].
+\]
+
+\begin{lemma}[Option-kernel coupling bound]\label{lem:option-kernel-coupling}
+For every start state and option,
+\[
+d_{\mathrm{TV}}\left(
+Q_{\mathsf M}^\omega(\cdot,\cdot\mid s),
+Q_{\mathsf N}^\omega(\cdot,\cdot\mid s)
+\right)
+\leq\varepsilon_Q:=\min\{1,L\varepsilon_P\}.
+\]
+\end{lemma}
+\begin{proof}
+Start the coupled option executions from the same state and couple their
+internal randomization identically whenever their observed histories agree.
+When histories agree, the controllers choose the same action and termination
+decision. Given a common state/action, maximal coupling of the primitive
+transition kernels makes the next states agree with probability at least
+$1-\varepsilon_P$. At each of at most $L$ primitive transitions, conditional
+on no earlier divergence, the probability of a new divergence is at most
+$\varepsilon_P$. The union bound gives probability at most
+$L\varepsilon_P$ of any divergence before option termination. If no
+divergence occurs, the terminal states and durations agree. The coupling
+characterization of total variation and the fact that TV is at most one
+give the claim.
+\end{proof}
+
+\begin{lemma}[Within-option reward discrepancy]\label{lem:option-reward}
+For every start state and option,
+\[
+|\bar r_{\mathsf M}^\omega(s)-\bar r_{\mathsf N}^\omega(s)|
+\leq\varepsilon_R^\omega
+:=\sum_{u=0}^{L-1}\gamma^u
+\left(\varepsilon_r+R\min\{1,u\varepsilon_P\}\right).
+\]
+\end{lemma}
+\begin{proof}
+Use the coupling of \Cref{lem:option-kernel-coupling}. Before primitive
+step $u$, the probability that the coupled histories have diverged is at
+most $\min\{1,u\varepsilon_P\}$. On the event that histories still agree,
+the states, actions, and termination decisions agree, and the one-step
+reward discrepancy is at most $\varepsilon_r$. On the divergence event,
+both reward contributions (with zero contribution after termination) lie
+in $[0,R]$, so their absolute difference is at most $R$. Thus the expected
+absolute difference of the step-$u$ contributions is bounded by
+$\varepsilon_r+R\min\{1,u\varepsilon_P\}$. Weight by $\gamma^u$, sum over
+the $L$ possible steps, and apply the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Primitive-to-option semi-MDP transfer]\label{thm:primitive-option}
+Suppose a common admissible stationary meta-policy $\mu$ selects from a fixed
+option set, and all options satisfy the preceding shared-semantics and
+duration assumptions. Let
+$\varepsilon_R^\omega=\sup_{s,o}\varepsilon_R^{\omega_o}(s)$ and
+$\varepsilon_Q=\sup_{s,o}\varepsilon_Q^{\omega_o}$. Under a common initial
+decision-state law,
+\[
+|J_{\mathsf M}^{\mu}-J_{\mathsf N}^{\mu}|
+\leq
+\frac{\varepsilon_R^\omega}{1-\gamma}
++\frac{\gamma R\varepsilon_Q}{(1-\gamma)^2}.
+\]
+\end{theorem}
+\begin{proof}
+The option-level Bellman operator is
+\[
+(T_q^\mu V)(s)=\sum_o\mu(o\mid s)\left[
+\bar r_q^{\omega_o}(s)+
+\sum_{s',d}Q_q^{\omega_o}(s',d\mid s)\gamma^dV(s')\right].
+\]
+Since every duration $d\geq1$, it is a contraction in sup norm with modulus
+at most $\gamma$. Also $0\leq V_q^\mu\leq R/(1-\gamma)$. Let
+$D=\|V_{\mathsf M}^\mu-V_{\mathsf N}^\mu\|_\infty$.
+Subtract the fixed-point equations and add/subtract
+$T_{\mathsf M}^\mu V_{\mathsf N}^\mu$. The option-reward discrepancy
+contributes at most $\varepsilon_R^\omega$, and the contraction term at most
+$\gamma D$. The function
+$(s',d)\mapsto\gamma^dV_{\mathsf N}^\mu(s')$ lies in
+$[0,\gamma R/(1-\gamma)]$, so Lemma \Cref{lem:option-kernel-coupling} and the
+bounded-expectation TV inequality make the kernel term at most
+$\gamma R\varepsilon_Q/(1-\gamma)$. Thus
+\[
+D\leq\varepsilon_R^\omega+\gamma D+
+\frac{\gamma R\varepsilon_Q}{1-\gamma}.
+\]
+Rearranging and averaging under the common initial law proves the claim.
+\end{proof}
+
+If initial decision-state laws differ in TV by at most $\varepsilon_\mu$,
+add $R\varepsilon_\mu/(1-\gamma)$ to the bound. The coupling argument fails
+when option semantics differ between tasks, hidden task-specific inputs affect
+the controller, the primitive transition discrepancy is not uniform on
+reachable state/action pairs, or durations are unbounded without an additional
+tail or coupling bound. The duration cap is a substantive assumption.
+
+\section{Extended Phase 06 results: tracking regret and capacity limits}\label{sec:phase06-advanced}
+
+\subsection{Fixed-share tracking in a bounded validated-skill pool}
+
+Fix one evaluation epoch with a nonempty active skill pool
+$\mathcal K=\{1,\ldots,K\}$, $1\leq K\leq C$. At every round the learner
+chooses a distribution using only previous feedback and then receives the
+full loss vector $\ell_t\in[0,1]^K$. For $K\geq2$, fix a share parameter
+$q\in(0,1)$ and learning rate $\eta>0$. Initialize $w_{1,k}=1/K$ and set
+\[
+p_{t,k}=\frac{w_{t,k}}{\sum_jw_{t,j}},\qquad
+v_{t,k}=w_{t,k}e^{-\eta\ell_{t,k}},
+\]
+\[
+w_{t+1,k}
+=(1-q)v_{t,k}+\frac{q}{K-1}\sum_{j\ne k}v_{t,j}.
+\]
+This fixed-share recursion stores $K$ weights. To achieve $O(K)$ work
+per round, first compute $V_t=\sum_jv_{t,j}$ and use the equivalent update
+\[
+w_{t+1,k}=(1-q)v_{t,k}+\frac{q}{K-1}(V_t-v_{t,k}).
+\]
+For a comparator path $u_{1:T}\in\mathcal K^T$, let
+$S=\sum_{t=2}^T\mathbf1\{u_t\ne u_{t-1}\}$.
+
+\begin{theorem}[Fixed-share tracking regret]\label{thm:fixed-share}
+For $K\geq2$, every $q\in(0,1)$, every $\eta>0$, and every comparator path
+with $S$ switches,
+\[
+\sum_{t=1}^T\sum_kp_{t,k}\ell_{t,k}
+-\sum_{t=1}^T\ell_{t,u_t}
+\leq
+\frac{\log K+(T-1-S)\log\frac1{1-q}
++S\log\frac{K-1}{q}}{\eta}
++\frac{\eta T}{8}.
+\]
+\end{theorem}
+\begin{proof}
+Consider all paths $k_{1:T}\in\mathcal K^T$ with prior
+\[
+\Pr(k_{1:T})=\frac1K\prod_{t=2}^T
+\begin{cases}
+1-q,&k_t=k_{t-1},\\
+q/(K-1),&k_t\ne k_{t-1}.
+\end{cases}
+\]
+The fixed-share recursion is the marginal exponential-weights recursion
+over these paths. Hoeffding's lemma for losses in $[0,1]$ yields
+\[
+\log\frac{W_{t+1}}{W_t}
+\leq-\eta\sum_kp_{t,k}\ell_{t,k}+\frac{\eta^2}{8}.
+\]
+Since $W_1=1$, summing gives
+$\log W_{T+1}\leq-\eta L_{\mathrm{alg}}+\eta^2T/8$.
+The single comparator path contributes its prior mass times
+$e^{-\eta L(u)}$ to the total path weight, so
+\[
+\log W_{T+1}\geq-\log K
+-(T-1-S)\log\frac1{1-q}
+-S\log\frac{K-1}{q}-\eta L(u).
+\]
+Combining and rearranging proves the inequality.
+\end{proof}
+
+For $T\geq2$ and $S\in\{0,\ldots,T-1\}$, choose $q=S/(T-1)$.
+The boundary cases $S=0$ and $S=T-1$ use the path-supported updates
+$q=0$ (ordinary Hedge) and $q=1$ (switch at every transition),
+respectively. Interpret the continuous-limit term
+$0\log((T-1)/0)$ as zero, and likewise interpret a zero switch term as zero.
+Set
+\[
+A(K,T,S)=\log K
++(T-1-S)\log\frac{T-1}{T-1-S}
++S\log\frac{(K-1)(T-1)}{S}.
+\]
+For $T=1$, only $S=0$ is possible and define $A(K,1,0)=\log K$.
+The choice $\eta=\sqrt{8A(K,T,S)/T}$ gives
+\[
+\mathrm{Regret}_T(u)\leq\sqrt{\frac{T A(K,T,S)}2}.
+\]
+For $K=1$, regret is zero.
+
+\subsection{Memory approximation and a capacity lower bound}
+
+Suppose the active pool changes only between epochs $e=1,\ldots,E$.
+Within epoch $e$, the pool is fixed with $K_e\leq C$, horizon $T_e$, and
+a comparator path that makes $S_e$ switches among active skills. Resetting
+the fixed-share weights at each epoch gives
+\[
+\sum_e L_{\mathrm{alg},e}-\sum_e L(u_e)
+\leq\sum_e\sqrt{\frac{T_e A(K_e,T_e,S_e)}2}.
+\]
+For a global skill catalogue $\mathcal U$, choose any projection
+$\varphi_e:\mathcal U\to\mathcal K_e$. Let $S_e^\varphi$ be the number of
+switches in the projected comparator and define
+\[
+\Delta_e^\varphi=
+\sum_{t=1}^{T_e}
+\max\{0,\ell_{e,t,\varphi_e(u_{e,t})}
+-\ell_{e,t,u_{e,t}}\}.
+\]
+Then
+\[
+\sum_e L_{\mathrm{alg},e}-\sum_e L(u_e)
+\leq
+\sum_e\sqrt{\frac{T_e A(K_e,T_e,S_e^\varphi)}2}
++\sum_e\Delta_e^\varphi.
+\]
+The first term is selector regret inside the active pool; the second is the
+cost of replacing an unavailable comparator by a representable skill.
+
+\begin{proposition}[Capacity lower bound against an omitted skill]\label{prop:capacity-regret-lower}
+Suppose an active registry has at most $C$ skills, is fixed during an epoch,
+and $\mathcal U$ contains more than $C$ distinct skills. For any registry
+chosen before the loss sequence, there exists a loss sequence for which every
+active skill incurs loss one on every round while an omitted skill incurs
+zero. Regret against that omitted skill is $T$.
+\end{proposition}
+\begin{proof}
+Choose $u^\star$ outside the active registry, which exists because
+$|\mathcal U|>C$. Set $\ell_{t,k}=1$ for every active skill and
+$\ell_{t,u^\star}=0$ for all rounds. Every mixture over the active skills
+incurs total loss $T$, while the omitted comparator incurs zero.
+\end{proof}
+
+This lower bound is specific to a slot-count and no-mid-epoch-loading model.
+Compression, shared representations, retrieval, and external storage require
+a different capacity/fidelity model.
+
+\subsection{Bandit feedback: a fixed-comparator alternative}
+
+Under bandit feedback, only the selected skill's loss is observed, so the
+full-information fixed-share theorem cannot be reused. Assume the loss vector
+is chosen before the current round's arm is sampled (a non-anticipating
+adversary). A fixed-pool Exp3 alternative is as follows. For $K\geq2$, let
+$q_{t,k}=w_{t,k}/\sum_jw_{t,j}$, choose
+$\eta>0$ with $\gamma_b=K\eta\leq1/2$, and sample with
+\[
+p_{t,k}=(1-\gamma_b)q_{t,k}+\frac{\gamma_b}{K}.
+\]
+After observing only $\ell_{t,I_t}$, use
+\[
+\widehat\ell_{t,k}
+=\frac{\ell_{t,I_t}\mathbf1\{I_t=k\}}{p_{t,k}},
+\qquad
+w_{t+1,k}=w_{t,k}e^{-\eta\widehat\ell_{t,k}}.
+\]
+
+\begin{theorem}[Expected Exp3 regret against the best fixed active skill]\label{thm:exp3-fixed}
+For losses in $[0,1]$ and
+$T\geq4K\log K/(2e-1)$, choose
+\[
+\eta=\sqrt{\frac{\log K}{(2e-1)KT}},\qquad \gamma_b=K\eta.
+\]
+Then
+\[
+\E[L_{\mathrm{alg}}]-\min_{k\in\mathcal K}\sum_{t=1}^T\ell_{t,k}
+\leq2\sqrt{(2e-1)KT\log K}.
+\]
+\end{theorem}
+\begin{proof}
+The importance-weighted estimates are conditionally unbiased, and
+$\eta\widehat\ell_{t,k}\leq1$. Apply
+$e^{-x}\leq1-x+(e-1)x^2$ for $x\in[0,1]$ in the exponential-weights
+potential calculation. Since $p_{t,k}\geq(1-\gamma_b)q_{t,k}$, the
+expected second-moment term is bounded by $K/(1-\gamma_b)$. Also the
+exploration mixture incurs at most $\gamma_b$ extra loss per round.
+Consequently the expected regret against any fixed active skill is at most
+\[
+\frac{\log K}{\eta}
++\frac{(e-1)\eta KT}{1-\gamma_b}+\gamma_b T
+\leq\frac{\log K}{\eta}+(2e-1)\eta KT.
+\]
+Substitution of $\eta$ makes the two terms equal and proves the result.
+\end{proof}
+
+This bandit theorem is a fixed-comparator result; it is not a switching-aware
+bandit guarantee. The full-information fixed-share tracking theorem and
+bandit-feedback Exp3 theorem have different feedback and comparator scopes.
+
+\subsection{Joint capacity, stability, and tracking interpretation}
+
+For a fixed-share epoch with $K_e\leq C$, the active-memory contribution
+enters the tracking bound through $\log K_e\leq\log C$, while a nonstationary
+comparator incurs a switch-complexity term through $S_e$. If the comparator
+is not representable in the active registry, the explicit approximation
+charge $\Delta_e^\varphi$ must be added. Separately, a protected skill with
+per-update drift bounds $\epsilon_{k,t}$ satisfies
+\[
+|J_D(k,T)-J_D(k,0)|
+\leq\sum_{t=0}^{T-1}\epsilon_{k,t}.
+\]
+If $\sum_{t\geq0}\epsilon_{k,t}\leq B_k$, its performance remains within
+$B_k$ of its initial value at every finite update. These are three distinct
+costs: selector regret, missing-skill approximation, and protected-skill
+behavioural drift. None can be inferred from record retention alone.
+
+The fixed-share update, its tracking bound, the Exp3 alternative, and the
+capacity lower bound use established online-learning arguments
+\cite{herbsterwarmuth1998,auer2002,cesabianchi2006}. Their relevance is the explicit
+coupling to the RAIA active-skill capacity and validation-gated registry;
+no novelty or priority claim is made.
+
+
+\section{Further Phase 05 results: doubly robust evaluation and diagnostics}\label{sec:phase05-dr}
+
+\subsection{Per-decision doubly robust score}
+
+Let $\widehat b_t(a\mid h)$ be a fitted behaviour propensity and
+$\widehat Q_t(h,a)$ a fitted target-policy action-value function. The nuisance
+models are trained on data independent of the held-out validation episodes
+and are fixed conditional on that training sample. Define
+\[
+\widehat V_t(h)=\sum_a\pi_t(a\mid h)\widehat Q_t(h,a),
+\qquad \widehat V_H=0,
+\]
+and assume
+\[
+0\leq\widehat Q_t(h,a),\widehat V_t(h)\leq B_{H-t},
+\qquad B_s=R\sum_{u=0}^{s-1}\gamma^u,\quad B_0=0.
+\]
+Assume target-support overlap for the fitted propensity:
+$\widehat b_t(a\mid h)\geq\beta>0$ whenever $\pi_t(a\mid h)>0$.
+Set
+\[
+\widehat W_{0:t}^{\pi}
+=\prod_{u=0}^t
+\frac{\pi_u(A_u\mid h_u)}{\widehat b_u(A_u\mid h_u)}
+\]
+and
+\[
+Z_{\mathrm{DR}}^\pi
+=\widehat V_0(H_0)+
+\sum_{t=0}^{H-1}\gamma^t\widehat W_{0:t}^{\pi}
+\left[
+R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\right].
+\]
+
+\begin{lemma}[Per-decision doubly robust unbiasedness]\label{lem:phase05-dr}
+Conditional on the nuisance-training data and under the common initial-history
+law, $Z_{\mathrm{DR}}^\pi$ is unbiased for $J_H^\pi$ if either (i) the fitted
+behaviour propensity equals the true behaviour propensity on target support,
+or (ii) $\widehat Q_t$ is the true finite-horizon target-policy Bellman action
+value for every $t$.
+\end{lemma}
+\begin{proof}
+Under (i), the prefix ratio is the true Radon--Nikodym likelihood ratio from
+the behaviour trajectory prefix to the target-policy prefix. Taking
+expectations under the target law, the residual sum telescopes: conditional
+on $H_t$, the policy average of $\widehat Q_t(H_t,A_t)$ is
+$\widehat V_t(H_t)$, and adjacent discounted value terms cancel. The remaining
+expectation is the target return, with terminal value zero.
+
+Under (ii), the Bellman equation gives
+\[
+\E\!\left[
+R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\mid H_t,A_t
+\right]=0.
+\]
+The prefix weight is measurable with respect to the history and action at
+time $t$, so every weighted residual has mean zero even if the fitted
+propensity is misspecified. The initial fitted value is the true target value,
+whose expectation under the common initial-history law is $J_H^\pi$.
+Thus either condition suffices.
+\end{proof}
+
+This is a conditional double-robustness property, not a guarantee that one
+nuisance model is correct. If both models are misspecified, a separate bias or
+product-of-errors bound is required.
+The construction follows the established doubly robust OPE literature, including model-augmented off-policy evaluation for reinforcement learning; the finite-horizon per-decision score and Hoeffding radius here are a restricted specialization, not a new estimator \cite{precup2000,jiangli2016,thomasbrunskill2016}.
+
+\subsection{Uniform finite-class doubly robust OPE}
+
+For each time $t$, the residual
+\[
+\delta_t=R_t+\gamma\widehat V_{t+1}(H_{t+1})
+-\widehat Q_t(H_t,A_t)
+\]
+has absolute value at most $B_{H-t}$. The prefix ratio is bounded by
+$\beta^{-(t+1)}$. Hence
+\[
+-D_{\mathrm{DR}}\leq Z_{\mathrm{DR}}^\pi\leq B_H+D_{\mathrm{DR}},
+\qquad
+D_{\mathrm{DR}}=
+\sum_{t=0}^{H-1}
+\gamma^t\beta^{-(t+1)}B_{H-t}.
+\]
+The score range width is $B_H+2D_{\mathrm{DR}}$.
+
+\begin{theorem}[Uniform finite-class doubly robust evaluation]\label{thm:phase05-dr}
+Let $\Pi^+$ be a fixed nonempty policy class of size $K^+$, and let the
+held-out data contain $n$ IID episodes from the behaviour process. Conditional
+on the independent nuisance-training sample, suppose every $\pi\in\Pi^+$ has
+at least one of the two correct-nuisance conditions in
+\Cref{lem:phase05-dr}. Define
+\[
+\widehat J_{\mathrm{DR}}^\pi
+=\frac1n\sum_{i=1}^n Z_{i,\mathrm{DR}}^\pi,\qquad
+r_{\mathrm{DR}}
+=(B_H+2D_{\mathrm{DR}})
+\sqrt{\frac{\log(2K^+/\alpha)}{2n}}.
+\]
+Then, with probability at least $1-\alpha$,
+\[
+\forall\pi\in\Pi^+:\quad
+|\widehat J_{\mathrm{DR}}^\pi-J_H^\pi|
+\leq r_{\mathrm{DR}}.
+\]
+\end{theorem}
+\begin{proof}
+Conditional on the independent training data, each held-out score is IID,
+unbiased by \Cref{lem:phase05-dr}, and has range width
+$B_H+2D_{\mathrm{DR}}$. Hoeffding's inequality gives two-sided failure
+probability at most $\alpha/K^+$ for one policy. A union bound over the
+finite class proves simultaneous coverage.
+\end{proof}
+
+The worst-case radius may be conservative because it does not exploit the
+variance reduction from a good value model. Variance-adaptive empirical
+Bernstein or martingale confidence sequences are distinct refinements and
+require their own proofs. The result also requires the correct-nuisance
+condition for each evaluated policy; it does not discover that condition
+from the held-out data.
+
+\subsection{Effective sample size and clipping bias}
+
+For nonnegative prefix weights $W_1,\ldots,W_n$, define
+\[
+\operatorname{ESS}
+=\frac{(\sum_iW_i)^2}{\sum_iW_i^2},
+\]
+with value zero if all weights vanish. When at least one weight is positive,
+$1\leq\operatorname{ESS}\leq n$. ESS is a diagnostic of weight concentration;
+it does not restore support, establish unbiasedness, or provide a confidence
+level by itself.
+
+If a per-decision prefix weight is clipped at a pre-specified cap $c_t>0$,
+\[
+Z_{\mathrm{clip}}^\pi
+=\sum_{t=0}^{H-1}\gamma^t
+\min\{W_{0:t}^\pi,c_t\}R_t,
+\]
+then
+\[
+0\leq J_H^\pi-\E_b[Z_{\mathrm{clip}}^\pi]
+=\sum_{t=0}^{H-1}\gamma^t
+\E_b[(W_{0:t}^\pi-c_t)_+R_t]
+\leq R\sum_{t=0}^{H-1}\gamma^t
+\E_b[(W_{0:t}^\pi-c_t)_+].
+\]
+A valid clipped interval must add a justified upper bound on the final tail
+term to the stochastic radius. Clipping without that bias charge is not
+covered by the OPE theorem. Self-normalized importance sampling is also
+generally finite-sample biased and requires a separate analysis.
+
+\subsection{Demonstrations and inverse-reward non-identifiability}
+
+Demonstrations can propose or narrow a finite dictionary of executable
+policies/options. They do not generally identify a unique latent reward
+function: multiple reward specifications, including potential-based shaping
+transformations under the usual discounted-MDP conditions, can rationalize
+the same optimal policy. RAIA therefore validates executable policies with
+provenance rather than assuming that a demonstrated action sequence uniquely
+reveals its reward. A demonstration-derived dictionary must be frozen
+independently of the held-out validation episodes. This distinction follows standard inverse-reinforcement-learning identifiability results and maximum-entropy imitation formulations \cite{ngrussell2000,ziebart2008}.
+
+\section{Further Phase 06 results: availability and weighted storage}\label{sec:phase06-availability-memory}
+
+\subsection{Availability-aware fixed-share epochs}
+
+Let $\mathcal U$ be a finite validated catalogue. At round $t$, the known
+nonempty availability set is $A_t\subseteq\mathcal U$, and the learner may
+select only a skill in $A_t$. A permanently available safe fallback is
+assumed, so $A_t\ne\varnothing$. Partition the horizon into maximal consecutive
+segments $I_e$ on which $A_t=A_e$ is constant, and reset fixed-share at each
+segment. Write $T_e=|I_e|$, $K_e=|A_e|$, and let $S_e$ be the number of switches
+in a comparator path restricted to that segment. The comparator must satisfy
+$u_t\in A_t$ at every round.
+
+\begin{theorem}[Availability-segmented tracking]\label{thm:phase06-availability}
+Under full-information losses on the currently available skills, for every
+comparator path satisfying $u_t\in A_t$,
+\[
+L_{\mathrm{alg}}-L(u)
+\leq
+\sum_{e=1}^{E}
+\sqrt{\frac{T_eA(K_e,T_e,S_e)}{2}},
+\]
+with zero contribution for a segment containing one available skill.
+\end{theorem}
+\begin{proof}
+On each maximal segment $I_e$, the available pool is fixed and the
+comparator path lies in $A_e$. Apply the fixed-share theorem on that segment.
+The reset learner's and comparator's cumulative losses are sums over the
+segments, so summing the inequalities proves the result.
+\end{proof}
+
+This is a conservative availability-segmented reduction, not the strongest
+general sleeping-experts guarantee. If the available set changes every round,
+then $E=T$ and the sum can be linear. Specialist/sleeping-expert algorithms
+compare against each expert only on its awake rounds and use a different
+benchmark and feedback assumptions \cite{cortes2019sleeping}. The present
+theorem compares against a comparator path that must be available every round.
+An unavailable skill is never selected merely to preserve a comparator.
+
+\subsection{Weighted memory capacity and tracking regret}
+
+Let $m_k>0$ be the storage cost of skill $k$ in a declared unit, and let
+$b_{\mathrm{sel}}\geq0$ be the per-skill registry/selector metadata cost.
+Let $C_{\mathrm{mem}}$ be the active storage budget. Feasibility requires
+\[
+\sum_{k\in\mathcal K_t}(m_k+b_{\mathrm{sel}})
+\leq C_{\mathrm{mem}},
+\]
+in addition to the separate provenance-archive budget $B_G$. If
+$m_k\geq m_{\min}>0$, then
+\[
+K_t=|\mathcal K_t|
+\leq K_{\max}:=
+\left\lfloor\frac{C_{\mathrm{mem}}}{m_{\min}+b_{\mathrm{sel}}}\right\rfloor.
+\]
+The admission rule replaces an optional victim $v$ by candidate $k$ only
+when the exact weighted storage constraint and the archive constraint both
+remain satisfied.
+
+\begin{corollary}[Fixed-share regret under weighted storage]\label{cor:phase06-weighted-memory}
+For a fixed active validated pool of size $K\leq K_{\max}$, full-information
+losses in $[0,1]$, horizon $T$, and a comparator path with $S$ switches,
+\[
+\operatorname{Regret}_T
+\leq\sqrt{\frac{T A(K,T,S)}2}
+\leq\sqrt{\frac{T A(K_{\max},T,S)}2},
+\]
+when $K_{\max}\geq1$ and the stated switch-boundary conventions are used.
+\end{corollary}
+\begin{proof}
+The storage constraint and $m_k+b_{\mathrm{sel}}\geq
+m_{\min}+b_{\mathrm{sel}}$ imply $K\leq K_{\max}$. For fixed $T,S$,
+$A(K,T,S)$ is non-decreasing in $K$, so the fixed-share tracking bound
+implies the displayed inequality.
+\end{proof}
+
+\begin{proposition}[Weighted-capacity omitted-skill lower bound]\label{prop:phase06-weighted-lower}
+Suppose the active pool is fixed, no skill can be loaded mid-epoch, and the
+catalogue contains at least $K_{\max}+1$ distinct skills each costing
+$m_{\min}+b_{\mathrm{sel}}$. For any registry chosen before the loss sequence,
+there is a loss sequence on which every resident skill has loss one on every
+round while one omitted skill has loss zero. Regret against that omitted skill
+is $T$.
+\end{proposition}
+\begin{proof}
+At most $K_{\max}$ equal-minimum-cost skills fit in the active storage budget.
+Choose an omitted skill and set its loss to zero while every resident skill
+has loss one on all $T$ rounds. Every mixture over resident skills loses $T$,
+whereas the omitted comparator loses zero.
+\end{proof}
+
+This is a storage-cost model, not a compression theorem. It excludes
+shared sub-representations, quantization, external retrieval, and reconstruction
+fidelity. A compressed-memory guarantee must account for the resulting loss
+distortion as a separate term. Budgeted expert advice studies a different
+per-round query-cost constraint rather than persistent storage; its regret
+bounds are related prior art but are not substituted for this registry
+capacity theorem \cite{amin2015budgeted}.

@@ -95,4 +95,142 @@ theorem average_regret_bound
   have hn : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hHorizon
   exact div_le_div_of_nonneg_right hRegret hn.le
 
+
+/-- A local dependency path bound propagates through a nonnegative
+    performance-sensitivity constant. -/
+theorem dependency_head_drift_bound
+    (sensitivity movement pathBound drift : ℝ)
+    (hSensitivity : 0 ≤ sensitivity)
+    (hMovement : movement ≤ pathBound)
+    (hDrift : drift ≤ sensitivity * movement) :
+    drift ≤ sensitivity * pathBound := by
+  have hScaled : sensitivity * movement ≤ sensitivity * pathBound :=
+    mul_le_mul_of_nonneg_left hMovement hSensitivity
+  exact le_trans hDrift hScaled
+
+
+/-- Convert an exponential-weights potential inequality into its regret form. -/
+theorem regret_bound_from_potential
+    (η lossGap priorCost varianceCost : ℝ)
+    (hη : 0 < η)
+    (hPotential : η * lossGap ≤ priorCost + varianceCost) :
+    lossGap ≤ priorCost / η + varianceCost / η := by
+  have hdiv : lossGap ≤ (priorCost + varianceCost) / η :=
+    (le_div_iff₀ hη).2 (by simpa [mul_comm] using hPotential)
+  have hsplit : (priorCost + varianceCost) / η
+      = priorCost / η + varianceCost / η := by
+    field_simp [ne_of_gt hη]
+  rw [hsplit] at hdiv
+  exact hdiv
+
+/-- A comparator that is not represented in a fixed active registry can force
+    linear regret in the one-slot-per-skill, no-reload model. -/
+theorem omitted_skill_forces_linear_regret
+    {Skill : Type} [Fintype Skill] [DecidableEq Skill]
+    (capacity : ℕ) (retained : Finset Skill)
+    (hCapacity : retained.card ≤ capacity)
+    (hUniverse : capacity < Fintype.card Skill)
+    (T : ℕ) :
+    ∃ omitted : Skill, omitted ∉ retained ∧
+      ∀ (chosen : Fin T → Skill),
+        (∀ t, chosen t ∈ retained) →
+        (∑ t : Fin T, (if chosen t ∈ retained then (1 : ℝ) else 0))
+        - (∑ t : Fin T, (if omitted ∈ retained then (1 : ℝ) else 0))
+        = (T : ℝ) := by
+  obtain ⟨omitted, hOmitted⟩ :=
+    bounded_memory_cannot_retain_every_skill capacity retained hCapacity hUniverse
+  refine ⟨omitted, hOmitted, ?_⟩
+  intro chosen hChosen
+  have hEach : ∀ t : Fin T,
+      (if chosen t ∈ retained then (1 : ℝ) else 0) = 1 := by
+    intro t
+    simp [hChosen t]
+  simp_rw [hEach, if_neg hOmitted]
+  simp
+
+/-- Adding the registry's per-round approximation cost to the in-pool
+    tracking regret gives a bound against the global comparator. -/
+theorem tracking_regret_with_registry_gap
+    (algorithmLoss projectedLoss globalLoss inPoolBound approximationGap : ℝ)
+    (hInPool : algorithmLoss - projectedLoss ≤ inPoolBound)
+    (hApprox : projectedLoss - globalLoss ≤ approximationGap) :
+    algorithmLoss - globalLoss ≤ inPoolBound + approximationGap := by
+  linarith
+
+
+/-- A weighted storage budget and a positive minimum per-skill cost bound
+    the number of resident skills. -/
+theorem weighted_capacity_cardinality_bound
+    (K : ℕ) (minimumSkillCost selectorCost storageBudget : ℝ)
+    (hCost : 0 < minimumSkillCost + selectorCost)
+    (hStorage : (K : ℝ) * (minimumSkillCost + selectorCost) ≤ storageBudget) :
+    (K : ℝ) ≤ storageBudget / (minimumSkillCost + selectorCost) :=
+  (le_div_iff₀ hCost).2 (by simpa [mul_comm] using hStorage)
+
+/-- Regret bounds proved independently on availability-constant segments
+    compose by summation across those segments. -/
+theorem availability_segment_regret_sum
+    {n : ℕ} (segmentRegret segmentBound : Fin n → ℝ)
+    (hSegment : ∀ e, segmentRegret e ≤ segmentBound e) :
+    (∑ e : Fin n, segmentRegret e) ≤ ∑ e : Fin n, segmentBound e :=
+  Finset.sum_le_sum (fun e _ => hSegment e)
+
+/-- When each admitted skill consumes at least the declared storage cost,
+    the active-cost total is bounded below by cardinality times that cost. -/
+theorem resident_storage_lower_bound
+    {Skill : Type} [DecidableEq Skill]
+    (retained : Finset Skill) (cost : Skill → ℝ) (minimumCost : ℝ)
+    (hMinimum : ∀ skill ∈ retained, minimumCost ≤ cost skill) :
+    (retained.card : ℝ) * minimumCost
+      ≤ ∑ skill ∈ retained, cost skill := by
+  calc
+    (retained.card : ℝ) * minimumCost
+        = ∑ skill ∈ retained, minimumCost := by simp
+    _ ≤ ∑ skill ∈ retained, cost skill :=
+      Finset.sum_le_sum (fun skill hSkill => hMinimum skill hSkill)
+
+
+/-- Telescope a finite sum of successive potential differences. -/
+theorem sum_range_sub_succ_telescope (n : ℕ) (potential : ℕ → ℝ) :
+    (∑ t ∈ Finset.range n, (potential t - potential (t + 1))) =
+      potential 0 - potential n := by
+  induction n with
+  | zero =>
+      simp
+  | succ n ih =>
+      rw [Finset.sum_range_succ]
+      rw [ih]
+      ring
+
+/-- A nonnegative terminal potential and a zero initial potential turn
+    per-step potential inequalities into a cumulative regret inequality. -/
+theorem regret_bound_from_step_potential
+    (n : ℕ) (potential error regret : ℕ → ℝ)
+    (hInitial : potential 0 = 0)
+    (hTerminal : 0 ≤ potential n)
+    (hStep : ∀ t, t < n →
+      regret t ≤ potential t - potential (t + 1) + error t) :
+    (∑ t ∈ Finset.range n, regret t) ≤
+      ∑ t ∈ Finset.range n, error t := by
+  have hsum :
+      (∑ t ∈ Finset.range n, regret t) ≤
+        ∑ t ∈ Finset.range n,
+          (potential t - potential (t + 1) + error t) := by
+    apply Finset.sum_le_sum
+    intro t ht
+    exact hStep t (Finset.mem_range.mp ht)
+  calc
+    (∑ t ∈ Finset.range n, regret t)
+        ≤ ∑ t ∈ Finset.range n,
+            (potential t - potential (t + 1) + error t) := hsum
+    _ = (∑ t ∈ Finset.range n, (potential t - potential (t + 1))) +
+        (∑ t ∈ Finset.range n, error t) := by
+      rw [Finset.sum_add_distrib]
+    _ = (potential 0 - potential n) +
+        (∑ t ∈ Finset.range n, error t) := by
+      rw [sum_range_sub_succ_telescope]
+    _ ≤ ∑ t ∈ Finset.range n, error t := by
+      rw [hInitial]
+      linarith
+
 end RAIA.Phase06

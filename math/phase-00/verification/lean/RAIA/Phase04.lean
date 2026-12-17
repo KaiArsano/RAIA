@@ -87,4 +87,53 @@ theorem posterior_odds_unchanged_by_equal_likelihood
   unfold posteriorOdds
   field_simp [hprior, hlike]
 
+
+/-- A coverage set containing the true model makes a robust positive decision sound. -/
+theorem covered_confidence_set_positive_decision
+    {Model : Type} (models : Set Model) (trueModel : Model)
+    (effect : Model → ℝ) (threshold : ℝ)
+    (hCovered : trueModel ∈ models)
+    (hAccept : ∀ model ∈ models, threshold < effect model) :
+    threshold < effect trueModel :=
+  hAccept trueModel hCovered
+
+/-- A coverage set containing the true model makes a robust negative decision sound. -/
+theorem covered_confidence_set_negative_decision
+    {Model : Type} (models : Set Model) (trueModel : Model)
+    (effect : Model → ℝ) (threshold : ℝ)
+    (hCovered : trueModel ∈ models)
+    (hReject : ∀ model ∈ models, effect model < threshold) :
+    effect trueModel < threshold :=
+  hReject trueModel hCovered
+
+
+/-- Membership in a bounded-moment region for a fixed finite test family. -/
+def MomentRegion {Model : Type} {m : ℕ}
+    (test : Fin m → Model → ℝ) (empirical : Fin m → ℝ)
+    (radius : ℝ) (model : Model) : Prop :=
+  ∀ j, |test j model - empirical j| ≤ radius
+
+/-- Models with the same pre-registered moment signature share membership
+    in the bounded-moment confidence region. -/
+theorem moment_region_respects_observational_equivalence
+    {Model : Type} {m : ℕ}
+    (test : Fin m → Model → ℝ) (empirical : Fin m → ℝ)
+    (radius : ℝ) (trueModel model : Model)
+    (hTrue : MomentRegion test empirical radius trueModel)
+    (hSameMoments : ∀ j, test j model = test j trueModel) :
+    MomentRegion test empirical radius model := by
+  intro j
+  rw [hSameMoments j]
+  exact hTrue j
+
+/-- If the true model belongs to a confidence region, its estimand belongs
+    to every interval that bounds the estimands of all models in that region. -/
+theorem identified_effect_inside_outer_interval
+    {Model : Type} (region : Model → Prop) (effect : Model → ℝ)
+    (trueModel : Model) (lower upper : ℝ)
+    (hCovered : region trueModel)
+    (hBounds : ∀ model, region model → lower ≤ effect model ∧ effect model ≤ upper) :
+    lower ≤ effect trueModel ∧ effect trueModel ≤ upper :=
+  hBounds trueModel hCovered
+
 end RAIA.Phase04

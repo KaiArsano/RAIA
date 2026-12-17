@@ -1,40 +1,36 @@
 # Phase 05 — Status and Acceptance
 
-**Status: CONDITIONAL PACKAGE COMPLETE; programme-level required result PARTIALLY MET.**
+**Status: CONDITIONAL MATHEMATICAL PACKAGE COMPLETE.** The roadmap's skill acquisition, validation, composition and transfer result is completed within a finite policy-dictionary, finite-horizon and support-controlled task model. General skill discovery and universal transfer are not claimed.
 
-The completed package is the stationary-Markov-policy transfer foundation
-declared below. It is not yet the full roadmap-level theory of skill
-acquisition, validation, composition, and transfer.
+## Required result
 
-- **Mathematical package:** complete.
-- **Lean 4:** passed. The isolated target `RAIA.Phase05` compiled with Lean 4 v4.36.0 and Mathlib v4.36.0.
-- **Python exact-rational checks:** passed.
-- **SageMath exact-rational checks:** passed.
-- **Novelty:** no novelty or priority claim.
-- **External independent peer review:** not performed.
+The phase provides:
+- A typed skill record with policy/option, applicability domain, provenance, evidence, validation state, version and storage cost.
+- A finite-dictionary extraction rule using a selection dataset and a disjoint, IID validation dataset.
+- Uniform finite-class per-decision importance-sampling OPE with explicit support, reward, horizon and score-range assumptions.
+- A sequential doubly robust per-decision OPE score with independent nuisance fitting; for each evaluated policy, either the behaviour propensity model or the target Bellman Q model must be correct.
+- Uniform finite-class doubly robust confidence intervals, with an explicit worst-case score range.
+- Effective sample size as a diagnostic only, and an explicit clipping-bias term that must be added to any clipped interval.
+- Positive-gain confidence acceptance and certified applicability domains; an uncertified task is not automatically deemed incompatible.
+- Fixed-policy MDP and policy-class trajectory transfer bounds, negative-transfer rejection and abstention.
+- Guarded composition and an explicit requirement to validate the whole composite policy.
+- Version-keyed evidence reconciliation and a contested/freeze rule for disjoint intervals referring to the same scalar estimand.
+- A primitive-to-option coupling derivation under uniform primitive transition control, shared option semantics and deterministic duration cap L, followed by within-option reward and semi-MDP value-transfer bounds.
 
-**Verified source commit:** `be5dd99a5df52405218913a651f9664046ecfb16`  
-**Verification run:** [GitHub Actions — all four jobs passed](https://github.com/KaiArsano/RAIA/actions/runs/49081347392)  
-**Branch:** `research/phase-05-06-final-verification`
+## Verification scope
 
-## Programme-level required-result audit
+The Phase 05 Lean source contains MDP Bellman/transfer algebra, guard and interval contracts, the option-kernel minimum bound conditional on a supplied coupling premise, primitive-to-option discounted residual algebra, and the finite-horizon doubly robust residual telescoping identity. The first isolated build exposed three parser errors in the new telescoping proof; all seven summation binders were corrected to `∑ ... ∈ Finset.range`. The corrected module then passed its explicit `lake build RAIA.Phase05` step in workflow [49525336602](https://github.com/KaiArsano/RAIA/actions/runs/49525336602), job `152475302651`, on code snapshot `435c83d6f66e9ccbc7bbf63de1858fecec1d667b`.
 
-The original roadmap asks for a mathematical theory of skill acquisition,
-validation, composition, and transfer, including uncertainty about task
-similarity and negative transfer. The current package supplies a typed skill
-record, a fixed-policy finite-MDP simulation bound, a conditional
-source-to-target advantage interval, and a well-defined guarded statewise
-selector. The following remain open: a mathematical account of extracting or
-learning skills from experiences; a transfer theorem for temporally extended
-or history-dependent options; and trajectory-level guarantees for option
-composition. The revised Paper B now proves a finite-
-sample reward/transition discrepancy certificate under balanced independent
-generative sampling of every finite-MDP state-action pair, and proves that
-disjoint state guards compose stationary Markov component policies. Those
-paper proofs do not cover ordinary trajectory data without full coverage,
-model misspecification, skill acquisition, or temporally extended options. Thus the package is complete at its stated conditional
-scope, but the broader roadmap-level required result is only partially met.
+Python/Sage fixtures check exact finite PDIS, both doubly robust robustness branches, clipping-tail bias, ESS arithmetic, bounded-duration option-kernel/reward fixtures, transfer intervals and contradictory evidence. Both suites passed in the same Phase 05–06 workflow: Python job `152475302971` and SageMath job `152475302708`.
 
-## Acceptance boundary
+The stochastic maximal-coupling, OPE concentration and correct-nuisance assumptions remain paper-level results; Lean formalizes only the stated algebraic contracts. External empirical transfer trials and peer review have not been performed.
 
-The machine-checked Lean result proves the encoded Bellman residual consequence, transfer-interval arithmetic, guarded state-routing contract, and interval-separation lemma. The general finite-MDP total-variation simulation argument and the new balanced-sample task-distance certificate remain paper proofs, not Lean declarations. The sample certificate supplies a finite-sample task-distance upper bound only under its explicit independent generative-sampling and full state-action coverage assumptions; source-evaluation coverage remains a separate input obligation. The transfer theorem applies only to stationary Markov skill and baseline policies on aligned state/action spaces. Temporally extended or history-dependent procedures require a Markov-preserving augmentation with all premises re-established or a separate semi-MDP proof. This is conditional mathematical completion, not a general skill-transfer guarantee. External peer review and real-world transfer experiments are not completion claims for this phase.
+## Assumptions and boundaries
+
+Extraction guarantees are within the declared finite dictionary. OPE requires finite horizon, bounded rewards, IID held-out episodes, common initial-history/environment semantics and target-support overlap. Doubly robust evaluation additionally requires nuisance models trained independently of held-out episodes and, policy by policy, at least one correct nuisance model. If both are wrong, bias needs a separate bound. ESS does not fix support failure. Clipping needs an independent or separately valid upper bound on the tail-bias term.
+
+The primitive-to-option theorem requires a uniform primitive transition/reward discrepancy, common initiation/intra-option/termination/randomization semantics on matching histories, no task-specific hidden option inputs, and deterministic duration cap L. Unbounded duration or changed semantics requires another coupling result.
+
+**Novelty:** no novelty or priority claim. Per-decision IS, doubly robust OPE, finite-class Hoeffding, maximal coupling, TV/Bellman perturbation and options are established methods. The bounded-duration result is a scoped derivation from standard maximal coupling.
+
+**Acceptance:** the Phase 05 required mathematical result is complete under these finite-dictionary, support, sampling and option assumptions. It does not claim discovery of arbitrary or uniquely optimal skills.

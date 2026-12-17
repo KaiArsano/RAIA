@@ -152,3 +152,56 @@ A refinement is not an in-place silent overwrite: the previous version and its e
 - This phase does not resolve forgetting in neural parameters, memory compression, changing task distributions, or the later mathematical unlearning and revocation phases.
 
 No novelty or production-system guarantee is claimed.
+
+
+## 9. Fixed-share tracking, capacity approximation, and bandit feedback
+
+The extension document EXTENDED-RESULTS.md adds a switching-aware online selector for a fixed validated-skill pool within an epoch. For \(K\le C\) active skills, full-information losses in \([0,1]\), horizon \(T\), and a comparator path with \(S\) switches, the fixed-share algorithm satisfies
+\[
+\operatorname{Regret}_T
+\le \frac{\log K+(T-1-S)\log\frac1{1-q}
++S\log\frac{K-1}{q}}{\eta}+\frac{\eta T}{8}.
+\]
+Choosing \(q=S/(T-1)\) and the balancing learning rate gives
+\[
+\operatorname{Regret}_T\le\sqrt{\frac{T A(K,T,S)}{2}},
+\]
+where
+\[
+A(K,T,S)=\log K
++(T-1-S)\log\frac{T-1}{T-1-S}
++S\log\frac{(K-1)(T-1)}S
+\]
+with continuous-limit conventions at zero terms. Boundary cases \(S=0\) and \(S=T-1\) use ordinary Hedge and switch-every-round fixed share, respectively.
+
+When the global comparator is not in the active registry, a declared projection gives an explicit cumulative loss-approximation charge. Thus capacity and tracking appear separately: \(K\le C\) controls the in-registry complexity, while omitted skills incur their projection loss. A lower-bound construction shows that with no mid-epoch loading and more than \(C\) distinct one-slot skills, an omitted skill can be made uniquely optimal, forcing regret \(T\).
+
+For bandit feedback, a fixed-comparator Exp3 alternative gives expected regret \(O(\sqrt{KT\log K})\) with \(O(K)\) weights. It does not give a switching-aware bandit guarantee; the full-information fixed-share theorem must not be reused when only the selected skill's loss is observed.
+
+## 10. Combined bounded-memory and stability accounting
+
+The online selector's tracking regret, the comparator projection penalty, and protected-skill behavioural drift are distinct terms. If the full-information comparator switches \(S_e\) times in each epoch, the registry contains at most \(C\) skills, and protected skill \(k\) has justified per-update drift charges \(\epsilon_{k,t}\), then the tracking term is controlled by \(A(K_e,T_e,S_e)\), unrepresented skill cost is charged through the projection gap, and cumulative protected performance drift is at most \(\sum_t\epsilon_{k,t}\). A finite archive capacity and admission invariants preserve provenance records but do not themselves establish behavioural preservation.
+
+The fixed-share and Exp3 algorithms are established online-learning methods. The RAIA-specific specification makes the active skill capacity, switch count, registry approximation cost, and protected drift budget explicit. No optimal memory-allocation theorem or architecture-specific stability certificate is claimed.
+
+
+## 11. Availability-aware skill selection
+
+When applicability or validation determines which skills are currently usable, let \(A_t\) be a known nonempty set of available skills, with a safe fallback always retained. Partition time into maximal consecutive segments on which \(A_t\) is constant and reset fixed-share on each segment. For a comparator path \(u_t\in A_t\) at every round, the sum of the per-segment fixed-share bounds is valid. This is a conservative reduction, not the strongest sleeping-experts result: if availability changes every round, the number of resets may be \(T\) and the bound may be linear. A general sleeping-experts benchmark that compares an expert only on its awake rounds uses a different algorithm and guarantee.
+
+An unavailable skill is not selected merely to retain a comparator. A task outside every certified applicability domain causes abstention or use of the declared safe fallback.
+
+## 12. Weighted storage capacity
+
+Let active skill \(k\) cost \(m_k>0\) storage units and let selector metadata cost \(b_{\rm sel}\) per skill. With active budget \(C_{\rm mem}\), feasibility is
+\[
+\sum_{k\in\mathcal K_t}(m_k+b_{\rm sel})\leq C_{\rm mem},
+\]
+alongside the separate provenance archive budget \(B_G\). If \(m_k\geq m_{\min}>0\), the active pool size is bounded by
+\[
+K_t\leq\left\lfloor
+\frac{C_{\rm mem}}{m_{\min}+b_{\rm sel}}\right\rfloor.
+\]
+Substituting this cardinality bound into fixed-share gives an explicit regret dependence on weighted storage capacity. Under a fixed no-reload epoch and more than this many equal-minimum-cost catalogue skills, an omitted skill can force regret \(T\).
+
+This is a storage-cost model only. It does not prove compressed representations, retrieval fidelity, or optimal memory allocation. A query-cost budget for consulting experts is a different model from persistent registry storage.

@@ -30,7 +30,7 @@
 \hypersetup{
   pdftitle={Causal Experience Validation, Conditional Skill Transfer, and Bounded-Memory Knowledge Stability},
   pdfauthor={RAIA Research Project},
-  pdfsubject={Scoped conditional mathematical results for RAIA Phases 04--06; broader programme targets remain open},
+  pdfsubject={Conditional mathematical results for RAIA Phases 04--06; unrestricted generalizations remain outside scope},
   pdfkeywords={causal inference, skill transfer, Markov decision processes, continual learning, bounded memory, formal verification}
 }
 
@@ -70,17 +70,23 @@
 \title{\textbf{Causal Experience Validation, Conditional Skill Transfer, and Bounded-Memory Knowledge Stability}\\[0.45em]
 \large Mathematical Foundations for Revocable AI Architecture (RAIA), Phases 04--06}
 \author{RAIA Research Project}
-\date{14 December 2026\\[0.25em]\small Research paper B -- expanded derivation and scope-audit draft 1.2}
+\date{17 December 2026\\[0.25em]\small Research paper B -- expanded derivation, scope-audit and formalization update draft 1.4}
 
 \begin{document}
 \maketitle
 \begin{abstract}
-A system that learns from experience must distinguish events that merely co-occur from outcomes caused by an action, distinguish reusable capabilities from one-off successful episodes, and distinguish preservation of stored records from preservation of behaviour. This paper consolidates three conditional mathematical foundations developed for the Revocable AI Architecture (RAIA) programme. First, we formalise causal lesson validation using structural causal models, potential outcomes, observational identification, a generic coverage-set acceptance rule, and a finite-population randomisation bound. The robust decision theorem controls false acceptance and rejection conditional on a nonempty confidence/model set with valid coverage; the fixed-design bound supplies one concrete finite-population result under independent Bernoulli assignment. Second, we derive a fixed-policy discounted Markov decision process (MDP) simulation bound and a conditional source-to-target skill-advantage interval. Under balanced independent generative samples for every state--action pair in both finite tasks, we further prove a uniform high-probability certificate for the reward and transition discrepancies used by that bound. We also show that a finite disjoint guard partition composes stationary Markov component policies into a stationary Markov policy. These results do not cover ordinary trajectory data without full state--action coverage or temporally extended options. Third, we formalise protected-skill replacement in a finite registry, a finite-capacity impossibility boundary, cumulative behavioural-drift accounting, and a sufficient dependency-sensitivity theorem: a Lipschitz performance functional and a certified bound on movement in a complete execution-dependency projection yield a per-update drift bound. This last result is conditional on architectural premises and supplies no verified constants for an implemented RAIA model. The regret statement remains only a normalization consequence of an assumed cumulative bound, not an algorithmic regret theorem.
+An experience-driven learning system must distinguish temporal association from causal effects, successful episodes from reusable procedures, and retained records from retained behaviour. This paper develops an assumption-explicit mathematical package for RAIA Phases 04--06 and states the limits of what can be guaranteed.
 
-Selected consequences are checked in separate Lean 4 projects and by exact-rational Python and SageMath fixtures. The new confidence-set decision rule, balanced-sample task-distance certificate, guard-composition lemma, and dependency-sensitivity theorem are paper proofs and are not Lean-formalized. The balanced-sample certificate applies only under its explicit independent generative-sampling and full state--action coverage assumptions; it does not establish validity for arbitrary experience logs. The dependency-sensitivity theorem does not validate a concrete RAIA execution-dependency projection or supply numerical sensitivity constants. The paper's machine-verification boundaries, external-review status, and implementation limitations are stated explicitly. The results are intended as an auditable mathematical foundation, not as a claim that RAIA implements causal learning, safe skill transfer, machine unlearning, or prevention of catastrophic forgetting. No theorem-level novelty or priority claim is made.
+For Phase 04, we formalise structural causal models, observational identification, non-identifiability, partial identification, and confidence regions. Beyond a finite-alphabet method-of-types construction, we prove bounded-moment confidence regions for arbitrary measurable observation spaces and arbitrary declared SCM classes using pre-registered finite or countable families of bounded measurable tests. We give calibrated contamination/model-approximation coverage and anytime-valid Horvitz--Thompson sequences for a running finite-population estimand and a fixed superpopulation ATE under predictable randomized assignment. The superpopulation proof separates assignment noise from IID unit-effect heterogeneity in a conditional moment-generating-function argument.
+
+For Phase 05, we give a concrete finite-dictionary extraction procedure that separates candidate selection from independent held-out validation. Per-decision importance sampling and a sequential doubly robust estimator yield uniform finite-class OPE guarantees under bounded horizon, bounded rewards, IID held-out episodes, independent extraction/validation and nuisance fitting, a common within-task initial-history law, unchanged environment kernels, and known or correctly modelled behaviour propensities covering target-supported actions. Effective sample size is treated only as a diagnostic, and clipping bias is explicitly charged. For options with common initiation, intra-option, termination and randomization semantics and duration at most $L$, a maximal-coupling argument derives a joint terminal-state/duration discrepancy of at most $\min\{1,L\varepsilon_P\}$ from a uniform primitive transition discrepancy, and a semi-MDP value-transfer theorem follows with an explicit within-option reward term.
+
+For Phase 06, we specify bounded active-memory and provenance budgets, full-information fixed-share tracking with a capacity-, horizon- and switch-count-dependent regret bound, an availability-segmented sleeping-skill rule, a weighted-storage capacity model, a registry-approximation penalty for omitted skills, and capacity lower bounds. We also give a fixed-comparator Exp3 alternative for bandit feedback, and retain separate behavioural-drift and stability--plasticity accounting. The online selector's full-information guarantee is per epoch with a fixed active pool; Exp3 assumes a non-anticipating loss process and a fixed comparator.
+
+The general method-of-types, importance-sampling/OPE, maximal-coupling, semi-MDP, fixed-share, and Exp3 arguments remain paper proofs based on established tools; novelty is not claimed. For Phase 04, Lean 4 now checks a conditional concentration layer: bounded and conditional-kernel Hoeffding MGF lemmas, the HT residual and unit-effect proxy decomposition, finite-look filtration concentration, the empirical-mean radius, a countable union bound, and the exact telescoping alpha-spending schedule. These declarations rely on explicit adaptedness, filtration, measurability, and initial/conditional MGF premises; a single end-to-end Lean construction of those premises from the full causal sampling model is not yet established. Python/SageMath fixtures check finite examples. The results are conditional: the causal test family and sensitivity bounds must be declared or calibrated; trajectory evaluation requires support and independent validation; option transfer requires shared semantics and bounded duration; tracking regret is against representable skills, with an explicit approximation cost for omitted ones; and behavioural retention requires complete execution dependencies. No deployed RAIA system, machine-unlearning guarantee, or single end-to-end Lean theorem is established.
 \end{abstract}
 
-\textbf{Keywords:} causal inference; structural causal models; potential outcomes; causal lesson validation; Markov decision processes; transfer learning; total variation; continual learning; bounded memory; stability--plasticity; Lean 4.
+\textbf{Keywords:} causal inference; partial identification; confidence sequences; off-policy evaluation; doubly robust estimation; skill extraction; semi-Markov decision processes; sleeping experts; fixed-share regret; weighted memory; continual learning; Lean 4.
 
 \tableofcontents
 \newpage
@@ -91,12 +97,12 @@ An experience-driven AI system faces three logically distinct questions. After a
 
 This paper gives a conditional mathematical treatment of these questions in the order used by RAIA's research roadmap. Phase 04 concerns causal attribution and evidence-based experience validation. Phase 05 concerns skill formation and cross-task transfer. Phase 06 concerns continual updates, finite skill memory, and stability accounting. The paper preserves the programme's mathematics-first boundary. Code is discussed only as a proof-assistant or finite-check instrument; no runtime, model training, data recorder, or deployed learning algorithm is specified.
 
-The contributions are deliberately limited and should be read as a collection of scoped results rather than as a unified solution to continual learning or machine unlearning:
+The contributions are assumption-indexed results and algorithm specifications, not a unified solution to continual learning or machine unlearning:
 \begin{enumerate}
-  \item A structural-causal and potential-outcomes account of causal lesson evidence, including a two-model non-identifiability construction and a finite-population lower confidence bound for a pre-specified family of randomized lesson claims.
-  \item A fixed-policy discounted-MDP value-sensitivity bound under common finite state/action spaces, discount, and initial law, followed by a two-policy advantage-shift bound and a conditional transfer interval.
-  \item A finite-set replacement invariant for protected skills, a capacity limitation, a cumulative drift budget conditional on per-update certificates, and a compatible-scale stability--plasticity accounting inequality.
-  \item A traceable verification map distinguishing paper proofs, Lean-checked consequences, and finite computational fixtures.
+  \item Phase 04: observational non-identifiability, finite-alphabet and arbitrary-measurable-space bounded-moment confidence regions for declared SCM classes, a countable-test extension with summable weights, calibrated contamination/model-approximation margins, and anytime-valid design-based intervals for running SATE and fixed superpopulation ATE targets.
+  \item Phase 05: fixed-policy MDP transfer; finite-dictionary skill extraction with an independent validation split; uniform finite-class per-decision and doubly robust OPE; clipping-bias and ESS diagnostics; and a primitive-to-option coupling theorem under shared option semantics and a deterministic duration cap.
+  \item Phase 06: two-budget protected admission; a dependency-DAG behavioural sensitivity bound; fixed-share tracking regret with capacity and switch-count dependence; availability-segmented selection; weighted storage costs; a registry-approximation penalty and an explicit omitted-skill lower bound; and a fixed-comparator bandit alternative.
+  \item A cross-phase assurance theorem and an evidence ledger separating paper proofs, Lean-checked consequences, finite fixtures, and assumptions that require external calibration.
 \end{enumerate}
 
 The contract-level relationship between the three phases is summarised in
@@ -1538,18 +1544,65 @@ If $T>0$ and $R_T\leq B$, then $R_T/T\leq B/T$. A proved sublinear upper bound $
 Divide $R_T\leq B$ by the positive integer horizon $T$.
 \end{proof}
 
-No algorithm, feedback model, comparator class, adversary model, or update rule is specified here. Thus there is no algorithm-specific regret rate, convergence result, or general prevention theorem for catastrophic forgetting.
+The preceding average-regret normalization is only an algebraic definition and supplies no algorithm-specific rate. The advanced Phase 06 results below now specify full-information fixed-share tracking for a fixed validated pool within each epoch, an explicit registry-projection loss penalty, an omitted-skill lower bound, and a fixed-comparator Exp3 alternative under non-anticipating bandit feedback. These are conditional regret results, not a general prevention theorem for catastrophic forgetting.
+
+\input{Paper-B-Phase-04-06-Extensions}
+\input{Paper-B-Phase-04-06-Advanced-Results}
 
 \section{Cross-phase composition: what is and is not established}\label{sec:composition}
 
-The intended data flow across the three phases can be stated as a sequence of typed contracts:
+The data flow remains a sequence of typed contracts:
 \begin{enumerate}
-  \item Phase 04 produces a causal-lesson record whose estimand, assumptions, evidence design, uncertainty, provenance, and validation state are explicit. A record in an association-only, unidentified, conflicted, or abstain state is not silently promoted to a supported causal lesson.
-  \item Phase 05 may take an adequately validated lesson as one input to a candidate skill record. Transfer is permitted by the present theorem only when the skill and baseline are stationary Markov policies over aligned state/action semantics, the task-distance certificate is valid, and the source-evaluation interval has its stated coverage.
-  \item Phase 06 may retain, version, replace, or protect a registered skill under the finite-set rules. A record-retention invariant is distinct from behavioural stability; the latter requires per-update drift certificates for the complete execution path.
+  \item Phase 04 produces a causal-lesson record whose estimand, assumptions, evidence design, uncertainty, provenance, and validation state are explicit. Association-only, unidentified, conflicted, and abstaining records are not promoted to supported lessons. The added finite-alphabet model-set route and predictable-randomization confidence sequence apply only under their stated sampling models.
+  \item Phase 05 may use a validated lesson to produce a candidate skill. The added trajectory certificate applies to a finite candidate set selected independently of held-out evaluation episodes, with target-support propensities bounded below. The option theorem derives the joint duration/terminal-state discrepancy from a uniform primitive transition bound when initiation, intra-option policy, termination and randomization semantics are shared and option duration is at most L.
+  \item Phase 06 admits only validated skills under active-memory and provenance-archive capacities. Its DAG sensitivity result is conditional on complete execution dependencies and local Lipschitz contracts; its regret result applies to full-information fixed-pool epochs.
 \end{enumerate}
 
-This sequence is an interface specification, not a proved end-to-end theorem. In particular, the paper does not prove that a causal lesson extractor constructs a correct policy, that empirical task similarity yields valid $\varepsilon_r$ and $\varepsilon_P$, that an option-level skill satisfies the stationary MDP contract, or that a protected registry entry is behaviourally isolated from model updates. A future unified result must formalise the compatibility relations between the three objects and compose their confidence/robustness obligations without double counting dependent evidence.
+\begin{theorem}[Conditional Phase 04--06 assurance]\label{thm:phase04-06-assurance}
+Assume Phase 04 supplies a simultaneous coverage event $\mathcal E_{04}$
+with probability at least $1-\alpha_{04}$ for the declared lesson family,
+and Phase 05 supplies a simultaneous independent-validation/transfer event
+$\mathcal E_{05}$ with probability at least $1-\alpha_{05}$. Assume the
+actual sampling, support, model-class and calibration premises of those
+component theorems hold. Suppose Phase 06 commits only capacity-feasible
+updates, uses fixed-share on a fixed active pool within each epoch, and has
+valid per-update behavioural-drift certificates for every protected policy.
+Then
+\[
+\Pp(\mathcal E_{04}\cap\mathcal E_{05})
+\geq1-\alpha_{04}-\alpha_{05}.
+\]
+On this joint event, every accepted causal lesson exceeds its declared
+threshold, every accepted target-task transfer has strictly positive
+advantage over its declared baseline, and the Phase 06 registry invariants
+hold. For full-information epochs with active pool $K_e\leq C$, horizon
+$T_e$, comparator switches $S_e$, and registry projection gap
+$\Delta_e^\varphi$, the cumulative selector regret is bounded by
+\[
+\mathcal R_T\leq
+\sum_e\sqrt{\frac{T_eA(K_e,T_e,S_e^\varphi)}2}
++\sum_e\Delta_e^\varphi.
+\]
+If a common aggregate utility satisfies the per-update gain/drift contract,
+then its total change is bounded below by aggregate certified gain minus
+the weighted cumulative protected-skill drift.
+\end{theorem}
+\begin{proof}
+The probability bound follows from the union bound and does not require
+independence between $\mathcal E_{04}$ and $\mathcal E_{05}$. On their
+intersection, confidence-set inclusion makes the Phase 04 threshold
+decision sound, while simultaneous held-out coverage makes each positive
+Phase 05 lower-endpoint decision sound. The protected-set, active-capacity
+and provenance-capacity invariants follow by induction over accepted
+Phase 06 admissions. The selector bound is the fixed-share tracking theorem
+summed across epochs, with the explicit registry-projection loss added.
+The utility statement follows by summing the per-update gain-minus-drift
+inequality; its increments telescope. The theorem is conditional on every
+component premise and is not a claim that a deployed RAIA architecture
+automatically satisfies them.
+\end{proof}
+
+The added results strengthen the interfaces but do not prove that a finite policy dictionary contains an optimal or identifiable skill, that unsupported actions can be evaluated, that options with different or hidden semantics can be coupled, or that an implemented RAIA architecture satisfies the dependency graph and constants. The primitive-to-option derivation applies only under a uniform primitive transition bound, shared controller/termination semantics, and a deterministic duration cap. The conditional cross-phase composition theorem below combines the statistical coverage events and deterministic update/regret/drift results. It still requires compatible data-selection assumptions, exact provenance roots, calibrated causal sensitivity, and architecture-specific validation of every behavioural premise.
 
 \section{Audit against the RAIA programme-level required results}\label{sec:plan-audit}
 
@@ -1577,54 +1630,47 @@ validation under explicit causal, confounding, noise, and intervention
 assumptions. &
 SCM and potential-outcome semantics; an adjustment identity under
 consistency, exchangeability, and positivity; an observational
-non-identifiability counterexample; a coverage-set decision theorem conditional
-on valid confidence-set coverage; and a fixed-family finite-population
-randomized-design lower confidence bound with false-acceptance control. &
-\textbf{Partially met.} A bounded randomized-design specialization is proved;
-there is no general adaptive observational/interventional validation theory.\\
+non-identifiability counterexample; finite-alphabet and bounded-moment
+confidence regions; calibrated approximate-model coverage; anytime-valid
+SATE and superpopulation ATE intervals; and robust threshold decisions. &
+\textbf{Conditional mathematical package complete.} In addition to finite-alphabet IID model-set coverage, a bounded-moment confidence region now applies to arbitrary measurable record spaces and arbitrary declared SCM classes, provided a finite test family is pre-registered. A contamination/model-approximation corollary is available when the moment and estimand discrepancies are independently calibrated. A second anytime-valid interval targets the fixed superpopulation ATE under fresh IID units and predictable randomized propensities. The unrestricted problem remains open when no finite test family, class-coverage premise, sensitivity calibration, or valid propensity model is available; the result is not uniform over all measurable tests.\\
 \addlinespace
 05 &
 A mathematical theory of skill acquisition, validation, composition, and
 cross-task transfer, including uncertainty about task similarity and negative
 transfer. &
-A typed skill-record specification; a fixed-policy discounted-MDP
-simulation bound; a balanced-generative-sample finite-sample task-distance
-certificate; a two-policy advantage-shift bound and conditional transfer
-interval; and a finite guard-composition lemma for stationary Markov policies. &
-\textbf{Partially met.} Skill acquisition is not derived; only the
-balanced generative-sampling case receives a finite-sample task-distance
-certificate. General trajectory-based similarity certification and
-option-level/trajectory-level composition guarantees remain open.\\
+A typed skill record; finite-dictionary extraction with independent
+validation; finite-class per-decision OPE; MDP and policy-class transfer
+intervals; guarded composition with global composite validation; versioned
+evidence conflict handling; and primitive-to-option coupling/value transfer
+under shared option semantics and a deterministic duration cap. &
+\textbf{Conditional mathematical package complete.} In addition to the stationary-policy transfer results, the paper specifies finite-dictionary extraction with disjoint selection/validation data and uniform per-decision OPE. It derives the option termination-kernel TV bound from a uniform primitive-step discrepancy when initiation, intra-option policy, termination semantics, and randomization are shared and option duration is at most $L$. General skill discovery beyond the declared dictionary, unsupported or unbounded importance ratios, dependent logs without a martingale argument, changing option semantics, and unbounded durations without a tail bound remain outside the theorem.\\
 \addlinespace
 06 &
 A formal model of continual experience-driven improvement, including bounded
 memory, new validated capability acquisition, and bounded degradation of
 retained capabilities; ideally relating capacity and accumulated regret. &
-A finite slot-count registry; protected-record preservation under optional
-replacement; a capacity limitation; cumulative behavioural-drift accounting;
-a dependency-sensitivity drift bound conditional on a complete Lipschitz
-execution-dependency projection; and compatible-scale stability--plasticity
-and regret inequalities. &
-\textbf{Partially met.} The abstract dependency-sensitivity theorem
-derives per-update drift under complete-projection, Lipschitz, and movement
-premises, but those premises and constants are not established for a concrete
-RAIA implementation; no update algorithm or algorithm-specific regret rate
-is proved.\\
+Two-budget active/provenance admission; protected-record invariants;
+complete-DAG Lipschitz sensitivity and policy-head drift; fixed-share tracking
+regret in terms of capacity, horizon and comparator switches; registry
+projection penalty; omitted-skill linear-regret lower bound; Exp3 fixed-
+comparator bandit regret; and stability--plasticity utility accounting. &
+\textbf{Conditional mathematical package complete.} Beyond protected admission and DAG sensitivity, the paper proves fixed-share tracking regret for a validated pool of size $K\leq C$, horizon $T$, and comparator switch count $S$, and makes the active-registry approximation penalty explicit. A lower bound shows linear regret is possible against an omitted skill when no mid-epoch loading is permitted. Exp3 supplies a fixed-comparator bandit alternative. The unrestricted target remains open for dynamic regret with bandit feedback, optimal memory allocation, bit-level compression/retrieval models, and an implemented architecture whose dependency graph and sensitivity constants are not certified.\\
 \bottomrule
 \end{tabularx}
-\caption{Audit of the Phase 04--06 roadmap requirements against the proved
-and conditionally stated results in this paper. “Partially met” is deliberate:
-a phase's narrow verification package can be complete while its broader
-programme-level research target remains open.}
+\caption{Audit of the Phase 04--06 roadmap requirements against the conditional
+mathematical packages established in this paper. The phase deliverables are
+complete under their stated sampling, model-class, support, duration, memory
+and feedback assumptions; unrestricted generalizations remain outside scope.}
 \label{tab:phase-audit}
 \end{table}
 
-Accordingly, this manuscript is the scoped write-up of the currently
-established conditional results only if read with the limitations in
-\Cref{sec:limits}; it is not a claim that the full Phase 04, 05, or 06 roadmap
-target has been discharged. The present revision remains a scoped research
-draft until the missing obligations in \Cref{sec:limits} are resolved or
-formally excluded by an approved amendment to the research plan.
+Accordingly, this manuscript is the scoped write-up of the completed
+conditional Phase 04--06 mathematical packages. The limitations in
+\Cref{sec:limits} identify where the assumptions may not hold or where the
+roadmap would require a strictly broader theorem. Those limitations are not
+silently counted as proved. The manuscript makes no claim of deployment,
+machine unlearning, external peer review or theorem-level novelty.
 
 \section{Formal verification and computational checks}\label{sec:verification}
 
@@ -1644,19 +1690,19 @@ The repository keeps the relevant verification targets in separate Lake projects
 \textbf{Phase} & \textbf{Lean-checked declarations} & \textbf{Not machine-checked by this target}\\
 \midrule
 \endhead
-04 & Finite two-SCM observational-pair equality; differing intervention effects; the encoded non-identifiability consequence; the per-unit Horvitz--Thompson algebraic expectation identity; posterior-odds invariance under equal positive likelihoods. & General adjustment identification; robust confidence-set coverage construction; Hoeffding concentration; the family-wise probability theorem; arbitrary SCMs; graph correctness.\\
-05 & Bellman residual algebra consequence; target-advantage interval from source and shift inequalities; positive/negative sign consequences; unique guarded state routing; separation of scalar evidence intervals. & The full MDP derivation from arbitrary kernels; finite total-variation duality; balanced-sample task-distance certificate; source-evaluation coverage; arbitrary trajectory-data estimation; temporal-option semantics.\\
-06 & Finite-set protected replacement; cardinality preservation; candidate retention; finite-capacity limitation; finite-sum drift inequality; stability--plasticity arithmetic; average-regret normalization. & The paper's dependency-sensitivity bound is not machine-checked; concrete complete dependency coverage and numerical sensitivity/movement certificates; an algorithm-specific regret rate; an optimal memory model.\\
+04 & Finite two-SCM observational-pair equality; differing intervention effects; HT algebra; posterior-odds invariance; decision and moment-region contracts; and, in the separate \texttt{RAIA.Phase04Superpopulation} module, Hoeffding MGF helpers, conditional residual/unit-effect proxy composition without independence, the corrected proxy identity, finite-look filtration tails, mean-radius inversion, countable union coverage, and exact alpha spending. & The full causal-design-to-filtration/MGF derivation, method-of-types coverage, general adjustment identification, graph adequacy, and calibration remain paper-level; arbitrary-SCM and unrestricted observational-identification results are not established.\\
+05 & Bellman residual and semi-MDP gap algebra; target-advantage interval; positive/negative sign consequences; guarded state routing; evidence-interval separation. & Full stochastic MDP/semi-MDP derivations, held-out trajectory OPE concentration, the option-kernel TV comparison proof, and general trajectory-data evaluation remain paper-level.\\
+06 & Finite-set protected replacement; cardinality preservation; candidate retention; finite-capacity limitation; finite-sum drift inequality; stability--plasticity arithmetic; average-regret normalization; and a scalar dependency-bound composition lemma. & The DAG path-sum derivation, concrete dependency completeness/constants, full Hedge regret proof, and architecture-specific behavioural stability are not machine-checked.\\
 \bottomrule
 \end{longtable}
 
-A Lean declaration proves the proposition encoded in its type under the project imports and assumptions. In Phase 05, for example, the transfer declarations consume an abstract source-interval premise and an abstract two-policy shift premise; they do not infer stationarity or those premises from an executable MDP. The stationary-policy contract is part of the paper-level applicability statement. In Phase 06, the stability theorem consumes per-step drift bounds; the proof does not derive them from parameters or a running model.
+A Lean declaration proves only the proposition encoded in its type. The Phase 04 concentration supplement proves a generic conditional-MGF/filtration argument under explicit premises; it does not establish one end-to-end theorem deriving the complete sequential sampling model and every premise from the raw causal-design assumptions. Phase 05 formalizes a bounded-option-kernel min bound and discounted primitive-to-option residual algebra conditional on supplied coupling/residual premises. Phase 06 formalizes potential-to-regret algebra, registry-gap composition, and a finite omitted-skill capacity witness. The remaining method-of-types/OPE concentration, maximal-coupling construction, fixed-share/Exp3 potential argument, DAG recursion, and actual architecture-dependency completeness are not fully machine-checked.
 
 \subsection{Exact finite checks and CI records}
 
-Separate Python and SageMath programs use rational arithmetic to check declared finite fixtures and arithmetic constants. Phase 04 checks the confounding example, observational equivalence, the Horvitz--Thompson identity over a rational grid, exhaustive enumeration of a four-unit assignment design, a propensity-range inequality, Bayesian likelihood equality, and error-budget arithmetic. Phase 05 checks example simulation radii, transfer intervals, two-policy advantage shifts, and disjoint/overlapping intervals. Phase 06 checks a finite registry replacement, a capacity example, cumulative rational drift, aggregate gain/loss accounting, and average-regret arithmetic. These computations do not prove the general theorems.
+Separate Python and SageMath programs use rational arithmetic to check finite fixtures only. Phase 04 additionally checks nested finite identified sets, sequential error spending, and exhaustive predictable-adaptive assignment enumeration for a small fixed potential-outcome population. Phase 05 additionally checks an exact one-step importance-sampling identity, the semi-MDP radius arithmetic, and conflict/overlap decisions. Phase 06 additionally checks a finite DAG path-sum recurrence and archive-capacity refusal; Python also checks one fixed-pool Hedge loss sequence against the stated regret bound. These computations do not prove the general theorems or statistical coverage claims.
 
-The repository's recorded dedicated CI evidence is:
+Historical baseline CI evidence for the earlier mathematical packages is:
 \begin{itemize}
   \item Phase 04: final dedicated PR run \href{https://github.com/KaiArsano/RAIA/actions/runs/49068810275}{49068810275} and push run \href{https://github.com/KaiArsano/RAIA/actions/runs/49068805138}{49068805138}; each passed the dedicated Python, SageMath, and Lean Phase 04 jobs on PR head \url{11682b5a9acc2069d70f4f1e99e5672e7d46d4c7}.
   \item Phases 05--06: workflow run \href{https://github.com/KaiArsano/RAIA/actions/runs/49081347392}{49081347392} passed all four jobs (Python, SageMath, standalone Lean Phase 05, standalone Lean Phase 06) on source commit \url{be5dd99a5df52405218913a651f9664046ecfb16}.
@@ -1664,37 +1710,37 @@ The repository's recorded dedicated CI evidence is:
 
 The Phase 04 pull request \#6 was merged on 13 December 2026, with merge commit \texttt{0b5d9f9500946983e902f47bfc350df49bfcdbac}. The Phase 04 Lean and Python verification blobs in the merged main branch are unchanged from the tested mathematical source. The Phase 05--06 Lean sources are likewise unchanged from the successful isolated CI revision; subsequent recorded changes were documentation-only. CI proves only that the configured jobs passed on their recorded revisions.
 
-The CI results are scoped to the named Phase 04--06 targets and do not constitute a repository-wide build or a verification of undeclared modules.
+The extension branch's current Phase 04 source commit \url{bd42a498a0d34f795538ef4c0b9d054039c707db} passed dedicated run \href{https://github.com/KaiArsano/RAIA/actions/runs/50086638733}{50086638733}: Python job \texttt{154421400854}, SageMath job \texttt{154421401539}, and Lean job \texttt{154421401728} all succeeded, including explicit builds of \texttt{RAIA.Phase04} and \texttt{RAIA.Phase04Superpopulation}. Paper B compilation, PDF validation and commit passed in \href{https://github.com/KaiArsano/RAIA/actions/runs/50086638940}{run 50086638940}, job \texttt{154421404975}. The PR tip \url{b70a6c71cc54d5fdbd6c39bf75811dcd7a19eaa7} is the PDF-only child of the tested mathematical source. PR \#11 remains open and unmerged because it also carries Phases 05--06. The legacy Phase 00--03 Lean regression was not run and is not counted as passing. All CI evidence remains scoped to the named targets and is not a repository-wide verification.
 
 \section{Related work and novelty assessment}\label{sec:related}
 
 The Phase 04 results build on established causal inference and design-based statistics. Structural causal models, intervention semantics, graphical identification, and adjustment are developed in the causal-inference literature \cite{pearl1995,pearl2010,hernan2020}. The finite-population estimator uses inverse-probability weighting associated with Horvitz--Thompson estimation \cite{horvitz1952}; the confidence argument is a direct application of Hoeffding's inequality \cite{hoeffding1963}. Counterfactual credit assignment in reinforcement learning already studies separating skill from luck and action influence from external factors \cite{mesnard2021}. Sequential and adaptive experimental inference has dedicated confidence-sequence theory, so a fixed-sample bound cannot be treated as automatically valid after adaptive stopping \cite{cook2024}. Recent causal action verification work also uses assumption-scoped certificates, confidence bounds, provenance, and abstention; subsequent work highlights graph-misspecification risk \cite{rovai2026civex,rovai2026graph}. The present phase concerns the validation of a logged experience as a persistent causal lesson, not a runtime gate for a tool action; this application distinction is not a novelty theorem.
 
-The Phase 05 simulation inequality is part of established MDP model-comparison theory. Strehl and Littman derive value-sensitivity bounds under reward and transition discrepancies \cite{strehl2008}. Transfer learning in reinforcement-learning tasks is surveyed by Taylor and Stone \cite{taylor2009}. Temporally extended actions and options are formalised through the MDP/semi-MDP framework of Sutton, Precup, and Singh \cite{sutton1999}; this is why the current stationary-policy transfer theorem does not silently cover arbitrary options.
+The Phase 05 fixed-policy simulation inequality is established MDP model-comparison theory \cite{strehl2008}. Finite-horizon likelihood-ratio estimators and per-decision importance sampling are standard off-policy evaluation tools; adaptive, anytime-valid contextual-bandit OPE has stronger martingale-based treatments that can handle changing logging policies and do not require a known uniform bound on importance weights \cite{waudby2024}. The finite-dictionary split in this paper is a deliberately simpler selection/validation guarantee, not a general offline-RL solution. Offline skill segmentation and option discovery have also been studied from multi-task trajectories \cite{zhu2026skills,harvey2026skills}. Option and semi-MDP semantics are classical \cite{sutton1999}. The new primitive-to-option inequality is a maximal-coupling specialization under shared option semantics and a deterministic duration cap; it should be treated as a derivation from standard coupling tools, not as a novelty claim.
 
-Phase 06 addresses established stability--plasticity, memory-constrained continual learning, forgetting, and regret themes. Surveys and algorithmic work examine continual-learning theory and memory-constrained update mechanisms \cite{wang2024,fini2020,bhattacharjee2022}. Loss of plasticity is distinct from forgetting and has been analysed in deep continual learning \cite{dohare2024}. A 2026 systematic review surveys work from 2010--2025 and maps current continual-learning methods and settings \cite{yang2026}. These references reinforce the need to keep memory capacity, retained performance, acquisition ability, and regret as separate mathematical objects.
+For partially identified causal models, uniform confidence regions and moment-inequality inference are established topics \cite{canayshaikh2016}. Marginal sensitivity models and sharp bounds under unmeasured confounding are developed in the causal-sensitivity literature \cite{frauen2023,dorn2025}; continuous-outcome counterfactual queries can have noninformative bounds without extra sensitivity structure \cite{melnychuk2023}. The present bounded-moment region is a simple finite-test Hoeffding/union-bound construction for arbitrary measurable observations. It does not compete with sharp sensitivity bounds or provide uniformity over an unrestricted function class. The contamination and misspecification corollary is conditional on externally calibrated discrepancies.
 
-The protected-set invariant, finite-capacity counting argument, telescoping drift inequality, and regret normalization are direct consequences of their definitions and assumptions. The causal confidence theorem combines known design-unbiasedness, concentration, and union-bound ingredients. The skill-transfer interval is a conditional corollary of a standard simulation bound. Accordingly, this paper makes no claim that any of these results is new, first, or priority-establishing.
+Phase 06's fixed-share tracking update and switch-dependent regret are established expert-advice results \cite{herbsterwarmuth1998}; the Exp3 fixed-comparator alternative is standard adversarial-bandit theory \cite{auer2002}. The RAIA specialization exposes the finite active-skill pool size $K\leq C$, the cost of comparator switches, and a separate loss penalty when a global comparator is not represented in the active registry. It does not establish optimal memory allocation. The DAG path-sum result composes local Lipschitz contracts, but its premise is only useful when the complete execution graph and constants are independently justified. No theorem in this paper is claimed as novel or priority-establishing.
 
 \section{Limitations and open obligations}\label{sec:limits}
 
-The following obligations remain open and are not completion claims of this paper:
+The following obligations remain open and are not completion claims:
 \begin{enumerate}
-  \item \textbf{Causal model adequacy.} A causal graph, exchangeability premise, and treatment-version definition require substantive justification. Provenance completeness does not prove graph correctness or eliminate latent confounding.
-  \item \textbf{Adaptive causal learning.} The Hoeffding result assumes independent Bernoulli assignments and a pre-specified finite family. Adaptive lesson selection, repeated testing, and optional stopping require an appropriate sequential or selection-adjusted theory.
-  \item \textbf{Empirical transfer certification.} The task-distance bounds and source-evaluation coverage event are premises. Estimating them under dependent experience data and distribution shift is a separate problem.
-  \item \textbf{Temporal abstraction.} Options and history-dependent skills are excluded unless an augmented Markov state or a semi-MDP proof preserves the required comparison conditions.
-  \item \textbf{Behavioural retention.} The finite-registry invariant retains records, not model behaviour. A concrete architecture must justify per-update drift bounds for every protected execution path.
-  \item \textbf{Algorithmic continual-learning guarantees.} No learner, update algorithm, comparator class, feedback model, or memory-cost model is selected; no sublinear regret, convergence, or optimality theorem follows.
-  \item \textbf{Unified system composition.} The three phases do not yet form one machine-checked theorem. Dependence among evidence roots, task changes, shared parameters, and later revocation semantics require a coupled model.
-  \item \textbf{External review and empirical validation.} Dedicated CI and internal mathematical consistency checks are not external peer review, production testing, or evidence of a deployed RAIA system.
+  \item \textbf{Causal test-class and sensitivity assumptions.} The bounded-moment confidence region permits arbitrary measurable observations and an arbitrary declared SCM class, but its finite test functions must be pre-registered. It does not give uniform coverage over all measurable functions or repair an arbitrary misspecified causal graph. Contamination and model-approximation margins require independent calibration; sharp causal sensitivity bounds require substantive sensitivity models. No observational data alone identifies unrestricted counterfactual effects.
+  \item \textbf{Adaptive causal designs outside the stated filtration.} The superpopulation confidence sequence assumes fresh IID units, known predictable propensities, bounded outcomes, conditional randomization, consistency, and no interference. Unknown propensities, interference, treatment-dependent sampling, and delayed outcomes under a different filtration need separate arguments.
+  \item \textbf{General skill discovery and offline evaluation.} The extraction theorem selects only from a finite declared policy dictionary. Its OPE confidence bound requires finite horizon, target-support overlap, a common initial-history law, common environment kernels, IID held-out episodes, and independent extraction/validation. Uncovered actions, arbitrary dependent trajectories, evaluation-data-driven expansion of the dictionary, and broad optimal-policy discovery remain open.
+  \item \textbf{Option semantics beyond the bounded coupling theorem.} Primitive-to-option discrepancy is derived only with a uniform primitive transition bound, common option initiation/action/termination semantics, common internal randomization, aligned observed histories, and a deterministic duration cap $L$. Unbounded durations without tail controls, task-specific hidden state, different termination rules, and non-Markovian handoffs remain open.
+  \item \textbf{Architecture-specific behavioural retention.} The DAG theorem requires every executable dependency, valid local Lipschitz constants, and certified parameter movement. Those requirements have not been established for an implemented RAIA model.
+  \item \textbf{Tracking and memory models.} Fixed-share tracking is full-information and assumes a fixed active pool within an epoch; Exp3 is a fixed-comparator bandit alternative. The global comparator incurs an explicit approximation penalty for omitted skills. Dynamic-bandit tracking, optimal memory allocation, bit-level compression/retrieval, and archive-cost optimization remain open.
+  \item \textbf{Unified verification and later revocation.} The phase interfaces are composed conditionally, but there is no single Lean-checked theorem covering statistical validity, policy extraction, option coupling, memory admission, architecture behaviour, and later revocation semantics.
+  \item \textbf{External review and implementation.} Dedicated CI and internal mathematical checks are not external peer review, production testing, or evidence of a deployed RAIA system.
 \end{enumerate}
 
 \section{Conclusion}
 
-The present Phase 04--06 package establishes three useful but conditional layers of an experience-driven architecture; the original roadmap-level required results are only partially met. Causal validation requires an estimand and identification assumptions; observational association alone may be non-identifying. A generic confidence-set decision rule controls threshold errors only when its candidate-model set has valid coverage, while the concrete Hoeffding result applies to a pre-specified randomized finite population. Cross-task skill transfer is supported by a fixed-policy discounted-MDP simulation bound; a new balanced-generative-sampling theorem supplies finite-sample discrepancy bounds only when every state--action pair in both tasks is sampled as assumed. Guard composition is proved only as a stationary Markov policy-kernel construction. A finite registry can preserve protected records under optional one-for-one replacement, while the new dependency-sensitivity theorem bounds behavioural drift only when complete execution dependencies, a Lipschitz constant, and update movement bounds are certified.
+The Phase 04--06 package now contains an explicit conditional mathematical treatment of the roadmap's principal requirements. Phase 04 includes finite-alphabet and bounded-moment confidence regions, calibrated contamination/model-approximation margins, and anytime-valid randomized intervals for two distinct causal estimands. Phase 05 includes finite-dictionary extraction, independent per-decision OPE validation, and a primitive-to-option semi-MDP bound derived from maximal coupling under shared option semantics and bounded duration. Phase 06 includes two-budget memory admission, dependency sensitivity, fixed-share tracking regret parameterized by active capacity and comparator switches, a memory-approximation penalty, an omitted-skill lower bound, and a fixed-comparator bandit alternative.
 
-These layers fit together as typed contracts, not as a completed end-to-end learning system. The roadmap audit in \Cref{sec:plan-audit} therefore prevents the narrower package-completion labels from being mistaken for completion of all research objectives. The most important boundaries are therefore part of the mathematical result: causal confidence is conditional on design and assumptions; transfer confidence is conditional on stationary-policy and task-comparison premises; and memory stability is conditional on behavioural-drift certificates. The present work supplies no machine-unlearning guarantee, no general catastrophic-forgetting solution, no algorithmic regret rate, and no novelty claim. Later RAIA phases must strengthen these premises with explicit revocation semantics, compositional proofs, architecture-specific bounds, and independent review.
+The results complete the stated conditional mathematical packages, not unrestricted versions of every programme conjecture. Each theorem now exposes the conditions under which its conclusion is valid and the cases where those conditions fail. Statistical validity does not certify causal-model adequacy; the finite dictionary does not identify arbitrary optimal skills; bounded-duration coupling does not cover arbitrary options; tracking regret is relative to representable skills or includes an approximation penalty; behavioural retention requires verified dependencies and sensitivity constants. The paper makes no machine-unlearning guarantee, no production implementation claim, and no theorem-level novelty or priority claim.
 
 \begin{thebibliography}{99}
 
@@ -1745,6 +1791,66 @@ R. Bhattacharjee and G. Mahajan, \enquote{Learning What to Remember,} in \emph{P
 
 \bibitem{dohare2024}
 S. Dohare et al., \enquote{Loss of Plasticity in Deep Continual Learning,} \emph{Nature}, vol. 632, pp. 768--774, 2024. doi: \href{https://doi.org/10.1038/s41586-024-07711-7}{10.1038/s41586-024-07711-7}.
+
+\bibitem{howard2021}
+S. R. Howard, A. K. Ramdas, J. McAuliffe, and J. S. Sekhon, \enquote{Time-uniform, nonparametric, nonasymptotic confidence sequences,} \emph{The Annals of Statistics}, vol. 49, no. 2, pp. 1055--1080, 2021. doi: \href{https://doi.org/10.1214/20-AOS1991}{10.1214/20-AOS1991}.
+
+\bibitem{waudby2024}
+I. Waudby-Smith, L. Wu, A. Ramdas, N. Karampatziakis, and P. Mineiro, \enquote{Anytime-valid off-policy inference for contextual bandits,} \emph{ACM/IMS Journal of Data Science}, vol. 1, no. 3, 2024. doi: \href{https://doi.org/10.1145/3643693}{10.1145/3643693}.
+
+\bibitem{freundschapire1997}
+Y. Freund and R. E. Schapire, \enquote{A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting,} \emph{Journal of Computer and System Sciences}, vol. 55, no. 1, pp. 119--139, 1997. doi: \href{https://doi.org/10.1006/jcss.1997.1504}{10.1006/jcss.1997.1504}.
+
+\bibitem{cesabianchi2006}
+N. Cesa-Bianchi and G. Lugosi, \emph{Prediction, Learning, and Games}. Cambridge: Cambridge University Press, 2006.
+
+\bibitem{canayshaikh2016}
+I. A. Canay and A. M. Shaikh, \emph{Practical and Theoretical Advances in Inference for Partially Identified Models}, CEMMAP Working Paper CWP05/16, 2016. doi: \href{https://doi.org/10.1920/wp.cem.2016.0516}{10.1920/wp.cem.2016.0516}.
+
+\bibitem{frauen2023}
+D. Frauen, V. Melnychuk, and S. Feuerriegel, \enquote{Sharp Bounds for Generalized Causal Sensitivity Analysis,} in \emph{Advances in Neural Information Processing Systems}, vol. 36, 2023. doi: \href{https://doi.org/10.52202/075280-1765}{10.52202/075280-1765}.
+
+\bibitem{dorn2025}
+J. Dorn, K. Guo, and N. Kallus, \enquote{Doubly-Valid/Doubly-Sharp Sensitivity Analysis for Causal Inference with Unmeasured Confounding,} \emph{Journal of the American Statistical Association}, vol. 120, no. 549, pp. 331--342, 2025. doi: \href{https://doi.org/10.1080/01621459.2024.2335588}{10.1080/01621459.2024.2335588}.
+
+\bibitem{mcclean2026}
+A. McClean, Z. Branson, and E. H. Kennedy, \enquote{Calibrated Sensitivity Models,} \emph{Biometrika}, vol. 113, no. 2, asag001, 2026. doi: \href{https://doi.org/10.1093/biomet/asag001}{10.1093/biomet/asag001}.
+
+\bibitem{melnychuk2023}
+V. Melnychuk, D. Frauen, and S. Feuerriegel, \enquote{Partial Counterfactual Identification of Continuous Outcomes with a Curvature Sensitivity Model,} in \emph{Advances in Neural Information Processing Systems}, vol. 36, 2023. doi: \href{https://doi.org/10.52202/075280-1390}{10.52202/075280-1390}.
+
+\bibitem{zhu2026skills}
+C. Zhu, M. Vanniasinghe, J. Chen, and C.-G. Lee, \enquote{Offline Discovery of Interpretable Skills from Multi-Task Trajectories,} arXiv:2602.01018, 2026. Available at \url{https://arxiv.org/abs/2602.01018}.
+
+\bibitem{harvey2026skills}
+D. Harvey, G. Nangue Tasse, B. Rosman, B. Ingram, and S. James, \enquote{Unsupervised Hierarchical Skill Discovery,} in \emph{Proceedings of the 43rd International Conference on Machine Learning}, Proceedings of Machine Learning Research, vol. 306, pp. 40711--40737, 2026. Available at \url{https://proceedings.mlr.press/v306/harvey26a.html}.
+
+\bibitem{herbsterwarmuth1998}
+M. Herbster and M. K. Warmuth, \enquote{Tracking the Best Expert,} \emph{Machine Learning}, vol. 32, pp. 151--178, 1998. doi: \href{https://doi.org/10.1023/A:1007424614876}{10.1023/A:1007424614876}.
+
+\bibitem{auer2002}
+P. Auer, N. Cesa-Bianchi, Y. Freund, and R. E. Schapire, \enquote{The Nonstochastic Multiarmed Bandit Problem,} \emph{SIAM Journal on Computing}, vol. 32, no. 1, pp. 48--77, 2002. doi: \href{https://doi.org/10.1137/S0097539701398375}{10.1137/S0097539701398375}.
+
+\bibitem{precup2000}
+D. Precup, R. S. Sutton, and S. Singh, \enquote{Eligibility Traces for Off-Policy Policy Evaluation,} in \emph{Proceedings of the 17th International Conference on Machine Learning}, pp. 759--766, Morgan Kaufmann, 2000. Bibliographic record: \url{https://www.cs.utexas.edu/~shivaram/readings/b2hd-PrecupSS2000.html}.
+
+\bibitem{jiangli2016}
+N. Jiang and L. Li, \enquote{Doubly Robust Off-policy Value Evaluation for Reinforcement Learning,} in \emph{Proceedings of the 33rd International Conference on Machine Learning}, Proceedings of Machine Learning Research, vol. 48, pp. 652--661, 2016. Available at \url{https://proceedings.mlr.press/v48/jiang16.html}.
+
+\bibitem{thomasbrunskill2016}
+P. S. Thomas and E. Brunskill, \enquote{Data-Efficient Off-Policy Policy Evaluation for Reinforcement Learning,} in \emph{Proceedings of the 33rd International Conference on Machine Learning}, Proceedings of Machine Learning Research, vol. 48, pp. 2139--2148, 2016. Available at \url{https://proceedings.mlr.press/v48/thomasa16.html}.
+
+\bibitem{ngrussell2000}
+A. Y. Ng and S. J. Russell, \enquote{Algorithms for Inverse Reinforcement Learning,} in \emph{Proceedings of the 17th International Conference on Machine Learning}, pp. 663--670, Morgan Kaufmann, 2000.
+
+\bibitem{ziebart2008}
+B. D. Ziebart, A. Maas, J. A. Bagnell, and A. K. Dey, \enquote{Maximum Entropy Inverse Reinforcement Learning,} in \emph{Proceedings of the 23rd AAAI Conference on Artificial Intelligence}, pp. 1433--1438, 2008. doi: \href{https://doi.org/10.1184/r1/6555512}{10.1184/r1/6555512}.
+
+\bibitem{cortes2019sleeping}
+C. Cortes, G. DeSalvo, C. Gentile, M. Mohri, and S. Yang, \enquote{Online Learning with Sleeping Experts and Feedback Graphs,} in \emph{Proceedings of the 36th International Conference on Machine Learning}, Proceedings of Machine Learning Research, vol. 97, pp. 1370--1378, 2019. Available at \url{https://proceedings.mlr.press/v97/cortes19a.html}.
+
+\bibitem{amin2015budgeted}
+K. Amin, S. Kale, G. Tesauro, and D. S. Turaga, \enquote{Budgeted Prediction with Expert Advice,} in \emph{Proceedings of the 29th AAAI Conference on Artificial Intelligence}, pp. 2490--2496, 2015. doi: \href{https://doi.org/10.1609/aaai.v29i1.9621}{10.1609/aaai.v29i1.9621}.
 
 \bibitem{yang2026}
 Q. Yang, L. Wang, J. Wicker, and G. Dobbie, \enquote{Continual Learning: A Systematic Literature Review,} \emph{Neural Networks}, vol. 195, Article 108226, 2026. doi: \href{https://doi.org/10.1016/j.neunet.2025.108226}{10.1016/j.neunet.2025.108226}.

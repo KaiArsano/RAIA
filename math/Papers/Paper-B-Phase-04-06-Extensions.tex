@@ -1,0 +1,469 @@
+\section{Extended Phase 04 results: partial identification and sequential validation}\label{sec:phase04-extensions}
+
+\subsection{Typed causal experience and partially identified lessons}
+
+A causal experience used for validation is recorded as
+\[
+Z_i=(H_i,A_i,O_i,Y_i),
+\]
+where $H_i$ is the pre-action history, $A_i$ is the selected action,
+$O_i$ is the subsequent observation, and $Y_i$ is a separately recorded
+outcome. If both $O_i$ and $Y_i$ are present, the joint law is evidence;
+neither variable is silently substituted for the other. A causal-lesson key
+contains the target population, intervention, estimand, horizon, outcome
+scale, context definition, and model version. Evidence with a different key
+is not pooled.
+
+Let $\mathcal Z$ be a finite observable alphabet of size $d$, and let
+$\mathfrak M$ be a declared candidate SCM class. Each $M\in\mathfrak M$
+induces an observational distribution $p_M\in\Delta(\mathcal Z)$ and an
+estimand $\psi(M)$ under the same intervention, population, and horizon.
+For an observational law $P$, define the identified set
+\[
+\Psi(P;\mathfrak M)
+=\{\psi(M):M\in\mathfrak M,\ p_M=P\}.
+\]
+A singleton is point identification relative to $\mathfrak M$; a set with
+multiple values is partial identification. For nested sensitivity classes
+$\mathfrak M_{\Gamma_1}\subseteq\mathfrak M_{\Gamma_2}$, the identified sets
+are nested:
+\[
+\Psi(P;\mathfrak M_{\Gamma_1})
+\subseteq\Psi(P;\mathfrak M_{\Gamma_2}).
+\]
+This follows because enlarging the model class cannot remove a previously
+admissible model. The lower endpoint is therefore non-increasing and the
+upper endpoint non-decreasing as the class expands.
+
+\begin{assumption}[Finite-alphabet observational sampling]\label{ass:finite-types}
+The records $Z_1,\ldots,Z_n$ are IID from $p_{M_0}$ for some
+$M_0\in\mathfrak M$. The observable alphabet is finite, with
+$d=|\mathcal Z|$. This assumption is separate from the adaptive randomized
+design considered later in this section.
+\end{assumption}
+
+Let $\widehat p_n$ be the empirical distribution and use natural logarithms
+in $D_{\mathrm{KL}}(q\Vert p)$. For $0<\alpha_n<1$, define
+\[
+\varepsilon_n(\alpha_n)
+=\frac{d\log(n+1)+\log(1/\alpha_n)}{n},\qquad
+\mathcal C_n
+=\{M\in\mathfrak M:
+D_{\mathrm{KL}}(\widehat p_n\Vert p_M)
+\leq\varepsilon_n(\alpha_n)\}.
+\]
+If this set is empty, define $\widetilde{\mathcal C}_n=\mathfrak M$;
+otherwise set $\widetilde{\mathcal C}_n=\mathcal C_n$. The fallback makes the
+set nonempty and only widens it.
+
+\begin{theorem}[Finite-alphabet model-set coverage]\label{thm:finite-types}
+Under \cref{ass:finite-types},
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n.
+\]
+\end{theorem}
+\begin{proof}
+The method-of-types inequality on an alphabet of size $d$ gives
+\[
+\Pp\{D_{\mathrm{KL}}(\widehat p_n\Vert p_{M_0})>\epsilon\}
+\leq(n+1)^d e^{-n\epsilon}.
+\]
+At $\epsilon=\varepsilon_n(\alpha_n)$, the right-hand side equals
+$\alpha_n$. On the complementary event, $M_0\in\mathcal C_n$ and hence
+$M_0\in\widetilde{\mathcal C}_n$. If the raw set is empty, the fallback is
+the full model class and also contains $M_0$.
+\end{proof}
+
+For finite $\mathfrak M$, define
+\[
+C_n^\psi=
+\left[
+\min_{M\in\widetilde{\mathcal C}_n}\psi(M),
+\max_{M\in\widetilde{\mathcal C}_n}\psi(M)
+\right].
+\]
+On the coverage event in \cref{thm:finite-types}, every model satisfying
+$p_M=p_{M_0}$ has the same KL divergence from $\widehat p_n$ as $M_0$.
+Consequently every member of $\Psi(p_{M_0};\mathfrak M)$ is represented in
+$\widetilde{\mathcal C}_n$, and
+\[
+\Pp\{\Psi(p_{M_0};\mathfrak M)\subseteq C_n^\psi\}
+\geq1-\alpha_n.
+\]
+This is an outer confidence interval for a partially identified set, not a
+point estimate. Coverage requires that the true SCM belong to the declared
+candidate class; it does not protect against model-class misspecification.
+
+\subsection{Sequential looks and predictable randomized assignment}
+
+Set $\alpha_n=\alpha/[n(n+1)]$. Since
+$\sum_{n=1}^\infty1/[n(n+1)]=1$, a union bound applied to
+\cref{thm:finite-types} yields
+\[
+\Pp\{\forall n\geq1,\ M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha.
+\]
+For a countable lesson family indexed in advance, the allocation
+$\alpha_{j,n}=\alpha/[j(j+1)n(n+1)]$ has total sum $\alpha$. A newly
+created lesson must receive its error budget before its evaluation outcomes
+are examined. A fixed-time interval repeatedly inspected is not thereby
+converted into a confidence sequence.
+
+A different sequential route handles predictable randomization. Let
+$(\mathcal F_i)$ be a filtration. Before assignment $i$, let the unit and
+potential outcomes $Y_i(0),Y_i(1)\in[0,1]$, together with the known propensity
+$p_i$, be $\mathcal F_{i-1}$-measurable. Conditional on
+$\mathcal F_{i-1}$, draw $A_i\sim\operatorname{Bernoulli}(p_i)$ with
+$\eta\leq p_i\leq1-\eta$, where $0<\eta\leq1/2$. Assume consistency and no
+interference. Put
+\[
+W_i=\frac{A_iY_i}{p_i}
+-\frac{(1-A_i)Y_i}{1-p_i},\qquad
+\tau_i=Y_i(1)-Y_i(0).
+\]
+Then $\E[W_i\mid\mathcal F_{i-1}]=\tau_i$. The conditional range of $W_i$
+is contained in
+$[-Y_i(0)/(1-p_i),Y_i(1)/p_i]$, whose width is at most
+$L_\eta=1/[\eta(1-\eta)]$.
+
+\begin{theorem}[Anytime-valid randomized lesson interval]\label{thm:adaptive-ht-cs}
+Let $\widehat\tau_n=n^{-1}\sum_{i=1}^nW_i$ and
+$\bar\tau_n=n^{-1}\sum_{i=1}^n\tau_i$. For
+\[
+\alpha_n=\frac{\alpha}{n(n+1)},\qquad
+r_n=L_\eta\sqrt{\frac{\log(2/\alpha_n)}{2n}},\qquad
+C_n=[\widehat\tau_n-r_n,\widehat\tau_n+r_n],
+\]
+one has
+\[
+\Pp\{\forall n\geq1,\ \bar\tau_n\in C_n\}\geq1-\alpha.
+\]
+\end{theorem}
+\begin{proof}
+The differences $D_i=W_i-\tau_i$ are martingale differences with
+predictable conditional range width at most $L_\eta$. Conditional
+Hoeffding--Azuma therefore gives, for fixed $n$,
+\[
+\Pp\left\{\left|\sum_{i=1}^nD_i\right|\geq nr\right\}
+\leq2\exp\left(-\frac{2nr^2}{L_\eta^2}\right).
+\]
+At $r=r_n$ this is at most $\alpha_n$. Since
+$\widehat\tau_n-\bar\tau_n=n^{-1}\sum_iD_i$, the union bound over all
+$n$ gives total failure probability at most
+$\sum_n\alpha_n=\alpha$.
+\end{proof}
+
+The target is the running finite-population average $\bar\tau_n$, which may
+change with $n$. If all $\tau_i$ equal a common fixed effect, the same
+sequence covers that fixed value. The method-of-types construction and the
+predictable-randomization construction have different sampling assumptions;
+they are not combined without a further joint model. Unknown propensities,
+interference, delayed outcomes under a different filtration, unbounded scores,
+and causal misspecification remain outside these theorems.
+
+\section{Extended Phase 05 results: trajectory evaluation and semi-MDP transfer}\label{sec:phase05-extensions}
+
+\subsection{Held-out trajectory evaluation of extracted skills}
+
+Fix horizon $H$, discount $\gamma\in[0,1]$, and rewards $R_t\in[0,R]$.
+Let $h_t$ be the history before action $t$. The behaviour policy logs known
+propensities $b_t(a\mid h_t)$ and, for every action supported by a target
+policy $\pi$, assume $b_t(a\mid h_t)\geq\beta>0$. Within each task, target evaluation and behaviour logging share the same initial-history distribution and the same environment transition/reward kernels; only the action-selection policy differs. The held-out episodes are IID draws from the declared behaviour process. The candidate class is nonempty. Define
+\[
+W^\pi=\prod_{t=0}^{H-1}
+\frac{\pi_t(A_t\mid h_t)}{b_t(A_t\mid h_t)},\qquad
+G_H=\sum_{t=0}^{H-1}\gamma^tR_t,\qquad
+Z^\pi=W^\pi G_H.
+\]
+Let $B_H=R(1-\gamma^H)/(1-\gamma)$ for $\gamma<1$ and $B_H=HR$ for
+$\gamma=1$. Then $Z^\pi\in[0,B_H\beta^{-H}]$. Change of measure on
+trajectory probabilities gives
+\[
+\E_b[Z^\pi]=J_H^\pi,
+\]
+where $J_H^\pi$ is the target-policy expected finite-horizon return.
+
+Let an extraction sample produce a nonempty finite candidate set
+$\widehat\Pi=\mathcal E(D_{\rm ext})$ with
+$1\leq|\widehat\Pi|\leq K$, and let the independent validation sample contain
+$n$ IID behaviour-policy episodes. Conditional on $D_{\rm ext}$, the candidate
+class is fixed. Define
+\[
+\widehat J_H^\pi=\frac1n\sum_{i=1}^nZ_i^\pi,\qquad
+r_{\mathrm{OPE}}=
+B_H\beta^{-H}\sqrt{\frac{\log(2K/\alpha)}{2n}}.
+\]
+
+\begin{theorem}[Uniform held-out trajectory evaluation]\label{thm:trajectory-ope}
+Conditional on the extraction data, with probability at least $1-\alpha$,
+\[
+\forall\pi\in\widehat\Pi:\quad
+|\widehat J_H^\pi-J_H^\pi|\leq r_{\mathrm{OPE}}.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed candidate, the $n$ independent episode-level importance-weighted
+returns are bounded in an interval of width $B_H\beta^{-H}$ and are unbiased
+by the change-of-measure identity. Hoeffding gives failure probability at
+most $\alpha/K$. A union bound over the at most $K$ candidates gives the
+result. The independent extraction sample makes the candidate class fixed
+conditional on its realization.
+\end{proof}
+
+If $\widehat\pi$ maximizes $\widehat J_H^\pi$ over $\widehat\Pi$, the
+simultaneous event implies
+\[
+J_H^{\widehat\pi}\geq
+\max_{\pi\in\widehat\Pi}J_H^\pi-2r_{\mathrm{OPE}}.
+\]
+This is a within-class guarantee. It does not assert that the extracted class
+contains an optimal skill. Reusing the evaluation data to create an
+unrestricted candidate class invalidates this fixed-class union-bound proof.
+
+For aligned tasks $\mathsf M,\mathsf N$, independent held-out datasets of
+sizes $n_q$, and a candidate set $\Pi$ fixed independently of both validation
+sets, define
+\[
+r_q=B_H\beta_q^{-H}
+\sqrt{\frac{\log(4K/\alpha)}{2n_q}},\qquad
+\widehat\delta_\Pi=
+\max_{\pi\in\Pi}
+|\widehat J_{H,\mathsf M}^\pi-\widehat J_{H,\mathsf N}^\pi|
++r_{\mathsf M}+r_{\mathsf N}.
+\]
+A union bound over the two tasks and all $K$ candidates gives, with
+probability at least $1-\alpha$,
+\[
+\sup_{\pi\in\Pi}
+|J_{H,\mathsf M}^\pi-J_{H,\mathsf N}^\pi|
+\leq\widehat\delta_\Pi.
+\]
+For candidate $\pi$ and baseline $b$ in $\Pi$, let
+$\widehat g_{\mathsf M}=
+\widehat J_{H,\mathsf M}^{\pi}
+-\widehat J_{H,\mathsf M}^{b}$. The target advantage then lies in
+\[
+\left[
+\widehat g_{\mathsf M}-2r_{\mathsf M}-2\widehat\delta_\Pi,\,
+\widehat g_{\mathsf M}+2r_{\mathsf M}+2\widehat\delta_\Pi
+\right].
+\]
+The factor two on the task discrepancy is required because both skill and
+baseline returns can shift. Positive lower endpoint accepts transfer;
+negative upper endpoint rejects positive transfer; otherwise the system
+abstains. This is a policy-class return certificate, not a uniform
+transition-kernel guarantee.
+
+\subsection{Option-level semi-MDP transfer}
+
+Let $Q_q(s',d\mid s,o)$ be the probability that option $o$, initiated at
+decision state $s$, terminates after positive integer duration $d$ in
+terminal state $s'$. Let $\bar r_q(s,o)$ be its expected within-option
+discounted reward. Assume option termination almost surely in finite time,
+primitive rewards lie in $[0,R]$, and $\gamma<1$. Use the same initiation
+sets, intra-option policies, termination rules, state/option spaces, discount,
+and admissible stationary meta-policy $\mu$ in both tasks.
+
+The semi-MDP Bellman operator is
+\[
+(T_q^\mu V)(s)=\sum_o\mu(o\mid s)\left[
+\bar r_q(s,o)+
+\sum_{s',d}Q_q(s',d\mid s,o)\gamma^dV(s')\right].
+\]
+Since $d\geq1$, it is a contraction with modulus at most $\gamma$. Assume
+a common initial law and
+\[
+\sup_{s,o}|\bar r_{\mathsf M}(s,o)-\bar r_{\mathsf N}(s,o)|
+\leq\varepsilon_R,\qquad
+\sup_{s,o}d_{\mathrm{TV}}(Q_{\mathsf M},Q_{\mathsf N})
+\leq\varepsilon_Q,
+\]
+where the second TV distance is on the joint (terminal state, duration)
+space.
+
+\begin{theorem}[Semi-MDP fixed-meta-policy simulation bound]\label{thm:semi-mdp-transfer}
+For every admissible stationary meta-policy $\mu$,
+\[
+|J_{\mathsf M}^{\mu}-J_{\mathsf N}^{\mu}|
+\leq\frac{\varepsilon_R}{1-\gamma}
++\frac{R\varepsilon_Q}{(1-\gamma)^2}.
+\]
+\end{theorem}
+\begin{proof}
+Let $D=\|V_{\mathsf M}^\mu-V_{\mathsf N}^\mu\|_\infty$.
+Subtract the Bellman fixed-point equations and add/subtract
+$T_{\mathsf M}^\mu V_{\mathsf N}^\mu$. The reward term is at most
+$\varepsilon_R$; the contraction term is at most $\gamma D$. The
+function $(s',d)\mapsto\gamma^dV_{\mathsf N}^\mu(s')$ lies in
+$[0,R/(1-\gamma)]$, so the total-variation expectation inequality bounds
+the kernel term by $R\varepsilon_Q/(1-\gamma)$. Hence
+\[
+D\leq\varepsilon_R+\gamma D+
+\frac{R\varepsilon_Q}{1-\gamma}.
+\]
+Rearrangement and averaging under the common initial law give the result.
+\end{proof}
+
+The theorem assumes a direct discrepancy bound on option termination
+duration and terminal-state distributions. It does not derive this bound
+from primitive-step MDP discrepancies; long options may amplify primitive
+errors. Non-terminating options or hidden history require a different model
+or a justified augmented decision state.
+
+For contradictory skill evidence, comparison keys must include task
+distribution, population, horizon, reward scale, policy/option version,
+baseline, and estimand. Different keys are non-comparable. For the same
+scalar target, intersecting valid intervals retain coverage on the joint
+coverage event, with failure budget at most the sum of their individual
+budgets. Disjoint intervals imply at least one interval missed the target;
+flag the skill as contested, freeze automatic overwrite, and preserve both
+versions and provenance. Duplicated records are not independent evidence.
+
+\section{Extended Phase 06 results: bounded admission, dependency stability, and regret}\label{sec:phase06-extensions}
+
+\subsection{Bounded-memory admission with provenance capacity}
+
+Let $\mathcal K_t$ be the active skill set and $\mathcal P_t\subseteq
+\mathcal K_t$ its protected subset. In addition to active capacity
+$|\mathcal K_t|\leq C$, impose a separate provenance archive capacity
+$g_t\leq B_G$. An admitted skill must have passed the Phase 04 evidence gate
+and Phase 05 validation gate. When capacity is full, the update selects an
+optional victim $v\in\mathcal K_t\setminus\mathcal P_t$ by a declared
+deterministic priority rule, replaces it with the candidate, and records
+the required tombstone/lineage metadata in $G_t$. Commit occurs only if
+both capacities remain satisfied; otherwise the candidate is rejected or
+deferred.
+
+\begin{theorem}[Admission invariant]\label{thm:admission-invariant}
+If initially $\mathcal P_0\subseteq\mathcal K_0$, $|\mathcal K_0|\leq C$,
+and $g_0\leq B_G$, then every update following the preceding feasibility
+rule preserves
+\[
+\mathcal P_t\subseteq\mathcal K_t,\qquad
+|\mathcal K_t|\leq C,\qquad g_t\leq B_G.
+\]
+\end{theorem}
+\begin{proof}
+A rejected/deferred update changes nothing. An insertion is admitted only
+when the active capacity remains satisfied. A replacement removes only an
+unprotected victim, inserts one candidate, and therefore preserves active
+cardinality and the protected subset. The archive check preserves its
+capacity. Induction over updates completes the proof.
+\end{proof}
+
+If $|\mathcal P_t|>C$, retaining every protected skill is impossible under
+one active slot per distinct skill. If the provenance archive is full and
+every replacement requires a positive-size tombstone, replacement is
+likewise impossible while preserving the archive invariant.
+
+\subsection{Lipschitz sensitivity through an execution-dependency DAG}
+
+Let $G=(V,E)$ be a finite DAG. Each node output has metric $d_v$, and the
+before/after outputs satisfy a local contract
+\[
+d_v(x_v,x'_v)\leq c_v+
+\sum_{u\in\operatorname{Pa}(v)}L_{v,u}d_u(x_u,x'_u),
+\qquad L_{v,u},c_v\geq0.
+\]
+In topological order define
+\[
+b_v=c_v+\sum_{u\in\operatorname{Pa}(v)}L_{v,u}b_u.
+\]
+
+\begin{theorem}[DAG path-sum dependency bound]\label{thm:dag-path-sum}
+For every node $v$, $d_v(x_v,x'_v)\leq b_v$, where
+\[
+b_v=\sum_{u\in V}c_u
+\sum_{p:u\leadsto v}
+\prod_{(a\to b)\in p}L_{b,a}.
+\]
+The inner sum includes the length-zero path when $u=v$. If no changed node
+has a directed path to $v$, then $b_v=0$ and the output is unchanged.
+\end{theorem}
+\begin{proof}
+Proceed by induction along a topological ordering. At a source node the
+bound is its local perturbation $c_v$. If the bound holds at all parents,
+the local contract and nonnegative edge constants give
+\[
+d_v\leq c_v+\sum_{u\in\operatorname{Pa}(v)}L_{v,u}b_u=b_v.
+\]
+Expanding this acyclic recurrence gives one product term for every directed
+path from each local perturbation node to $v$. In the absence of such a path,
+every contributing perturbation is zero.
+\end{proof}
+
+If a protected policy head has metric
+$d(\pi,\pi')=\sup_s d_{\mathrm{TV}}(\pi(\cdot\mid s),\pi'(\cdot\mid s))$
+and this metric is at most $\delta$, the fixed-task simulation argument
+gives
+\[
+|J^\pi-J^{\pi'}|
+\leq\frac{R}{(1-\gamma)^2}\delta.
+\]
+Combining it with \cref{thm:dag-path-sum} yields a behavioural-drift bound
+from local parameter movements. This requires a complete dependency graph,
+including shared parameters, routing, memory, and downstream execution.
+
+\subsection{A specified full-information regret algorithm}
+
+Within an epoch, fix a nonempty finite pool of $K$ validated skills and do
+not change it until the epoch ends. Assume full-information feedback:
+$\ell_{t,k}\in[0,1]$ is observed for every skill after each round. Initialize
+$w_{1,k}=1$, set
+\[
+p_{t,k}=\frac{w_{t,k}}{\sum_jw_{t,j}},\qquad
+\widehat\ell_t=\sum_kp_{t,k}\ell_{t,k},\qquad
+w_{t+1,k}=w_{t,k}e^{-\eta\ell_{t,k}}.
+\]
+
+\begin{theorem}[Hedge regret for a fixed validated pool]\label{thm:hedge-regret}
+For every loss sequence in $[0,1]^K$,
+\[
+\sum_{t=1}^T\widehat\ell_t-\min_k\sum_{t=1}^T\ell_{t,k}
+\leq\frac{\log K}{\eta}+\frac{\eta T}{8}.
+\]
+For $K>1$, $\eta=\sqrt{8\log K/T}$ gives regret at most
+$\sqrt{T\log K/2}$; for $K=1$ regret is zero.
+\end{theorem}
+\begin{proof}
+Let $W_t=\sum_kw_{t,k}$. A best fixed skill gives
+$W_{T+1}\geq\exp(-\eta\min_k\sum_t\ell_{t,k})$. Hoeffding's lemma for
+a random variable in $[0,1]$ gives
+\[
+\log(W_{t+1}/W_t)
+\leq-\eta\widehat\ell_t+\eta^2/8.
+\]
+Summing, using $W_1=K$, and combining the upper and lower bounds on
+$W_{T+1}$ proves the first inequality. Substituting the stated learning
+rate proves the second.
+\end{proof}
+
+If the validated pool changes only between epochs and Hedge is reset each
+time, summing the epoch bounds gives
+$\sum_e\sqrt{T_e\log K_e/2}$. The comparator is best within each epoch,
+not one global skill in a changing pool. This result assumes full feedback
+and does not cover bandit feedback.
+
+\subsection{Joint update accounting}
+
+Let $U$ be one declared aggregate utility, let $g_t$ be a certified lower
+bound on newly admitted capability gain, and let $q_k\geq0$ be protected
+skill weights with $\sum_kq_k=1$. If each update satisfies
+\[
+U_{t+1}-U_t\geq g_t-\sum_kq_k\epsilon_{k,t},
+\]
+where $\epsilon_{k,t}$ are valid dependency-derived drift bounds, then
+telescoping gives
+\[
+U_T-U_0\geq
+\sum_{t<T}g_t-\sum_{t<T}\sum_kq_k\epsilon_{k,t}.
+\]
+All non-additive task interactions must be included in $U$ or bounded
+separately. Regret minimization remains distinct from behavioural retention.
+
+The composition of Phase 04 and Phase 05 statistical events with error
+budgets $\alpha_{04}$ and $\alpha_{05}$ has coverage at least
+$1-\alpha_{04}-\alpha_{05}$ by the union bound, provided each component
+validity theorem holds under the actual data-selection protocol. Registry
+invariants and regret inequalities are deterministic conditional on their
+premises. These theorems do not establish model unlearning or a guarantee
+for an unspecified deployed RAIA architecture.
