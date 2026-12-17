@@ -113,6 +113,11 @@ There are two distinct ways to account for mismatch between the validation
 sample, a target observational law, and the declared SCM class. The
 discrepancy terms below correspond to explicit links in the triangle
 inequality; a direct discrepancy is not counted a second time as two margins.
+Let
+\[
+r_n=\sqrt{\frac{\log(2m/\alpha_n)}{2n}}
+\]
+denote the base bounded-moment radius.
 
 \paragraph{Exact target representative.}
 Let the actual records be IID from an observed law $P_{\mathrm{obs}}$, and
@@ -124,9 +129,17 @@ satisfies
 |\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
 \leq\varepsilon_{\mathrm{obs}},
 \]
-then using radius $r_n+\varepsilon_{\mathrm{obs}}$ gives
+define the enlarged confidence model set
 \[
-\Pp\{M_0\in\widetilde{\mathcal C}_n\}\geq1-\alpha_n.
+\mathcal C_{n,\varepsilon}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\varepsilon_{\mathrm{obs}}\right\},
+\]
+with the same empty-set fallback to $\mathfrak M$. Then
+\[
+\Pp\{M_0\in\widetilde{\mathcal C}_{n,\varepsilon}\}
+\geq1-\alpha_n.
 \]
 
 \paragraph{Approximate model representative.}
@@ -143,18 +156,24 @@ together with a separately calibrated estimand discrepancy
 |\psi(M^\star)-\psi_{\mathrm{true}}|
 \leq\kappa_{\mathrm{model}}.
 \]
-Use radius $r_n+\delta_{\mathrm{total}}$ and expand the estimand interval by
-$\kappa_{\mathrm{model}}$ on both sides:
+Define
+\[
+\mathcal C_{n,\delta}
+=\left\{M\in\mathfrak M:
+\max_{j\leq m}|\mu_j(M)-\widehat\mu_{j,n}|
+\leq r_n+\delta_{\mathrm{total}}\right\},
+\]
+again replacing an empty set by $\mathfrak M$. The robust estimand interval is
 \[
 C_{n,\mathrm{robust}}^\psi=
 \left[
-\inf_{M\in\widetilde{\mathcal C}_n}\psi(M)-\kappa_{\mathrm{model}},
-\sup_{M\in\widetilde{\mathcal C}_n}\psi(M)+\kappa_{\mathrm{model}}
+\inf_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)-\kappa_{\mathrm{model}},
+\sup_{M\in\widetilde{\mathcal C}_{n,\delta}}\psi(M)+\kappa_{\mathrm{model}}
 \right].
 \]
 Assuming the endpoint statistics are measurable (or interpreting coverage
-with outer probability), the enlarged interval covers
-$\psi_{\mathrm{true}}$ with probability at least $1-\alpha_n$.
+with outer probability), the interval covers $\psi_{\mathrm{true}}$ with
+probability at least $1-\alpha_n$.
 
 \begin{corollary}[Contamination- and model-approximation-robust estimand interval]
 Under the exact-representative or approximate-representative conditions
@@ -165,14 +184,15 @@ $1-\alpha_n$.
 Hoeffding and a union bound control the empirical moment deviations from
 $P_{\mathrm{obs}}$ by $r_n$ simultaneously. In the exact-representative
 case, adding the observed-law discrepancy $\varepsilon_{\mathrm{obs}}$
-places $M_0$ in the enlarged confidence model set. In the approximate
+places $M_0$ in $\widetilde{\mathcal C}_{n,\varepsilon}$. In the approximate
 case, adding the direct total discrepancy $\delta_{\mathrm{total}}$ places
-$M^\star$ in the enlarged set. The interval then contains
+$M^\star$ in $\widetilde{\mathcal C}_{n,\delta}$. The interval then contains
 $\psi(M^\star)$, and the separate $\kappa_{\mathrm{model}}$ margin expands it
 to contain $\psi_{\mathrm{true}}$.
 \end{proof}
 
-If the approximate-case total discrepancy is itself decomposed as
+If the approximate-case total discrepancy is itself decomposed into two
+independently justified bounds,
 \[
 \max_j|\E_{P_{\mathrm{obs}}}\phi_j-\E_{P_0}\phi_j|
 \leq\varepsilon_{\mathrm{obs}},
