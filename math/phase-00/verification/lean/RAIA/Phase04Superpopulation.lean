@@ -630,11 +630,11 @@ theorem inverse_consecutive_weight_le_one (n : ℕ) :
     inverseConsecutiveWeight n ≤ 1 := by
   unfold inverseConsecutiveWeight
   have hDenPos : 0 < ((n : ℝ) + 1) * (((n : ℝ) + 1) + 1) := by positivity
-  have hDen : 1 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
+  have hDen : 1 ≤ ((n : ℝ) + 1) * (((n : ℝ) + 1) + 1) := by
     have hn : 0 ≤ (n : ℝ) := by positivity
     nlinarith
   have hRaw :
-      1 / (((n : ℝ) + 1) * ((n : ℝ) + 2)) ≤ 1 := by
+      1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1)) ≤ 1 := by
     rw [div_le_one₀ hDenPos]
     exact hDen
   simpa using Real.toNNReal_mono hRaw
