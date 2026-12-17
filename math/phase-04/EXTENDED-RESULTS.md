@@ -302,6 +302,19 @@ with the same empty-set fallback to \(\mathfrak M\). Hoeffding's inequality and 
 \[
 \Pr\{M_0\in\widetilde{\mathcal C}_{n,\varepsilon}\}\geq1-\alpha_n.
 \]
+The corresponding outer estimand interval is
+\[
+C_{n,\varepsilon}^\psi
+=\left[
+\inf_{M\in\widetilde{\mathcal C}_{n,\varepsilon}}\psi(M),
+\sup_{M\in\widetilde{\mathcal C}_{n,\varepsilon}}\psi(M)
+\right].
+\]
+Under the endpoint-measurability condition after Corollary 8.3,
+\[
+\Pr\{\Psi(P_0;\mathfrak M)\subseteq C_{n,\varepsilon}^\psi\}
+\geq1-\alpha_n.
+\]
 
 **Case B — target law has an approximate representative in the model class.** Suppose the evaluation records are IID from \(P_{\rm obs}\), there is an \(M^\star\in\mathfrak M\) and a declared total moment-discrepancy bound
 \[
