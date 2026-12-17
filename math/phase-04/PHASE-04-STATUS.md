@@ -54,7 +54,7 @@ completed successfully on that snapshot:
 Paper B compilation, PDF validation, and commit passed in
 [run 50009650019](https://github.com/KaiArsano/RAIA/actions/runs/50009650019),
 job 154155740689. The generated-PDF commit
-b59ff862b300919aad479ac66c986bfdb1481f24 is the current PR #11 tip; it is
+b59ff862b300919aad479ac66c986bfdb1481f24 was the PR #11 tip at that earlier verification point; it was
 the PDF-only child of the tested source snapshot above. The Phase 04
 mathematical source, TeX inputs, Lean module, and Python/SageMath checks
 therefore match the tested source snapshot.
