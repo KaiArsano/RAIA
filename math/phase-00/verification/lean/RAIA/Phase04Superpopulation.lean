@@ -604,7 +604,18 @@ theorem inverse_consecutive_weight_hasSum :
   have hOne : Real.toNNReal (1 : ℝ) = (1 : ℝ≥0) := by
     rw [Real.toNNReal_of_nonneg (by norm_num : (0 : ℝ) ≤ 1)]
     rfl
-  simpa [inverseConsecutiveWeight, hOne] using hNN
+  have hNN' :
+      HasSum
+        (fun n : ℕ ↦ Real.toNNReal
+          (1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1))))
+        (1 : ℝ≥0) := by
+    convert hNN using 1
+    exact hOne.symm
+  change HasSum
+    (fun n : ℕ ↦ Real.toNNReal
+      (1 / (((n : ℝ) + 1) * (((n : ℝ) + 1) + 1))))
+    (1 : ℝ≥0)
+  exact hNN'
 
 /-- Multiplying the telescoping weights by alpha allocates exactly alpha
 over all positive integer looks. -/
