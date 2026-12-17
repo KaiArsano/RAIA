@@ -573,10 +573,19 @@ theorem inverse_consecutive_weight_hasSum :
               <;> ring
       _ = (1 / ((0 : ℝ) + 1)) - (1 / ((n : ℝ) + 1)) := by
         rw [Finset.sum_sub_distrib]
-        convert
+        have hShift :
+            (∑ i ∈ Finset.range n,
+              (1 : ℝ) / (((i : ℝ) + 1) + 1)) =
+            (∑ i ∈ Finset.range n,
+              (1 : ℝ) / ((i : ℝ) + (1 + 1))) := by
+          apply Finset.sum_congr rfl
+          intro i hi
+          congr 1
+          ring
+        rw [hShift]
+        simpa using
           (Finset.sum_range_sub'
-            (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n) using 1 <;>
-          norm_num [Nat.cast_add]
+            (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) n)
       _ = 1 - (1 / ((n : ℝ) + 1)) := by norm_num
   have hLimit :
       Filter.Tendsto (fun n : ℕ ↦ 1 - (1 / ((n : ℝ) + 1)))
