@@ -228,3 +228,28 @@ for types in product((0,1), repeat=n):
         mass += probability
 assert mass == 1 and expected_estimate == target_ate
 print("[PASS] SageMath bounded moments, calibrated misspecification, and adaptive superpopulation ATE")
+# Heterogeneous-effect counterexample to the former direct-range argument.
+# X is fresh IID Bernoulli(1/2); the propensity depends on observed X.
+eta = QQ(1)/4
+c_eta = 1/(eta*(1-eta))
+heterogeneous_potential = {0:(QQ(0),QQ(1)), 1:(QQ(1),QQ(0))}
+heterogeneous_propensity = {0:QQ(1)/4, 1:QQ(3)/4}
+score_support = set()
+expected_score = QQ(0)
+for x in (0,1):
+    y0,y1 = heterogeneous_potential[x]
+    p = heterogeneous_propensity[x]
+    for a in (0,1):
+        probability = QQ(1)/2 * (p if a else 1-p)
+        score = ht_score(p,y0,y1,a)
+        score_support.add(score)
+        expected_score += probability*score
+assert score_support == {QQ(-4),QQ(0),QQ(4)}
+assert max(score_support)-min(score_support) == 8
+assert c_eta == QQ(16)/3
+assert max(score_support)-min(score_support) > c_eta
+assert expected_score == 0
+corrected_mgf_constant_squared = c_eta**2 + 4
+assert corrected_mgf_constant_squared == QQ(292)/9
+print("[PASS] SageMath heterogeneous-effect range counterexample and corrected mgf constant")
+
