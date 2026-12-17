@@ -257,7 +257,7 @@ theorem superpopulation_increment_subgaussian
     (unitFluctuation residual : Ω → ℝ)
     (cEta : ℝ≥0)
     (hUnit : HasSubgaussianMGF unitFluctuation 1 μ)
-    (hUnitMeas : AEStronglyMeasurable unitFluctuation (μ.trim hm))
+    (hUnitMeas : Measurable unitFluctuation)
     (hResidual : HasCondSubgaussianMGF m hm residual ((cEta / 2) ^ 2) μ) :
     HasSubgaussianMGF (unitFluctuation + residual)
       (1 + (cEta / 2) ^ 2) μ := by
