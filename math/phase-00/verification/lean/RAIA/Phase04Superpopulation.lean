@@ -139,8 +139,11 @@ theorem ht_residual_mem_interval
     htResidual e y0 y1 treated ∈
       Set.Icc (htResidualLower e y0 y1) (htResidualUpper e y0 y1) := by
   have hWidth := ht_residual_width_le eta e y0 y1 hEta hEtaHalf hPropensity hY0 hY1
-  have hLeft : -y0 / (1 - e) ≤ 0 := by positivity
-  have hRight : 0 ≤ y1 / e := by positivity
+  have he0 : 0 ≤ e := le_trans (le_of_lt hEta) hPropensity.1
+  have he1 : 0 ≤ 1 - e := by linarith [hPropensity.2]
+  have hLeft : -y0 / (1 - e) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hY0.1) he1
+  have hRight : 0 ≤ y1 / e := div_nonneg hY1.1 he0
   have hOrder : -y0 / (1 - e) ≤ y1 / e := le_trans hLeft hRight
   cases treated <;>
     simp [htResidual, htScore, unitEffect, htResidualLower, htResidualUpper,
@@ -166,10 +169,10 @@ kernel given the unit, their sum has the sum of the proxies. This is a
 kernel/tower-property result; no independence premise is present. -/
 theorem ht_increment_kernel_subgaussian
     {S A Ω : Type*} [MeasurableSpace S] [MeasurableSpace A]
-    [MeasurableSpace Ω] [SFinite ν]
+    [MeasurableSpace Ω]
     (unitKernel : Kernel S A) [IsMarkovKernel unitKernel]
     (assignmentKernel : Kernel A Ω) [IsMarkovKernel assignmentKernel]
-    (ν : Measure S)
+    (ν : Measure S) [SFinite ν]
     (unitFluctuation : A → ℝ) (randomizationResidual : Ω → ℝ)
     (unitProxy residualProxy : ℝ≥0)
     (hUnit : Kernel.HasSubgaussianMGF unitFluctuation unitProxy unitKernel ν)
@@ -225,8 +228,9 @@ theorem sum_abs_tail_bound
     · left
       simpa [abs_of_nonneg hZ] using hω
     · right
-      have hNeg : 0 ≤ -Z ω := neg_nonneg.mpr (le_of_lt (lt_of_not_ge hZ))
-      simpa [abs_of_nonneg hNeg] using hω
+      have hZnonpos : Z ω ≤ 0 := le_of_lt (lt_of_not_ge hZ)
+      have hAbs : |Z ω| = -Z ω := abs_of_nonpos hZnonpos
+      simpa [hAbs] using hω
   calc
     μ.real {ω | epsilon ≤ |Z ω|}
         ≤ μ.real ({ω | epsilon ≤ Z ω} ∪ {ω | epsilon ≤ -Z ω}) :=
@@ -241,16 +245,15 @@ theorem sum_abs_tail_bound
 /-! ## Countable error spending -/
 
 /-- Countable union bound with a summable nonnegative error allocation.
-This is the measure-theoretic step that turns finite-look tail bounds into
-a time-uniform statement. -/
+The budget is expressed in NNReal, so its coercion to a real probability
+bound is exact. -/
 theorem anytime_union_bound
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (bad : ℕ → Set Ω) (allocation : ℕ → ℝ≥0) (budget : ℝ)
+    (bad : ℕ → Set Ω) (allocation : ℕ → ℝ≥0) (budget : ℝ≥0)
     (hAllocationSummable : Summable allocation)
-    (hAllocationTotal : (∑' n, allocation n) ≤ Real.toNNReal budget)
-    (hBudget : 0 ≤ budget)
+    (hAllocationTotal : (∑' n, allocation n) ≤ budget)
     (hMarginal : ∀ n, μ.real (bad n) ≤ (allocation n : ℝ)) :
-    μ.real (⋃ n, bad n) ≤ budget := by
+    μ.real (⋃ n, bad n) ≤ (budget : ℝ) := by
   have hUnion : μ (⋃ n, bad n) ≤ ∑' n, μ (bad n) :=
     measure_iUnion_le bad
   have hEach : ∀ n, μ (bad n) ≤ (allocation n : ℝ≥0∞) := by
@@ -271,30 +274,29 @@ theorem anytime_union_bound
         ((∑' n, allocation n : ℝ≥0) : ℝ≥0∞) :=
     ENNReal.tsum_coe_eq hAllocationSummable.hasSum
   have hBound :
-      μ (⋃ n, bad n) ≤ ENNReal.ofReal budget := by
+      μ (⋃ n, bad n) ≤ (budget : ℝ≥0∞) := by
     calc
       μ (⋃ n, bad n) ≤ ∑' n, μ (bad n) := hUnion
       _ ≤ ∑' n, (allocation n : ℝ≥0∞) := hTsum
       _ = ((∑' n, allocation n : ℝ≥0) : ℝ≥0∞) := hTsumCoercion
-      _ ≤ ENNReal.ofReal budget := by
-        exact_mod_cast hAllocationTotal
-  exact ENNReal.toReal_le_of_le_ofReal hBudget hBound
+      _ ≤ (budget : ℝ≥0∞) := by exact_mod_cast hAllocationTotal
+  have hToReal := ENNReal.toReal_mono (by simp) hBound
+  simpa [measureReal_def] using hToReal
 
 /-- Anytime confidence-sequence coverage from marginal failure bounds.
 Each bad event is a look at which the absolute estimation error exceeds
 its declared radius. The allocation may be any pre-registered summable
-sequence, including alpha divided by n times n+1. -/
+sequence. -/
 theorem anytime_confidence_sequence
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (estimateError : ℕ → Ω → ℝ) (radius : ℕ → ℝ)
-    (allocation : ℕ → ℝ≥0) (budget : ℝ)
+    (allocation : ℕ → ℝ≥0) (budget : ℝ≥0)
     (hAllocationSummable : Summable allocation)
-    (hAllocationTotal : (∑' n, allocation n) ≤ NNReal.ofReal budget)
-    (hBudget : 0 ≤ budget)
+    (hAllocationTotal : (∑' n, allocation n) ≤ budget)
     (hMarginal : ∀ n, μ.real {ω | radius n ≤ |estimateError n ω|}
       ≤ (allocation n : ℝ)) :
-    μ.real (⋃ n, {ω | radius n ≤ |estimateError n ω|}) ≤ budget :=
+    μ.real (⋃ n, {ω | radius n ≤ |estimateError n ω|}) ≤ (budget : ℝ) :=
   anytime_union_bound μ (fun n ↦ {ω | radius n ≤ |estimateError n ω|})
-    allocation budget hAllocationSummable hAllocationTotal hBudget hMarginal
+    allocation budget hAllocationSummable hAllocationTotal hMarginal
 
 end RAIA.Phase04.Superpopulation
