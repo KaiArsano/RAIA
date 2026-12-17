@@ -2,7 +2,7 @@
 
 **Toolchain:** Lean 4 v4.36.0  
 **Mathlib:** v4.36.0 (the central RAIA library pin)  
-**Module:** RAIA.Phase04
+**Modules:** `RAIA.Phase04` and the separate `RAIA.Phase04Superpopulation` supplement
 
 ## Formalised statements
 
@@ -71,3 +71,27 @@ These are set-theoretic consequences conditional on moment equality and confiden
 The current Phase 04 module compiled successfully in workflow [49525336708](https://github.com/KaiArsano/RAIA/actions/runs/49525336708), job 152475302926, at code snapshot 435c83d6f66e9ccbc7bbf63de1858fecec1d667b. The job installed the pinned Lean 4 toolchain, resolved Lake dependencies, downloaded the pinned Mathlib cache, and completed the explicit Phase 04 module build.
 
 The same workflow's Python causal checks (job 152475302780) and SageMath exact-rational checks (job 152475302487) also passed. These checks do not turn the paper-level Hoeffding, method-of-types, martingale, sensitivity-calibration or countable-union-bound arguments into Lean proofs.
+
+
+## Superpopulation concentration supplement — 17 December 2026
+
+The separate source file `math/phase-00/verification/lean/RAIA/Phase04Superpopulation.lean` adds a compositional Lean-checked probability layer. Under the explicit hypotheses encoded in its declarations, it proves:
+
+- Hoeffding's bounded-centred-variable MGF lemma and a context-dependent conditional-kernel version with a measurable width bound.
+- The unit-level Horvitz–Thompson residual's Bernoulli centering, support-width bound (c_\eta=1/[\eta(1-\eta)]), and fixed-context sub-Gaussian proxy.
+- A proxy-one bound for the centered unit-effect term (width two), plus conditional-MGF composition of that term and the assignment residual without an independence premise; a separate kernel-composition lemma records the same tower-property structure.
+- The corrected proxy identity (1+(c_\eta/2)^2=(c_\eta^2+4)/4).
+- A two-sided finite-look sub-Gaussian martingale tail bound, the derived empirical-mean radius, a countable union bound, and an anytime mean-confidence-sequence theorem.
+- The exact telescoping allocation (\alpha/[(n+1)(n+2)]) at look (n+1), including its total mass (\alpha), and the resulting anytime theorem under the declared filtration/MGF premises.
+
+These are real Lean declarations, not assumptions hidden behind a claimed CI pass. The scope remains conditional: the generic filtration results take adaptedness, initial and conditional MGF bounds as explicit premises. The file supplies fixed-context and kernel-level lemmas that support the corrected decomposition, but it does not prove one end-to-end theorem deriving every such sequential premise from the full fresh-IID, context-adaptive causal sampling model and its no-interference/consistency assumptions. General adjustment identification, method-of-types coverage, graph correctness, calibration of misspecification margins, and unrestricted SCM identification also remain outside this Lean supplement.
+
+### Current-source CI
+
+Dedicated Phase 04 workflow [50086638733](https://github.com/KaiArsano/RAIA/actions/runs/50086638733) completed successfully on source commit `bd42a498a0d34f795538ef4c0b9d054039c707db`:
+
+- Python exact-rational checks — job `154421400854`: **passed**.
+- SageMath exact-rational checks — job `154421401539`: **passed**.
+- Lean 4 formal checks — job `154421401728`: **passed**, including explicit builds of `RAIA.Phase04` and `RAIA.Phase04Superpopulation`.
+
+The legacy Phase 00–03 Lean regression was not included and is not counted as passing. The PR branch tip after this tested source is only a generated-PDF commit; see the independent-verification record.
