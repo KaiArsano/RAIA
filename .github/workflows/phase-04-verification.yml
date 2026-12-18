@@ -1,14 +1,6 @@
 name: RAIA Phase 04 Causal Attribution Verification
 
 on:
-  push:
-    branches:
-      - "research/phase-04-*"
-    paths:
-      - "math/phase-04/**"
-      - "math/phase-00/verification/lean/**"
-      - "math/README.md"
-      - ".github/workflows/phase-04-verification.yml"
   pull_request:
     branches:
       - main

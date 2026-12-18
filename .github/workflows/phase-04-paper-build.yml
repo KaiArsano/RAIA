@@ -6,12 +6,6 @@ on:
     paths:
       - "math/Papers/Phase-04-Causal-Attribution.tex"
       - ".github/workflows/phase-04-paper-build.yml"
-  push:
-    branches:
-      - "research/phase-04-only-*"
-    paths:
-      - "math/Papers/Phase-04-Causal-Attribution.tex"
-      - ".github/workflows/phase-04-paper-build.yml"
 
 permissions:
   contents: read

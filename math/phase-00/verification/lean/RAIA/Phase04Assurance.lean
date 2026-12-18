@@ -64,7 +64,7 @@ theorem familywise_false_acceptance_bound
                 ⊆ {ω | trueEffect < lower n ω} := by
             intro ω hω
             exact lt_of_le_of_lt hω.1 hω.2
-          exact measureReal_mono (measure_ne_top μ _) hSubset
+          exact measureReal_mono hSubset (measure_ne_top μ _)
     _ ≤ (allocation n : ℝ) := hMarginal n
 
 /-- Artifacts carry an origin root. The statistical sample size is based on
