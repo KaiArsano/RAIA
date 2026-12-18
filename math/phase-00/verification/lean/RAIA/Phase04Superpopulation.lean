@@ -286,6 +286,13 @@ noncomputable def sameUnitAssignmentKernel
     (assignmentKernel : Kernel A Ω) : Kernel A (A × Ω) :=
   Kernel.prod Kernel.id assignmentKernel
 
+instance sameUnitAssignmentKernel_isMarkovKernel
+    {A Ω : Type*} [MeasurableSpace A] [MeasurableSpace Ω]
+    (assignmentKernel : Kernel A Ω) [IsMarkovKernel assignmentKernel] :
+    IsMarkovKernel (sameUnitAssignmentKernel assignmentKernel) := by
+  rw [sameUnitAssignmentKernel]
+  infer_instance
+
 /-- The retained unit coordinate equals the assignment-kernel input almost
 surely. This is the same-unit invariant used by the causal bridge. -/
 theorem sameUnitAssignmentKernel_fst_eq
@@ -295,7 +302,9 @@ theorem sameUnitAssignmentKernel_fst_eq
     (a : A) :
     ∀ᵐ p ∂sameUnitAssignmentKernel assignmentKernel a, p.1 = a := by
   rw [sameUnitAssignmentKernel, Kernel.prod_apply]
-  rw [Measure.ae_prod_iff_ae_ae (by fun_prop)]
+  have hMeas : MeasurableSet {p : A × Ω | p.1 = a} := by
+    exact (measurableSet_singleton a).preimage (by fun_prop)
+  rw [Measure.ae_prod_iff_ae_ae hMeas]
   simp
 
 /-- If the unit-effect fluctuation is sub-Gaussian under the unit kernel and
