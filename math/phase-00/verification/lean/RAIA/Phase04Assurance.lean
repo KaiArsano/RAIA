@@ -67,14 +67,14 @@ theorem familywise_false_acceptance_bound
           exact measureReal_mono hSubset (measure_ne_top μ _)
     _ ≤ (allocation n : ℝ) := hMarginal n
 
-/-- Artifacts carry an origin root. The statistical sample size is based on
-unique sampling roots, not on the number of derivative artifacts. -/
+/-- Artifacts carry an origin root. The number of distinct represented roots
+is not a proof that those roots are independent statistical samples. -/
 def representedSamplingRoots
     {Artifact Root : Type*} [DecidableEq Root]
     (records : Finset (Artifact × Root)) : Finset Root :=
   records.image Prod.snd
 
-theorem adding_derivative_does_not_add_independent_unit
+theorem adding_derivative_does_not_add_new_sampling_root
     {Artifact Root : Type*} [DecidableEq Artifact] [DecidableEq Root]
     (records : Finset (Artifact × Root))
     (artifact : Artifact) (root : Root)
