@@ -18,7 +18,7 @@
 | P04-08 | Coverage-valid causal-model sets yield threshold-safe positive acceptance and negative rejection with abstention otherwise | Proved on paper only; not Lean-formalized | Conditional on a nonempty confidence/model set with valid (1-\alpha) coverage and measurable lower/upper endpoints; construction for general observational SCMs remains open |
 | D04-04 | Typed causal lesson record and validation statuses | Defined | Association, identification, partial identification, statistical support, rejection, and abstention separated |
 | D04-05 | Bayesian posterior and frequentist hypothesis-testing interpretations | Defined | A posterior threshold is not a frequentist error guarantee; non-rejection is not acceptance of the null |
-| R04-01 | Combined validation under uncertain graphs, partial identification, adaptive selection, and dependent provenance | Open | No general theorem established |
+| R04-01 | Unified validation under uncertain graphs, partial identification, adaptive lesson selection, and dependent provenance | Restricted; the broad combined result remains open | P04-09 through P04-16 establish separate finite/countable-test, calibrated-approximation, and predictable-randomization subresults under their own assumptions. They do not jointly solve graph misspecification, uncalibrated hidden confounding, data-adaptive test/lesson selection, dependence from shared provenance roots, unknown propensities, or interference. |
 | N04-01 | Novelty claim for the coverage-set decision rule or fixed-design confidence bound | Not claimed | The set-inclusion rule is a conditional decision principle; the randomized bound uses standard HT, Hoeffding, and union-bound ingredients; valid confidence-set construction for general observational SCMs remains open |
 
 ## Counterexamples and boundaries
@@ -30,6 +30,6 @@
 - A provenance artifact identifier is not necessarily an independent randomised unit.
 - Statistical significance does not imply practical importance; thresholds must be predeclared.
 
-## Acceptance disposition
+## Phase 04-only acceptance boundary
 
-The Phase 04 scope passed independent review and was merged through [PR #6](https://github.com/KaiArsano/RAIA/pull/6) on 13 December 2026. The final dedicated PR run [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push run [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed Python, SageMath, and the isolated Lean Phase 04 target on final PR head `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`. Machine-checking covers the finite observational-equivalence construction, the algebraic Horvitz–Thompson identity, and posterior-odds invariance. Python and SageMath check finite exact-rational examples and the 16-assignment fixture. The g-formula, Hoeffding confidence theorem, and union-bound family-wise guarantee remain paper proofs, not Lean theorems. See the independent verification report for the exact scope.
+The Phase 04 mathematical package is conditionally complete under its stated model-class, independent-unit, sampling, pre-registration, calibration, and randomized-design assumptions. The separate pull request contains Phase 04 only. Machine-checked scope is enumerated in LEAN-FORMAL-VERIFICATION.md. The general sequential sampling-model-to-filtration bridge, general adjustment/g-formula proof, method-of-types coverage, calibration validity, arbitrary cluster dependence, and individual counterfactual identification remain open; none is represented as machine-proved or empirically established.

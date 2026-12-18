@@ -33,3 +33,18 @@ None of these ingredients has been combined into a proved new result in this pha
 ## 4. Decision
 
 The mathematical result is retained as P04-05/P04-06 and marked not claimed novel. The general graph-uncertainty/provenance/adaptive-selection problem is R04-01 — Open. No priority or novelty assertion is made.
+
+
+## 2026-12-14 extension novelty disposition
+
+No novelty or priority claim is made for the finite-alphabet method-of-types inequality, summable alpha allocation, martingale Hoeffding–Azuma confidence sequence, or covered-set decision implication. These combine standard concentration and set-inclusion arguments. The RAIA-specific typed lesson key, finite candidate-SCM interface, and stated provenance/validation boundary are application formalizations, not a theorem-priority claim. The broad misspecification/adaptive-observational problem remains open.
+
+
+## Final Phase 04 novelty-risk disposition — 14 December 2026
+
+- The finite-alphabet method-of-types region is standard concentration.
+- The bounded-moment region for an arbitrary measurable observation space is a finite-test Hoeffding/union-bound specialization; it is not a uniform empirical-process result over an unrestricted test class.
+- The contamination/model-approximation interval is a direct triangle-inequality corollary under externally calibrated discrepancies.
+- The SATE and superpopulation ATE sequences are bounded martingale Hoeffding–Azuma specializations with summable error spending.
+- The explicit SCM counterexample illustrates a standard non-identifiability principle.
+- No Phase 04 theorem is claimed as novel or priority-establishing. Uncalibrated hidden-confounding sensitivity is unsupported; it cannot be filled by notation alone.
