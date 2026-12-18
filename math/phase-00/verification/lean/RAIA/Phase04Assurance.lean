@@ -5,6 +5,7 @@ import RAIA.Phase04Superpopulation
 namespace RAIA.Phase04.Assurance
 
 open MeasureTheory ProbabilityTheory
+open scoped NNReal
 
 /-- A covered lower endpoint cannot falsely exceed a threshold when the
 true effect is at or below that threshold. -/
@@ -100,9 +101,9 @@ def episodeEffectA (i : Fin 2) : ℝ :=
   episodePotentialOneA i - episodePotentialZero i
 def episodeEffectB (i : Fin 2) : ℝ :=
   episodePotentialOneB i - episodePotentialZero i
-def episodeAverageA : ℝ :=
+noncomputable def episodeAverageA : ℝ :=
   (episodeEffectA ⟨0, by decide⟩ + episodeEffectA ⟨1, by decide⟩) / 2
-def episodeAverageB : ℝ :=
+noncomputable def episodeAverageB : ℝ :=
   (episodeEffectB ⟨0, by decide⟩ + episodeEffectB ⟨1, by decide⟩) / 2
 
 theorem average_effect_does_not_identify_episode_effect :
