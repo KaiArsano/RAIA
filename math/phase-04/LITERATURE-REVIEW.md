@@ -55,7 +55,7 @@ Adaptive and repeatedly inspected causal analyses have their own confidence-sequ
 - Cook, Mishler, and Ramdas, “Semiparametric Efficient Inference in Adaptive Experiments,” *PMLR* 236, 2024. https://proceedings.mlr.press/v236/cook24a.html
 - Waudby-Smith et al., “Time-uniform central limit theory and asymptotic confidence sequences,” 2021. https://arxiv.org/abs/2103.06476
 
-The current Phase 04 theorem assumes a pre-specified fixed analysis. It does not claim anytime validity.
+This paragraph describes the original fixed-analysis Phase 04 result. The later Phase 04 extension adds separate anytime-valid statements for the running finite-population SATE and the fixed superpopulation ATE. The latter requires fresh IID units, pre-treatment context, and known predictable context-adaptive propensities; its proof combines a bounded randomization residual with the IID unit-effect fluctuation through conditional moment-generating functions. Neither result makes an ordinary fixed-time interval valid under repeated inspection without its stated error allocation.
 
 ## 7. Novelty conclusion
 
@@ -72,3 +72,26 @@ A possible future research question is a single theorem that jointly accounts fo
 ## 8. Coverage limitations
 
 This is a targeted review, not an exhaustive review of all causal-inference, Bayesian, counterfactual, credit-assignment, and sequential-testing literature. Publication status and versions should be rechecked before a later publication submission.
+
+
+## 2026-12-14 — Sequential and finite-model inference extension
+
+- Howard, Ramdas, McAuliffe, and Sekhon (2021), “Time-uniform, nonparametric, nonasymptotic confidence sequences,” *Annals of Statistics* 49(2), 1055–1080. DOI: https://doi.org/10.1214/20-AOS1991. This provides standard martingale confidence-sequence machinery; RAIA's predictable HT score and running finite-population target require their own conditional range and filtration derivation.
+- Cook, Mishler, and Ramdas (2024), “Semiparametric Efficient Inference in Adaptive Experiments,” PMLR 236. DOI: https://doi.org/10.48550/arXiv.2311.18274. Adaptive experiment inference reinforces that fixed-time bounds cannot simply be reused under data-dependent stopping.
+- Cover and Thomas (2006), *Elements of Information Theory*, 2nd ed. The finite-alphabet method-of-types inequality is standard; the finite candidate-SCM set and partial-identification outer interval are the declared RAIA specialization.
+
+The confidence-set coverage proof remains limited to IID finite-alphabet observations from a true SCM contained in the declared class. The randomized confidence sequence uses known predictable propensities bounded away from zero and one, bounded potential outcomes, consistency, and no interference. No claim is made about coverage for misspecified graphs or arbitrary observational logs.
+
+
+## 2026-12-14 — Continuous observations, partial identification, and adaptive trials
+
+- **Canay and Shaikh (2016),** *Practical and Theoretical Advances in Inference for Partially Identified Models*, CEMMAP Working Paper CWP05/16. DOI: https://doi.org/10.1920/wp.cem.2016.0516. This review emphasizes uniformly valid confidence regions for identified sets characterized by finite moment inequalities. It supports the distinction between point identification and set identification; it does not imply that a finite number of moments identifies an unrestricted SCM.
+- **Frauen, Melnychuk, and Feuerriegel (2023),** “Sharp Bounds for Generalized Causal Sensitivity Analysis,” NeurIPS 36. DOI: https://doi.org/10.52202/075280-1765. This work derives sharp bounds under explicit relaxations of unconfoundedness and covers discrete, continuous, and time-varying treatments. It demonstrates that hidden-confounding analysis requires a sensitivity model, not merely a confidence interval around an observational estimate.
+- **Dorn, Guo, and Kallus (2025),** “Doubly-Valid/Doubly-Sharp Sensitivity Analysis for Causal Inference with Unmeasured Confounding,” JASA 120(549), 331–342. DOI: https://doi.org/10.1080/01621459.2024.2335588. This is relevant prior art for sharp and doubly robust sensitivity analysis with unmeasured confounding.
+- **McClean, Branson, and Kennedy (2026),** “Calibrated Sensitivity Models,” *Biometrika* 113(2), asag001. DOI: https://doi.org/10.1093/biomet/asag001. This work explicitly studies calibration of sensitivity parameters and uncertainty in measured-confounding benchmarks. It supports the present requirement that approximation/sensitivity margins be calibrated rather than simply declared.
+- **Melnychuk, Frauen, and Feuerriegel (2023),** “Partial Counterfactual Identification of Continuous Outcomes with a Curvature Sensitivity Model,” NeurIPS 36. DOI: https://doi.org/10.52202/075280-1390. This gives continuous-outcome partial-identification results under a specified sensitivity model.
+- **Hoeffding (1963),** “Probability Inequalities for Sums of Bounded Random Variables,” JASA 58(301), 13–30. DOI: https://doi.org/10.1080/01621459.1963.10500830. The new bounded-moment region is a finite-test Hoeffding/union-bound construction for arbitrary measurable records; it is not a new empirical-process theorem.
+- **Howard et al. (2021),** “Time-uniform, nonparametric, nonasymptotic confidence sequences,” *Annals of Statistics* 49(2), 1055–1080. DOI: https://doi.org/10.1214/20-AOS1991. This supports summable-error and martingale confidence-sequence reasoning. The RAIA SATE and superpopulation ATE statements separately derive their own target and filtration assumptions.
+- **Cook, Mishler, and Ramdas (2024),** “Semiparametric Efficient Inference in Adaptive Experiments,” PMLR 236. https://proceedings.mlr.press/v236/cook24a.html. This reinforces that adaptive randomized designs require an explicit conditional sampling model.
+
+**Phase 04 novelty disposition:** the moment confidence set is a direct nonasymptotic specialization for a finite pre-registered test family; the contamination/misspecification result is a triangle-inequality outer-coverage corollary under calibrated margins; and the superpopulation ATE sequence is a bounded martingale Hoeffding–Azuma specialization. No novelty or priority claim is made. The unrestricted problem remains unidentifiable without assumptions, and a finite feature signature is not a uniform confidence region over all measurable tests.

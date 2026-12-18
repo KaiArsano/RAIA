@@ -1,0 +1,45 @@
+name: Phase 04 standalone paper build
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "math/Papers/Phase-04-Causal-Attribution.tex"
+      - ".github/workflows/phase-04-paper-build.yml"
+  push:
+    branches:
+      - "research/phase-04-only-*"
+    paths:
+      - "math/Papers/Phase-04-Causal-Attribution.tex"
+      - ".github/workflows/phase-04-paper-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build standalone Phase 04 paper
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: Phase-04-Causal-Attribution.tex
+          working_directory: math/Papers
+          args: -pdf -file-line-error -interaction=nonstopmode -halt-on-error
+      - name: Validate PDF
+        run: |
+          test -s math/Papers/Phase-04-Causal-Attribution.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("math/Papers/Phase-04-Causal-Attribution.pdf").read_bytes()
+          assert p.startswith(b"%PDF-")
+          assert p.rstrip().endswith(b"%%EOF")
+          print(f"Verified Phase 04 PDF: {len(p):,} bytes")
+          PY
+      - name: Upload standalone Phase 04 PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase-04-paper-pdf
+          path: math/Papers/Phase-04-Causal-Attribution.pdf
+          if-no-files-found: error

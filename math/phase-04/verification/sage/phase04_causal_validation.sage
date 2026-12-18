@@ -140,3 +140,116 @@ print("[PASS] observational equivalence preserves prior odds in the posterior")
 assert q(1, 100) + q(2, 100) + q(2, 100) <= q(1, 10)
 print("[PASS] family-wise error allocation arithmetic")
 print("All Phase 04 SageMath exact-rational checks passed.")
+
+
+# Extended exact-rational checks: partial identification and predictable assignment.
+observed = (q(1, 2), q(1, 2))
+small_effects = (q(1, 5), q(2, 5))
+large_effects = small_effects + (q(4, 5),)
+assert set(small_effects).issubset(set(large_effects))
+assert min(large_effects) <= min(small_effects)
+assert max(large_effects) >= max(small_effects)
+
+alpha = q(1, 10)
+spent = sum((alpha / (n * (n + 1)) for n in range(1, 1001)), QQ(0))
+assert spent <= alpha and spent > q(99, 1000)
+
+potential = ((QQ(0), QQ(1)), (q(1, 4), q(3, 4)), (QQ(1), q(1, 2)))
+
+def adaptive_p(i, history):
+    if i == 0:
+        return q(1, 3)
+    if i == 1:
+        return q(2, 3) if history[0] == 0 else q(1, 3)
+    return q(1, 4) if history[-1] == 0 else q(3, 4)
+
+n = len(potential)
+target = sum((y1 - y0 for y0, y1 in potential), QQ(0)) / n
+expected, mass = QQ(0), QQ(0)
+for assignments in product((0, 1), repeat=n):
+    probability, scores, history = QQ(1), [], ()
+    for i, assignment in enumerate(assignments):
+        p = adaptive_p(i, history)
+        probability *= p if assignment else (1 - p)
+        y0, y1 = potential[i]
+        scores.append(ht_score(p, y0, y1, assignment))
+        history += (assignment,)
+    expected += probability * sum(scores, QQ(0)) / n
+    mass += probability
+assert mass == 1 and expected == target
+print("[PASS] SageMath partial-identification nesting, alpha spending, and adaptive HT enumeration")
+
+
+# Advanced exact SageMath checks: arbitrary-space bounded moments and a
+# predictable adaptive superpopulation ATE.
+records = (QQ(0), QQ(1)/2, QQ(1))
+features = (lambda z: z, lambda z: z*z)
+empirical = tuple(sum((f(z) for z in records), QQ(0))/len(records) for f in features)
+assert empirical == (QQ(1)/2, QQ(5)/12)
+candidates = {
+    "M0": (QQ(1)/2, QQ(5)/12),
+    "M1": (QQ(2)/5, QQ(1)/3),
+    "M2": (QQ(1)/5, QQ(1)/10)
+}
+radius = QQ(1)/10
+moment_set = {name for name,moments in candidates.items()
+              if max(abs(moments[j]-empirical[j]) for j in range(2)) <= radius}
+assert moment_set == {"M0", "M1"}
+
+target_moments = (QQ(2)/5, QQ(1)/4)
+observed_moments = (QQ(1)/3, QQ(1)/5)
+model_moments = (QQ(3)/10, QQ(1)/6)
+eps_obs = max(abs(a-b) for a,b in zip(observed_moments,target_moments))
+delta_model = max(abs(a-b) for a,b in zip(observed_moments,model_moments))
+assert eps_obs == QQ(1)/15 and delta_model == QQ(1)/30
+assert all(abs(model_moments[j]-target_moments[j]) <= eps_obs+delta_model for j in range(2))
+
+potential_by_type = {0:(QQ(0),QQ(1)/2), 1:(QQ(1)/2,QQ(1))}
+def adaptive_e(i,x,history):
+    if i == 0:
+        return QQ(1)/3 if x == 0 else QQ(2)/3
+    return QQ(1)/3 if x == 0 and history[-1] == 0 else QQ(2)/3
+
+n = 2
+target_ate = QQ(1)/2
+expected_estimate = QQ(0)
+mass = QQ(0)
+for types in product((0,1), repeat=n):
+    type_mass = QQ(1)/2**n
+    for assignments in product((0,1), repeat=n):
+        probability, history, scores = type_mass, (), []
+        for i,(x,a) in enumerate(zip(types,assignments)):
+            p = adaptive_e(i,x,history)
+            probability *= p if a else 1-p
+            y0,y1 = potential_by_type[x]
+            scores.append(ht_score(p,y0,y1,a))
+            history += (a,)
+        expected_estimate += probability * sum(scores,QQ(0))/n
+        mass += probability
+assert mass == 1 and expected_estimate == target_ate
+print("[PASS] SageMath bounded moments, calibrated misspecification, and adaptive superpopulation ATE")
+# Heterogeneous-effect counterexample to the former direct-range argument.
+# X is fresh IID Bernoulli(1/2); the propensity depends on observed X.
+eta = QQ(1)/4
+c_eta = 1/(eta*(1-eta))
+heterogeneous_potential = {0:(QQ(0),QQ(1)), 1:(QQ(1),QQ(0))}
+heterogeneous_propensity = {0:QQ(1)/4, 1:QQ(3)/4}
+score_support = set()
+expected_score = QQ(0)
+for x in (0,1):
+    y0,y1 = heterogeneous_potential[x]
+    p = heterogeneous_propensity[x]
+    for a in (0,1):
+        probability = QQ(1)/2 * (p if a else 1-p)
+        score = ht_score(p,y0,y1,a)
+        score_support.add(score)
+        expected_score += probability*score
+assert score_support == {QQ(-4),QQ(0),QQ(4)}
+assert max(score_support)-min(score_support) == 8
+assert c_eta == QQ(16)/3
+assert max(score_support)-min(score_support) > c_eta
+assert expected_score == 0
+corrected_mgf_constant_squared = c_eta**2 + 4
+assert corrected_mgf_constant_squared == QQ(292)/9
+print("[PASS] SageMath heterogeneous-effect range counterexample and corrected mgf constant")
+
