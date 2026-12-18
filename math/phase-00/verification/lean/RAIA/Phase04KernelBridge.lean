@@ -15,7 +15,7 @@ theorem causal_one_step_increment_subgaussian
     [MeasurableSpace History] [MeasurableSpace Unit]
     [MeasurableSpace Assignment]
     (unitKernel : Kernel History Unit) [IsMarkovKernel unitKernel]
-    (assignmentKernel : Kernel Unit (Unit × Assignment)) [IsMarkovKernel assignmentKernel]
+    (assignmentKernel : Kernel Unit Assignment) [IsMarkovKernel assignmentKernel]
     (historyMeasure : Measure History) [SFinite historyMeasure]
     (unitFluctuation : Unit → ℝ)
     (assignmentResidual : Unit × Assignment → ℝ)
@@ -35,20 +35,25 @@ theorem causal_one_step_increment_subgaussian
       ‖unitUpper h - unitLower h‖₊ ≤ 2)
     (hResidualIntegrable : ∀ t : ℝ,
       Integrable (fun p : Unit × Assignment ↦ exp (t * assignmentResidual p))
-        (assignmentKernel ∘ₘ (unitKernel ∘ₘ historyMeasure)))
+        (RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel ∘ₘ
+          (unitKernel ∘ₘ historyMeasure)))
     (hResidualMeas : ∀ᵐ u ∂(unitKernel ∘ₘ historyMeasure),
-      AEMeasurable assignmentResidual (assignmentKernel u))
-    (hResidualBounds : ∀ᵐ u ∂(unitKernel ∘ₘ historyMeasure), ∀ᵐ p ∂assignmentKernel u,
-      assignmentResidual p ∈ Set.Icc (residualLower u) (residualUpper u))
+      AEMeasurable assignmentResidual
+        (RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel u))
+    (hResidualBounds : ∀ᵐ u ∂(unitKernel ∘ₘ historyMeasure),
+      ∀ᵐ p ∂RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel u,
+        assignmentResidual p ∈ Set.Icc (residualLower u) (residualUpper u))
     (hResidualMean : ∀ᵐ u ∂(unitKernel ∘ₘ historyMeasure),
-      ∫ p, assignmentResidual p ∂assignmentKernel u = 0)
+      ∫ p, assignmentResidual p
+        ∂RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel u = 0)
     (hResidualWidth : ∀ᵐ u ∂(unitKernel ∘ₘ historyMeasure),
       ‖residualUpper u - residualLower u‖₊ ≤ cEta) :
     Kernel.HasSubgaussianMGF
       (fun p : Unit × (Unit × Assignment) ↦
         unitFluctuation p.1 + assignmentResidual p.2)
       (1 + (cEta / 2) ^ 2)
-      (unitKernel ⊗ₖ Kernel.prodMkLeft History assignmentKernel)
+      (unitKernel ⊗ₖ Kernel.prodMkLeft History
+        (RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel))
       historyMeasure := by
   have hUnit :
       Kernel.HasSubgaussianMGF unitFluctuation 1 unitKernel historyMeasure := by
@@ -56,7 +61,7 @@ theorem causal_one_step_increment_subgaussian
       RAIA.Phase04.Superpopulation.kernel_bounded_centered_subgaussian
         unitKernel historyMeasure unitFluctuation unitLower unitUpper 2
         hUnitIntegrable hUnitMeas hUnitBounds hUnitMean hUnitWidth
-    convert h using 1 <;> norm_num
+    convert h using 1; norm_num
   have hResidual :
       Kernel.HasSubgaussianMGF assignmentResidual ((cEta / 2) ^ 2)
         assignmentKernel (unitKernel ∘ₘ historyMeasure) :=
