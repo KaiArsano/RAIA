@@ -24,7 +24,7 @@ The core Phase04 module proves the finite SCM non-identifiability construction, 
 
 The superpopulation module proves Hoeffding MGF helpers, fixed-context HT-residual bounds, unit-effect proxy bounds, conditional-MGF composition, the corrected proxy identity, generic finite-look filtration concentration, radius inversion, countable error spending, and an anytime mean-confidence-sequence theorem under explicit filtration/MGF hypotheses.
 
-The assurance module adds family-wise false-acceptance logic, calibrated estimand interval expansion, unique source-root counting, and a formal counterexample separating population and episode-level effects.
+The assurance module adds family-wise false-acceptance logic, calibrated estimand interval expansion, source-root deduplication, and a formal counterexample separating population and episode-level effects.
 
 The kernel bridge derives a one-step joint MGF from a unit-sampling kernel and an assignment-only kernel evaluated at the same sampled unit. A product with the identity kernel retains the original unit as an output coordinate, and a separate almost-sure theorem records that identity. Its integrability, measurability, centering, bounded-support, and width requirements are explicit premises. The assurance root-set theorem proves deduplication by a declared root only; distinct root identifiers do not establish statistical independence. The bridge is not yet a full sequential process-to-filtration construction.
 
@@ -36,4 +36,4 @@ No arbitrary cluster-robust inference, graph-correctness guarantee, hidden-confo
 
 ## CI evidence
 
-Earlier CI attempts caught Lean proof obligations in the new identity-kernel helper; those attempts are not treated as passes. The current exact-head Phase 04 verification and standalone paper build are pending, and results will be recorded only after they complete on the same final head. The legacy Phase 00–03 Lean regression is deliberately excluded and is not counted as passed.
+The exact Phase 04 source revision `b56a27a1ae5523f27a343e02f254b09307e01d7b` passed dedicated verification run #413 (`50620534008`): `RAIA.Phase04`, `RAIA.Phase04Superpopulation`, `RAIA.Phase04Assurance`, and `RAIA.Phase04KernelBridge` all built successfully; Python exact-rational and SageMath exact-rational checks also passed. The standalone Phase 04 paper build #19 (`50620533949`) compiled the paper, validated the PDF, and uploaded artifact `phase-04-paper-pdf` (SHA-256 `56649cd39a138988088273db9b489a17ac8f78372992ff87ea81b3e7698f2c6e`). Earlier failed/cancelled runs are retained as diagnostics and are not counted as passes. The legacy Phase 00–03 Lean regression remained skipped under its manual-opt-in gate and is not counted as passed.
