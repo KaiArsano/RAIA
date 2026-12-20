@@ -1,6 +1,8 @@
 module
 import Mathlib
 
+@[expose] public section
+
 namespace RAIA.Phase04
 
 /-- A binary exogenous variable. -/
