@@ -1,7 +1,7 @@
 module
-import Mathlib
-import RAIA.Phase04
-import RAIA.Phase04Superpopulation
+public import Mathlib
+public import RAIA.Phase04
+public import RAIA.Phase04Superpopulation
 
 @[expose] public section
 
