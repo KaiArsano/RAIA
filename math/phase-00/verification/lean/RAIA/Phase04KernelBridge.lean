@@ -64,9 +64,11 @@ theorem causal_one_step_increment_subgaussian
     convert h using 1; norm_num
   have hResidual :
       Kernel.HasSubgaussianMGF assignmentResidual ((cEta / 2) ^ 2)
-        assignmentKernel (unitKernel ∘ₘ historyMeasure) :=
+        (RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel)
+        (unitKernel ∘ₘ historyMeasure) :=
     RAIA.Phase04.Superpopulation.kernel_bounded_centered_subgaussian
-      assignmentKernel (unitKernel ∘ₘ historyMeasure)
+      (RAIA.Phase04.Superpopulation.sameUnitAssignmentKernel assignmentKernel)
+      (unitKernel ∘ₘ historyMeasure)
       assignmentResidual residualLower residualUpper cEta
       hResidualIntegrable hResidualMeas hResidualBounds hResidualMean hResidualWidth
   exact RAIA.Phase04.Superpopulation.ht_increment_kernel_subgaussian
