@@ -8,9 +8,9 @@ The mathematical package addresses these requirements with SCM/intervention sema
 
 ## Formal verification status
 
-Lean includes the finite SCM non-identifiability and algebraic results; covered-set decision contracts; generic Hoeffding/MGF and filtration concentration results for the corrected superpopulation decomposition; family-wise false-acceptance logic; calibrated interval expansion; evidence-root accounting; an individual-counterfactual non-identifiability example; and a one-step context-adaptive kernel MGF bridge.
+Lean includes the finite SCM non-identifiability and algebraic results; covered-set decision contracts; generic Hoeffding/MGF and filtration concentration results for the corrected superpopulation decomposition; family-wise false-acceptance logic; calibrated interval expansion; source-root deduplication; an individual-counterfactual non-identifiability example; and a one-step context-adaptive kernel MGF bridge. The bridge now pairs the sampled unit with an assignment-only kernel through an identity kernel, and proves the retained coordinate equals the assignment input almost surely. It no longer allows the residual to be evaluated against a separately sampled unit.
 
-The one-step bridge is not the complete infinite sequential sampling-model bridge. Deriving the actual fresh-IID/context-adaptive process, filtration, and every conditional-kernel premise into one end-to-end coverage theorem remains open. The general adjustment/g-formula theorem, method-of-types coverage, and scientific assumptions remain paper-level. The Phase 04 package must not be described as fully Lean-verified.
+The one-step bridge is not the complete infinite sequential sampling-model bridge. The source-root lemma only deduplicates repeated artifacts that point to the same declared root; it does not infer independence between distinct roots. Deriving the actual fresh-IID/context-adaptive process, filtration, and every conditional-kernel premise into one end-to-end coverage theorem remains open. The general adjustment/g-formula theorem, method-of-types coverage, and scientific assumptions remain paper-level. The Phase 04 package must not be described as fully Lean-verified.
 
 ## Scientific and statistical boundaries
 
