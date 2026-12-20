@@ -13,6 +13,7 @@ The Phase 04 foundations state the assumptions needed by each result:
 - observationally equivalent SCMs can have different intervention effects;
 - Horvitz–Thompson identities require known assignment probabilities and the declared randomized design;
 - the corrected superpopulation score decomposes into an assignment residual and a fresh unit-effect fluctuation, whose conditional MGF proxies add through the tower property;
+- the one-step Lean kernel composition must preserve the exact unit sampled by the unit kernel when evaluating the assignment residual; the corrected bridge retains that value with an identity kernel and proves the first output coordinate equals the assignment input almost surely;
 - finite/countable test-family coverage requires pre-registration and explicit alpha allocation;
 - robust interval margins must correspond to the exact discrepancy links in the triangle inequality;
 - population-average effects do not identify the counterfactual effect of an individual episode.
@@ -25,7 +26,7 @@ The superpopulation module proves Hoeffding MGF helpers, fixed-context HT-residu
 
 The assurance module adds family-wise false-acceptance logic, calibrated estimand interval expansion, unique source-root counting, and a formal counterexample separating population and episode-level effects.
 
-The kernel bridge derives a one-step joint MGF from conditional unit and assignment kernels. Its integrability, measurability, centering, bounded-support, and width requirements are explicit premises. It is not yet a full sequential process-to-filtration construction.
+The kernel bridge derives a one-step joint MGF from a unit-sampling kernel and an assignment-only kernel evaluated at the same sampled unit. A product with the identity kernel retains the original unit as an output coordinate, and a separate almost-sure theorem records that identity. Its integrability, measurability, centering, bounded-support, and width requirements are explicit premises. The assurance root-set theorem proves deduplication by a declared root only; distinct root identifiers do not establish statistical independence. The bridge is not yet a full sequential process-to-filtration construction.
 
 ## Evidence-unit and calibration review
 
@@ -35,4 +36,4 @@ No arbitrary cluster-robust inference, graph-correctness guarantee, hidden-confo
 
 ## CI evidence
 
-Exact pull-request-head workflow run IDs and job conclusions will be recorded only after the dedicated Phase 04 workflow and standalone paper build have completed on the exact pull-request head. The legacy Phase 00–03 Lean regression is deliberately excluded and is not counted as passed.
+Earlier CI attempts caught Lean proof obligations in the new identity-kernel helper; those attempts are not treated as passes. The current exact-head Phase 04 verification and standalone paper build are pending, and results will be recorded only after they complete on the same final head. The legacy Phase 00–03 Lean regression is deliberately excluded and is not counted as passed.
