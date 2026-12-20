@@ -43,7 +43,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-An experience-driven system must distinguish an outcome that follows an action from an outcome caused by an intervention on that action. This paper gives a conditional mathematical theory of causal attribution and evidence-based lesson acceptance. It defines structural causal models and interventions, separates observational and interventional distributions, states potential-outcome estimands, derives the adjustment formula under consistency, conditional exchangeability and positivity, and gives exact confounding and observational-non-identifiability counterexamples. It develops finite-population Horvitz--Thompson inference, partial-identification confidence sets, bounded-moment regions for finite and countable pre-registered test families, externally calibrated approximation margins, and accept/reject/abstain decisions. The corrected superpopulation Horvitz--Thompson confidence sequence separates assignment-randomization variation from unit-effect heterogeneity and uses the proxy $c_\eta^2+4$. Selected SCM, algebraic, decision, evidence-root and conditional-kernel consequences are formalized in Lean 4. The full sequential fresh-unit/context-adaptive process-to-filtration bridge, general adjustment theorem, and method-of-types coverage remain outside the Lean-verified scope. Confidence claims require the stated sampling, identification, pre-registration and calibration assumptions. Provenance identifiers do not create independent units, and population-average effects do not explain individual episodes. No runtime, training, empirical deployment or novelty claim is made.
+An experience-driven system must distinguish an outcome that follows an action from an outcome caused by an intervention on that action. This paper gives a conditional mathematical theory of causal attribution and evidence-based lesson acceptance. It defines structural causal models and interventions, separates observational and interventional distributions, states potential-outcome estimands, derives the adjustment formula under consistency, conditional exchangeability and positivity, and gives exact confounding and observational-non-identifiability counterexamples. It develops finite-population Horvitz--Thompson inference, partial-identification confidence sets, bounded-moment regions for finite and countable pre-registered test families, externally calibrated approximation margins, and accept/reject/abstain decisions. The corrected superpopulation Horvitz--Thompson confidence sequence separates assignment-randomization variation from unit-effect heterogeneity. Its canonical MGF variance proxy is $1+(c_\eta/2)^2=(c_\eta^2+4)/4$, giving radius scale $\sqrt{c_\eta^2+4}$. Selected SCM, algebraic, decision, source-root deduplication and conditional-kernel consequences are formalized in Lean 4. The full sequential fresh-unit/context-adaptive process-to-filtration bridge, general adjustment theorem, and method-of-types coverage remain outside the Lean-verified scope. Confidence claims require the stated sampling, identification, pre-registration and calibration assumptions. Provenance identifiers do not create independent units, and population-average effects do not explain individual episodes. No runtime, training, empirical deployment or novelty claim is made.
 \end{abstract}
 \textbf{Keywords:} structural causal models; interventions; potential outcomes; confounding; partial identification; Horvitz--Thompson; concentration; evidence validation; abstention; Lean 4.
 \tableofcontents
@@ -267,7 +267,13 @@ concentration and alpha spending under explicit filtration and MGF
 assumptions. The additional assurance module checks family-wise
 false-acceptance logic, calibration interval logic, source-root accounting and
 an episode-level counterexample. The kernel bridge derives a one-step MGF
-from explicit conditional unit/assignment kernels.
+from a unit-sampling kernel followed by an assignment-only kernel evaluated
+at the very same sampled unit. The identity kernel retains that unit in the
+joint output, and Lean proves the retained coordinate equals the assignment
+input almost surely; the residual is not attached to a separately sampled
+unit. The assurance root-set lemma only deduplicates derivative artifacts
+that reuse an existing declared root and does not prove independence between
+distinct roots.
 
 The complete infinite sequential fresh-unit/context-adaptive
 process-to-filtration derivation remains open. The g-formula and
