@@ -375,6 +375,8 @@ A formal theory of causal attribution and evidence-based experience acceptance.
 
 An important target is to establish when causal attribution is impossible from observational experience alone.
 
+**Execution status — 18 December 2026: PHASE 04-ONLY REMEDIATION.** The Phase 04-only package preserves the causal foundations and corrected superpopulation result, adds an evidence-unit/calibration/abstention protocol, and adds Lean assurance contracts for confidence decisions, family-wise error allocation, unique evidence-root accounting, and population-versus-episode counterfactual distinction. A one-step kernel bridge derives a joint MGF from conditional unit and assignment kernels. The full sequential fresh-unit/context-adaptive process-to-filtration construction, general adjustment/g-formula theorem, and method-of-types coverage remain explicit formalization obligations unless separately proved; they are not represented as Lean-verified. All probability guarantees remain conditional on declared sampling, identifying, pre-registration, propensity, and calibration assumptions. Phase 04 is kept separate from Phases 05–06.
+
 ## **Phase 05 — Skill formation and cross-task generalization**
 
 **Objective:** Establish how individual experiences can become reusable capabilities.

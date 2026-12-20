@@ -1,70 +1,39 @@
-# Phase 04 — Execution Log
+# Phase 04 — Execution log
 
-## 2026-12-11 — Initial mathematical foundation
+## 18 December 2026 — Phase 04-only remediation
 
-- Read the repository roadmap and Phase 03 status, result register, foundations, novelty audit, and Lean verification report.
-- Confirmed Phase 04 required scope: causal attribution and experience validation.
-- Recorded the distinction between observational association and interventional effects.
-- Drafted SCM and potential-outcome definitions, adjustment identification, two non-identifiability SCMs, an exact confounding counterexample, and a restricted randomized finite-population confidence theorem.
-- Targeted prior-art review found existing causal action certificates with confidence bounds, provenance, and abstention; counterfactual credit assignment also has direct prior art.
-- Novelty decision: do not claim the restricted Hoeffding/union-bound theorem as novel.
-- Created branch research/phase-04-causal-attribution from main; no changes are made directly to main.
+- Started from main and created a separate Phase 04-only branch; PR #11 is not the base of this branch.
+- Used the independent 18 December audit as the remediation checklist.
+- Preserved the existing SCM, potential-outcome, adjustment, partial-identification, and corrected superpopulation results.
+- Added a standalone Phase 04 paper instead of changing the integrated Paper B source containing Phases 05–06.
+- Added evidence-unit, calibration, pre-registration, and abstention requirements.
+- Added Lean verification for decision soundness, family-wise false-acceptance control, unique-root accounting, individual-counterfactual non-identifiability, and a one-step conditional-kernel MGF bridge.
+- The full sequential design-to-filtration bridge remains open and is not described as complete.
+- Added a dedicated Phase 04 workflow that builds only Phase 04 Lean targets and does not run the legacy Phase 00–03 Lean regression.
 
-## Verification ledger
+## Acceptance ledger
 
-| Check | Status |
+| Obligation | Status |
 |---|---|
-| Mathematical proofs written | Drafted; independent review pending |
-| Python exact-rational fixture | Added; local execution pending |
-| SageMath exact-rational fixture | Added; local execution pending |
-| Lean 4 finite model and algebraic identity | Added; pinned CI pending |
-| Final-head workflow verification | Pending |
-| Literature comparison | Targeted review completed; not exhaustive |
+| Mathematical Phase 04 scope | Conditional package retained |
+| Independent evidence-unit definition | Added; arbitrary cluster inference remains out of scope |
+| Calibration protocol | Added; numeric margins remain external assumptions |
+| Individual episode attribution boundary | Counterexample and abstention rule added |
+| Fixed/countable test-family boundary | Explicit; no uncountable VC/pseudodimension claim |
+| Family-wise false-acceptance contract | Added in Phase04Assurance.lean |
+| One-step causal-kernel MGF bridge | Added in Phase04KernelBridge.lean |
+| Full sequential design-to-filtration bridge | Open; not claimed complete |
+| Exact-head Python/Sage/Lean verification | Passed on source commit `b56a27a1ae5523f27a343e02f254b09307e01d7b`; Phase 04 run #413 (`50620534008`) — Lean, Python, and SageMath all passed |
+| Standalone Phase 04 PDF | Built and validated in run #19 (`50620533949`); artifact `phase-04-paper-pdf`, SHA-256 `56649cd39a138988088273db9b489a17ac8f78372992ff87ea81b3e7698f2c6e` |
 
+## 20 December 2026 — Reviewer-finding remediation
 
-## 2026-12-12 — Independent verification completed
-
-- Re-derived the observational adjustment formula and checked its consistency, exchangeability, and positivity assumptions.
-- Recomputed the confounding fixture: observed risk difference (3/5), intervention effect zero, adjusted effect zero.
-- Rechecked the two-SCM observational-equivalence construction and its distinct intervention effects.
-- Re-derived the Horvitz–Thompson design-unbiasedness identity, score range width, Hoeffding radius, and finite-family union-bound implication.
-- Rechecked the Bayesian posterior-odds statement under an explicit discrete-data/positive-likelihood scope.
-- Tightened the SCM definition by specifying variable value spaces and exogenous parent sets.
-- Improved the Python and SageMath fixtures to calculate the adjusted contrast and Bayesian likelihoods from the model rather than hard-code outcomes.
-- Dedicated Phase 04 CI passed on head `4dd9ac333e87cf00a19b2f6269142f32e40abb93`: PR run 48827825599 and push run 48827812064 (Python, Lean, SageMath all green).
-- Full Phase 00–04 Lean regression remains blocked by compilation errors in the unchanged Phase 03 file `RAIA.Phase03_Formal`; this is not attributed to Phase 04 and is documented in INDEPENDENT-VERIFICATION.md.
-- Targeted literature review supports a conservative novelty decision: no novel theorem claimed.
-- Phase 04 independent verdict: PASS within the declared scope. At the time of this entry, PR #6 was still open; the subsequent merge and final verification are recorded below.
-
-## Final verification ledger
-
-| Check | Status |
-|---|---|
-| Roadmap coverage | Reviewed; required Phase 04 topics covered |
-| Paper proofs and assumptions | Independently re-derived; pass within stated scope |
-| Python exact-rational fixtures | Passed in PR and push CI |
-| SageMath exact-rational fixtures | Passed in PR and push CI |
-| Lean Phase 04 module | Passed in PR and push CI |
-| Whole RAIA Phase 00–04 Lean library | Blocked by Phase 03 formal-module errors |
-| Literature comparison | Targeted review; novelty not claimed |
-| Real-system causal validation | Not in scope; not claimed |
-
-
-## 2026-12-13 — Isolate Phase 04 CI from the legacy Phase 00–03 Lean blocker
-
-- Inspected PR #6's two failing aggregate Lean workflows and their complete compiler logs.
-- Both failures run `lake build RAIA` and report 22 diagnostics in `RAIA/Phase03_Formal.lean`; the file has the same blob SHA on the PR base and branch. The dedicated Phase 04 run separately built `RAIA.Phase04` successfully.
-- Changed the Phase 00 aggregate and Phase 03 workflow files so their legacy aggregate Lean jobs are manual opt-in only via `workflow_dispatch` input `run_legacy_phase_00_03_lean=true`. The default for push and pull-request CI is to skip those legacy Lean jobs.
-- Preserved the Phase 00–03 Python and SageMath paper-level checks as automatic jobs. Preserved the dedicated Phase 04 Python, SageMath, and direct Lean module checks.
-- The legacy Lean skip is not a formal-verification pass and does not change the status of the Phase 00–03 Lean source. A complete root-library pass remains outstanding until the existing Phase 03 formalization is repaired and the opt-in regression passes.
-- The first CI rerun exposed doubled shell continuation characters in the edited Phase 00 SageMath commands. Replaced those commands with single-line Docker invocations before the subsequent verification run.
-- No Phase 00–03 mathematical paper, theorem statement, or Lean source was changed as part of this CI isolation.
-
-
-## 2026-12-13 — Final merge and verification record
-
-- PR [#6](https://github.com/KaiArsano/RAIA/pull/6) was merged on 13 December 2026.
-- Final PR head: `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`; merge commit: `0b5d9f9500946983e902f47bfc350df49bfcdbac`.
-- Final dedicated Phase 04 PR workflow [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push workflow [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) passed Python, SageMath, and the isolated Lean 4 Phase 04 build.
-- The mathematical source blobs used by the dedicated verification are unchanged on the current `main` branch.
-- Scope remains unchanged: the general adjustment, Hoeffding, and family-wise probability arguments are paper proofs; finite Python/SageMath checks and selected Lean declarations do not turn those arguments into machine-checked theorems.
+- Corrected the one-step kernel bridge so the assignment residual is evaluated at the exact unit produced by the unit-sampling kernel. The assignment kernel now returns only the assignment; `sameUnitAssignmentKernel` pairs it with the original unit through `Kernel.id`.
+- Added `sameUnitAssignmentKernel_fst_eq` to prove the retained coordinate equals the assignment-kernel input almost surely. The bridge still has explicit conditional support, centering, measurability, integrability, and width premises; it is not promoted to a complete sequential sampling theorem.
+- Renamed the root-accounting theorem to `adding_derivative_does_not_add_new_sampling_root` and corrected its description: it proves only set deduplication when an artifact reuses an existing root. It does not prove independence of distinct roots.
+- Removed Lean linter/deprecation warnings found in the initial exact-head run where this could be done without changing theorem statements or assumptions.
+- Added the Lean 4.36 `module` header and explicit public module section to all four Phase 04 modules; exported Mathlib and Phase 04 dependencies with `public import` so public theorem signatures remain usable by downstream Phase 04 modules.
+- Added explicit P04-09 through P04-16 rows to the result register, with individual proof status and assumptions. Paper-level theorems are not labelled Lean-verified.
+- Earlier failed and cancelled CI attempts are retained as diagnostic history and are not counted as passes.
+- Final verification on source commit `b56a27a1ae5523f27a343e02f254b09307e01d7b`: dedicated Phase 04 run #413 (`50620534008`) passed all four Lean targets plus Python and SageMath. Paper build #19 (`50620533949`) passed compilation, PDF validation, and artifact upload.
+- The legacy Phase 00–03 Lean regression remained skipped under its manual-opt-in gate and is not counted as passed.

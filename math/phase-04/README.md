@@ -1,63 +1,31 @@
 # Phase 04 — Causal Attribution and Experience Validation
 
-**Programme:** RAIA · **Phase:** 04 of 11 · **Status:** Independent mathematical audit passed; the dedicated Phase 04 Python, SageMath, and Lean targets passed on the final PR head. PR #6 was merged on 13 December 2026.
+**Programme:** RAIA · **Phase:** 04 of 11
 
-Phase 04 extends the typed experience model from Phase 03 by formalising when an observed action can be credited with an outcome. Its governing distinction is:
+**Disposition:** Conditional mathematical package. This pull request contains Phase 04 only and is independent of the Phase 05–06 work in PR #11.
 
-\[
-P(Y\mid A=a) \quad\neq\quad P(Y\mid \operatorname{do}(A=a))
-\]
+## Roadmap result
 
-in general. Association is a property of the observed distribution. A causal effect is defined relative to a structural model or potential-outcome estimand and requires identification assumptions or intervention data.
+The phase distinguishes observational association from intervention-based causation, formalises causal-lesson evidence, and establishes when observational data alone cannot identify an intervention effect. It also specifies when evidence must remain inconclusive or be rejected.
 
-## Required result
+## Package map
 
-A mathematical theory of causal attribution and evidence-based experience acceptance, including:
-
-- structural causal models and intervention semantics;
-- potential outcomes and counterfactual quantities;
-- confounding, adjustment, positivity, consistency, and identifiability;
-- explicit non-identifiability counterexamples;
-- uncertainty bounds, statistical hypothesis tests, Bayesian model comparison, and an abstention rule;
-- a typed causal-lesson record with assumptions, scope, provenance, and evidence status.
-
-## Programme-level acceptance boundary
-
-The dedicated mathematical package passed independent review and its named
-Python, SageMath, and Lean targets passed. This acceptance is **scope-limited**:
-the original roadmap-level required result is only **partially met**. The
-current package establishes causal semantics, identification under
-consistency/exchangeability/positivity, a non-identifiability counterexample,
-and a fixed-family finite-population randomized-design confidence result.
-The paper additionally proves a threshold-safe positive-acceptance and
-negative-rejection rule conditional on a valid confidence/model set. It does
-not construct such a set for arbitrary observational SCMs. A general
-confidence-controlled theory for arbitrary observational logs, adaptive
-lesson selection, sequential stopping, unknown assignment propensities, and
-graph misspecification remains open. The phase package
-status must not be read as closing those broader research questions.
-
-## Files
-
-- [Foundations and theorem statements](FOUNDATIONS.md)
+- [Mathematical foundations](FOUNDATIONS.md)
+- [Extended results](EXTENDED-RESULTS.md)
 - [Result register](RESULT-REGISTER.md)
-- [Literature review](LITERATURE-REVIEW.md)
-- [Candidate novelty assessment](NOVELTY-ASSESSMENT.md)
-- [Independent verification record](INDEPENDENT-VERIFICATION.md)
-- [Lean 4 formal-verification scope](LEAN-FORMAL-VERIFICATION.md)
+- [Independent verification](INDEPENDENT-VERIFICATION.md)
+- [Lean verification scope](LEAN-FORMAL-VERIFICATION.md)
+- [Evidence-unit and calibration protocol](EVIDENCE-UNIT-AND-CALIBRATION-PROTOCOL.md)
+- [Phase status](PHASE-04-STATUS.md)
 - [Execution log](EXECUTION-LOG.md)
-- [Python exact-rational checks](verification/python/phase04_causal_validation.py)
-- [SageMath exact-rational checks](verification/sage/phase04_causal_validation.sage)
-- [Lean 4 source](../phase-00/verification/lean/RAIA/Phase04.lean)
-
-## Independent verification
-
-See [INDEPENDENT-VERIFICATION.md](INDEPENDENT-VERIFICATION.md) for the independent mathematical review, final merged PR metadata, dedicated CI evidence, and explicit machine-verification boundary.
+- [Literature review](LITERATURE-REVIEW.md)
+- [Novelty assessment](NOVELTY-ASSESSMENT.md)
+- [Standalone paper](../Papers/Phase-04-Causal-Attribution.tex)
+- Python and SageMath exact-rational fixtures are run by the dedicated Phase 04 workflow; verify their current exact-head status before treating them as passed.
+- Lean modules: Phase04, Phase04Superpopulation, Phase04Assurance, and Phase04KernelBridge.
 
 ## Acceptance boundary
 
-The finite-sample confidence theorem below applies to a pre-specified finite population under independent Bernoulli randomisation, known assignment probabilities, bounded potential outcomes, consistency, and no interference. It does **not** certify causal claims from arbitrary observational logs, identify individual episode-level causes, or protect against an incorrect causal graph.
+All guarantees are conditional on stated SCM-class, sampling, test-family, propensity, calibration, and evidence-unit assumptions. A provenance identifier is not proof of an independent sample. The Lean root-set lemma deduplicates derivative artifacts that reuse a root; it does not prove independence between distinct roots. A population-average effect is not an individual episode explanation. The one-step kernel bridge retains the same unit through an identity kernel before drawing its assignment. The confidence procedures do not discover a correct causal graph or hidden-confounding bound from observational data alone.
 
-The paper contains a generic coverage-set decision theorem and a concrete fixed-design Hoeffding/union-bound result. The former assumes a nonempty confidence/model set with valid coverage and does not construct such a set for arbitrary observational SCMs; the latter assumes independent Bernoulli randomisation of a pre-specified finite population. Neither is claimed as novel. The broader objective remains to establish valid causal-model confidence sets under realistic confounding, intervention, noise, adaptive-selection, and dependent-data conditions.
-
-No RAIA runtime, model training, real-user data processing, or practical AI experiment is part of this phase.
+Phase 04 does not implement a RAIA runtime, train a model, process real-user records, or claim production causal validation.

@@ -1,138 +1,39 @@
-# Phase 04 — Independent Verification Record
+# Phase 04 — Independent verification record
 
-**Independent audit verdict:** PASS for the declared Phase 04 mathematical scope and dedicated verification target.  
-**Audited mathematical/code source head:** `e51a8023b6b62fc8667ce2e78d02be94b6785471`  
-**Final PR head:** `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`  
-**Pull request:** [#6 — merged 13 December 2026](https://github.com/KaiArsano/RAIA/pull/6)  
-**Merge commit:** `0b5d9f9500946983e902f47bfc350df49bfcdbac`
+**Review basis:** the independent technical audit dated 18 December 2026 and the exact Phase 04 source in this pull request.
 
-## 1. Scope checked against the roadmap
+## Scope
 
-The Phase 04 roadmap requires causal inference, SCMs, potential outcomes, counterfactual reasoning, Bayesian inference, statistical tests, uncertainty, confounding, identifiability, and an abstention rule. It requires a formal account of when an action/outcome association can and cannot support a persistent causal lesson.
+This record distinguishes mathematical proof review, Lean-checked statements, finite fixtures, CI evidence, and open obligations. It does not claim independent external peer-review approval or publication acceptance.
 
-The audited foundation covers each required topic. It stays within the roadmap's mathematics-only boundary: no runtime, model training, user-data analysis, causal discovery system, or production memory implementation is claimed.
+## Mathematical checks
 
-## 2. Independent mathematical review
+The Phase 04 foundations state the assumptions needed by each result:
+- the g-formula requires consistency, conditional exchangeability, positivity on target support, and integrability;
+- observationally equivalent SCMs can have different intervention effects;
+- Horvitz–Thompson identities require known assignment probabilities and the declared randomized design;
+- the corrected superpopulation score decomposes into an assignment residual and a fresh unit-effect fluctuation, whose conditional MGF proxies add through the tower property;
+- the one-step Lean kernel composition must preserve the exact unit sampled by the unit kernel when evaluating the assignment residual; the corrected bridge retains that value with an identity kernel and proves the first output coordinate equals the assignment input almost surely;
+- finite/countable test-family coverage requires pre-registration and explicit alpha allocation;
+- robust interval margins must correspond to the exact discrepancy links in the triangle inequality;
+- population-average effects do not identify the counterfactual effect of an individual episode.
 
-### 2.1 SCMs and intervention semantics
+## Formal-verification boundary
 
-The definition now specifies endogenous and exogenous value spaces, endogenous and exogenous parent sets, structural assignment domains, the joint exogenous law, and acyclicity. Dependent exogenous variables are allowed, so latent common causes are not ruled out by independence assumptions.
+The core Phase04 module proves the finite SCM non-identifiability construction, HT algebra, posterior-odds invariance, decision contracts, and moment-region/outer-interval logic.
 
-The intervention replaces the assignment mechanism for the intervened variable while leaving the other assignments and exogenous law unchanged. The observational/interventional distinction is stated correctly.
+The superpopulation module proves Hoeffding MGF helpers, fixed-context HT-residual bounds, unit-effect proxy bounds, conditional-MGF composition, the corrected proxy identity, generic finite-look filtration concentration, radius inversion, countable error spending, and an anytime mean-confidence-sequence theorem under explicit filtration/MGF hypotheses.
 
-### 2.2 Observational identification
+The assurance module adds family-wise false-acceptance logic, calibrated estimand interval expansion, source-root deduplication, and a formal counterexample separating population and episode-level effects.
 
-For a binary treatment, the stated conditions are consistency, conditional exchangeability \(Y(a)\perp A\mid X\), positivity on the target population's covariate support, and existence of the relevant expectations.
+The kernel bridge derives a one-step joint MGF from a unit-sampling kernel and an assignment-only kernel evaluated at the same sampled unit. A product with the identity kernel retains the original unit as an output coordinate, and a separate almost-sure theorem records that identity. Its integrability, measurability, centering, bounded-support, and width requirements are explicit premises. The assurance root-set theorem proves deduplication by a declared root only; distinct root identifiers do not establish statistical independence. The bridge is not yet a full sequential process-to-filtration construction.
 
-The g-formula
-\[
-\mathbb E[Y(a)]
-=
-\mathbb E_X\!\left[\mathbb E[Y\mid A=a,X]\right]
-\]
-follows by iterated expectation, conditional exchangeability, and consistency. Positivity ensures that the conditional outcome mean is defined on the target support. The text correctly distinguishes identification from estimation and finite-sample uncertainty.
+## Evidence-unit and calibration review
 
-### 2.3 Confounding counterexample
+The evidence protocol specifies source-unit and cluster identities, forbids counting derived artifacts as new observations, requires independent or correctly modelled validation samples, separates all approximation margins, and prescribes abstention when identifying, dependence, or calibration assumptions are not justified.
 
-For \(X\sim\mathrm{Bernoulli}(1/2)\), \(P(A=1\mid X=1)=4/5\), \(P(A=1\mid X=0)=1/5\), and \(Y=X\), direct calculation gives
-\[
-P(Y=1\mid A=1)=4/5,\qquad
-P(Y=1\mid A=0)=1/5.
-\]
-The observational risk difference is \(3/5\). Under either intervention, \(Y=X\), so both intervention means are \(1/2\) and the causal contrast is zero. Both treatment probabilities are positive in both context strata. The Python and SageMath fixtures now compute the intervention and adjusted contrasts from the declared structural equations and conditional means rather than asserting zero as a constant.
+No arbitrary cluster-robust inference, graph-correctness guarantee, hidden-confounding discovery, or individual counterfactual explanation is claimed.
 
-### 2.4 Non-identifiability
+## CI evidence
 
-With \(U\sim\mathrm{Bernoulli}(1/2)\) and \(A=U\), Model 1 has \(Y=A\) and Model 2 has \(Y=U\). Both induce the same observed pair \(A=Y=U\). Under intervention, Model 1's average effect is one and Model 2's is zero.
-
-The impossibility corollary is valid: any estimator based only on an i.i.d. observational sample has the same sampling distribution under these two models, so it cannot be consistent for two different ATE values.
-
-### 2.5 Randomized finite-population confidence theorem
-
-For fixed \(y_i(0),y_i(1)\in[0,1]\), mutually independent Bernoulli assignments with known \(p_i\in[\eta,1-\eta]\), consistency, and no interference, the score
-\[
-Z_i=\frac{A_iY_i}{p_i}
--\frac{(1-A_i)Y_i}{1-p_i}
-\]
-has expectation \(y_i(1)-y_i(0)\). Therefore its sample average is design-unbiased for the SATE.
-
-The score lies in
-\[
-\left[-\frac1{1-p_i},\frac1{p_i}\right],
-\]
-whose width is \(1/[p_i(1-p_i)]\le 1/[\eta(1-\eta)]\). Independence across units follows from independent assignments and fixed potential outcomes. Applying the one-sided Hoeffding inequality to the average gives the written radius
-\[
-r=\frac1{\eta(1-\eta)}
-\sqrt{\frac{\log(1/\alpha)}{2n}}.
-\]
-Thus \(P(\widehat\tau_n-r>\tau_n)\le\alpha\). The constant and direction of the one-sided bound are correct.
-
-For a finite pre-specified family, a false acceptance at lesson \(j\) implies its lower bound exceeds the true \(\tau_j\) whenever \(\tau_j\le\delta_j\). Applying the individual bound and the union bound gives family-wise false-acceptance probability at most \(\sum_j\alpha_j\le\alpha\). Independence between different lesson tests is not needed. The scope exclusions for adaptive selection, interference, unknown propensities, unbounded outcomes, and misspecified observational graphs are appropriate.
-
-### 2.6 Bayesian comparison
-
-The proposition is explicitly restricted to a discrete observed-data sample space, a normalized finite model prior, positive prior masses for the two models, and positive equal likelihoods. Bayes' rule then leaves their posterior odds equal to prior odds. The example computes both likelihoods from the two SCMs; the same likelihood factor cancels. The text correctly says that the posterior comparison cannot obtain relative evidence between observationally equivalent models.
-
-### 2.7 Experience acceptance and provenance
-
-The causal lesson record includes treatment, outcome, context, target population/horizon/treatment versions, estimand, graph version, assumptions, identification argument, estimate, uncertainty, provenance/source units, and validation status.
-
-The states distinguish association-only, not identified, partially identified, identified-not-estimated, supported, rejected, and abstain. In particular, rejection requires a valid upper confidence bound at or below the effect threshold; a confidence interval that crosses the threshold is inconclusive. The abstention rule correctly separates identification failure from statistical uncertainty.
-
-The provenance section also correctly warns that copied records, embeddings, exports, or derivative artifacts do not create new independent experimental units. Cluster randomization requires cluster-level inference. A provenance graph alone cannot certify exchangeability or graph correctness.
-
-### 2.8 Average effects versus episode-level counterfactuals
-
-The foundation correctly states that a population ATE/SATE does not identify both potential outcomes for an individual episode. It also distinguishes ordinary treatment-effect identification from sequential reinforcement-learning credit assignment.
-
-## 3. Computational and formal verification
-
-### Python and SageMath
-
-The two independent exact-rational programs check:
-- observational equivalence and differing intervention effects for the SCM pair;
-- the (3/5) confounded association with zero intervention and adjusted contrasts;
-- the per-unit Horvitz–Thompson identity across a rational grid;
-- exhaustive enumeration of all (2^4=16) assignments in the four-unit design and equality of expected estimator and SATE;
-- the propensity-bounded range-width inequality on exact rational fixtures;
-- likelihood equality and posterior-odds invariance in the finite Bayesian example;
-- arithmetic of the preallocated family-wise error budget.
-
-These finite checks do not prove the general results. The general g-formula, Hoeffding bound, and union-bound corollary remain paper proofs.
-
-### Lean 4
-
-The dedicated module formalises and compiles:
-- pointwise observational-pair equality for the two binary SCMs;
-- their different finite-population intervention effects and non-identifiability;
-- the algebraic per-unit Horvitz–Thompson expectation identity;
-- posterior-odds invariance under equal positive likelihoods.
-
-It does not formalise the g-formula, Hoeffding's inequality, the family-wise probability theorem, arbitrary SCMs, or causal graph correctness. This limited scope is explicit rather than overstated.
-
-### CI evidence on the audited head
-
-All three dedicated Phase 04 jobs passed on source head `4dd9ac333e87cf00a19b2f6269142f32e40abb93`:
-
-- [PR-attached Phase 04 run 48827825599](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827825599): Python, Lean, SageMath all passed.
-- [Push Phase 04 run 48827812064](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827812064): Python, Lean, SageMath all passed.
-
-The dedicated workflow builds `RAIA.Phase04` under the pinned Lean 4 / Mathlib v4.36.0 environment, avoiding unrelated module failures while directly compiling the Phase 04 module.
-
-## 4. Verification scope and acceptance boundary
-
-The dedicated Phase 04 target is the scope of this report. Its successful build establishes that `RAIA.Phase04` compiles under the pinned Lean 4.36.0 / Mathlib v4.36.0 environment. It does not imply that the paper's unformalized general causal-inference arguments are machine-checked, nor does it make a claim about modules outside Phase 04. The Phase 04 Python and SageMath jobs check finite exact-rational fixtures, not general theorems.
-
-## 5. Literature and novelty disposition
-
-The review is targeted, not exhaustive. It covers the standard adjustment/potential-outcomes foundations, Hoeffding's inequality, counterfactual RL credit assignment, adaptive inference, and recent causal verification work.
-
-The restricted confidence-controlled lesson theorem is correctly marked **not novel**: it combines design-unbiased inverse-probability weighting, Hoeffding concentration, and a Bonferroni/union-bound decision rule. The higher-level certificate/identification/LCB/provenance/abstention pattern also has close prior art in CIVeX. The joint problem involving uncertain graphs, partial identification, dependent provenance roots, adaptive lesson selection, and family-wise error control remains open.
-
-## 6. Final acceptance boundary
-
-**Phase 04 verdict: PASS within the declared mathematical and verification scope.**
-
-This pass means the Phase 04 mathematical scope was independently re-derived, its finite fixtures passed, its declared Lean module compiled, and the novelty claim was conservatively screened. It does not mean that the Hoeffding/Bonferroni arguments are Lean-formalised, a causal graph inferred from real logs is correct, individual episode causes are generally identifiable, causal lessons have been implemented on a real AI system, or a novel theorem has been established.
-
-PR #6 was merged on 13 December 2026. The final dedicated Phase 04 PR run [49068810275](https://github.com/KaiArsano/RAIA/actions/runs/49068810275) and push run [49068805138](https://github.com/KaiArsano/RAIA/actions/runs/49068805138) each passed the Phase 04 Python, SageMath, and Lean jobs on final PR head `11682b5a9acc2069d70f4f1e99e5672e7d46d4c7`.
+The exact Phase 04 source revision `b56a27a1ae5523f27a343e02f254b09307e01d7b` passed dedicated verification run #413 (`50620534008`): `RAIA.Phase04`, `RAIA.Phase04Superpopulation`, `RAIA.Phase04Assurance`, and `RAIA.Phase04KernelBridge` all built successfully; Python exact-rational and SageMath exact-rational checks also passed. The standalone Phase 04 paper build #19 (`50620533949`) compiled the paper, validated the PDF, and uploaded artifact `phase-04-paper-pdf` (SHA-256 `56649cd39a138988088273db9b489a17ac8f78372992ff87ea81b3e7698f2c6e`). Earlier failed/cancelled runs are retained as diagnostics and are not counted as passes. The legacy Phase 00–03 Lean regression remained skipped under its manual-opt-in gate and is not counted as passed.

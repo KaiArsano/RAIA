@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.6em}
+\emergencystretch=2em
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{RAIA Mathematical Foundations}
+\fancyhead[R]{Phase 04: Causal Attribution}
+\fancyfoot[C]{\thepage\ of \pageref{LastPage}}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}[definition]{Assumption}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{corollary}[definition]{Corollary}
+\newtheorem{remark}[definition]{Remark}
+\DeclareMathOperator{\doop}{do}
+\DeclareMathOperator{\Law}{Law}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Mcal}{\mathcal M}
+\title{\textbf{Causal Attribution and Evidence-Based Experience Validation}\\[0.35em]
+\large Mathematical Foundations for Revocable AI Architecture (RAIA), Phase 04}
+\author{RAIA Research Project}
+\date{18 December 2026\\[0.2em]\small Phase 04-only mathematical paper}
+\begin{document}
+\maketitle
+\begin{abstract}
+An experience-driven system must distinguish an outcome that follows an action from an outcome caused by an intervention on that action. This paper gives a conditional mathematical theory of causal attribution and evidence-based lesson acceptance. It defines structural causal models and interventions, separates observational and interventional distributions, states potential-outcome estimands, derives the adjustment formula under consistency, conditional exchangeability and positivity, and gives exact confounding and observational-non-identifiability counterexamples. It develops finite-population Horvitz--Thompson inference, partial-identification confidence sets, bounded-moment regions for finite and countable pre-registered test families, externally calibrated approximation margins, and accept/reject/abstain decisions. The corrected superpopulation Horvitz--Thompson confidence sequence separates assignment-randomization variation from unit-effect heterogeneity. Its canonical MGF variance proxy is $1+(c_\eta/2)^2=(c_\eta^2+4)/4$, giving radius scale $\sqrt{c_\eta^2+4}$. Selected SCM, algebraic, decision, source-root deduplication and conditional-kernel consequences are formalized in Lean 4. The full sequential fresh-unit/context-adaptive process-to-filtration bridge, general adjustment theorem, and method-of-types coverage remain outside the Lean-verified scope. Confidence claims require the stated sampling, identification, pre-registration and calibration assumptions. Provenance identifiers do not create independent units, and population-average effects do not explain individual episodes. No runtime, training, empirical deployment or novelty claim is made.
+\end{abstract}
+\textbf{Keywords:} structural causal models; interventions; potential outcomes; confounding; partial identification; Horvitz--Thompson; concentration; evidence validation; abstention; Lean 4.
+\tableofcontents
+\newpage
+
+\section{Objective and research boundary}
+Phase 04 has three obligations: distinguish association from intervention-based causation; define the evidence required before an experience can become a causal lesson; and establish when observational data alone cannot identify an intervention effect. The candidate confidence-controlled validation theorem is not an unconditional novelty requirement. Established results are retained with their assumptions, and limitations are recorded rather than hidden.
+
+No RAIA runtime, model training, user-data collection, or deployed experiment is part of this phase. Python and SageMath are finite mathematical check instruments; Lean 4 is used only for formal verification of mathematical statements.
+
+\section{Structural causal models and interventions}
+\begin{definition}[Finite acyclic structural causal model]
+A finite acyclic structural causal model is a tuple
+\[
+\mathcal M=(V,U,F,P_U),
+\]
+where $V$ is a finite family of endogenous variables with declared value spaces, $U$ is a finite family of exogenous variables with declared value spaces, every endogenous variable has specified endogenous and exogenous parent sets, $F$ is the family of structural assignments, and $P_U$ is the joint law of the exogenous variables. The endogenous parent relation is acyclic. Exogenous variables need not be independent; their dependence can encode latent common causes.
+\end{definition}
+
+\begin{definition}[Intervention]
+For an admissible treatment value $a$, the intervention $\doop(A=a)$ replaces the structural assignment for $A$ by the constant $a$ and leaves the other assignments and $P_U$ unchanged. The resulting law is the interventional law.
+\end{definition}
+
+The observational quantity $P(Y\mid A=a)$ conditions on naturally occurring treatment assignments. The interventional quantity $P(Y\mid\doop(A=a))$ is generated by the modified SCM; the two quantities need not agree.
+
+\section{Potential outcomes and observational identification}
+For binary treatment, let $Y_i(1),Y_i(0)$ be the potential outcomes and $Y_i=Y_i(A_i)$ the realized outcome under consistency. The unit effect is $Y_i(1)-Y_i(0)$, the finite-population SATE is
+\[
+\tau_n=\frac1n\sum_{i=1}^n(Y_i(1)-Y_i(0)),
+\]
+and the fixed superpopulation ATE is
+\[
+\tau_{\mathrm{pop}}=\E[Y(1)-Y(0)].
+\]
+These are different estimands. One realized episode reveals only $Y_i(A_i)$, not both potential outcomes.
+
+\begin{assumption}[Adjustment identification conditions]
+For every treatment $a$: (i) consistency $Y=Y(A)$; (ii) conditional exchangeability $Y(a)\perp A\mid X$; (iii) positivity $P(A=a\mid X=x)>0$ on target support; and (iv) the relevant expectations exist.
+\end{assumption}
+
+\begin{theorem}[Adjustment formula]
+Under the preceding assumptions,
+\[
+\E[Y(a)]=\E_X\left[\E[Y\mid A=a,X]\right].
+\]
+\end{theorem}
+\begin{proof}
+By iterated expectation,
+$\E[Y(a)]=\E_X[\E[Y(a)\mid X]]$.
+Conditional exchangeability replaces the inner term by
+$\E[Y(a)\mid A=a,X]$ on strata with positive treatment probability.
+Consistency identifies this with $\E[Y\mid A=a,X]$. Positivity supplies
+support over the target distribution.
+\end{proof}
+The formula identifies an estimand; it does not produce a finite-sample estimator or verify exchangeability, graph correctness, or absence of hidden confounding.
+
+\section{Confounding and observational non-identifiability}
+Let $X$ be Bernoulli$(1/2)$, with
+\[
+P(A=1\mid X=1)=4/5,\qquad P(A=1\mid X=0)=1/5,
+\]
+and let $Y=X$. Then
+\[
+P(Y=1\mid A=1)=4/5,\qquad P(Y=1\mid A=0)=1/5,
+\]
+so the observational risk difference is $3/5$. Intervening on $A$ does not alter $Y=X$ or the law of $X$; both intervention means are $1/2$, and the causal effect is zero. Both treatment probabilities are positive in both context strata.
+
+\begin{theorem}[Observational non-identifiability]
+There exist two finite SCMs with the same observational joint distribution $P(A,Y)$ and different average causal effects.
+\end{theorem}
+\begin{proof}
+Let $U$ be Bernoulli$(1/2)$ and $A=U$. Model 1 has $Y=A$; Model 2 has $Y=U$. Observationally both produce $A=Y=U$. Under $\doop(A=a)$, Model 1 has $Y=a$ and effect one, whereas Model 2 has $Y=U$ and effect zero. Thus the unrestricted observational law does not identify the causal effect over this pair.
+\end{proof}
+Because the models induce the same distribution for every finite observational sample, no estimator based only on that sample can be consistent for both different ATEs.
+
+\section{Bayesian comparison}
+For positive prior masses and positive equal observed-data likelihoods, Bayes' rule yields
+\[
+\frac{P(M_1\mid D)}{P(M_2\mid D)}
+=\frac{P(M_1)}{P(M_2)}.
+\]
+Bayesian updating cannot create relative evidence between observationally equivalent models. A posterior statement is not a frequentist error guarantee.
+
+\section{Finite-population randomized validation}
+Assume fixed potential outcomes $y_i(a)\in[0,1]$, known probabilities
+$p_i\in[\eta,1-\eta]$, independent Bernoulli assignments, consistency and no
+interference. Define
+\[
+W_i=\frac{A_iY_i}{p_i}-\frac{(1-A_i)Y_i}{1-p_i},\qquad
+\widehat\tau_n=\frac1n\sum_i W_i.
+\]
+Then
+\[
+\E[W_i]=y_i(1)-y_i(0),\qquad \E[\widehat\tau_n]=\tau_n.
+\]
+Its range width is
+\[
+\frac1{p_i(1-p_i)}\leq c_\eta:=\frac1{\eta(1-\eta)}.
+\]
+Hoeffding's inequality gives the one-sided lower confidence statement
+\[
+P\left\{\widehat\tau_n-
+c_\eta\sqrt{\frac{\log(1/\alpha)}{2n}}>\tau_n\right\}\leq\alpha.
+\]
+For a pre-specified family, marginal error budgets summing to $\alpha$ give
+family-wise false-acceptance control by the union bound. Independence between
+the tests is not needed for that final union-bound step.
+
+\section{Partial identification and bounded-moment confidence regions}
+For a declared candidate SCM class $\mathfrak M$ and fixed estimand $\psi$,
+define
+\[
+\Psi(P;\mathfrak M)=\{\psi(M):M\in\mathfrak M,\ P_M=P\}.
+\]
+A singleton is point identification relative to $\mathfrak M$; otherwise the
+estimand is partially identified. An outer confidence interval must contain
+the entire identified set, not merely one selected explanation.
+
+For a finite observable alphabet $\mathcal Z$ of size $d$, the method-of-types
+bound
+\[
+P\{D_{\mathrm{KL}}(\widehat p_n\Vert p_{M_0})>\epsilon\}
+\leq(n+1)^d e^{-n\epsilon}
+\]
+with
+\[
+\epsilon=\frac{d\log(n+1)+\log(1/\alpha_n)}{n}
+\]
+gives coverage at least $1-\alpha_n$, assuming IID observations and that the
+true SCM belongs to the declared class. Replacing an empty raw confidence set
+by the full class is conservative.
+
+For an arbitrary measurable record space, fix $m$ bounded measurable tests
+$\phi_j:\mathcal Z\to[0,1]$ before examining validation outcomes. The radius
+\[
+r_n=\sqrt{\frac{\log(2m/\alpha_n)}{2n}}
+\]
+gives simultaneous bounded-moment coverage by Hoeffding's inequality and a
+finite union bound. For a countable pre-registered family, deterministic
+weights $\omega_j>0$ summing to one give
+\[
+r_{j,n}=\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}}.
+\]
+This does not cover unrestricted uncountable or data-adaptive test families.
+
+\section{Approximation margins and independent calibration}
+The parameters $\varepsilon_{\mathrm{obs}}$, $\delta_{\mathrm{model}}$,
+$\delta_{\mathrm{total}}$ and $\kappa_{\mathrm{model}}$ have distinct meanings.
+The first bounds validation-to-target moment discrepancy; the second bounds
+target-to-representative-model moment discrepancy; the third directly bounds
+validation-to-model discrepancy; the fourth bounds representative-model to
+target-estimand discrepancy. If $\delta_{\mathrm{total}}$ is a direct total
+bound, do not add $\varepsilon_{\mathrm{obs}}$ again. The separately calibrated
+estimand discrepancy expands the outer interval:
+\[
+\left[
+\inf_{M\in C}\psi(M)-\kappa_{\mathrm{model}},
+\sup_{M\in C}\psi(M)+\kappa_{\mathrm{model}}
+\right].
+\]
+The margins must be justified independently and recorded with their source,
+scope, method, uncertainty, version and revalidation trigger. A confidence
+calculation does not discover hidden-confounding or graph-misspecification
+bounds.
+
+\section{Corrected superpopulation ATE confidence sequence}
+For fresh IID units with pre-treatment context $X_i$ and known predictable
+context-adaptive propensity $e_i\in[\eta,1-\eta]$, assume conditional
+randomization independent of potential outcomes, bounded outcomes,
+consistency and no interference. Let
+\[
+W_i=\frac{A_iY_i}{e_i}-\frac{(1-A_i)Y_i}{1-e_i},\quad
+\tau_i=Y_i(1)-Y_i(0),\quad
+\tau_{\mathrm{pop}}=\E[\tau_i].
+\]
+Then
+\[
+W_i-\tau_{\mathrm{pop}}=(W_i-\tau_i)+(\tau_i-\tau_{\mathrm{pop}}).
+\]
+The conditional assignment-residual width is at most $c_\eta$; the fresh
+unit-effect fluctuation has width at most two. Hoeffding-lemma proxies combine
+through the tower property without assuming independence, giving
+$s_\eta^2=c_\eta^2+4$. With $\alpha_n=\alpha/[n(n+1)]$, the corrected radius is
+\[
+r_n=\sqrt{c_\eta^2+4}
+\sqrt{\frac{\log(2/\alpha_n)}{2n}}.
+\]
+This targets a fixed superpopulation ATE rather than the running
+finite-population SATE.
+
+The earlier direct-range step using $c_\eta$ for
+$W_i-\tau_{\mathrm{pop}}$ is invalid with heterogeneous effects. At
+$\eta=1/4$, equally likely contexts can have effects $+1$ and $-1$ and
+propensities $1/4$ and $3/4$, yielding score support $\{-4,0,4\}$ of width
+eight, larger than $c_\eta=16/3$. This is a regression fixture for the
+corrected proof.
+
+\section{Evidence-unit discipline and abstention}
+A derivative artifact is not an independent sample. Replays, exports,
+embeddings, summaries and derived memories inherit their original
+source-unit/cluster identity. For cluster randomization the cluster is the
+randomization unit; this paper does not supply arbitrary within-cluster robust
+inference. Unknown dependence requires abstention, not artificial
+sample-size inflation.
+
+For a valid interval $[L,U]$ and pre-registered practical threshold $\lambda$,
+accept only when $L>\lambda$, reject only when $U<\lambda$, and otherwise
+abstain. Abstain also when the identification model, source-unit independence,
+calibration, overlap, provenance or pre-registration cannot be justified. A
+failure to reject is not proof of the null.
+
+A population ATE does not identify an episode-level counterfactual. The
+system must not present a population average as a verified explanation for
+an individual success or failure.
+
+\section{Lean verification and open obligations}
+The core Lean source verifies the two-SCM non-identifiability construction,
+HT algebra, posterior-odds invariance and set-based decision consequences.
+The superpopulation module verifies generic Hoeffding MGF/filtration
+concentration and alpha spending under explicit filtration and MGF
+assumptions. The additional assurance module checks family-wise
+false-acceptance logic, calibration interval logic, source-root accounting and
+an episode-level counterexample. The kernel bridge derives a one-step MGF
+from a unit-sampling kernel followed by an assignment-only kernel evaluated
+at the very same sampled unit. The identity kernel retains that unit in the
+joint output, and Lean proves the retained coordinate equals the assignment
+input almost surely; the residual is not attached to a separately sampled
+unit. The assurance root-set lemma only deduplicates derivative artifacts
+that reuse an existing declared root and does not prove independence between
+distinct roots.
+
+The complete infinite sequential fresh-unit/context-adaptive
+process-to-filtration derivation remains open. The g-formula and
+method-of-types coverage remain paper proofs. The mathematical guarantees
+require independent evidence units, valid pre-registered test families,
+known propensities where required, and independently defensible calibration.
+No arbitrary cluster-robust estimator, unrestricted hidden-confounding
+discovery, or individual counterfactual identification is claimed.
+
+\section{Conclusion}
+Phase 04 provides a conditional mathematical account of causal attribution
+and evidence-based experience acceptance. It prevents an observational
+association from silently becoming a causal lesson, preserves identified sets
+where data cannot distinguish models, supplies uncertainty statements under
+declared randomized/IID designs, and requires abstention outside the evidence
+scope. Its limitations and formalization gaps are explicit. No theorem-level
+novelty or production implementation is claimed.
+
+\begin{thebibliography}{99}
+\bibitem{pearl1995} J. Pearl, Causal Diagrams for Empirical Research,
+Biometrika 82(4), 1995. doi:10.1093/biomet/82.4.669.
+\bibitem{pearl2010} J. Pearl, An Introduction to Causal Inference,
+International Journal of Biostatistics 6(2), 2010. doi:10.2202/1557-4679.1203.
+\bibitem{hernan2020} M. A. Hern\'an and J. M. Robins,
+Causal Inference: What If, 2020.
+\bibitem{hoeffding1963} W. Hoeffding, Probability Inequalities for Sums of
+Bounded Random Variables, JASA 58(301), 1963.
+doi:10.1080/01621459.1963.10500830.
+\bibitem{mesnard2021} T. Mesnard et al.,
+Counterfactual Credit Assignment in Model-Free Reinforcement Learning,
+ICML/PMLR 139, 2021.
+\bibitem{howard2021} S. R. Howard et al.,
+Time-uniform, nonparametric, nonasymptotic confidence sequences,
+Annals of Statistics 49(2), 2021. doi:10.1214/20-AOS1991.
+\bibitem{cook2024} T. Cook, A. Mishler, and A. Ramdas,
+Semiparametric Efficient Inference in Adaptive Experiments, PMLR 236, 2024.
+\end{thebibliography}
+\end{document}

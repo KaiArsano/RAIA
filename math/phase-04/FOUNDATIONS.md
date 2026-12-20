@@ -1,7 +1,7 @@
 # Phase 04 — Mathematical Foundations for Causal Attribution and Experience Validation
 
 **Programme:** RAIA · **Phase:** 04 of 11  
-**Status:** Mathematical foundation drafted; restricted theorem proved on paper; machine and independent verification tracked separately.
+**Status:** Conditional mathematical package complete under the assumptions recorded in this phase; statistical concentration proofs remain paper proofs, with isolated Lean and finite-fixture verification tracked separately.
 
 ## 1. Purpose and research boundary
 
@@ -498,3 +498,36 @@ A candidate confidence-controlled lesson-validation result is therefore **restri
 8. Fabio Rovai, “CIVeX: Causal Intervention Verification for Language Agents,” arXiv:2605.09168, 2026. https://arxiv.org/abs/2605.09168
 9. Fabio Rovai, “Who Verifies the Graph? Misspecification Attacks on Causal Action Verification for Language Agents,” arXiv:2609.40027, 2026. https://arxiv.org/abs/2609.40027
 10. Thomas Cook, Alan Mishler, and Aaditya Ramdas, “Semiparametric Efficient Inference in Adaptive Experiments,” *Proceedings of Machine Learning Research* 236, 2024. https://proceedings.mlr.press/v236/cook24a.html
+
+
+## 12. Advanced bounded-moment and superpopulation results
+
+The extension document EXTENDED-RESULTS.md supplies the following additional results.
+
+1. **Arbitrary measurable observations.** Let \((\mathcal Z,\mathcal A)\) be any measurable record space, let \(\mathfrak M\) be an arbitrary declared SCM class, and fix \(m<\infty\) measurable tests \(\phi_j:\mathcal Z\to[0,1]\) before the evaluation data are observed. For IID observations from a law induced by some \(M_0\in\mathfrak M\), the set
+   \[
+   \mathcal C_n=\{M:\max_{j\le m}|\mathbb E_{P_M}\phi_j-\widehat\mu_{j,n}|
+   \le\sqrt{\log(2m/\alpha_n)/(2n)}\}
+   \]
+   covers \(M_0\) with probability at least \(1-\alpha_n\). The proof is Hoeffding plus a finite union bound. It does not assert uniformity over every measurable test or exact identification from the finite moment signature.
+
+2. **Partial identification.** Since observationally equivalent models share every bounded moment, the confidence set contains the complete observational equivalence class on the coverage event. The interval between the infimum and supremum of the causal estimand over the confidence model set is therefore an outer confidence interval for the entire identified set.
+
+3. **Calibrated contamination and approximation.** If a declared bound controls the moment discrepancy between the observed law and target law, another bound controls model-moment approximation, and a third controls estimand approximation, adding the first two to the moment radius and the third to the estimand endpoints gives coverage by the triangle inequality. These margins must be externally justified; they are not estimated or validated by the theorem itself.
+
+4. **Fixed superpopulation ATE.** Under fresh IID units independent of the past, pre-treatment contexts, known predictable context-adaptive propensities bounded away from zero and one, conditional randomization independent of potential outcomes, bounded outcomes, consistency, and no interference, decompose the score as \(W_i-\tau_{\rm pop}=(W_i-\tau_i)+(\tau_i-\tau_{\rm pop})\). The first centered term has conditional range width at most \(c_\eta=1/[\eta(1-\eta)]\); the second fresh unit-effect term has width at most 2. Conditional Hoeffding-lemma bounds combine through the tower property, without assuming independence between the two centered components. In the canonical MGF convention \(\mathbb E[e^{\lambda X}]\leq e^{\sigma^2\lambda^2/2}\), the combined variance proxy is \(\sigma_\eta^2=1+(c_\eta/2)^2=(c_\eta^2+4)/4\). Define the radius scale \(s_\eta=2\sigma_\eta=\sqrt{c_\eta^2+4}\). With \(\alpha_n=\alpha/[n(n+1)]\), the anytime-valid radius is \(r_n=s_\eta\sqrt{\log(2/\alpha_n)/(2n)}\). This target differs from the running finite-population SATE previously defined. A separate Lean supplement formalizes the generic conditional-MGF decomposition, filtration concentration, radius inversion, countable union bound, and exact alpha-spending sequence under explicit adaptedness and MGF premises. It does not yet package the full derivation from every fresh-IID/context-adaptive causal sampling assumption into those sequential premises as one end-to-end theorem.
+
+The Lean files formalize both set-theoretic contracts and a conditional concentration layer. `RAIA.Phase04` proves moment-region membership is preserved under equality of the pre-registered moment signature and that a covered true model lies inside any interval bounding all effects in the confidence region. `RAIA.Phase04Superpopulation` proves Hoeffding MGF helpers, residual/unit-effect proxy composition, a finite-look sub-Gaussian martingale tail bound, the empirical-mean radius, countable union coverage, and the exact telescoping alpha allocation. Its filtration and MGF premises remain assumptions of the theorems; the mapping from the full causal design into those premises is not fully machine-derived.
+
+The resulting Phase 04 conditional package covers observational non-identifiability, pre-registered finite-test confidence regions for continuous observations, calibrated approximate-model margins, and two different randomized estimands. Unrestricted causal identification remains impossible without restrictions: different SCMs can share the same observational law and imply different intervention effects. Graph adequacy, test-family adequacy, and sensitivity calibration remain substantive assumptions.
+
+
+## 13. Countably infinite pre-registered test families
+
+The bounded-moment confidence region can use a countable, rather than finite, test family. Let \(\mathcal F=\{\phi_j:j\in\mathbb N\}\) be measurable functions into \([0,1]\), fixed before validation, and choose positive weights \(\omega_j\) with \(\sum_j\omega_j=1\). Allocate
+\[
+r_{j,n}=\sqrt{\frac{\log(2/(\alpha_n\omega_j))}{2n}}.
+\]
+For each fixed \(j\), Hoeffding gives failure probability at most \(\alpha_n\omega_j\); the countable union bound therefore gives simultaneous coverage of all test moments at level \(1-\alpha_n\). Every model observationally equivalent to the true model shares every such moment, so the same outer identified-set argument applies.
+
+For repeated looks and multiple pre-indexed lessons, put the lesson/test weights into one positive sequence with total mass one and set \(\alpha_n=\alpha/[n(n+1)]\). This gives a simultaneous total error budget \(\alpha\). The cost is a larger radius for small weights. This is not a VC/pseudodimension theorem: an uncountable test class or test functions chosen using the same validation observations requires a uniform empirical-process bound or a separate holdout.

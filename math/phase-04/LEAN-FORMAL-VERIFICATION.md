@@ -1,41 +1,36 @@
-# Phase 04 — Lean 4 Machine-Verification Scope
+# Phase 04 — Lean 4 formal-verification scope
 
 **Toolchain:** Lean 4 v4.36.0  
-**Mathlib:** v4.36.0 (the central RAIA library pin)  
-**Module:** RAIA.Phase04
+**Mathlib:** v4.36.0  
+**Scope:** isolated Phase 04 modules only.
 
-## Formalised statements
+## Modules
 
-The Lean source formalises a finite binary SCM pair:
+- RAIA.Phase04
+- RAIA.Phase04Superpopulation
+- RAIA.Phase04.Assurance (Phase04Assurance.lean)
+- RAIA.Phase04.KernelBridge (Phase04KernelBridge.lean)
 
-- latent variable \(U\sim\operatorname{Bernoulli}(1/2)\);
-- observed action \(A=U\);
-- Model 1 outcome \(Y=A\);
-- Model 2 outcome \(Y=U\).
+## Machine-checked statements
 
-It proves that the observed pair \((A,Y)\) is equal in both models for every \(U\), while their finite-population intervention effects are respectively 1 and 0.
+The core module formalizes the finite two-SCM observational-equivalence construction, its different intervention effects, algebraic HT identity, posterior-odds invariance, covered-set decisions, moment-region invariance, and outer-interval inclusion conditional on confidence-set coverage.
 
-It also proves that equal observational likelihoods leave the posterior odds between two candidate models equal to their prior odds.
+The superpopulation supplement formalizes bounded and conditional-kernel Hoeffding MGF lemmas; fixed-context HT-residual centering and support-width bounds; the unit-effect proxy; conditional MGF composition without assuming independence of components; the corrected proxy identity; generic finite-look filtration concentration; mean-radius inversion; countable union coverage; and the telescoping alpha allocation. The sequential theorem takes the filtration, adaptedness, and initial/conditional MGF premises explicitly.
 
-Finally, it proves the algebraic per-unit Horvitz–Thompson expectation identity
+The assurance module proves interval decision soundness, family-wise false-acceptance control from pre-allocated marginal error bounds, robust interval expansion under a separately calibrated estimand discrepancy, deduplication of derivative artifacts by their declared source root, and an individual-counterfactual non-identifiability example.
 
-\[
-p\frac{y_1}{p}+(1-p)\frac{-y_0}{1-p}=y_1-y_0
-\]
+The kernel bridge derives a one-step joint MGF from a unit-sampling kernel followed by an assignment-only kernel evaluated at that same sampled unit. The joint output is formed using the identity kernel paired with the assignment kernel; `sameUnitAssignmentKernel_fst_eq` states that the retained unit coordinate equals the assignment-kernel input almost surely. Thus the residual is not evaluated at a separately resampled unit. The MGF bound is derived from conditional bounded-support, centering, measurability, integrability, and width assumptions; it is not assumed as a conclusion.
 
-for \(p\ne0\) and \(p\ne1\).
+## Explicit non-claims
 
-## Explicit exclusions
+The present Lean package does not prove:
+- the general observational adjustment/g-formula theorem;
+- finite-alphabet method-of-types coverage or arbitrary-space bounded-moment coverage;
+- scientific validity of exchangeability, positivity, graph correctness, no-interference, calibration, or evidence-unit independence;
+- a general cluster-robust causal estimator;
+- the infinite sequential process-to-filtration construction from primitive fresh-IID/context-adaptive sampling assumptions;
+- statistical independence of distinct provenance roots merely from distinct identifiers;
+- unrestricted causal discovery from observational experience;
+- individual episode counterfactual identification.
 
-The module does **not** formalise:
-- the general observational adjustment theorem;
-- Hoeffding's inequality or its application to the estimator;
-- the Bonferroni family-wise probability bound;
-- graph correctness or completeness;
-- a probability distribution over arbitrary SCMs.
-
-Those results are supplied as paper proofs or finite exact checks only. A Lean declaration for a helper identity is not evidence that the entire Phase 04 theory is machine-checked.
-
-## Build
-
-The dedicated Phase 04 workflow builds the target `RAIA.Phase04` under the repository's pinned Lean/Mathlib versions. It does not import or build `RAIA.Phase03_Formal`; that separate module currently has compilation failures and is tracked as a Phase 03 repository issue. The Phase 04 module build passed on source head `4dd9ac333e87cf00a19b2f6269142f32e40abb93` in [PR run 48827825599](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827825599) and [push run 48827812064](https://github.com/uzairjaved-prog/RAIA/actions/runs/48827812064). The entire RAIA Phase 00–04 Lean library is not currently passing because of the separate Phase 03 module failure.
+These are paper-level arguments, explicit scientific assumptions, or open obligations, not Lean results.
