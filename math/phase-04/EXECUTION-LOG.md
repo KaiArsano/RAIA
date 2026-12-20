@@ -32,5 +32,6 @@
 - Added `sameUnitAssignmentKernel_fst_eq` to prove the retained coordinate equals the assignment-kernel input almost surely. The bridge still has explicit conditional support, centering, measurability, integrability, and width premises; it is not promoted to a complete sequential sampling theorem.
 - Renamed the root-accounting theorem to `adding_derivative_does_not_add_new_sampling_root` and corrected its description: it proves only set deduplication when an artifact reuses an existing root. It does not prove independence of distinct roots.
 - Removed Lean linter/deprecation warnings found in the initial exact-head run where this could be done without changing theorem statements or assumptions.
+- Added the Lean 4.36 `module` header to all four Phase 04 modules to remove the module-system advisory emitted by otherwise successful builds.
 - Added explicit P04-09 through P04-16 rows to the result register, with individual proof status and assumptions. Paper-level theorems are not labelled Lean-verified.
 - The first two CI attempts exposed compilation issues in the new same-unit helper. Those failures were used to correct the proof; no failed run is counted as verification. Exact-head CI for the final remediation revision remains pending.
