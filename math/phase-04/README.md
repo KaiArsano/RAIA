@@ -21,11 +21,11 @@ The phase distinguishes observational association from intervention-based causat
 - [Literature review](LITERATURE-REVIEW.md)
 - [Novelty assessment](NOVELTY-ASSESSMENT.md)
 - [Standalone paper](../Papers/Phase-04-Causal-Attribution.tex)
-- Python checks and SageMath checks remain under verification.
+- Python and SageMath exact-rational fixtures are run by the dedicated Phase 04 workflow; verify their current exact-head status before treating them as passed.
 - Lean modules: Phase04, Phase04Superpopulation, Phase04Assurance, and Phase04KernelBridge.
 
 ## Acceptance boundary
 
-All guarantees are conditional on stated SCM-class, sampling, test-family, propensity, calibration, and evidence-unit assumptions. A provenance identifier is not proof of an independent sample. A population-average effect is not an individual episode explanation. The confidence procedures do not discover a correct causal graph or hidden-confounding bound from observational data alone.
+All guarantees are conditional on stated SCM-class, sampling, test-family, propensity, calibration, and evidence-unit assumptions. A provenance identifier is not proof of an independent sample. The Lean root-set lemma deduplicates derivative artifacts that reuse a root; it does not prove independence between distinct roots. A population-average effect is not an individual episode explanation. The one-step kernel bridge retains the same unit through an identity kernel before drawing its assignment. The confidence procedures do not discover a correct causal graph or hidden-confounding bound from observational data alone.
 
 Phase 04 does not implement a RAIA runtime, train a model, process real-user records, or claim production causal validation.
