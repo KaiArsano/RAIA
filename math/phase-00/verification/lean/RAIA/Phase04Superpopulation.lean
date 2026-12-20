@@ -1,6 +1,6 @@
 module
-import Mathlib
-import RAIA.Phase04
+public import Mathlib
+public import RAIA.Phase04
 
 @[expose] public section
 
