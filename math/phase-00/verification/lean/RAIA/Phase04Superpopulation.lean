@@ -2,6 +2,8 @@ module
 import Mathlib
 import RAIA.Phase04
 
+@[expose] public section
+
 /-!
 # RAIA Phase 04: Lean formalization of superpopulation concentration
 
