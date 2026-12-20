@@ -1,6 +1,6 @@
 # Phase 04 — Extended Results: Partial Identification and Anytime-Valid Causal Validation
 
-**Scope:** These are additional paper-level results for finite observational alphabets and predictable randomized assignment. They do not claim identification under arbitrary latent confounding, graph misspecification, interference, or nonstationary observational sampling.
+**Scope:** These are additional paper-level results for finite-alphabet models, arbitrary measurable observation spaces with finite or countable pre-registered bounded test families, and predictable randomized assignment. The methods-of-types result is specific to finite alphabets; the bounded-moment results do not require a finite alphabet but retain the explicit test-family restriction. These results do not claim identification under arbitrary latent confounding, graph misspecification, interference, or nonstationary observational sampling.
 
 ## 1. Typed causal experience record
 
