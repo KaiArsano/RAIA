@@ -3,6 +3,8 @@ import Mathlib
 import RAIA.Phase04
 import RAIA.Phase04Superpopulation
 
+@[expose] public section
+
 namespace RAIA.Phase04.Assurance
 
 open MeasureTheory ProbabilityTheory
