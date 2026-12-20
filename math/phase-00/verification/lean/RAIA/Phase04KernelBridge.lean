@@ -2,6 +2,8 @@ module
 import Mathlib
 import RAIA.Phase04Superpopulation
 
+@[expose] public section
+
 namespace RAIA.Phase04.KernelBridge
 
 open MeasureTheory ProbabilityTheory Real
