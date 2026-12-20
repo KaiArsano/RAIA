@@ -305,7 +305,7 @@ theorem sameUnitAssignmentKernel_fst_eq
   have hMeas : MeasurableSet {p : A × Ω | p.1 = a} := by
     exact (measurableSet_singleton a).preimage (by fun_prop)
   rw [Measure.ae_prod_iff_ae_ae hMeas]
-  simp
+  simp [Kernel.id_apply]
 
 /-- If the unit-effect fluctuation is sub-Gaussian under the unit kernel and
 the assignment residual is conditionally sub-Gaussian under the assignment
