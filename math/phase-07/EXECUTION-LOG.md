@@ -7,8 +7,7 @@
 - Proved projection and bounded-score consequences and stated a uniform-conditional hybrid-kernel composition theorem.
 - Made lineage completeness and component treatment explicit assumptions; included hidden-state and marginal-only counterexamples.
 - Added an isolated Lean finite-law project and exact-rational Python/SageMath fixtures.
-- Python exact finite fixtures: passed locally.
-- Lean and SageMath: unavailable locally; dedicated CI jobs are pending.
+- GitHub Actions run 52268529045 completed successfully: isolated Lean 4 build, Python exact-rational checks, and SageMath exact-rational checks all passed.
 - Paper C source and reproducible PDF workflow supplied.
-- Independent review: pending.
+- Independent external mathematical review: pending; CI success is not a substitute for review.
 - Phase 04–06 upstream programme sign-off: remains as recorded upstream.

@@ -152,7 +152,7 @@ The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verifica
 - [SageMath exact-rational checks](phase-07/verification/sage/phase07_unlearning_checks.sage)
 - [Paper C source](Papers/Paper-C.tex)
 
-Phase 07 defines exact and approximate unlearning against retained-index retraining over a declared full persistent state. It proves projection and bounded-score consequences and a conditional hybrid-kernel TV composition bound. The dependency-aware theorem requires sound/complete in-scope lineage and valid coverage of every affected component. Python exact fixtures passed locally; Lean/SageMath CI and independent review are pending. No implementation, empirical success, or novelty claim is made.
+Phase 07 defines exact and approximate unlearning against retained-index retraining over a declared full persistent state. It proves projection and bounded-score consequences and a conditional hybrid-kernel TV composition bound. The dependency-aware theorem requires sound/complete in-scope lineage and valid coverage of every affected component. Dedicated GitHub Actions run 52268529045 passed the Lean 4, Python, and SageMath jobs. Independent external review and sequential upstream sign-off remain pending. No implementation, empirical success, or novelty claim is made.
 
 
 ## Research paper draft — Phases 00–02

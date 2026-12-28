@@ -9,9 +9,9 @@
 - [x] Dependency-aware theorem and explicit trust assumptions.
 - [x] Boundary cases, counterexamples, and open problems.
 - [x] Targeted prior-art review and conservative novelty decision.
-- [x] Python exact finite fixtures passed locally.
-- [ ] Lean 4 CI pass.
-- [ ] SageMath CI pass.
+- [x] Python exact-rational checks passed in GitHub Actions run 52268529045.
+- [x] Lean 4 CI pass — run 52268529045.
+- [x] SageMath CI pass — run 52268529045.
 - [ ] Independent mathematical review.
 - [ ] Sequential upstream dependency sign-off.
 
