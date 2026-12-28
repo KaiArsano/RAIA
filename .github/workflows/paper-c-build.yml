@@ -1,0 +1,30 @@
+name: Build RAIA Paper C
+on:
+  push:
+    branches: ["research/phase-07-*", "research/phase-08-*"]
+    paths: ["math/Papers/Paper-C.tex", ".github/workflows/paper-c-build.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["math/Papers/Paper-C.tex", ".github/workflows/paper-c-build.yml"]
+permissions:
+  contents: write
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: Paper-C.tex
+          working_directory: math/Papers
+          args: -pdf -file-line-error -interaction=nonstopmode -halt-on-error
+      - name: Verify PDF
+        run: |
+          set -euo pipefail
+          test -s math/Papers/Paper-C.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          pdf = Path("math/Papers/Paper-C.pdf").read_bytes()
+          assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
+          print("Paper C PDF verified:", len(pdf), "bytes")
+          PY

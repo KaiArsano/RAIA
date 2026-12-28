@@ -800,3 +800,14 @@ An appropriately modular learning system with complete dependency accounting, va
 Unproven research conjecture
 
 The research programme must establish the conditions under which these properties can coexist, along with their unavoidable trade-offs.
+
+
+---
+
+## Phase 07 execution record — 28 December 2026
+
+**Status:** Conditional mathematical package prepared on branch research/phase-07-selective-unlearning; acceptance remains pending.
+
+The package defines exact and approximate full-state unlearning against retraining on retained indexed data, adopts event-supremum total variation, proves data-processing and bounded-utility consequences, and gives a conditional hybrid-kernel composition theorem for heterogeneous components. The dependency-aware theorem is conditional on complete in-scope provenance, full treatment coverage, and joint component certificates. Hidden-state, marginal-only, incomplete-provenance, and adaptive-release limitations are recorded.
+
+**Verification:** Dedicated GitHub Actions run 52268529045 passed all three jobs: Lean 4 build, Python exact-rational fixtures, and SageMath exact-rational fixtures. Independent external review and upstream Phase 04–06 acceptance dependencies remain open; this record does not declare programme-level acceptance.
