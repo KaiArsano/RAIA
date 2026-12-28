@@ -15,7 +15,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 04 | Causal attribution and experience validation | Conditional package complete; **programme-level target partially met**. Paper B adds a coverage-set decision theorem; general confidence-set construction and adaptive/dependent-data validation remain open |
 | 05 | Skill formation and cross-task generalization | Conditional package complete; **programme-level target partially met**. Paper B adds a balanced-sample finite-MDP distance certificate and guard-composition lemma; skill acquisition and option-level transfer remain open |
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
-| 07 | Selective forgetting and mathematical unlearning | Not started |
+| 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Not started |
 | 09 | Formal verification and mathematical audit | Not started |
 | 10 | Computational complexity and mathematical optimization | Not started |
@@ -135,6 +135,24 @@ Phase 06 formalizes a finite protected skill registry, one-for-one replacement u
 ## Phase 05–06 verification isolation
 
 The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verification.yml) builds each standalone Lean target separately and runs the associated Python and SageMath checks. [Verification run 49081347392](https://github.com/KaiArsano/RAIA/actions/runs/49081347392) passed all four jobs on source commit `be5dd99a5df52405218913a651f9664046ecfb16`: Lean Phase 05, Lean Phase 06, Python exact-rational checks, and SageMath exact-rational checks. These checks establish only the declarations and finite fixtures in those projects. Phases 05 and 06 are complete at their explicitly conditional mathematical scope; external review, empirical certificate validity, architecture-level behavioural isolation, and algorithm-specific guarantees remain open.
+
+
+
+## Phase 07 — Selective Forgetting and Mathematical Unlearning
+
+- [Mathematical foundations](phase-07/FOUNDATIONS.md)
+- [Result register](phase-07/RESULT-REGISTER.md)
+- [Targeted literature review](phase-07/LITERATURE-REVIEW.md)
+- [Novelty and scope assessment](phase-07/NOVELTY-ASSESSMENT.md)
+- [Lean 4 verification scope](phase-07/LEAN-FORMAL-VERIFICATION.md)
+- [Execution log](phase-07/EXECUTION-LOG.md)
+- [Phase status](phase-07/PHASE-07-STATUS.md)
+- [Lean project](phase-07/verification/lean/)
+- [Python exact-rational checks](phase-07/verification/python/phase07_unlearning_checks.py)
+- [SageMath exact-rational checks](phase-07/verification/sage/phase07_unlearning_checks.sage)
+- [Paper C source](Papers/Paper-C.tex)
+
+Phase 07 defines exact and approximate unlearning against retained-index retraining over a declared full persistent state. It proves projection and bounded-score consequences and a conditional hybrid-kernel TV composition bound. The dependency-aware theorem requires sound/complete in-scope lineage and valid coverage of every affected component. Python exact fixtures passed locally; Lean/SageMath CI and independent review are pending. No implementation, empirical success, or novelty claim is made.
 
 
 ## Research paper draft — Phases 00–02

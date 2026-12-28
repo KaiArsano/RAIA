@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{hyperref}
+\title{Selective Unlearning and a Provenance-Aware Mathematical Contract for RAIA}
+\author{Muhammad Uzair Javed}
+\date{28 December 2026}
+\newtheorem{theorem}{Theorem}[section]
+\begin{document}
+\maketitle
+\begin{abstract}
+We specify exact and approximate unlearning for a heterogeneous AI system whose persistent state includes parameters, external memory, skills, provenance, optimizer state, caches, checkpoints, indexes, and replicas. Exact unlearning is equality in law with a fresh run of a declared learning algorithm on the retained indexed dataset. Approximate unlearning is measured by event-supremum total variation. We prove projection and bounded-score consequences and a conditional hybrid-kernel composition theorem for sequential component updates. A dependency-aware theorem follows only when lineage is sound and complete within the declared state boundary and every affected descendant is covered by a valid component certificate. This is a mathematical specification; it does not claim that a deployed system satisfies these premises.
+\end{abstract}
+\section{State and reference experiment}
+Let \(S=(\theta,M,K,G,O,C,I)\in\mathcal S\) be the declared persistent state. Let \(D=(d_1,\ldots,d_n)\) be indexed data and \(F\subseteq\{1,\ldots,n\}\) a revocation request. The retained sequence \(D_{-F}\) removes exactly the requested indices and preserves the order of the remainder. Algorithm \(A\) induces a law \(\mu_D\), while unlearning procedure \(U\) induces \(\nu_{D,F}\). Randomness and the state boundary are part of the reference experiment.
+\section{Definitions}
+For probability laws on a common measurable space,
+\[
+d_{\mathrm{TV}}(\mu,\nu)=\sup_{B\in\mathcal F}|\mu(B)-\nu(B)|.
+\]
+Exact unlearning means \(\nu_{D,F}=\mu_{D_{-F}}\). Approximate unlearning with \(0\leq\varepsilon\leq1\) means \(d_{\mathrm{TV}}(\nu_{D,F},\mu_{D_{-F}})\leq\varepsilon\). This is distributional and algorithm-relative.
+\section{Projection and capability bounds}
+For a measurable map \(\phi\), pushforward cannot increase total variation, since every target event has a measurable preimage. For measurable \(f:\mathcal S\to[0,1]\), the layer-cake identity yields
+\[
+|\mathbb E_\nu f-\mathbb E_\mu f|\leq d_{\mathrm{TV}}(\nu,\mu).
+\]
+Thus a certificate transfers to each declared bounded capability score. A clean-reference utility lower bound is a separate premise.
+\section{Conditional component composition}
+Let \(K_i(h,\cdot)\) and \(L_i(h,\cdot)\) be clean and unlearning kernels conditional on the complete prior history. Suppose their conditional total variation is at most \(\varepsilon_i\) for every reachable common history. Markov kernels contract total variation.
+\begin{theorem}[Hybrid composition]
+For a finite sequence of such component kernels,
+\[
+d_{\mathrm{TV}}(\nu_{1:m},\mu_{1:m})\leq
+\min\left(1,\sum_{i=1}^m\varepsilon_i\right).
+\]
+\end{theorem}
+\begin{proof}
+Replace one component kernel at a time to form adjacent hybrid experiments. At the changed component the conditional discrepancy is at most \(\varepsilon_i\); the unchanged suffix contracts total variation. The triangle inequality sums the discrepancies. No independence assumption is required.
+\end{proof}
+\section{Dependency-aware theorem}
+Let \(G=(V,E)\) be a declared dependency graph and \(C_G(F)\) the descendant closure of revoked roots. Assume all affected persistent components are present in this graph and closure, every such component is rebuilt against retained data or covered by a valid conditional certificate, unaffected components have identical kernels, and all side effects are inside the declared persistent-state boundary. Then
+\[
+d_{\mathrm{TV}}(\nu_{D,F},\mu_{D_{-F}})
+\leq\min\left(1,\sum_{i\in C_G(F)\cap V_{\mathrm{persist}}}\varepsilon_i\right).
+\]
+This is conditional mathematics; it does not prove production lineage completeness.
+\section{Limitations}
+Hidden optimizer state, checkpoints, adapters, caches, replicas, or downstream models outside the declared boundary are not covered. Equal component marginals do not imply equal joint laws. A one-shot state guarantee is not automatically a guarantee for adaptive output transcripts. No production implementation, empirical success, legal-compliance, or novelty claim is made.
+\begin{thebibliography}{9}
+\bibitem{neel} S. Neel, A. Roth, and S. Sharifi-Malvajerdi, Descent-to-Delete, ALT 2021. \url{https://proceedings.mlr.press/v132/neel21a.html}
+\bibitem{ullah} E. U. Ullah et al., Machine Unlearning via Algorithmic Stability, COLT 2021. \url{https://proceedings.mlr.press/v134/ullah21a.html}
+\bibitem{bourtoule} L. Bourtoule et al., Machine Unlearning, IEEE S\&P 2021. \url{https://doi.org/10.1109/SP40001.2021.00019}
+\end{thebibliography}
+\end{document}
