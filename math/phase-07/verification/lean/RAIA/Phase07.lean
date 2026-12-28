@@ -2,14 +2,12 @@ import Mathlib
 
 namespace RAIA.Phase07
 
-noncomputable section
-
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
 def IsProbabilityLaw (p : Ω → ℝ) : Prop :=
   (∀ x, 0 ≤ p x) ∧ (∑ x, p x = 1)
 
-def totalVariation (p q : Ω → ℝ) : ℝ :=
+noncomputable def totalVariation (p q : Ω → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ x, |p x - q x|
 
 def ExactUnlearning (clean post : Ω → ℝ) : Prop :=
