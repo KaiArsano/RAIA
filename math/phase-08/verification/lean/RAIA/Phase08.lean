@@ -66,9 +66,11 @@ theorem transition_preserves_consistency (F N : Finset α) (s : State α)
     · exact h x hA hB
     · exact hNotF hF
   · have hNotB : x ∉ s.2 := by
-      simpa [Finset.mem_union] using hNotBlocked
+      intro hB
+      exact hNotBlocked (Or.inl hB)
     have hNotF : x ∉ F := by
-      simpa [Finset.mem_union] using hNotBlocked
+      intro hF
+      exact hNotBlocked (Or.inr hF)
     rcases hxBlocked with hB | hF
     · exact hNotB hB
     · exact hNotF hF
