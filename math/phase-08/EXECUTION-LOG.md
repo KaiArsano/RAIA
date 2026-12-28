@@ -8,8 +8,7 @@
 - Separated artifact-membership confluence from competing writes to a logical skill slot.
 - Made semantic no-resurrection conditional on complete lineage and registration of descendants before activation.
 - Added a standalone Lean 4 target and exact finite Python/SageMath fixtures.
-- Python and SageMath exhaustive finite CI: pending.
-- Lean 4 CI: pending.
+- GitHub Actions run 52276662052: Python exhaustive checks passed; SageMath finite cross-check passed; Lean 4 remains in progress on the same run.
 - Independent mathematical review: pending.
 - Phase 07 and Phase 04–06 upstream dependencies remain sequential acceptance gates.
 - No novelty, implementation-cost, or successful deployed-system claim is made.

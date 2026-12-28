@@ -170,7 +170,7 @@ Phase 07 defines exact and approximate unlearning against retained-index retrain
 - [SageMath finite checks](phase-08/verification/sage/phase08_operator_algebra.sage)
 - [Combined Paper C source](Papers/Paper-C.tex)
 
-Phase 08 defines a monotone tombstone-set transition over immutable artifact identifiers. Its exact composition identity gives idempotence, commutativity, and a canonical finite-batch normal form for artifact membership. The result explicitly excludes same-slot write confluence and conditions semantic no-resurrection on complete provenance and closure before activation. Python/SageMath exhaustive checks and the Lean target are gated by the dedicated workflow; independent review and Phase 07 sign-off remain pending.
+Phase 08 defines a monotone tombstone-set transition over immutable artifact identifiers. Its exact composition identity gives idempotence, commutativity, and a canonical finite-batch normal form for artifact membership. The result explicitly excludes same-slot write confluence and conditions semantic no-resurrection on complete provenance and closure before activation. Dedicated GitHub Actions run 52276662052 passed Python exhaustive checks and SageMath finite cross-checks. Its Lean build remains in progress. Independent review and Phase 07 sign-off remain pending.
 
 
 ## Research paper draft — Phases 00–02
