@@ -2,6 +2,8 @@ import Mathlib
 
 namespace RAIA.Phase07
 
+noncomputable section
+
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 
 def IsProbabilityLaw (p : Ω → ℝ) : Prop :=
