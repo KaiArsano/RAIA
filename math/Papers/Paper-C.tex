@@ -54,4 +54,43 @@ Hidden optimizer state, checkpoints, adapters, caches, replicas, or downstream m
 \bibitem{ullah} E. U. Ullah et al., Machine Unlearning via Algorithmic Stability, COLT 2021. \url{https://proceedings.mlr.press/v134/ullah21a.html}
 \bibitem{bourtoule} L. Bourtoule et al., Machine Unlearning, IEEE S\&P 2021. \url{https://doi.org/10.1109/SP40001.2021.00019}
 \end{thebibliography}
+
+\section{Revocation and replacement algebra}
+Let \(\mathcal X\) be immutable versioned artifact identifiers. A state is \(S=(A,B)\), where \(A\) is active and \(B\) permanently blocked, with invariant \(A\cap B=\varnothing\). For revoke set \(F\) and candidate replacement set \(N\), define
+\[
+T_{F,N}(A,B)=((A\setminus F)\cup(N\setminus(B\cup F)),B\cup F).
+\]
+Revocation is \(R_F=T_{F,\varnothing}\) and replacement is \(P_{F\to N}=T_{F,N}\).
+
+\subsection{Invariants and idempotence}
+The blocked set is monotone. If \(A\cap B=\varnothing\), the new active set is disjoint from \(B\cup F\): the old active portion excludes \(F\) and was disjoint from \(B\), while the candidate portion excludes \(B\cup F\). Reapplying the same operation changes neither component, hence
+\[
+T_{F,N}\circ T_{F,N}=T_{F,N}.
+\]
+Every state in the image is fixed by that operation.
+
+\subsection{Composition and confluence}
+For arbitrary \(F_1,F_2,N_1,N_2\),
+\[
+T_{F_2,N_2}\circ T_{F_1,N_1}
+=T_{F_1\cup F_2,N_1\cup N_2}.
+\]
+Expanding the active component gives
+\[
+\begin{aligned}
+&((A\setminus F_1)\cup(N_1\setminus(B\cup F_1)))\setminus F_2\\
+&\quad{}\cup (N_2\setminus(B\cup F_1\cup F_2))\\
+&=(A\setminus(F_1\cup F_2))\\
+&\quad{}\cup((N_1\cup N_2)\setminus(B\cup F_1\cup F_2)).
+\end{aligned}
+\]
+The blocked component is \(B\cup F_1\cup F_2\). The union normal form is symmetric, so the operations commute. Induction gives a canonical normal form for every finite sequence: the final state depends only on the union of revoke sets and the union of candidate additions.
+
+\subsection{Where the theorem stops}
+A skill registry may instead be a partial map from logical slots to artifact versions. Two different writes to the same slot are not commutative under last-writer-wins assignment: writing \(n_1\) and then \(n_2\) leaves \(n_2\), while reversing the order leaves \(n_1\). Slot-level confluence requires disjoint slots, identical writes, or a separately proved deterministic join/conflict-resolution rule.
+
+A blocked identifier may also be copied into a fresh identifier. Preventing semantic resurrection therefore requires complete in-scope provenance, closure expansion to affected descendants, versioned identifiers, registration of new descendants before activation, and correct replacement treatment. The finite-set theorem does not establish these premises.
+
+The transition updates an abstract affected-artifact set; no complexity advantage is claimed. Indexing, lineage-closure computation, tombstone storage, and update propagation remain separate computational questions.
+
 \end{document}

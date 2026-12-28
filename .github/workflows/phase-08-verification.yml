@@ -1,0 +1,51 @@
+name: RAIA Phase 08 — Revocation and Composition
+on:
+  push:
+    branches: ["research/phase-08-*"]
+    paths: ["math/phase-08/**", ".github/workflows/phase-08-verification.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["math/phase-08/**", ".github/workflows/phase-08-verification.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: raia-phase-08-verification
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exhaust finite operator algebra
+        run: python3 math/phase-08/verification/python/phase08_operator_algebra.py
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate dependency manifest
+        working-directory: math/phase-08/verification/lean
+        run: lake update
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-08/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build Phase 08 target
+        working-directory: math/phase-08/verification/lean
+        run: lake build RAIA.Phase08
+  sagemath:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run exact finite set checks
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-08/verification/sage/phase08_operator_algebra.sage
