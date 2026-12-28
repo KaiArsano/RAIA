@@ -11,9 +11,9 @@
 - [x] Characterised same-slot write conflicts and provenance-gap counterexamples.
 - [x] Stated conditional system-level no-resurrection premises.
 - [x] Targeted CRDT and machine-unlearning prior-art review; no novelty claim.
-- [ ] Lean 4 CI pass — run 52276662052 still in progress.
-- [x] Python exhaustive finite CI pass — run 52276662052.
-- [x] SageMath CI pass — run 52276662052.
+- [ ] Lean 4 CI pass — final build pending on the corrected source.
+- [x] Python exhaustive finite CI pass — run 52277284569.
+- [x] SageMath CI pass — run 52277284569.
 - [ ] Independent mathematical review.
 - [ ] Phase 07 PR merged and sequential dependency sign-off.
 
