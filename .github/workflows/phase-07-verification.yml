@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: raia-phase-07
+  group: raia-phase-07-\${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 jobs:
   python:
@@ -25,14 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: math/phase-07/verification/lean
-          build: false
-          test: false
-          lint: false
-          use-mathlib-cache: false
-      - name: Resolve Mathlib
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate dependency manifest
         working-directory: math/phase-07/verification/lean
         run: lake update
       - uses: leanprover/lean-action@v1
