@@ -810,4 +810,15 @@ The research programme must establish the conditions under which these propertie
 
 The package defines exact and approximate full-state unlearning against retraining on retained indexed data, adopts event-supremum total variation, proves data-processing and bounded-utility consequences, and gives a conditional hybrid-kernel composition theorem for heterogeneous components. The dependency-aware theorem is conditional on complete in-scope provenance, full treatment coverage, and joint component certificates. Hidden-state, marginal-only, incomplete-provenance, and adaptive-release limitations are recorded.
 
-**Verification:** Dedicated GitHub Actions run 52268529045 passed all three jobs: Lean 4 build, Python exact-rational fixtures, and SageMath exact-rational fixtures. Independent external review and upstream Phase 04–06 acceptance dependencies remain open; this record does not declare programme-level acceptance.
+**Verification:** Exact Python finite checks passed locally. Lean 4 and SageMath must pass the dedicated CI jobs before those checks are described as verified. Independent review and upstream Phase 04–06 acceptance dependencies remain open; this record does not declare programme-level acceptance.
+
+
+---
+
+## Phase 08 execution record — 28 December 2026
+
+**Status:** Conditional operator-algebra package prepared on branch research/phase-08-revocation-composition, stacked on Phase 07 PR #13; acceptance remains pending.
+
+The package defines revocation and replacement as a transition on active immutable artifact identifiers and an append-only blocked set. It proves the two-operation union normal form, idempotence, commutativity, consistency preservation, and a finite-sequence canonical form. The result concerns artifact membership only. Same-slot replacement writes are order-dependent without a conflict-resolution rule. Semantic no-resurrection additionally requires complete provenance closure, versioned identities, closure registration before activation, and complete persistent-state accounting.
+
+**Verification:** GitHub Actions run 52277284569 passed the Python exhaustive checks and SageMath finite cross-check. The Python fixture covers 262,144 pair-composition cases, 4,096 replay-idempotence cases, and 1,728 consistent-state preservation cases. The corrected Lean build remains pending. Independent review and Phase 07 PR #13 / Phase 04–06 programme-level conditions remain sequential dependencies.

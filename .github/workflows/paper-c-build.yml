@@ -1,4 +1,5 @@
 name: Build RAIA Paper C
+
 on:
   push:
     branches: ["research/phase-07-*", "research/phase-08-*"]
@@ -6,25 +7,51 @@ on:
   pull_request:
     branches: [main]
     paths: ["math/Papers/Paper-C.tex", ".github/workflows/paper-c-build.yml"]
+
 permissions:
   contents: write
+
+concurrency:
+  group: paper-c-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: Paper-C.tex
           working_directory: math/Papers
           args: -pdf -file-line-error -interaction=nonstopmode -halt-on-error
-      - name: Verify PDF
+      - name: Verify generated PDF
         run: |
           set -euo pipefail
           test -s math/Papers/Paper-C.pdf
           python3 - <<'PY'
           from pathlib import Path
-          pdf = Path("math/Papers/Paper-C.pdf").read_bytes()
-          assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
-          print("Paper C PDF verified:", len(pdf), "bytes")
+          data = Path("math/Papers/Paper-C.pdf").read_bytes()
+          assert data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+          print(f"Verified Paper-C.pdf: {len(data):,} bytes")
           PY
+      - name: Commit generated PDF to source branch
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add math/Papers/Paper-C.pdf
+          if git diff --cached --quiet; then
+            echo "Paper-C.pdf is already up to date."
+            exit 0
+          fi
+          git commit -m "docs(paper): add compiled RAIA Paper C PDF"
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
+          git push origin "HEAD:$TARGET_BRANCH"

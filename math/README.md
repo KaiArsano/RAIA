@@ -16,7 +16,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 05 | Skill formation and cross-task generalization | Conditional package complete; **programme-level target partially met**. Paper B adds a balanced-sample finite-MDP distance certificate and guard-composition lemma; skill acquisition and option-level transfer remain open |
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
-| 08 | Revocation, replacement and compositionality | Not started |
+| 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
 | 09 | Formal verification and mathematical audit | Not started |
 | 10 | Computational complexity and mathematical optimization | Not started |
 | 11 | Unified RAIA mathematical theory | Not started |
@@ -152,7 +152,25 @@ The dedicated [Phase 05–06 workflow](../.github/workflows/phase-05-06-verifica
 - [SageMath exact-rational checks](phase-07/verification/sage/phase07_unlearning_checks.sage)
 - [Paper C source](Papers/Paper-C.tex)
 
-Phase 07 defines exact and approximate unlearning against retained-index retraining over a declared full persistent state. It proves projection and bounded-score consequences and a conditional hybrid-kernel TV composition bound. The dependency-aware theorem requires sound/complete in-scope lineage and valid coverage of every affected component. Dedicated GitHub Actions run 52268529045 passed the Lean 4, Python, and SageMath jobs. Independent external review and sequential upstream sign-off remain pending. No implementation, empirical success, or novelty claim is made.
+Phase 07 defines exact and approximate unlearning against retained-index retraining over a declared full persistent state. It proves projection and bounded-score consequences and a conditional hybrid-kernel TV composition bound. The dependency-aware theorem requires sound/complete in-scope lineage and valid coverage of every affected component. Python exact fixtures passed locally; Lean/SageMath CI and independent review are pending. No implementation, empirical success, or novelty claim is made.
+
+
+
+## Phase 08 — Revocation, Replacement, and Compositionality
+
+- [Mathematical foundations](phase-08/FOUNDATIONS.md)
+- [Result register](phase-08/RESULT-REGISTER.md)
+- [Targeted literature review](phase-08/LITERATURE-REVIEW.md)
+- [Novelty and scope assessment](phase-08/NOVELTY-ASSESSMENT.md)
+- [Lean 4 formal-verification scope](phase-08/LEAN-FORMAL-VERIFICATION.md)
+- [Execution log](phase-08/EXECUTION-LOG.md)
+- [Phase status](phase-08/PHASE-08-STATUS.md)
+- [Standalone Lean 4 project](phase-08/verification/lean/)
+- [Python exhaustive finite checks](phase-08/verification/python/phase08_operator_algebra.py)
+- [SageMath finite checks](phase-08/verification/sage/phase08_operator_algebra.sage)
+- [Combined Paper C source](Papers/Paper-C.tex)
+
+Phase 08 defines a monotone tombstone-set transition over immutable artifact identifiers. Its exact composition identity gives idempotence, commutativity, and a canonical finite-batch normal form for artifact membership. The result explicitly excludes same-slot write confluence and conditions semantic no-resurrection on complete provenance and closure before activation. Dedicated GitHub Actions run 52277284569 passed Python exhaustive checks and SageMath finite cross-checks. The corrected Lean source is awaiting its final CI build. Independent review and Phase 07 sign-off remain pending.
 
 
 ## Research paper draft — Phases 00–02
