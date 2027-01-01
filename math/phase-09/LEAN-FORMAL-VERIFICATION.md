@@ -19,7 +19,7 @@ The contracts are premises, not derived properties of arbitrary Boolean evidence
 
 - StatisticalAudit: five outcome-dependent semantic truth values and five outcome-dependent evidence decisions.
 - evidenceAccepts and allRequirementsTrue: the final accept rule and valid-system predicate.
-- falsePositiveEvent and falseNegativeEvent: rejection of a valid system and acceptance of an invalid system, respectively.
+- falsePositiveEvent and falseNegativeEvent: acceptance of an invalid system and rejection of a valid system, respectively; acceptance is the positive decision.
 - componentErrorEvent and componentErrorUnion: component-level decision/truth disagreement and the union of these events.
 - false_positive_subset_component_errors and false_negative_subset_component_errors: both global error events imply at least one component error.
 - SubadditiveRisk: an abstract normalized event-risk interface with monotonicity and finite-union subadditivity.
