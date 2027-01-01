@@ -828,29 +828,25 @@ The package defines revocation and replacement as a transition on active immutab
 
 ## Phase 09 execution record — Formal verification and mathematical audit
 
-**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; Lean 4, Python, SageMath, and Paper D build checks passed. Independent review and upstream acceptance remain pending.
+**Status:** Revised state-linked verifier and statistical audit bounds committed on branch `research/phase-09-formal-audit`.
 
-The package specifies a five-obligation audit contract covering controlled-storage removal, in-scope provenance treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. Soundness and completeness are conditional on separately justified evidence implications; a Boolean pass is not itself proof of the underlying fact.
+The Lean target now defines V(S,S',Q) over the initial state, post-request state, and exact requirement specification. It proves conditional soundness and completeness from explicit evidence contracts. It also models five outcome-dependent requirement truths and evidence decisions, proves that both false-positive rejection and false-negative acceptance imply at least one component error, and bounds each global error probability by the sum of the five supplied component-error bounds. The supplied bounds are assumptions; the development does not calibrate a test or authenticate deployed evidence.
 
-The Lean target formalizes the conjunction contract, finite union-bound composition for declared event-risk estimates, and an observation-collision impossibility result: when two internal states share the same finite behavioral transcript but disagree on an internal forgetting predicate, no deterministic transcript-only decision rule can be both sound and complete on both states.
+Python and SageMath finite checks cover the five-obligation truth table, FP/FN event inclusion, exact-rational finite-union bounds, and the transcript-collision construction. The Sage workflow now runs in Python mode to avoid read-only workspace preparse writes. The literature metadata and Paper D were corrected to reflect the published ACM Computing Surveys survey and the correct Sun et al. paper title.
 
-Python and SageMath fixtures cross-check the finite evidence truth table, exact-rational union bounds, and observation-collision construction. The literature review records prior work on algorithm-level proof of unlearning, behavioral/parametric audit taxonomies, executable release certificates, statistical audits, and black-box verification limits.
+**Verification:** Run 53143164667 passed the revised Lean 4, Python, and SageMath jobs. Paper D workflow run 53143309237 built and validated the updated PDF. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
 
-**Verification:** GitHub Actions run 53137634192 passed the Phase 09 Lean 4, Python, and SageMath jobs on source files whose blob hashes match the current branch. Paper D workflow run 53137355865 built and validated `Paper-D.pdf`; its LaTeX source is unchanged. No novelty or production-audit claim is made. Independent review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.
+
 
 
 ---
 
 ## Phase 10 execution record — Computational complexity and mathematical optimization
 
-**Status:** Conditional cost-theory package prepared on branch `research/phase-10-locality-complexity`; Lean 4, Python, SageMath, and Paper E build checks passed. Independent review and upstream acceptance remain pending.
+**Status:** Lifecycle-inclusive revision committed on branch `research/phase-10-locality-complexity`; current verification is in progress.
 
-The Phase 10 cost model explicitly separates affected-component discovery, provenance-edge traversal, unlearning/update work, checkpoint processing, retained-state handling, simultaneous request batches, assurance-strength overhead, and verification. Full retraining is represented by a reference cost proportional to total system workload.
+The operation-cost theorem now allows r <= t*m+r0, so nonzero no-op request work remains when the affected closure m is empty. Lean proves the affine locality bound C_selective <= K*m+c_r*r0 and a root-lookup extension C_operation <= (K+c_root*t)*m+(c_r+c_root)*r0. A batch theorem charges B selective operations plus index construction and cumulative refresh and compares that total against B full-retraining operations. Its sufficient condition is B*(K'*rho*n+H)+I_build+I_refresh < B*c_full*n. The dense-closure and full-scan lower bounds are explicitly identified as accounting conclusions within the declared additive model, not algorithm-independent lower bounds.
 
-The Lean target establishes: (1) an explicit linear-in-affected-region upper bound when affected edges, checkpoints, retained-state volume, and concurrent requests are bounded proportionally to the affected closure and assurance strength is bounded; (2) a strict efficiency condition when the affected region is sufficiently small relative to the full system and the resulting coefficient is lower than the full-retraining rate; (3) a lower bound that removes the advantage for dense affected closures when per-component update work is sufficiently costly; and (4) a global-scan lower bound that removes the advantage when discovery itself scans the entire system.
+The Python fixture checks affine request allowances, root lookup, and lifecycle amortization. The SageMath fixture now uses the exact integer ring ZZ. Publication metadata was corrected: Van Waerebeke et al. is ICML 2025/PMLR 267, and Allouah et al. and Wei et al. are ICLR 2025 papers. Paper E now states the lifecycle-inclusive theorem and the same accounting boundary.
 
-Python and SageMath exact-integer fixtures cross-check the finite arithmetic. The paper and literature review record prior art on SISA/sharding, convex deletion algorithms, adaptive unlearning, graph unlearning, and minimax upper/lower complexity bounds. No novelty, new algorithm, measured speedup, or production-index claim is made.
-
-Index storage, index construction/refresh, and amortized overhead are explicitly separated from the selective-operation bound. The configuration problem is stated as a deployment-specific constrained optimization under memory, audit-risk, and lineage-coverage requirements.
-
-**Verification:** GitHub Actions run 53137748370 passed the Phase 10 Lean 4, Python, and SageMath jobs on source files whose blob hashes match the current branch. Paper E workflow run 53137388904 built and validated `Paper-E.pdf`; its LaTeX source is unchanged. No measured speedup or production-index claim is made. Independent review and Phase 07–09 plus Phase 04–06 sequential dependencies remain unresolved.
+**Verification:** The revised Python and SageMath jobs passed in run 53143553320. The Lean 4 job in that run and the Paper E rebuild are pending. Independent review and Phase 07–09 plus Phase 04–06 sequential sign-off remain open.
