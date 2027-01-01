@@ -3,23 +3,16 @@ on:
   push:
     branches: ["research/phase-10-*"]
     paths: ["math/Papers/Paper-E.tex", ".github/workflows/paper-e-build.yml"]
-  pull_request:
-    branches: ["research/phase-09-formal-audit"]
-    paths: ["math/Papers/Paper-E.tex", ".github/workflows/paper-e-build.yml"]
 permissions:
   contents: write
 concurrency:
-  group: paper-e-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: paper-e-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: Paper-E.tex
@@ -37,7 +30,7 @@ jobs:
           PY
       - name: Commit generated PDF to source branch
         env:
-          TARGET_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

@@ -3,14 +3,11 @@ on:
   push:
     branches: ["research/phase-10-*"]
     paths: ["math/phase-10/verification/**", ".github/workflows/phase-10-verification.yml"]
-  pull_request:
-    branches: ["research/phase-09-formal-audit"]
-    paths: ["math/phase-10/verification/**", ".github/workflows/phase-10-verification.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: raia-phase-10-${{ github.workflow }}
+  group: raia-phase-10-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   python:
