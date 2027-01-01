@@ -10,7 +10,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: raia-phase-09-${ github.workflow }-${ github.ref }
+  group: raia-phase-09-${{ github.workflow }}
   cancel-in-progress: true
 jobs:
   python:

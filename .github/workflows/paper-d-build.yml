@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: paper-d-${ github.event.pull_request.head.ref || github.ref_name }
+  group: paper-d-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: false
 jobs:
   compile:
@@ -17,9 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: ${ github.event.pull_request.head.repo.full_name || github.repository }
-          ref: ${ github.event.pull_request.head.ref || github.ref_name }
-          token: ${ secrets.GITHUB_TOKEN }
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: xu-cheng/latex-action@v3
         with:
           root_file: Paper-D.tex
@@ -37,7 +37,7 @@ jobs:
           PY
       - name: Commit generated PDF to source branch
         env:
-          TARGET_BRANCH: ${ github.event.pull_request.head.ref || github.ref_name }
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
