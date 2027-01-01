@@ -1,6 +1,6 @@
 # Phase 10 — Status and Acceptance Record
 
-**Status: lifecycle-inclusive mathematical revision committed; current-head verification is pending. Independent mathematical review and sequential programme acceptance remain outstanding.**
+**Status: lifecycle-inclusive mathematical package and automated checks passed. Independent mathematical review and sequential programme acceptance remain outstanding.**
 
 - [x] Additive selective-operation cost decomposition is defined.
 - [x] Variables include affected closure, edges, checkpoints, retained-state volume, requests, assurance strength, and no-op request budget.
@@ -12,10 +12,10 @@
 - [x] Index memory remains a separate resource constraint.
 - [x] Publication metadata for Van Waerebeke et al., Allouah et al., and Wei et al. is corrected to ICML/ICLR 2025 proceedings.
 - [x] Python and SageMath fixtures cover no-op requests, root lookup, and amortized lifecycle comparisons.
-- [ ] Current-head Lean 4 build passes.
-- [ ] Current-head Python exact-integer checks pass.
-- [ ] Current-head SageMath ZZ checks pass.
-- [ ] Current Paper E PDF rebuild and artifact validation pass.
+- [x] Revised Lean 4 Phase 10 target passed in run 53144057119.
+- [x] Revised Python exact-integer checks passed in run 53144057119.
+- [x] Revised SageMath ZZ checks passed in run 53144057119.
+- [x] Revised Paper E PDF compiled and passed artifact validation in run 53143770311.
 - [ ] Independent mathematical review.
 - [ ] Phase 07–09 and Phase 04–06 sequential programme dependencies accepted.
 
