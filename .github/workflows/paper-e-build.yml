@@ -1,0 +1,53 @@
+name: Build RAIA Paper E
+on:
+  push:
+    branches: ["research/phase-10-*"]
+    paths: ["math/Papers/Paper-E.tex", ".github/workflows/paper-e-build.yml"]
+  pull_request:
+    branches: ["research/phase-09-formal-audit"]
+    paths: ["math/Papers/Paper-E.tex", ".github/workflows/paper-e-build.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: paper-e-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: Paper-E.tex
+          working_directory: math/Papers
+          args: -pdf -file-line-error -interaction=nonstopmode -halt-on-error
+      - name: Verify generated PDF
+        run: |
+          set -euo pipefail
+          test -s math/Papers/Paper-E.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          data = Path("math/Papers/Paper-E.pdf").read_bytes()
+          assert data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+          print(f"Verified Paper-E.pdf: {len(data):,} bytes")
+          PY
+      - name: Commit generated PDF to source branch
+        env:
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add math/Papers/Paper-E.pdf
+          if git diff --cached --quiet; then
+            echo "Paper-E.pdf is already up to date."
+            exit 0
+          fi
+          git commit -m "docs(paper): add compiled RAIA Paper E PDF"
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
+          git push origin "HEAD:$TARGET_BRANCH"

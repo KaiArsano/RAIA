@@ -837,3 +837,20 @@ The Lean target formalizes the conjunction contract, finite union-bound composit
 Python and SageMath fixtures cross-check the finite evidence truth table, exact-rational union bounds, and observation-collision construction. The literature review records prior work on algorithm-level proof of unlearning, behavioral/parametric audit taxonomies, executable release certificates, statistical audits, and black-box verification limits.
 
 **Verification:** Dedicated Phase 09 Lean, Python, SageMath, and Paper D workflows are required; their results remain pending until CI completes on the final PR head. No novelty or production-audit claim is made. Phase 07/08 and Phase 04–06 sequential dependencies remain open.
+
+
+---
+
+## Phase 10 execution record — Computational complexity and mathematical optimization
+
+**Status:** Conditional cost-theory package prepared on branch `research/phase-10-locality-complexity`; CI, independent review, and upstream acceptance remain pending.
+
+The Phase 10 cost model explicitly separates affected-component discovery, provenance-edge traversal, unlearning/update work, checkpoint processing, retained-state handling, simultaneous request batches, assurance-strength overhead, and verification. Full retraining is represented by a reference cost proportional to total system workload.
+
+The Lean target establishes: (1) an explicit linear-in-affected-region upper bound when affected edges, checkpoints, retained-state volume, and concurrent requests are bounded proportionally to the affected closure and assurance strength is bounded; (2) a strict efficiency condition when the affected region is sufficiently small relative to the full system and the resulting coefficient is lower than the full-retraining rate; (3) a lower bound that removes the advantage for dense affected closures when per-component update work is sufficiently costly; and (4) a global-scan lower bound that removes the advantage when discovery itself scans the entire system.
+
+Python and SageMath exact-integer fixtures cross-check the finite arithmetic. The paper and literature review record prior art on SISA/sharding, convex deletion algorithms, adaptive unlearning, graph unlearning, and minimax upper/lower complexity bounds. No novelty, new algorithm, measured speedup, or production-index claim is made.
+
+Index storage, index construction/refresh, and amortized overhead are explicitly separated from the selective-operation bound. The configuration problem is stated as a deployment-specific constrained optimization under memory, audit-risk, and lineage-coverage requirements.
+
+**Verification:** Dedicated Phase 10 Lean, Python, SageMath, and Paper E checks are required; results remain pending until CI completes on the final PR head. Phase 07–09 and Phase 04–06 sequential dependencies remain unresolved.

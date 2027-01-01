@@ -18,7 +18,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
 | 09 | Formal verification and mathematical audit | Conditional audit package prepared; CI, independent review, and upstream sign-off pending |
-| 10 | Computational complexity and mathematical optimization | Not started |
+| 10 | Computational complexity and mathematical optimization | Conditional locality-cost package prepared; CI, independent review, and upstream sign-off pending |
 | 11 | Unified RAIA mathematical theory | Not started |
 
 ## Phase 00
@@ -219,3 +219,20 @@ Research paper B consolidates the mathematical foundations for causal experience
 - [Paper D source](Papers/Paper-D.tex)
 
 Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. CI and independent review are pending; Phase 07/08 and earlier sequential sign-off remain acceptance gates.
+
+
+## Phase 10 — Computational Complexity and Mathematical Optimization
+
+- [Mathematical foundations](phase-10/FOUNDATIONS.md)
+- [Result register](phase-10/RESULT-REGISTER.md)
+- [Targeted literature review](phase-10/LITERATURE-REVIEW.md)
+- [Novelty and scope assessment](phase-10/NOVELTY-ASSESSMENT.md)
+- [Lean 4 formal-verification scope](phase-10/LEAN-FORMAL-VERIFICATION.md)
+- [Execution log](phase-10/EXECUTION-LOG.md)
+- [Phase status](phase-10/PHASE-10-STATUS.md)
+- [Standalone Lean 4 project](phase-10/verification/lean/)
+- [Python exact-arithmetic checks](phase-10/verification/python/phase10_complexity_checks.py)
+- [SageMath exact-arithmetic checks](phase-10/verification/sage/phase10_complexity_checks.sage)
+- [Paper E source](Papers/Paper-E.tex)
+
+Phase 10 derives an explicit affected-region upper bound and strict conditions for beating full retraining, plus lower-bound regimes where dense affected closures or full-graph discovery prevent a cost advantage. It accounts for checkpoints, retained state, concurrent requests, assurance strength, and index overhead. These are conditional results in a declared cost model, not measured performance or claims about a deployed RAIA index. CI and independent review are pending; Phase 07–09 and earlier sequential sign-off remain acceptance gates.

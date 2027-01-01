@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{hyperref}
+\title{Computational Complexity and Locality Conditions for Selective RAIA Maintenance}
+\author{Muhammad Uzair Javed}
+\date{1 January 2027}
+\newtheorem{theorem}{Theorem}[section]
+\begin{document}
+\maketitle
+\begin{abstract}
+We specify an additive cost model for selective maintenance in a revocable learning system. The model accounts separately for affected-component discovery, provenance-edge traversal, unlearning, checkpoints, retained-state volume, concurrent requests, assurance strength, and verification. Under explicit locality assumptions we derive a linear-in-affected-region upper bound and a sufficient condition for selective maintenance to cost less than full retraining. We also prove regimes in which no advantage is possible: a dense affected closure with sufficiently expensive per-component processing, and unindexed discovery that scans the full system. Index storage and amortized refresh costs are kept explicit. These are conditional cost-model results, not benchmark measurements or a claim that RAIA already satisfies the assumptions.
+\end{abstract}
+
+\section{Cost variables and decomposition}
+Let $n$ be the full-system workload-size proxy and $m$ the number of affected persistent components in the provenance closure. Let $e$ count affected edges traversed, $q$ affected checkpoints, $w$ retained-state volume, $r$ simultaneous revocation requests, and $g$ the normalized assurance-strength level. Let each coefficient below be a nonnegative integer cost rate:
+\[
+\begin{aligned}
+C_{\rm discovery}&=a_v m+a_e e,\\
+C_{\rm unlearning}&=u m+c_q q+c_w w+c_r r+c_g g m,\\
+C_{\rm verification}&=v m.
+\end{aligned}
+\]
+The selective cost is their sum:
+\[
+C_{\rm selective}=(a_v+u+v)m+a_e e+c_q q+c_w w+c_r r+c_g g m.
+\]
+The reference full-retraining cost is $C_{\rm full}=c_{\rm full}n$. Both must use the same accounting boundary and cost units.
+
+\section{Locality-conditioned upper bound}
+Assume the indexed provenance service returns the affected closure and, for the workload in question, constants $d,k,s,t,G$ satisfy
+\[
+e\leq dm,\quad q\leq km,\quad w\leq sm,\quad r\leq tm,\quad g\leq G.
+\]
+These are substantive premises. In particular, $e\leq dm$ constrains affected dependency degree, and the retained-state bound excludes unbounded shared-memory reads.
+
+Define
+\[
+K=a_v+a_e d+u+c_q k+c_w s+c_r t+c_g G+v.
+\]
+Direct substitution yields
+\[
+C_{\rm selective}\leq Km.
+\]
+
+\begin{theorem}[Conditional locality efficiency]
+If, in addition, $m\leq\rho n$ and $K\rho<c_{\rm full}$, then
+\[
+C_{\rm selective}\leq Km\leq K\rho n<c_{\rm full}n=C_{\rm full}.
+\]
+\end{theorem}
+The theorem identifies the conditions under which a selective update is cheaper. It does not establish that an implementation has a provenance index satisfying them.
+
+\section{Lower bounds and no-advantage regimes}
+Every affected component incurs the declared unlearning work, so
+\[
+C_{\rm selective}\geq um.
+\]
+If the affected closure is dense, $m=n$. If also $u\geq c_{\rm full}$, then
+\[
+C_{\rm selective}\geq un\geq c_{\rm full}n=C_{\rm full}.
+\]
+Thus no strict advantage is possible in that regime.
+
+If discovery lacks an index and scans all system components at rate $a_{\rm scan}$, then
+\[
+C_{\rm discovery}\geq a_{\rm scan}n.
+\]
+When $a_{\rm scan}\geq c_{\rm full}$, discovery alone costs at least full retraining. A small eventual affected closure does not help if identifying it requires a global scan.
+
+\section{Memory, amortization, and optimization}
+An index has a storage cost, for example
+\[
+M_{\rm index}=s_v n+s_e|E|+s_q Q,
+\]
+where $|E|$ is the indexed dependency-edge count and $Q$ the total checkpoint-index volume. Let $I_{\rm build}$ and $I_{\rm update}$ denote index construction and refresh costs. Across $B$ maintenance operations, a simple per-operation allocation is
+\[
+C_{\rm index,amortized}=\frac{I_{\rm build}+I_{\rm update}}{B}.
+\]
+The relevant selective comparison must include this overhead and compare against a full-retraining reference that uses the same workload and accounting boundary.
+
+For a finite configuration set $X$, a deployment-specific optimization can minimize $C(x)$ subject to $M(x)\leq M_{\max}$, an evidenced audit-error bound $\delta(x)\leq\delta_{\max}$, and complete in-scope lineage coverage. The feasible set may be empty; the formulation does not promise a universal optimizer.
+
+\section{Relation to prior work and limitations}
+SISA, convex deletion algorithms, adaptive unlearning, graph unlearning, and recent minimax upper/lower complexity analyses all predate this accounting model. No novelty or priority claim is made. The locality coefficient is not a new minimax bound or algorithm. The analysis does not supply rate constants, prove a deployed index has complete coverage, measure actual runtime, or guarantee that a single deletion affects only a small region.
+
+\begin{thebibliography}{9}
+\bibitem{bourtoule2021} L. Bourtoule et al., Machine Unlearning, IEEE S\&P 2021. \url{https://arxiv.org/abs/1912.03817}
+\bibitem{neel2021} S. Neel, A. Roth, and S. Sharifi-Malvajerdi, Descent-to-Delete, ALT 2021. \url{https://arxiv.org/abs/2007.02923}
+\bibitem{gupta2021} V. Gupta et al., Adaptive Machine Unlearning, 2021. \url{https://arxiv.org/abs/2106.04378}
+\bibitem{pan2022} C. Pan, E. Chien, and O. Milenkovic, Unlearning Graph Classifiers with Limited Data Resources, 2022. \url{https://arxiv.org/abs/2211.03216}
+\bibitem{waerebeke2025} M. Van Waerebeke et al., When to Forget? Complexity Trade-offs in Machine Unlearning, 2025. \url{https://arxiv.org/abs/2502.17323}
+\bibitem{allouah2024} Y. Allouah et al., The Utility and Complexity of in- and out-of-Distribution Machine Unlearning, 2024/2026. \url{https://arxiv.org/abs/2412.09119}
+\bibitem{wei2024} S. Wei et al., Provable unlearning in topic modeling and downstream tasks, 2024. \url{https://arxiv.org/abs/2411.12600}
+\bibitem{idsisa2026} D. SK et al., IDSISA: Influence-Distilled Sharded Training for Efficient Machine Unlearning, 2026. \url{https://arxiv.org/abs/2611.06519}
+\end{thebibliography}
+\end{document}
