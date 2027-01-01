@@ -11,33 +11,73 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give a conditional audit contract for a revocable AI system. The contract separates controlled-storage removal, dependency treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. We prove conjunction-based acceptance sound and complete relative to explicit component evidence implications. We formalize finite union-bound composition of audit errors without assuming independence. Finally, deterministic black-box verification from a fixed finite behavioral transcript cannot be both sound and complete for an internal forgetting predicate when two states share the transcript but disagree on that predicate. These are abstract mathematical contracts, not certificates for a deployed system.
+We give a conditional audit contract for a revocable AI system. The contract separates controlled-storage removal, dependency treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. We define a state-transition verifier $V(S,S',Q)$ and prove conjunction-based acceptance sound and complete relative to explicit component evidence implications. We then connect the final accept/reject rule to statistical false-positive and false-negative events: if each of five component decisions has a justified error bound, both global error probabilities are bounded by the sum of those bounds, without an independence assumption. Finally, deterministic black-box verification from a fixed finite behavioral transcript cannot be both sound and complete for an internal forgetting predicate when two states share the transcript but disagree on that predicate. These are abstract mathematical contracts, not certificates for a deployed system.
 \end{abstract}
 
-\section{Audit specification}
-Let $S,S'$ be the declared initial and post-request states and let $Q$ be the verification specification. We write
+\section{Audit specification and state-transition verifier}
+Let $S$ and $S'$ be the declared initial and post-request states, and let $Q$ be a specification containing five predicates on this transition:
 \[
-V(S,S',Q).
+Q_{\mathrm{store}},\quad Q_{\mathrm{lineage}},\quad
+Q_{\mathrm{forget}},\quad Q_{\mathrm{retain}},\quad Q_{\mathrm{audit}}.
 \]
-The five separate obligations are removal from controlled storage, treatment of registered dependencies, unlearning fidelity relative to a declared retained-data reference, preservation of specified retained capabilities, and verifier reliability. A single behavioral score cannot substitute for all five.
+They represent controlled-storage removal, treatment of registered dependencies, unlearning fidelity relative to a declared retained-data reference, preservation of specified retained capabilities, and verifier reliability.
+
+Let $E_i(S,S')$ be the corresponding state-transition evidence decision for obligation $i$. Define
+\[
+V(S,S',Q)\iff
+E_{\mathrm{store}}(S,S')\land E_{\mathrm{lineage}}(S,S')
+\land E_{\mathrm{forget}}(S,S')\land E_{\mathrm{retain}}(S,S')
+\land E_{\mathrm{audit}}(S,S').
+\]
+The Lean definition indexes the evidence structure by the exact specification $Q$, so evidence for a different specification cannot be silently reused.
 
 \section{Conditional soundness and completeness}
-Let $e=(e_s,e_l,e_u,e_r,e_v)\in\{0,1\}^5$ be evidence flags. Accept exactly when all five flags are true. Let $P_s,P_l,P_u,P_r,P_v$ be the corresponding system facts. Under the component soundness implications $e_i=1\Rightarrow P_i$, acceptance implies all five facts. Under completeness implications $P_i\Rightarrow e_i=1$, all five facts imply acceptance. The implications are premises: a Boolean flag does not establish its own semantic validity.
+For each component, require an evidence-to-fact implication:
+\[
+E_i(S,S')=\mathrm{true}\Longrightarrow Q_i(S,S').
+\]
+Under these five premises, acceptance by $V$ implies all five semantic requirements. Conversely, if each semantic requirement implies that its corresponding evidence decision passes,
+\[
+Q_i(S,S')\Longrightarrow E_i(S,S')=\mathrm{true},
+\]
+then satisfaction of all five requirements implies acceptance by $V$.
 
-\section{Probabilistic error aggregation}
-For a valid-system hypothesis $H_0$ and a rejection event $R$, define
+These implications are premises, not consequences of a Boolean flag. A log entry, digest, successful test, or signature does not by itself establish the semantic proposition represented by the evidence bit. Operational justification requires an explicit trust model, authenticated inputs, and coverage of the complete claimed state boundary.
+
+\section{Statistical false-positive and false-negative bounds}
+Let $\Omega$ be the outcome space for audit randomness, sampling, or variable observations. For each outcome $\omega$ and each of the five obligations, let $T_i(\omega)\in\{0,1\}$ denote semantic truth and $D_i(\omega)\in\{0,1\}$ denote the evidence decision. The audit accepts exactly when all five $D_i$ equal one; the system is valid exactly when all five $T_i$ equal one.
+
+Define the component error event
 \[
-E_{\mathrm{FP}}=H_0\cap R,\qquad
-E_{\mathrm{FN}}=H_0^c\cap R^c.
+E_i=\{\omega:D_i(\omega)\ne T_i(\omega)\}.
 \]
-For error events $E_1,\ldots,E_k$ with justified bounds
-$\mathbb P(E_i)\leq\varepsilon_i$, subadditivity gives
+The false-positive event (reject a valid system) and false-negative event (accept an invalid system) are
 \[
-\mathbb P\left(\bigcup_{i=1}^k E_i\right)
-\leq\sum_{i=1}^k\mathbb P(E_i)
-\leq\sum_{i=1}^k\varepsilon_i.
+\begin{aligned}
+E_{\mathrm{FP}}
+&=\{\omega:\forall i,\ T_i(\omega)=1
+\text{ and }\exists j,\ D_j(\omega)=0\},\\
+E_{\mathrm{FN}}
+&=\{\omega:\exists i,\ T_i(\omega)=0
+\text{ and }\forall j,\ D_j(\omega)=1\}.
+\end{aligned}
 \]
-No independence assumption is needed. The result does not generate the individual bounds or establish that a chosen sampling procedure justifies them.
+A rejected valid system must have at least one component decision that disagrees with truth. An accepted invalid system must also have at least one such disagreement. Thus
+\[
+E_{\mathrm{FP}}\subseteq\bigcup_{i=1}^{5}E_i,
+\qquad
+E_{\mathrm{FN}}\subseteq\bigcup_{i=1}^{5}E_i.
+\]
+For any probability measure and justified component-error bounds
+$\mathbb{P}(E_i)\leq\varepsilon_i$, monotonicity and the union bound give
+\[
+\mathbb{P}(E_{\mathrm{FP}})\leq\sum_{i=1}^{5}\varepsilon_i,
+\qquad
+\mathbb{P}(E_{\mathrm{FN}})\leq\sum_{i=1}^{5}\varepsilon_i.
+\]
+No independence assumption is needed. The Lean theorem formalizes the event inclusions and both aggregate bounds from the component-bound premises.
+
+This result does not derive the $\varepsilon_i$. They must be justified by a concrete statistical model, sampling design, confidence procedure, or external certificate. A benchmark error rate is not automatically a distribution-free guarantee; adaptive queries require an additional analysis.
 
 \section{Finite-transcript impossibility}
 Let $O_q(S)$ be the transcript from a fixed finite query protocol and let $F_{\mathrm{int}}(S)$ be an internal forgetting predicate. Suppose
@@ -46,19 +86,20 @@ O_q(S_0)=O_q(S_1),\qquad
 F_{\mathrm{int}}(S_0)=1,\qquad
 F_{\mathrm{int}}(S_1)=0.
 \]
-Any deterministic decision function of the transcript returns the same answer on both states. It cannot accept $S_0$ and reject $S_1$. Therefore it cannot be both sound and complete on a state class containing this observation collision.
+Any deterministic decision function of the transcript returns the same answer on both states. It cannot accept $S_0$ and reject $S_1$, and therefore cannot be both sound and complete on a state class containing this observation collision.
 
 This does not make behavioral tests useless: they can reject candidates or estimate a defined behavioral discrepancy. They cannot identify an arbitrary hidden-state property that is not identifiable from the transcript.
 
 \section{Prior art and limitations}
-Algorithm-level proof-of-unlearning definitions, behavioral and parametric verification taxonomies, computational indistinguishability, statistical auditing, and executable release certificates already exist. No novelty or priority claim is made. This paper specifies a five-obligation contract and formalizes its conditional logic, finite error aggregation, and observation-identifiability limit. It does not establish deployed evidence authenticity, complete provenance, empirical false-positive or false-negative rates, or production correctness.
+Algorithm-level proof-of-unlearning definitions, behavioral and parametric verification taxonomies, computational indistinguishability, statistical auditing, and executable release certificates already exist. No novelty or priority claim is made. This paper specifies a five-obligation interface and formalizes its conditional logic, the link from the conjunction decision to FP/FN risk, finite error aggregation, and an observation-identifiability limit. It does not establish deployed evidence authenticity, complete provenance, calibrated component error rates, or production correctness.
 
 \begin{thebibliography}{9}
 \bibitem{weng2022} J. Weng et al., Proof of Unlearning: Definitions and Instantiation, 2022. \url{https://arxiv.org/abs/2210.11334}
-\bibitem{xue2025} L. Xue et al., Towards Reliable Forgetting: A Survey on Machine Unlearning Verification, 2025. \url{https://arxiv.org/abs/2506.15115}
+\bibitem{xue2026} L. Xue et al., Towards Reliable Forgetting: A Survey on Machine Unlearning Verification, ACM Computing Surveys, 2026. DOI: \url{https://doi.org/10.1145/3807451}
 \bibitem{brimhall2025} B. Brimhall et al., Mirror Mirror on the Wall, Have I Forgotten it All?, 2025. \url{https://arxiv.org/abs/2505.08138}
 \bibitem{zhao2026} Z. Zhao et al., From Mathematical to Executable Certificates for Machine Unlearning, 2026. \url{https://arxiv.org/abs/2610.02268}
 \bibitem{zhou2026} L. Zhou et al., Rethinking the Verification of Machine Unlearning, 2026. \url{https://arxiv.org/abs/2611.18658}
-\bibitem{sun2026} J. Sun et al., SMI: Statistical Membership Inference for Reliable Unlearned Model Auditing, 2026. \url{https://arxiv.org/abs/2602.01150}
+\bibitem{sun2026} J. Sun et al., Statistical MIA: Rethinking Membership Inference Attack for Reliable Unlearning Auditing, 2026. \url{https://arxiv.org/abs/2602.01150}
+\bibitem{sarmasarkar2026} S. Sarmasarkar, A. Koloskova, and S. Koyejo, Auditing of Unlearning Algorithms, 2026. \url{https://arxiv.org/abs/2607.05898}
 \end{thebibliography}
 \end{document}

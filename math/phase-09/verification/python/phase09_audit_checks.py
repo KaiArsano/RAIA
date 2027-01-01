@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact finite checks for the Phase 09 audit contract."""
+"""Finite exact checks for the Phase 09 verifier and statistical audit model."""
 
 from fractions import Fraction
 from itertools import product
@@ -16,17 +16,31 @@ def subsets(n: int) -> list[frozenset[int]]:
     ]
 
 
-def check_acceptance_contract() -> int:
+def check_five_obligation_acceptance() -> int:
     checked = 0
     for flags in product((False, True), repeat=5):
         accepted = all(flags)
-        requirements = tuple(flags)  # fixture: each evidence flag is sound/complete
+        requirements = tuple(flags)
         assert accepted == all(requirements)
-        if accepted:
-            assert all(requirements)
-        if all(requirements):
-            assert accepted
         checked += 1
+    return checked
+
+
+def check_statistical_error_inclusions() -> int:
+    """Exhaustively verify FP/FN events imply at least one component error."""
+    checked = 0
+    for truth in product((False, True), repeat=5):
+        for evidence in product((False, True), repeat=5):
+            valid_system = all(truth)
+            audit_accepts = all(evidence)
+            false_positive = valid_system and not audit_accepts
+            false_negative = (not valid_system) and audit_accepts
+            component_error = any(
+                evidence[i] != truth[i] for i in range(5)
+            )
+            assert not false_positive or component_error
+            assert not false_negative or component_error
+            checked += 1
     return checked
 
 
@@ -35,41 +49,50 @@ def check_exact_union_bound() -> int:
     assert sum(weights) == 1
     all_events = subsets(len(weights))
     checked = 0
-    for a in all_events:
-        for b in all_events:
-            assert probability(a | b, weights) <= probability(a, weights) + probability(b, weights)
+    for left in all_events:
+        for right in all_events:
+            assert probability(left | right, weights) <= (
+                probability(left, weights) + probability(right, weights)
+            )
             checked += 1
-    for a in all_events:
-        for b in all_events:
-            for c in all_events:
-                lhs = probability(a | b | c, weights)
-                rhs = probability(a, weights) + probability(b, weights) + probability(c, weights)
+    for left in all_events:
+        for middle in all_events:
+            for right in all_events:
+                lhs = probability(left | middle | right, weights)
+                rhs = (
+                    probability(left, weights)
+                    + probability(middle, weights)
+                    + probability(right, weights)
+                )
                 assert lhs <= rhs
                 checked += 1
     return checked
 
 
 def check_observation_collision() -> int:
-    # Same visible transcript, different hidden forgetting status.
     states = ((0, True), (0, False), (1, True), (1, False))
     observations = sorted({visible for visible, _ in states})
     decision_maps = list(product((False, True), repeat=len(observations)))
     checked = 0
     for decision_map in decision_maps:
         decide = dict(zip(observations, decision_map))
-        exact_on_all_states = all(decide[visible] == forgotten for visible, forgotten in states)
+        exact_on_all_states = all(
+            decide[visible] == forgotten for visible, forgotten in states
+        )
         assert not exact_on_all_states
         checked += 1
     return checked
 
 
 def main() -> None:
-    truth_rows = check_acceptance_contract()
+    truth_rows = check_five_obligation_acceptance()
+    classification_rows = check_statistical_error_inclusions()
     union_cases = check_exact_union_bound()
     observation_rules = check_observation_collision()
     print(
-        "Phase 09 finite checks passed:",
-        f"{truth_rows} evidence rows;",
+        "Phase 09 exact checks passed:",
+        f"{truth_rows} five-obligation rows;",
+        f"{classification_rows} FP/FN classifications;",
         f"{union_cases} exact-rational union cases;",
         f"{observation_rules} observation-only decision maps.",
     )

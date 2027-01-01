@@ -3,13 +3,17 @@
 - Read the Phase 09 roadmap objective and required result.
 - Inspected the Phase 07/08 unlearning and artifact-revocation interfaces to preserve their assumptions and limitations.
 - Reviewed prior work on proof of unlearning, behavioral/parametric verification, computational indistinguishability, statistical auditing, and executable release certification.
-- Defined five independent audit obligations and separated conditional evidence soundness from completeness.
-- Formalized finite union-bound composition for a subadditive event-risk functional.
-- Formalized the finite-transcript observation-collision impossibility result.
-- Added exact-rational Python and SageMath fixtures for the evidence truth table, union-bound arithmetic, and observation collision.
-- Added Paper D as a Phase 09-only manuscript.
-- CI run 53137634192 completed successfully: standalone Lean 4 Phase 09 build, Python exact-rational checks, and SageMath exact-rational checks all passed.
-- Paper D workflow run 53137355865 compiled the LaTeX source, verified the PDF artifact, and committed `math/Papers/Paper-D.pdf`.
-- The validated Lean/Python/Sage source blob hashes match the current Phase 09 branch; the final workflow retains the SageMath invocation used by the successful run.
+- Defined five distinct state-transition obligations and typed the evidence contract by the exact specification.
+- Replaced the abstract evidence-only interface with V(S,S',Q), whose inputs are the initial state, post-request state, and requirement specification.
+- Proved conditional soundness and completeness from explicit state-indexed evidence-to-fact and fact-to-evidence premises.
+- Defined outcome-dependent truth and evidence decisions for all five components, along with the final conjunction-based acceptance rule.
+- Proved that false-positive and false-negative events each imply at least one component decision error.
+- Proved that both global error probabilities are bounded by the sum of the five supplied component-error bounds under finite-union subadditivity.
+- Retained the deterministic finite-transcript observation-collision theorem.
+- Extended Python and SageMath exact-rational fixtures to exhaustively check the FP/FN event inclusions and union-bound arithmetic.
+- Corrected the SageMath workflow to use Sage's Python interpreter, avoiding the direct-script preparse write against a read-only workspace.
+- Corrected the Sun et al. title, recorded the Xue et al. ACM Computing Surveys publication, and added the missing hypothesis-testing audit reference.
+- Updated Paper D to state the actual verifier, FP/FN events, the conditional probability bounds, and their limitations.
+- Current-head verification and the Paper D rebuild are pending; prior green runs do not validate this revised head.
 - Independent mathematical review: pending.
 - Phase 07/08 and Phase 04–06 sequential dependency sign-off: pending.

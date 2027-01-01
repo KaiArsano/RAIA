@@ -1,34 +1,34 @@
-# Independent SageMath exact-rational cross-checks for Phase 09.
+# Independent SageMath exact-rational checks for Phase 09.
+# This source is executed with Sage's -python mode and uses QQ explicitly.
 from itertools import product
 from sage.all import QQ
 
-Q = QQ
+weights = (QQ(1) / 6, QQ(2) / 6, QQ(3) / 6)
+assert sum(weights) == QQ(1)
 
 
-def event_probability(event, weights):
-    return sum((weights[i] for i in event), Q(0))
+def event_probability(event, distribution):
+    return sum((distribution[i] for i in event), QQ(0))
 
 
-weights = (Q(1) / 6, Q(2) / 6, Q(3) / 6)
-assert sum(weights) == 1
 events = [
     frozenset(i for i in range(3) if mask & (1 << i))
     for mask in range(8)
 ]
 union_cases = 0
-for a in events:
-    for b in events:
-        assert event_probability(a | b, weights) <= (
-            event_probability(a, weights) + event_probability(b, weights)
+for left in events:
+    for right in events:
+        assert event_probability(left | right, weights) <= (
+            event_probability(left, weights) + event_probability(right, weights)
         )
         union_cases += 1
-for a in events:
-    for b in events:
-        for c in events:
-            assert event_probability(a | b | c, weights) <= (
-                event_probability(a, weights)
-                + event_probability(b, weights)
-                + event_probability(c, weights)
+for left in events:
+    for middle in events:
+        for right in events:
+            assert event_probability(left | middle | right, weights) <= (
+                event_probability(left, weights)
+                + event_probability(middle, weights)
+                + event_probability(right, weights)
             )
             union_cases += 1
 
@@ -36,6 +36,20 @@ truth_rows = 0
 for flags in product((False, True), repeat=5):
     assert all(flags) == all(tuple(flags))
     truth_rows += 1
+
+classification_rows = 0
+for truth in product((False, True), repeat=5):
+    for evidence in product((False, True), repeat=5):
+        valid_system = all(truth)
+        audit_accepts = all(evidence)
+        false_positive = valid_system and not audit_accepts
+        false_negative = (not valid_system) and audit_accepts
+        component_error = any(
+            evidence[i] != truth[i] for i in range(5)
+        )
+        assert not false_positive or component_error
+        assert not false_negative or component_error
+        classification_rows += 1
 
 states = ((0, True), (0, False), (1, True), (1, False))
 decision_maps = 0
@@ -45,8 +59,9 @@ for decisions in product((False, True), repeat=2):
     decision_maps += 1
 
 print(
-    "Phase 09 SageMath checks passed:",
-    truth_rows, "evidence rows;",
+    "Phase 09 SageMath QQ checks passed:",
+    truth_rows, "five-obligation rows;",
+    classification_rows, "FP/FN classifications;",
     union_cases, "exact-rational union cases;",
-    decision_maps, "observation-only decision maps.",
+    decision_maps, "observation-only decision maps."
 )
