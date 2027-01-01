@@ -3,14 +3,11 @@ on:
   push:
     branches: ["research/phase-09-*"]
     paths: ["math/phase-09/verification/**", ".github/workflows/phase-09-verification.yml"]
-  pull_request:
-    branches: ["research/phase-08-revocation-composition"]
-    paths: ["math/phase-09/verification/**", ".github/workflows/phase-09-verification.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: raia-phase-09-${{ github.workflow }}
+  group: raia-phase-09-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   python:
