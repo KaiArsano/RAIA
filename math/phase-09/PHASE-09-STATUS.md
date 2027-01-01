@@ -1,6 +1,6 @@
 # Phase 09 — Status and Acceptance Record
 
-**Status: revised formalization committed; current-head verification is pending. Independent mathematical review and sequential programme acceptance remain outstanding.**
+**Status: conventional false-positive/false-negative labels corrected; rerun of the affected Lean, Python, SageMath, and Paper D checks is pending. Independent mathematical review and sequential programme acceptance remain outstanding.**
 
 - [x] Five separate state-transition obligations are defined in the specification.
 - [x] V(S,S',Q) is explicitly defined over the initial state, post-request state, and exact requirement specification.
@@ -12,8 +12,8 @@
 - [x] Python and SageMath finite fixtures cover the event-inclusion truth table as well as rational union bounds.
 - [x] The SageMath workflow invokes Sage in Python mode to avoid source-tree preparse writes on a read-only mount.
 - [x] Literature metadata and Paper D's verifier/error-model description have been corrected.
-- [x] Revised Lean 4, Python, and SageMath verification passed in run 53143164667.
-- [x] Revised Paper D PDF build and artifact validation passed in run 53143309237.
+- [ ] Re-run Lean 4, Python, and SageMath after correcting the conventional FP/FN labels.
+- [ ] Rebuild and validate Paper D after correcting the FP/FN definitions.
 - [ ] Independent mathematical review.
 - [ ] Phase 07/08 merged and accepted; Phase 04–06 upstream programme dependencies resolved.
 
