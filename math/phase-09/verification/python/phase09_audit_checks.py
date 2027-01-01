@@ -33,8 +33,9 @@ def check_statistical_error_inclusions() -> int:
         for evidence in product((False, True), repeat=5):
             valid_system = all(truth)
             audit_accepts = all(evidence)
-            false_positive = valid_system and not audit_accepts
-            false_negative = (not valid_system) and audit_accepts
+            # Positive decision means the audit accepts the system.
+            false_positive = (not valid_system) and audit_accepts
+            false_negative = valid_system and not audit_accepts
             component_error = any(
                 evidence[i] != truth[i] for i in range(5)
             )

@@ -45,11 +45,11 @@ The final audit accepts exactly when all five D_i are true. The system is valid 
 
 A component error event is E_i = {omega : D_i(omega) differs from T_i(omega)}.
 
-The false-positive event is:
-FP = {omega : all T_i(omega) are true and at least one D_i(omega) is false}.
+Taking audit acceptance as the positive decision, the false-positive event is:
+FP = {omega : at least one T_i(omega) is false and all D_i(omega) are true}.
 
 The false-negative event is:
-FN = {omega : at least one T_i(omega) is false and all D_i(omega) are true}.
+FN = {omega : all T_i(omega) are true and at least one D_i(omega) is false}.
 
 Both error events are subsets of the union E_1 union ... union E_5. Therefore, for any probability measure and any justified component bounds P(E_i) <= epsilon_i, the union bound yields both:
 
