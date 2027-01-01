@@ -134,7 +134,9 @@ theorem selective_cost_beats_full_retraining
       <= batchSize * (totalCoefficient * affected + fixedBatchOverhead) +
         indexBuildCost + indexRefreshCost := by
           exact Nat.add_le_add_right
-            (Nat.mul_le_mul_left batchSize hCost) _
+            (Nat.add_le_add_right
+              (Nat.mul_le_mul_left batchSize hCost) indexBuildCost)
+            indexRefreshCost
     _ <= batchSize * (totalCoefficient * (rho * totalSize) +
         fixedBatchOverhead) + indexBuildCost + indexRefreshCost := by
           have hAffected :
@@ -142,7 +144,9 @@ theorem selective_cost_beats_full_retraining
                 totalCoefficient * (rho * totalSize) + fixedBatchOverhead :=
             Nat.add_le_add_right (Nat.mul_le_mul_left totalCoefficient hLocal) _
           exact Nat.add_le_add_right
-            (Nat.mul_le_mul_left batchSize hAffected) _
+            (Nat.add_le_add_right
+              (Nat.mul_le_mul_left batchSize hAffected) indexBuildCost)
+            indexRefreshCost
     _ < batchSize * (fullRate * totalSize) := hLifecycle
 
 /-- This is an accounting lower bound because the declared cost function
