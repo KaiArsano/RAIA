@@ -17,7 +17,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
-| 09 | Formal verification and mathematical audit | Revised state-linked verifier and FP/FN bounds; revised Lean/Python/SageMath run 53143164667 and Paper D run 53143309237 passed; independent re-review and upstream sign-off pending |
+| 09 | Formal verification and mathematical audit | Revised state-linked verifier and FP/FN bounds; corrected-head Lean/Python/SageMath run 53144756954 and Paper D run 53144819974 passed; independent re-review and upstream sign-off pending |
 | 10 | Computational complexity and mathematical optimization | Lifecycle-amortized locality cost theorem; revised Lean/Python/SageMath run 53144057119 and Paper E build 53143770311 passed; independent review/upstream sign-off pending |
 | 11 | Unified RAIA mathematical theory | Not started |
 
