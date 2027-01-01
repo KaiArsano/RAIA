@@ -12,8 +12,9 @@
 - [x] Python and SageMath finite fixtures cover the event-inclusion truth table as well as rational union bounds.
 - [x] The SageMath workflow invokes Sage in Python mode to avoid source-tree preparse writes on a read-only mount.
 - [x] Literature metadata and Paper D's verifier/error-model description have been corrected.
-- [ ] Re-run Lean 4, Python, and SageMath after correcting the conventional FP/FN labels.
-- [ ] Rebuild and validate Paper D after correcting the FP/FN definitions.
+- [x] Revised Python exact-rational and SageMath QQ fixtures passed in run 53144756954.
+- [ ] Revised Lean 4 build is running in run 53144756954.
+- [x] Corrected Paper D compiled and its PDF artifact passed validation in run 53144819974.
 - [ ] Independent mathematical review.
 - [ ] Phase 07/08 merged and accepted; Phase 04–06 upstream programme dependencies resolved.
 
