@@ -18,7 +18,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
 | 09 | Formal verification and mathematical audit | Revised state-linked verifier and FP/FN bounds; revised Lean/Python/SageMath run 53143164667 and Paper D run 53143309237 passed; independent re-review and upstream sign-off pending |
-| 10 | Computational complexity and mathematical optimization | Revised affine locality and lifecycle-amortized cost model; revised Python/SageMath passed in run 53143553320; Lean and Paper E rebuild pending |
+| 10 | Computational complexity and mathematical optimization | Lifecycle-amortized locality cost theorem; revised Lean/Python/SageMath run 53144057119 and Paper E build 53143770311 passed; independent review/upstream sign-off pending |
 | 11 | Unified RAIA mathematical theory | Not started |
 
 ## Phase 00
@@ -235,4 +235,4 @@ Phase 09 now defines V(S,S',Q) over the initial state, post-request state, and e
 - [SageMath exact-arithmetic checks](phase-10/verification/sage/phase10_complexity_checks.sage)
 - [Paper E source](Papers/Paper-E.tex)
 
-Phase 10 now bounds the cost affinely as K*m plus fixed no-op request overhead, includes one closure-root lookup per request, and proves a batch lifecycle comparison that charges index construction and cumulative refresh over B operations against B full-retraining operations. Lower bounds are qualified as accounting results within the declared additive model. Revised Python and SageMath ZZ checks passed in run 53143553320; the new Lean build and Paper E rebuild are pending. Independent review and Phase 07–09 plus Phase 04–06 sequential dependencies remain open.
+Phase 10 now bounds the cost affinely as K*m plus fixed no-op request overhead, includes one closure-root lookup per request, and proves a batch lifecycle comparison that charges index construction and cumulative refresh over B operations against B full-retraining operations. Lower bounds are qualified as accounting results within the declared additive model. Corrected-head Lean/Python/SageMath checks passed in run 53144057119; Paper E build and PDF artifact validation passed in run 53143770311. Independent review and Phase 07–09 plus Phase 04–06 sequential dependencies remain open.
