@@ -834,4 +834,4 @@ The Lean target defines V(S,S',Q) over the initial state, post-request state, an
 
 The component-error bounds remain assumptions; this phase does not calibrate a test or authenticate deployed evidence. Python and SageMath fixtures cross-check the finite truth tables, event inclusions, exact-rational union bounds, and observation-collision construction. The SageMath workflow uses Sage's Python mode to avoid source-tree preparse writes on a read-only mount. The literature review and Paper D metadata were corrected.
 
-**Verification:** Run 53143164667 passed the revised Lean 4, Python, and SageMath checks. Paper D run 53143309237 compiled and validated the revised PDF. No novelty, deployment, or production-audit claim is made. Independent re-review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.
+**Verification:** Corrected-head run 53144756954 passed the Lean 4, Python, and SageMath checks. Paper D run 53144819974 compiled and validated the corrected PDF. No novelty, deployment, or production-audit claim is made. Independent re-review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.
