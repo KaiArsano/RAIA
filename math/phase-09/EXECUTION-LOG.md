@@ -17,6 +17,6 @@
 - Corrected the SageMath workflow to use Sage's Python interpreter, avoiding the direct-script preparse write against a read-only workspace.
 - Corrected the Sun et al. title, recorded the Xue et al. ACM Computing Surveys publication, and added the missing hypothesis-testing audit reference.
 - Updated Paper D to state the actual verifier, FP/FN events, the conditional probability bounds, and their limitations.
-- Verification of the corrected FP/FN naming revision is pending; the earlier green runs predate this final correction.
+- Final corrected-head verification and Paper D build are recorded above; these supersede earlier pre-terminology-correction runs.
 - Independent mathematical review: pending.
 - Phase 07/08 and Phase 04–06 sequential dependency sign-off: pending.
