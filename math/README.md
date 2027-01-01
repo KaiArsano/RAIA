@@ -17,7 +17,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
-| 09 | Formal verification and mathematical audit | Conditional audit package prepared; CI, independent review, and upstream sign-off pending |
+| 09 | Formal verification and mathematical audit | Conditional audit package; Lean 4/Python/SageMath CI and Paper D build passed; independent review and upstream sign-off pending |
 | 10 | Computational complexity and mathematical optimization | Not started |
 | 11 | Unified RAIA mathematical theory | Not started |
 
@@ -218,4 +218,4 @@ Research paper B consolidates the mathematical foundations for causal experience
 - [SageMath exact-rational checks](phase-09/verification/sage/phase09_audit_checks.sage)
 - [Paper D source](Papers/Paper-D.tex)
 
-Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. CI and independent review are pending; Phase 07/08 and earlier sequential sign-off remain acceptance gates.
+Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. Lean 4, Python, and SageMath CI passed in run 53137634192; Paper D PDF build passed in run 53137355865. Independent mathematical review and Phase 07/08 plus Phase 04–06 sequential sign-off remain acceptance gates.

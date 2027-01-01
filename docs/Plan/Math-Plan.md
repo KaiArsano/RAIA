@@ -828,7 +828,7 @@ The package defines revocation and replacement as a transition on active immutab
 
 ## Phase 09 execution record — Formal verification and mathematical audit
 
-**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; CI, independent review, and upstream acceptance remain pending.
+**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; Lean 4, Python, SageMath, and Paper D build checks passed. Independent review and upstream acceptance remain pending.
 
 The package specifies a five-obligation audit contract covering controlled-storage removal, in-scope provenance treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. Soundness and completeness are conditional on separately justified evidence implications; a Boolean pass is not itself proof of the underlying fact.
 
@@ -836,4 +836,4 @@ The Lean target formalizes the conjunction contract, finite union-bound composit
 
 Python and SageMath fixtures cross-check the finite evidence truth table, exact-rational union bounds, and observation-collision construction. The literature review records prior work on algorithm-level proof of unlearning, behavioral/parametric audit taxonomies, executable release certificates, statistical audits, and black-box verification limits.
 
-**Verification:** Dedicated Phase 09 Lean, Python, SageMath, and Paper D workflows are required; their results remain pending until CI completes on the final PR head. No novelty or production-audit claim is made. Phase 07/08 and Phase 04–06 sequential dependencies remain open.
+**Verification:** GitHub Actions run 53137634192 passed the Phase 09 Lean 4, Python, and SageMath jobs on source files whose blob hashes match the current branch. Paper D workflow run 53137355865 built and validated `Paper-D.pdf`; its LaTeX source is unchanged. No novelty or production-audit claim is made. Independent review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.

@@ -8,6 +8,8 @@
 - Formalized the finite-transcript observation-collision impossibility result.
 - Added exact-rational Python and SageMath fixtures for the evidence truth table, union-bound arithmetic, and observation collision.
 - Added Paper D as a Phase 09-only manuscript.
-- Lean 4, Python, SageMath, and Paper D CI results: pending on the final PR head.
+- CI run 53137634192 completed successfully: standalone Lean 4 Phase 09 build, Python exact-rational checks, and SageMath exact-rational checks all passed.
+- Paper D workflow run 53137355865 compiled the LaTeX source, verified the PDF artifact, and committed `math/Papers/Paper-D.pdf`.
+- The validated Lean/Python/Sage source blob hashes match the current Phase 09 branch; the final workflow retains the SageMath invocation used by the successful run.
 - Independent mathematical review: pending.
 - Phase 07/08 and Phase 04–06 sequential dependency sign-off: pending.
