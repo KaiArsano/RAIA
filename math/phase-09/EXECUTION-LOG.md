@@ -7,7 +7,7 @@
 - Replaced the abstract evidence-only interface with V(S,S',Q), whose inputs are the initial state, post-request state, and requirement specification.
 - Proved conditional soundness and completeness from explicit state-indexed evidence-to-fact and fact-to-evidence premises.
 - Defined outcome-dependent truth and evidence decisions for all five components, along with the final conjunction-based acceptance rule.
-- Proved that false-positive and false-negative events each imply at least one component decision error.
+- Proved that false-positive (accept-invalid) and false-negative (reject-valid) events each imply at least one component decision error, using audit acceptance as the positive decision.
 - Proved that both global error probabilities are bounded by the sum of the five supplied component-error bounds under finite-union subadditivity.
 - Retained the deterministic finite-transcript observation-collision theorem.
 - Extended Python and SageMath exact-rational fixtures to exhaustively check the FP/FN event inclusions and union-bound arithmetic.
