@@ -76,33 +76,29 @@ theorem selective_cost_local_affine_upper_bound
         verificationRate) * affected + requestRate * noOpRequestBudget := by
       ring
 
-/-- Add the initial closure-root lookup cost for every request, including
-    no-op requests, to the locality-bound operation cost. -/
+/-- Add one initial closure-root lookup per request, including no-op requests,
+    to a locality-bound operation cost. K is the coefficient from the full
+    selective-operation model, not a reduced submodel. -/
 theorem selective_cost_with_root_lookup_affine_upper_bound
-    (cost rootLookupRate requestRate requestsPerAffected noOpRequestBudget
-      affected : Nat)
-    (hCost : cost <=
-      localCoefficient 0 0 0 0 0 requestRate 0 0 0 0 0
-        requestsPerAffected 0 * affected + requestRate * noOpRequestBudget)
-    (hRequests : requests <= requestsPerAffected * affected + noOpRequestBudget) :
+    (cost coefficient rootLookupRate requestRate requestsPerAffected
+      noOpRequestBudget affected requests : Nat)
+    (hCost : cost <= coefficient * affected +
+      requestRate * noOpRequestBudget)
+    (hRequests : requests <= requestsPerAffected * affected +
+      noOpRequestBudget) :
     cost + rootLookupRate * requests <=
-      (localCoefficient 0 0 0 0 0 requestRate 0 0 0 0 0
-        requestsPerAffected 0 + rootLookupRate * requestsPerAffected) * affected +
+      (coefficient + rootLookupRate * requestsPerAffected) * affected +
       (requestRate + rootLookupRate) * noOpRequestBudget := by
   calc
     cost + rootLookupRate * requests
-      <= localCoefficient 0 0 0 0 0 requestRate 0 0 0 0 0
-          requestsPerAffected 0 * affected +
-        requestRate * noOpRequestBudget + rootLookupRate * requests :=
+      <= coefficient * affected + requestRate * noOpRequestBudget +
+        rootLookupRate * requests :=
           Nat.add_le_add_right hCost _
-    _ <= localCoefficient 0 0 0 0 0 requestRate 0 0 0 0 0
-          requestsPerAffected 0 * affected +
-        requestRate * noOpRequestBudget +
+    _ <= coefficient * affected + requestRate * noOpRequestBudget +
         rootLookupRate * (requestsPerAffected * affected + noOpRequestBudget) := by
           gcongr
-    _ = (localCoefficient 0 0 0 0 0 requestRate 0 0 0 0 0
-          requestsPerAffected 0 + rootLookupRate * requestsPerAffected) *
-        affected + (requestRate + rootLookupRate) * noOpRequestBudget := by
+    _ = (coefficient + rootLookupRate * requestsPerAffected) * affected +
+        (requestRate + rootLookupRate) * noOpRequestBudget := by
           ring
 
 /-- Total selective work across B operations, charging index build and
@@ -149,9 +145,9 @@ theorem selective_cost_beats_full_retraining
             (Nat.mul_le_mul_left batchSize hAffected) _
     _ < batchSize * (fullRate * totalSize) := hLifecycle
 
-/-- The local lower bound is an accounting identity: the declared cost
-    function contains unlearningRate * affected as one of its nonnegative
-    summands. It is not an algorithm-independent lower bound. -/
+/-- This is an accounting lower bound because the declared cost function
+    contains the unlearning term as one nonnegative summand. It is not an
+    algorithm-independent lower bound. -/
 theorem selective_cost_update_lower_bound
     (nodeRate edgeRate unlearnRate checkpointRate retainedRate requestRate
       assuranceRate verificationRate affected affectedEdges affectedCheckpoints
@@ -163,9 +159,7 @@ theorem selective_cost_update_lower_bound
   unfold selectiveCost
   omega
 
-/-- Dense-closure accounting regime: when m=n and the declared per-component
-    update rate is at least the full-retraining rate, the model's selective
-    cost is no smaller. -/
+/-- Dense-closure accounting regime within the declared additive model. -/
 theorem dense_closure_removes_advantage
     (nodeRate edgeRate unlearnRate checkpointRate retainedRate requestRate
       assuranceRate verificationRate affected affectedEdges affectedCheckpoints
