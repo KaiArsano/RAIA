@@ -127,16 +127,17 @@ def evidenceAccepts {Ω : Type*}
     (audit : StatisticalAudit Ω) (ω : Ω) : Prop :=
   ∀ i : Fin 5, audit.evidencePasses ω i = true
 
-/-- A false positive is rejection of a state satisfying all five obligations. -/
+/-- A false positive is an audit acceptance when at least one requirement
+    is false. The positive decision is "the system satisfies the contract." -/
 def falsePositiveEvent {Ω : Type*}
-    (audit : StatisticalAudit Ω) : Set Ω :=
-  {ω | allRequirementsTrue audit ω ∧ ¬ evidenceAccepts audit ω}
-
-/-- A false negative is acceptance of a state violating at least one obligation. -/
-def falseNegativeEvent {Ω : Type*}
     (audit : StatisticalAudit Ω) : Set Ω :=
   {ω | (∃ i : Fin 5, audit.requirementHolds ω i = false) ∧
     evidenceAccepts audit ω}
+
+/-- A false negative is rejection of a state satisfying all five obligations. -/
+def falseNegativeEvent {Ω : Type*}
+    (audit : StatisticalAudit Ω) : Set Ω :=
+  {ω | allRequirementsTrue audit ω ∧ ¬ evidenceAccepts audit ω}
 
 /-- A component error occurs when its evidence decision disagrees with truth. -/
 def componentErrorEvent {Ω : Type*}
@@ -151,6 +152,18 @@ theorem false_positive_subset_component_errors
     {Ω : Type*} (audit : StatisticalAudit Ω) :
     falsePositiveEvent audit ⊆ componentErrorUnion audit := by
   intro ω h
+  change (∃ i : Fin 5, audit.requirementHolds ω i = false) ∧
+    evidenceAccepts audit ω at h
+  rcases h with ⟨⟨i, hFalse⟩, hAccept⟩
+  refine ⟨i, ?_⟩
+  change audit.evidencePasses ω i ≠ audit.requirementHolds ω i
+  rw [hAccept i, hFalse]
+  decide
+
+theorem false_negative_subset_component_errors
+    {Ω : Type*} (audit : StatisticalAudit Ω) :
+    falseNegativeEvent audit ⊆ componentErrorUnion audit := by
+  intro ω h
   change allRequirementsTrue audit ω ∧
     ¬ evidenceAccepts audit ω at h
   rcases h with ⟨hValid, hReject⟩
@@ -164,18 +177,6 @@ theorem false_positive_subset_component_errors
     by_contra hNe
     exact hNoError ⟨i, hNe⟩
   rw [hEq, hValid i]
-
-theorem false_negative_subset_component_errors
-    {Ω : Type*} (audit : StatisticalAudit Ω) :
-    falseNegativeEvent audit ⊆ componentErrorUnion audit := by
-  intro ω h
-  change (∃ i : Fin 5, audit.requirementHolds ω i = false) ∧
-    evidenceAccepts audit ω at h
-  rcases h with ⟨⟨i, hFalse⟩, hAccept⟩
-  refine ⟨i, ?_⟩
-  change audit.evidencePasses ω i ≠ audit.requirementHolds ω i
-  rw [hAccept i, hFalse]
-  decide
 
 theorem false_positive_rate_le_component_error_budget
     {Ω : Type*} (risk : SubadditiveRisk Ω)
