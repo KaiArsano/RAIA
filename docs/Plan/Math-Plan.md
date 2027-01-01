@@ -834,7 +834,7 @@ The Lean target now defines V(S,S',Q) over the initial state, post-request state
 
 Python and SageMath finite checks cover the five-obligation truth table, FP/FN event inclusion, exact-rational finite-union bounds, and the transcript-collision construction. The Sage workflow now runs in Python mode to avoid read-only workspace preparse writes. The literature metadata and Paper D were corrected to reflect the published ACM Computing Surveys survey and the correct Sun et al. paper title.
 
-**Verification:** Run 53143164667 passed the revised Lean 4, Python, and SageMath jobs. Paper D workflow run 53143309237 built and validated the updated PDF. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
+**Verification:** Corrected-head run 53144756954 passed the Lean 4, Python, and SageMath checks. Paper D run 53144819974 compiled and validated the corrected PDF. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
 
 
 
