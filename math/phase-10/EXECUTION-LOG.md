@@ -14,7 +14,8 @@
 - Extended Python and SageMath fixtures to check affine locality, no-op requests, root lookup, lifecycle amortization, and model-scoped lower-bound cases.
 - Corrected publication metadata: Van Waerebeke et al. is ICML 2025/PMLR 267; Allouah et al. and Wei et al. are ICLR 2025 proceedings papers.
 - Rewrote Paper E so its main theorem and cost comparison include root lookup and the full index lifecycle overhead.
-- The earlier verification run 53137748370 validated the pre-revision Phase 10 source only; it does not validate the new lifecycle theorem or ZZ Sage fixture.
-- Current-head Lean 4, Python, and SageMath verification is pending (run 53143553320).
-- Paper E PDF rebuild and artifact validation are pending.
-- Independent mathematical review and Phase 07–09 upstream sign-off: pending.
+- The first revised run 53143553320 exposed a Lean proof-script association error in the batch inequalities; Python and SageMath passed on that revision.
+- Corrected the Lean derivation by preserving both trailing lifecycle-cost terms with nested monotonicity steps.
+- Corrected-head run 53144057119 passed the Lean 4 Phase 10 build, Python exact-integer checks, and SageMath ZZ checks.
+- Paper E run 53143770311 compiled the revised source, validated the PDF artifact, and committed the generated PDF to the Phase 10 branch.
+- Independent mathematical review and Phase 07–09 plus Phase 04–06 sequential programme sign-off: pending.
