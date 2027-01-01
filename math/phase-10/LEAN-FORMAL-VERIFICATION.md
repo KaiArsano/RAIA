@@ -1,21 +1,30 @@
 # Phase 10 — Lean 4 Formal-Verification Scope
 
-The standalone Lean target formalizes the arithmetic cost model and its conditional bounds.
+The standalone Lean target formalizes the selective-operation cost, the affine locality bound with a no-op request allowance, request-level root lookup, and the lifecycle comparison including index construction and refresh.
 
 ## Formalized declarations
-- selectiveCost: the additive discovery, unlearning, checkpoint, retained-state, concurrency, assurance, and verification work model.
-- localCoefficient: the explicit coefficient induced by degree, checkpoint, retained-state, request, and assurance bounds.
-- fullRetrainingCost: the reference cost c_full*n.
-- selective_cost_local_upper_bound: C_selective<=K*m under the declared component-locality premises.
-- selective_cost_beats_full_retraining: the strict advantage result under m<=rho*n and K*rho<c_full.
-- selective_cost_update_lower_bound: C_selective>=u*m.
-- dense_closure_removes_advantage: if m=n and u>=c_full, selective cost is no smaller than full retraining.
-- unindexedDiscoveryCost and global_scan_removes_advantage: global-scan discovery can itself erase the benefit.
+
+- selectiveCost: additive discovery, unlearning, checkpoint, retained-state, request, assurance, and verification work.
+- localCoefficient: the explicit coefficient induced by edge, checkpoint, retained-state, request, and assurance bounds.
+- selective_cost_local_affine_upper_bound: selective work is at most K*m plus the explicit request-rate cost for the no-op/non-local request budget r0. The premise is r <= t*m + r0, not r <= t*m.
+- selective_cost_with_root_lookup_affine_upper_bound: adding one root lookup per request changes the coefficient to K' = K + c_root*t and the fixed term to H = (c_r+c_root)*r0.
+- amortizedSelectiveBatchCost: total selective cost for B maintenance operations plus index construction and cumulative refresh costs.
+- fullRetrainingBatchCost: the full-retraining reference for the same B operations.
+- selective_cost_beats_full_retraining: if the per-operation cost is bounded by K'*m+H, m <= rho*n, and B*(K'*rho*n+H)+I_build+I_refresh < B*c_full*n, then the full selective lifecycle cost is strictly lower than the like-for-like full-retraining batch cost.
+- selective_cost_update_lower_bound: C_selective >= u*m inside the declared additive cost function.
+- dense_closure_removes_advantage: the model's dense-closure accounting regime.
+- unindexedDiscoveryCost and global_scan_removes_advantage: the model's global-scan accounting regime.
+- indexStorage: persistent index memory accounting.
+
+The generic batch theorem is connected to the two affine upper-bound lemmas: the local cost lemma provides K*m+c_r*r0, and the root-lookup lemma adds c_root*r and derives K'*m+H. The lifecycle inequality then charges index build and refresh instead of treating them as free.
 
 ## Build
-From math/phase-10/verification/lean:
-lake update
-lake build RAIA.Phase10
 
-## Exclusions
-Lean formalizes the integer arithmetic conditional on the cost model. It does not establish realistic rate constants, a production provenance index, full lineage coverage, statistical validity of assurance estimates, or benchmark performance. Index memory and amortized build/refresh costs are specified separately in the foundations and must be included in a deployment-specific optimization.
+From math/phase-10/verification/lean:
+
+- lake update
+- lake build RAIA.Phase10
+
+## Exclusions and interpretation
+
+Lean formalizes integer arithmetic conditional on the cost model. It does not establish realistic rate constants, a production provenance index, complete lineage coverage, correct root lookup, statistical validity of assurance estimates, or measured runtime. The dense-closure and global-scan results are accounting lower bounds inside the declared additive model, not algorithm-independent lower bounds.
