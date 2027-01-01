@@ -9,7 +9,8 @@
 - Defined outcome-dependent truth and evidence decisions for all five components, along with the final conjunction-based acceptance rule.
 - Proved that false-positive (accept-invalid) and false-negative (reject-valid) events each imply at least one component decision error, using audit acceptance as the positive decision.
 - Corrected the FP/FN event labels to the conventional classification convention: accepting an invalid system is a false positive; rejecting a valid system is a false negative. Updated Lean definitions, both finite test fixtures, foundations, result register, formal-verification notes, and Paper D.
-- Re-running Phase 09 Lean, Python, SageMath, and Paper D workflows after the terminology correction; earlier successful runs predate this final correction.
+- Corrected-head Phase 09 run 53144756954 passed Lean 4, Python exact-rational, and SageMath QQ checks.
+- Corrected Paper D run 53144819974 compiled the paper, validated the PDF, and committed the generated artifact.
 - Proved that both global error probabilities are bounded by the sum of the five supplied component-error bounds under finite-union subadditivity.
 - Retained the deterministic finite-transcript observation-collision theorem.
 - Extended Python and SageMath exact-rational fixtures to exhaustively check the FP/FN event inclusions and union-bound arithmetic.
