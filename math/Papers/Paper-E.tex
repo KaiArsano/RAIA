@@ -1,0 +1,148 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{hyperref}
+\title{Computational Complexity and Lifecycle Conditions for Selective RAIA Maintenance}
+\author{Muhammad Uzair Javed}
+\date{1 January 2027}
+\newtheorem{theorem}{Theorem}[section]
+\begin{document}
+\maketitle
+\begin{abstract}
+We specify an additive cost model for selective maintenance in a revocable learning system. The model accounts for affected-component discovery, provenance-edge traversal, unlearning, checkpoints, retained-state volume, requests, assurance strength, verification, and one initial closure-root lookup per request. Under explicit locality assumptions we derive an affine per-operation bound that permits no-op requests. We then prove a lifecycle-amortized sufficient condition for selective maintenance to cost less than a like-for-like batch of full retraining operations, explicitly charging index construction and cumulative refresh work over the same horizon. Dense-closure and global-scan regimes remove the advantage within the declared additive model. These are conditional cost-model results, not benchmark measurements or a claim that RAIA already satisfies the assumptions.
+\end{abstract}
+
+\section{Cost variables and decomposition}
+Let $n$ be the full-system workload-size proxy and $m$ the number of affected persistent components in the provenance closure. Let $e$ count affected edges traversed, $q$ affected checkpoints, $w$ retained-state volume, $r$ requests (including no-op requests), and $g$ the normalized assurance-strength level. Let all coefficients below be nonnegative integer cost rates:
+\[
+\begin{aligned}
+C_{\mathrm{discovery}}&=a_v m+a_e e,\\
+C_{\mathrm{unlearning}}&=u m+c_q q+c_w w+c_r r+c_g g m,\\
+C_{\mathrm{verification}}&=v m.
+\end{aligned}
+\]
+The selective-operation work, before root lookup, is
+\[
+C_{\mathrm{selective}}=(a_v+u+v)m+a_e e+c_q q+c_w w+c_r r+c_g g m.
+\]
+Let $c_{\mathrm{root}}$ be the cost of locating the root of the affected provenance closure for one request. The complete operation cost is
+\[
+C_{\mathrm{operation}}=C_{\mathrm{selective}}+c_{\mathrm{root}}r.
+\]
+The reference full-retraining cost for one operation is $C_{\mathrm{full}}=c_{\mathrm{full}}n$. Both sides must use the same accounting boundary and work units.
+
+\section{Affine locality bound}
+Assume an indexed provenance service returns the affected closure and constants $d,k,s,t,G,r_0$ satisfy
+\[
+e\leq dm,\quad q\leq km,\quad w\leq sm,\quad
+r\leq tm+r_0,\quad g\leq G.
+\]
+The fixed allowance $r_0$ permits no-op or otherwise non-local requests. In particular, $m=0$ no longer forces $r=0$.
+
+Define
+\[
+K=a_v+a_e d+u+c_q k+c_w s+c_r t+c_g G+v.
+\]
+Substitution into the declared cost function yields
+\[
+C_{\mathrm{selective}}\leq Km+c_r r_0.
+\]
+Adding the root lookup term and using the request bound gives
+\[
+C_{\mathrm{operation}}
+\leq (K+c_{\mathrm{root}}t)m
+ +(c_r+c_{\mathrm{root}})r_0.
+\]
+Write $K'=K+c_{\mathrm{root}}t$ and
+$H=(c_r+c_{\mathrm{root}})r_0$. Then
+\[
+C_{\mathrm{operation}}\leq K'm+H.
+\]
+
+These premises are substantive. The edge bound constrains affected degree; the retained-state bound excludes unbounded shared-memory reads; the request bound limits work not proportional to the affected closure; and the assurance bound limits verification strength. They are not identities and are not established by this paper.
+
+\section{Lifecycle-amortized efficiency}
+Let $B\geq1$ be the number of comparable maintenance operations in an amortization horizon. Let $I_{\mathrm{build}}$ be index-construction work and $I_{\mathrm{refresh}}$ cumulative index refresh/maintenance work over that same horizon. Define
+\[
+C_{\mathrm{selective},B}
+=B C_{\mathrm{operation}}+I_{\mathrm{build}}+I_{\mathrm{refresh}},
+\qquad
+C_{\mathrm{full},B}=B c_{\mathrm{full}}n.
+\]
+
+\begin{theorem}[Lifecycle-amortized locality efficiency]
+Suppose the affine operation bound holds and $m\leq\rho n$. If
+\[
+B(K'\rho n+H)+I_{\mathrm{build}}+I_{\mathrm{refresh}}
+<Bc_{\mathrm{full}}n,
+\]
+then
+\[
+C_{\mathrm{selective},B}<C_{\mathrm{full},B}.
+\]
+\end{theorem}
+
+Indeed,
+\[
+\begin{aligned}
+C_{\mathrm{selective},B}
+&\leq B(K'm+H)+I_{\mathrm{build}}+I_{\mathrm{refresh}}\\
+&\leq B(K'\rho n+H)+I_{\mathrm{build}}+I_{\mathrm{refresh}}\\
+&<Bc_{\mathrm{full}}n=C_{\mathrm{full},B}.
+\end{aligned}
+\]
+Equivalently, the sufficient condition per operation is
+\[
+K'\rho n+H+
+\frac{I_{\mathrm{build}}+I_{\mathrm{refresh}}}{B}
+<c_{\mathrm{full}}n.
+\]
+The Lean development separates the proof into an affine locality lemma, a root-lookup lemma, and the lifecycle theorem. The lifecycle theorem charges index construction and refresh explicitly and compares the same number $B$ of operations on both sides.
+
+Index memory is a separate resource constraint, for example
+\[
+M_{\mathrm{index}}=s_v n+s_e|E|+s_q Q,
+\]
+where $|E|$ is the indexed dependency-edge count and $Q$ the total checkpoint-index volume. Memory is not silently converted to time; a deployment-specific optimizer may constrain $M_{\mathrm{index}}$ independently.
+
+\section{Accounting lower-bound regimes}
+The declared additive selective cost contains $um$ as a nonnegative summand, so
+\[
+C_{\mathrm{selective}}\geq um.
+\]
+If $m=n$ and $u\geq c_{\mathrm{full}}$, then
+\[
+C_{\mathrm{selective}}\geq un\geq c_{\mathrm{full}}n=C_{\mathrm{full}}.
+\]
+This is a lower bound inside the declared cost function, not an algorithm-independent lower bound for every possible selective-unlearning algorithm.
+
+If closure discovery must scan every system component at rate $a_{\mathrm{scan}}$, then
+\[
+C_{\mathrm{discovery}}\geq a_{\mathrm{scan}}n.
+\]
+If $a_{\mathrm{scan}}\geq c_{\mathrm{full}}$, discovery alone reaches the full-retraining reference. This too is an accounting result for the stated global-scan model; it does not rule out other discovery algorithms.
+
+\section{Optimization formulation and limitations}
+For a finite configuration set $X$, let $x\in X$ determine lifecycle work $C_B(x)$, index memory $M(x)$, and a justified upper bound $\delta(x)$ on audit error. A deployment-specific optimization can minimize $C_B(x)$ subject to
+\[
+M(x)\leq M_{\max},\qquad
+\delta(x)\leq\delta_{\max},
+\]
+and complete in-scope lineage coverage. The feasible set may be empty; no universal optimizer is claimed.
+
+The results are conditional cost-model statements. They do not supply realistic cost rates, prove that a deployed index has complete coverage, establish root-lookup correctness, measure runtime, or show that the current RAIA architecture implements the modeled index or selective-update algorithm. The efficiency condition is sufficient, not necessary, and the lower-bound regimes are specific to the declared additive model.
+
+\begin{thebibliography}{9}
+\bibitem{bourtoule2021} L. Bourtoule et al., Machine Unlearning, IEEE S\&P 2021. \url{https://arxiv.org/abs/1912.03817}
+\bibitem{neel2021} S. Neel, A. Roth, and S. Sharifi-Malvajerdi, Descent-to-Delete: Gradient-Based Methods for Machine Unlearning, ALT 2021. \url{https://arxiv.org/abs/2007.02923}
+\bibitem{gupta2021} V. Gupta et al., Adaptive Machine Unlearning, 2021. \url{https://arxiv.org/abs/2106.04378}
+\bibitem{pan2022} C. Pan, E. Chien, and O. Milenkovic, Unlearning Graph Classifiers with Limited Data Resources, 2022. \url{https://arxiv.org/abs/2211.03216}
+\bibitem{waerebeke2025} M. Van Waerebeke, M. Lorenzi, G. Neglia, and K. Scaman, When to Forget? Complexity Trade-offs in Machine Unlearning, ICML 2025, Proceedings of Machine Learning Research 267, 60816--60832. \url{https://proceedings.mlr.press/v267/van-waerebeke25a.html}
+\bibitem{allouah2025} Y. Allouah, J. Kazdan, R. Guerraoui, and S. Koyejo, The Utility and Complexity of In- and Out-of-Distribution Machine Unlearning, ICLR 2025. \url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/07bc722f08f096e6ea7ee99349ff0a86-Abstract-Conference.html}
+\bibitem{wei2025} S. Wei, S. Malladi, S. Arora, and A. Sanyal, Provable Unlearning in Topic Modeling and Downstream Tasks, ICLR 2025. \url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/65338cfb603d4871a2c38e53a3e039c9-Abstract-Conference.html}
+\bibitem{idsisa2026} D. SK et al., IDSISA: Influence-Distilled Sharded Training for Efficient Machine Unlearning, 2026. \url{https://arxiv.org/abs/2611.06519}
+\end{thebibliography}
+\end{document}

@@ -828,10 +828,25 @@ The package defines revocation and replacement as a transition on active immutab
 
 ## Phase 09 execution record — Formal verification and mathematical audit
 
-**Status:** Revised state-linked verifier and statistical error-composition package on branch `research/phase-09-formal-audit`. Automated checks and the revised Paper D build passed; independent re-review and upstream acceptance remain pending.
+**Status:** Revised state-linked verifier and statistical audit bounds committed on branch `research/phase-09-formal-audit`.
 
-The Lean target defines V(S,S',Q) over the initial state, post-request state, and exact requirement specification. Conditional soundness and completeness are proved from explicit evidence-to-fact and fact-to-evidence contracts. The statistical model defines five outcome-dependent semantic truths and evidence decisions, treating audit acceptance as the positive decision. It proves that false-positive acceptance of an invalid system and false-negative rejection of a valid system each imply at least one component decision error. Both global error probabilities are bounded by the sum of five supplied component-error bounds under finite-union subadditivity, without an independence assumption.
+The Lean target now defines V(S,S',Q) over the initial state, post-request state, and exact requirement specification. It proves conditional soundness and completeness from explicit evidence contracts. It also models five outcome-dependent requirement truths and evidence decisions, treating audit acceptance as the positive decision. It proves that false-positive acceptance of an invalid system and false-negative rejection of a valid system each imply at least one component error, and bounds each global error probability by the sum of the five supplied component-error bounds. The supplied bounds are assumptions; the development does not calibrate a test or authenticate deployed evidence.
 
-The component-error bounds remain assumptions; this phase does not calibrate a test or authenticate deployed evidence. Python and SageMath fixtures cross-check the finite truth tables, event inclusions, exact-rational union bounds, and observation-collision construction. The SageMath workflow uses Sage's Python mode to avoid source-tree preparse writes on a read-only mount. The literature review and Paper D metadata were corrected.
+Python and SageMath finite checks cover the five-obligation truth table, FP/FN event inclusion, exact-rational finite-union bounds, and the transcript-collision construction. The Sage workflow now runs in Python mode to avoid read-only workspace preparse writes. The literature metadata and Paper D were corrected to reflect the published ACM Computing Surveys survey and the correct Sun et al. paper title.
 
-**Verification:** Corrected-head run 53144756954 passed the Lean 4, Python, and SageMath checks. Paper D run 53144819974 compiled and validated the corrected PDF. No novelty, deployment, or production-audit claim is made. Independent re-review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.
+**Verification:** Corrected-head run 53144756954 passed the Lean 4, Python, and SageMath checks. Paper D run 53144819974 compiled and validated the corrected PDF. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
+
+
+
+
+---
+
+## Phase 10 execution record — Computational complexity and mathematical optimization
+
+**Status:** Lifecycle-inclusive revision committed on branch `research/phase-10-locality-complexity`; revised Lean 4, Python, SageMath, and Paper E checks passed. Independent review and upstream acceptance remain pending.
+
+The operation-cost theorem allows r <= t*m+r0, so nonzero no-op request work remains when the affected closure m is empty. Lean proves the affine locality bound C_selective <= K*m+c_r*r0 and a root-lookup extension C_operation <= (K+c_root*t)*m+(c_r+c_root)*r0. A batch theorem charges B selective operations plus index construction and cumulative refresh and compares that total against B full-retraining operations. Its sufficient condition is B*(K'*rho*n+H)+I_build+I_refresh < B*c_full*n. The dense-closure and full-scan lower bounds are explicitly identified as accounting conclusions within the declared additive model, not algorithm-independent lower bounds.
+
+The Python fixture checks affine request allowances, root lookup, and lifecycle amortization. The SageMath fixture uses the exact integer ring ZZ. Publication metadata was corrected: Van Waerebeke et al. is ICML 2025/PMLR 267, and Allouah et al. and Wei et al. are ICLR 2025 papers. Paper E states the lifecycle-inclusive theorem and accounting boundary.
+
+**Verification:** Corrected-head run 53144057119 passed the Lean 4 target build, Python exact-integer checks, and SageMath ZZ checks. Paper E run 53143770311 compiled the revised source, validated the PDF artifact, and committed the generated PDF. Independent review and Phase 07–09 plus Phase 04–06 sequential sign-off remain open.

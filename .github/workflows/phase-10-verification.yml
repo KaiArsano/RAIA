@@ -1,0 +1,50 @@
+name: RAIA Phase 10 — Complexity Verification
+on:
+  push:
+    branches: ["research/phase-10-*"]
+    paths: ["math/phase-10/verification/**", ".github/workflows/phase-10-verification.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: raia-phase-10-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    name: Python exact-integer complexity checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 math/phase-10/verification/python/phase10_complexity_checks.py
+  lean:
+    name: Standalone Lean 4 Phase 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain and resolve dependencies
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate dependency manifest
+        working-directory: math/phase-10/verification/lean
+        run: lake update
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-10/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build only Phase 10 target
+        working-directory: math/phase-10/verification/lean
+        run: lake build RAIA.Phase10
+  sagemath:
+    name: SageMath exact-integer complexity checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SageMath finite checks
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-10/verification/sage/phase10_complexity_checks.sage
