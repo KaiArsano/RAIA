@@ -57,7 +57,7 @@ For every phase, we will have a candidate novel result. It becomes an actual con
 
 # **Research sequence**
 
-11 mathematical phases · Each phase has a formal completion gate.
+12 mathematical phases · Each phase has a formal completion gate.
 
 ### **00**
 
@@ -822,3 +822,18 @@ The package defines exact and approximate full-state unlearning against retraini
 The package defines revocation and replacement as a transition on active immutable artifact identifiers and an append-only blocked set. It proves the two-operation union normal form, idempotence, commutativity, consistency preservation, and a finite-sequence canonical form. The result concerns artifact membership only. Same-slot replacement writes are order-dependent without a conflict-resolution rule. Semantic no-resurrection additionally requires complete provenance closure, versioned identities, closure registration before activation, and complete persistent-state accounting.
 
 **Verification:** GitHub Actions run 52277284569 passed the Python exhaustive checks and SageMath finite cross-check. The Python fixture covers 262,144 pair-composition cases, 4,096 replay-idempotence cases, and 1,728 consistent-state preservation cases. The corrected Lean build remains pending. Independent review and Phase 07 PR #13 / Phase 04–06 programme-level conditions remain sequential dependencies.
+
+
+---
+
+## Phase 09 execution record — Formal verification and mathematical audit
+
+**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; CI, independent review, and upstream acceptance remain pending.
+
+The package specifies a five-obligation audit contract covering controlled-storage removal, in-scope provenance treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. Soundness and completeness are conditional on separately justified evidence implications; a Boolean pass is not itself proof of the underlying fact.
+
+The Lean target formalizes the conjunction contract, finite union-bound composition for declared event-risk estimates, and an observation-collision impossibility result: when two internal states share the same finite behavioral transcript but disagree on an internal forgetting predicate, no deterministic transcript-only decision rule can be both sound and complete on both states.
+
+Python and SageMath fixtures cross-check the finite evidence truth table, exact-rational union bounds, and observation-collision construction. The literature review records prior work on algorithm-level proof of unlearning, behavioral/parametric audit taxonomies, executable release certificates, statistical audits, and black-box verification limits.
+
+**Verification:** Dedicated Phase 09 Lean, Python, SageMath, and Paper D workflows are required; their results remain pending until CI completes on the final PR head. No novelty or production-audit claim is made. Phase 07/08 and Phase 04–06 sequential dependencies remain open.

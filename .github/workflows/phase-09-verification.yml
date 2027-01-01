@@ -1,0 +1,53 @@
+name: RAIA Phase 09 — Formal Audit Verification
+on:
+  push:
+    branches: ["research/phase-09-*"]
+    paths: ["math/phase-09/verification/**", ".github/workflows/phase-09-verification.yml"]
+  pull_request:
+    branches: ["research/phase-08-revocation-composition"]
+    paths: ["math/phase-09/verification/**", ".github/workflows/phase-09-verification.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: raia-phase-09-${ github.workflow }-${ github.ref }
+  cancel-in-progress: true
+jobs:
+  python:
+    name: Python exact-rational audit checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 math/phase-09/verification/python/phase09_audit_checks.py
+  lean:
+    name: Standalone Lean 4 Phase 09
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain and resolve dependencies
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate dependency manifest
+        working-directory: math/phase-09/verification/lean
+        run: lake update
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: math/phase-09/verification/lean
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build only Phase 09 target
+        working-directory: math/phase-09/verification/lean
+        run: lake build RAIA.Phase09
+  sagemath:
+    name: SageMath exact-rational audit checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run SageMath finite checks
+        run: docker run --rm --entrypoint /home/sage/sage/src/bin/sage --volume "$GITHUB_WORKSPACE:/workspace:ro" --workdir /workspace sagemath/sagemath:10.10 -python math/phase-09/verification/sage/phase09_audit_checks.sage
