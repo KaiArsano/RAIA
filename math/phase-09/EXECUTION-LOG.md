@@ -1,0 +1,22 @@
+# Phase 09 — Execution Log
+
+- Read the Phase 09 roadmap objective and required result.
+- Inspected the Phase 07/08 unlearning and artifact-revocation interfaces to preserve their assumptions and limitations.
+- Reviewed prior work on proof of unlearning, behavioral/parametric verification, computational indistinguishability, statistical auditing, and executable release certification.
+- Defined five distinct state-transition obligations and typed the evidence contract by the exact specification.
+- Replaced the abstract evidence-only interface with V(S,S',Q), whose inputs are the initial state, post-request state, and requirement specification.
+- Proved conditional soundness and completeness from explicit state-indexed evidence-to-fact and fact-to-evidence premises.
+- Defined outcome-dependent truth and evidence decisions for all five components, along with the final conjunction-based acceptance rule.
+- Proved that false-positive (accept-invalid) and false-negative (reject-valid) events each imply at least one component decision error, using audit acceptance as the positive decision.
+- Corrected the FP/FN event labels to the conventional classification convention: accepting an invalid system is a false positive; rejecting a valid system is a false negative. Updated Lean definitions, both finite test fixtures, foundations, result register, formal-verification notes, and Paper D.
+- Corrected-head Phase 09 run 53144756954 passed Lean 4, Python exact-rational, and SageMath QQ checks.
+- Corrected Paper D run 53144819974 compiled the paper, validated the PDF, and committed the generated artifact.
+- Proved that both global error probabilities are bounded by the sum of the five supplied component-error bounds under finite-union subadditivity.
+- Retained the deterministic finite-transcript observation-collision theorem.
+- Extended Python and SageMath exact-rational fixtures to exhaustively check the FP/FN event inclusions and union-bound arithmetic.
+- Corrected the SageMath workflow to use Sage's Python interpreter, avoiding the direct-script preparse write against a read-only workspace.
+- Corrected the Sun et al. title, recorded the Xue et al. ACM Computing Surveys publication, and added the missing hypothesis-testing audit reference.
+- Updated Paper D to state the actual verifier, FP/FN events, the conditional probability bounds, and their limitations.
+- Final corrected-head verification and Paper D build are recorded above; these supersede earlier pre-terminology-correction runs.
+- Independent mathematical review: pending.
+- Phase 07/08 and Phase 04–06 sequential dependency sign-off: pending.

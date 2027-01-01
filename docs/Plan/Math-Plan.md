@@ -57,7 +57,7 @@ For every phase, we will have a candidate novel result. It becomes an actual con
 
 # **Research sequence**
 
-11 mathematical phases · Each phase has a formal completion gate.
+12 mathematical phases · Each phase has a formal completion gate.
 
 ### **00**
 
@@ -822,3 +822,16 @@ The package defines exact and approximate full-state unlearning against retraini
 The package defines revocation and replacement as a transition on active immutable artifact identifiers and an append-only blocked set. It proves the two-operation union normal form, idempotence, commutativity, consistency preservation, and a finite-sequence canonical form. The result concerns artifact membership only. Same-slot replacement writes are order-dependent without a conflict-resolution rule. Semantic no-resurrection additionally requires complete provenance closure, versioned identities, closure registration before activation, and complete persistent-state accounting.
 
 **Verification:** GitHub Actions run 52277284569 passed the Python exhaustive checks and SageMath finite cross-check. The Python fixture covers 262,144 pair-composition cases, 4,096 replay-idempotence cases, and 1,728 consistent-state preservation cases. The corrected Lean build remains pending. Independent review and Phase 07 PR #13 / Phase 04–06 programme-level conditions remain sequential dependencies.
+
+
+---
+
+## Phase 09 execution record — Formal verification and mathematical audit
+
+**Status:** Revised state-linked verifier and statistical error-composition package on branch `research/phase-09-formal-audit`. Automated checks and the revised Paper D build passed; independent re-review and upstream acceptance remain pending.
+
+The Lean target defines V(S,S',Q) over the initial state, post-request state, and exact requirement specification. Conditional soundness and completeness are proved from explicit evidence-to-fact and fact-to-evidence contracts. The statistical model defines five outcome-dependent semantic truths and evidence decisions, treating audit acceptance as the positive decision. It proves that false-positive acceptance of an invalid system and false-negative rejection of a valid system each imply at least one component decision error. Both global error probabilities are bounded by the sum of five supplied component-error bounds under finite-union subadditivity, without an independence assumption.
+
+The component-error bounds remain assumptions; this phase does not calibrate a test or authenticate deployed evidence. Python and SageMath fixtures cross-check the finite truth tables, event inclusions, exact-rational union bounds, and observation-collision construction. The SageMath workflow uses Sage's Python mode to avoid source-tree preparse writes on a read-only mount. The literature review and Paper D metadata were corrected.
+
+**Verification:** Corrected-head run 53144756954 passed the Lean 4, Python, and SageMath checks. Paper D run 53144819974 compiled and validated the corrected PDF. No novelty, deployment, or production-audit claim is made. Independent re-review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.

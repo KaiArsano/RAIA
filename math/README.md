@@ -17,7 +17,7 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
-| 09 | Formal verification and mathematical audit | Not started |
+| 09 | Formal verification and mathematical audit | Revised state-linked verifier and FP/FN risk composition; corrected-head Lean/Python/SageMath run 53144756954 and Paper D run 53144819974 passed; independent re-review and upstream sign-off pending |
 | 10 | Computational complexity and mathematical optimization | Not started |
 | 11 | Unified RAIA mathematical theory | Not started |
 
@@ -202,3 +202,20 @@ The status of each result is explicit. Failed or inconclusive checks are retaine
 - [PDF](Papers/Paper-B.pdf)
 
 Research paper B consolidates the mathematical foundations for causal experience validation, stationary-policy skill transfer, and bounded-memory knowledge stability. It states the proof-assistant boundaries, finite-check scope, and unresolved architectural and empirical obligations explicitly. No novelty or production-system claim is made.
+
+
+## Phase 09 — Formal Verification and Mathematical Audit
+
+- [Mathematical foundations](phase-09/FOUNDATIONS.md)
+- [Result register](phase-09/RESULT-REGISTER.md)
+- [Targeted literature review](phase-09/LITERATURE-REVIEW.md)
+- [Novelty and scope assessment](phase-09/NOVELTY-ASSESSMENT.md)
+- [Lean 4 formal-verification scope](phase-09/LEAN-FORMAL-VERIFICATION.md)
+- [Execution log](phase-09/EXECUTION-LOG.md)
+- [Phase status](phase-09/PHASE-09-STATUS.md)
+- [Standalone Lean 4 project](phase-09/verification/lean/)
+- [Python exact-rational checks](phase-09/verification/python/phase09_audit_checks.py)
+- [SageMath exact-rational checks](phase-09/verification/sage/phase09_audit_checks.sage)
+- [Paper D source](Papers/Paper-D.tex)
+
+Phase 09 now defines V(S,S',Q) over the initial state, post-request state, and exact specification. Lean proves conditional soundness/completeness, connects the five-check accept/reject rule to false-positive and false-negative events, and bounds both global error probabilities by the sum of supplied component-error bounds. It does not calibrate those bounds or validate deployed evidence. Revised Lean/Python/SageMath run 53143164667 and Paper D build 53143309237 passed. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
