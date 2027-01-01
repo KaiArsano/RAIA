@@ -1,7 +1,7 @@
 # Independent SageMath exact-rational cross-checks for Phase 09.
 from itertools import product
 
-Q = RationalField()
+Q = QQ
 
 
 def event_probability(event, weights):

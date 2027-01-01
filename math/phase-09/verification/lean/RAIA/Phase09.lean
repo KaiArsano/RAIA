@@ -2,16 +2,16 @@ import Mathlib
 
 namespace RAIA.Phase09
 
+/-- Proof-bearing evidence predicates for the five audit obligations. -/
 structure AuditEvidence where
-  storage : Bool
-  lineage : Bool
-  unlearning : Bool
-  retention : Bool
-  reliability : Bool
-deriving DecidableEq, Repr
+  storage : Prop
+  lineage : Prop
+  unlearning : Prop
+  retention : Prop
+  reliability : Prop
 
-def accepts (e : AuditEvidence) : Bool :=
-  e.storage && e.lineage && e.unlearning && e.retention && e.reliability
+def accepts (e : AuditEvidence) : Prop :=
+  e.storage ∧ e.lineage ∧ e.unlearning ∧ e.retention ∧ e.reliability
 
 structure AuditFacts where
   storageRemoved : Prop
@@ -25,25 +25,24 @@ def AllRequirements (r : AuditFacts) : Prop :=
     r.retainedCapabilitySatisfied ∧ r.verifierReliable
 
 structure SoundnessContract (e : AuditEvidence) (r : AuditFacts) : Prop where
-  storage_sound : e.storage = true → r.storageRemoved
-  lineage_sound : e.lineage = true → r.lineageTreated
-  unlearning_sound : e.unlearning = true → r.unlearningSatisfied
-  retention_sound : e.retention = true → r.retainedCapabilitySatisfied
-  reliability_sound : e.reliability = true → r.verifierReliable
+  storage_sound : e.storage → r.storageRemoved
+  lineage_sound : e.lineage → r.lineageTreated
+  unlearning_sound : e.unlearning → r.unlearningSatisfied
+  retention_sound : e.retention → r.retainedCapabilitySatisfied
+  reliability_sound : e.reliability → r.verifierReliable
 
 structure CompletenessContract (e : AuditEvidence) (r : AuditFacts) : Prop where
-  storage_complete : r.storageRemoved → e.storage = true
-  lineage_complete : r.lineageTreated → e.lineage = true
-  unlearning_complete : r.unlearningSatisfied → e.unlearning = true
-  retention_complete : r.retainedCapabilitySatisfied → e.retention = true
-  reliability_complete : r.verifierReliable → e.reliability = true
+  storage_complete : r.storageRemoved → e.storage
+  lineage_complete : r.lineageTreated → e.lineage
+  unlearning_complete : r.unlearningSatisfied → e.unlearning
+  retention_complete : r.retainedCapabilitySatisfied → e.retention
+  reliability_complete : r.verifierReliable → e.reliability
 
 theorem accepted_implies_requirements
     (e : AuditEvidence) (r : AuditFacts)
     (contract : SoundnessContract e r)
-    (h : accepts e = true) :
+    (h : accepts e) :
     AllRequirements r := by
-  simp [accepts] at h
   rcases h with ⟨hs, hl, hu, hr, hv⟩
   exact ⟨contract.storage_sound hs, contract.lineage_sound hl,
     contract.unlearning_sound hu, contract.retention_sound hr,
@@ -53,11 +52,11 @@ theorem requirements_imply_acceptance
     (e : AuditEvidence) (r : AuditFacts)
     (contract : CompletenessContract e r)
     (h : AllRequirements r) :
-    accepts e = true := by
+    accepts e := by
   rcases h with ⟨hs, hl, hu, hr, hv⟩
-  simp [accepts, contract.storage_complete hs, contract.lineage_complete hl,
+  exact ⟨contract.storage_complete hs, contract.lineage_complete hl,
     contract.unlearning_complete hu, contract.retention_complete hr,
-    contract.reliability_complete hv]
+    contract.reliability_complete hv⟩
 
 structure SubadditiveRisk (Ω : Type*) where
   mass : Set Ω → ℝ
@@ -83,7 +82,7 @@ theorem finite_union_error_bound {Ω : Type*}
         _ ≤ risk.mass event + risk.mass (eventUnion rest) :=
             risk.union_subadditive event (eventUnion rest)
         _ ≤ risk.mass event + (rest.map risk.mass).sum :=
-            add_le_add_left ih _
+            add_le_add le_rfl ih
         _ = ((event :: rest).map risk.mass).sum := by simp
 
 theorem observation_collision_impossibility
