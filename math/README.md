@@ -17,8 +17,8 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
-| 09 | Formal verification and mathematical audit | Conditional audit package; Lean 4/Python/SageMath CI and Paper D build passed; independent review and upstream sign-off pending |
-| 10 | Computational complexity and mathematical optimization | Conditional locality-cost package; Lean 4/Python/SageMath CI and Paper E build passed; independent review and upstream sign-off pending |
+| 09 | Formal verification and mathematical audit | Revised state-linked verifier and FP/FN bounds; revised Lean/Python/SageMath run 53143164667 and Paper D run 53143309237 passed; independent re-review and upstream sign-off pending |
+| 10 | Computational complexity and mathematical optimization | Revised affine locality and lifecycle-amortized cost model; revised Python/SageMath passed in run 53143553320; Lean and Paper E rebuild pending |
 | 11 | Unified RAIA mathematical theory | Not started |
 
 ## Phase 00
@@ -218,7 +218,7 @@ Research paper B consolidates the mathematical foundations for causal experience
 - [SageMath exact-rational checks](phase-09/verification/sage/phase09_audit_checks.sage)
 - [Paper D source](Papers/Paper-D.tex)
 
-Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. Lean 4, Python, and SageMath CI passed in run 53137634192; Paper D PDF build passed in run 53137355865. Independent mathematical review and Phase 07/08 plus Phase 04–06 sequential sign-off remain acceptance gates.
+Phase 09 now defines V(S,S',Q) over the initial state, post-request state, and exact specification. Lean proves conditional soundness/completeness, connects the final five-check decision to false-positive and false-negative events, and bounds both global error probabilities by the sum of supplied component-error bounds. It does not calibrate those bounds or validate deployed evidence. Revised Lean/Python/SageMath run 53143164667 and Paper D build 53143309237 passed. Independent re-review and Phase 07/08 plus Phase 04–06 sequential sign-off remain open.
 
 
 ## Phase 10 — Computational Complexity and Mathematical Optimization
@@ -235,4 +235,4 @@ Phase 09 formalizes a five-obligation audit contract, conditional soundness and 
 - [SageMath exact-arithmetic checks](phase-10/verification/sage/phase10_complexity_checks.sage)
 - [Paper E source](Papers/Paper-E.tex)
 
-Phase 10 derives an explicit affected-region upper bound and strict conditions for beating full retraining, plus lower-bound regimes where dense affected closures or full-graph discovery prevent a cost advantage. It accounts for checkpoints, retained state, concurrent requests, assurance strength, and index overhead. These are conditional results in a declared cost model, not measured performance or claims about a deployed RAIA index. Lean 4, Python, and SageMath CI passed in run 53137748370; Paper E PDF build passed in run 53137388904. Independent mathematical review and Phase 07–09 plus Phase 04–06 sequential sign-off remain acceptance gates.
+Phase 10 now bounds the cost affinely as K*m plus fixed no-op request overhead, includes one closure-root lookup per request, and proves a batch lifecycle comparison that charges index construction and cumulative refresh over B operations against B full-retraining operations. Lower bounds are qualified as accounting results within the declared additive model. Revised Python and SageMath ZZ checks passed in run 53143553320; the new Lean build and Paper E rebuild are pending. Independent review and Phase 07–09 plus Phase 04–06 sequential dependencies remain open.
