@@ -51,15 +51,15 @@ Define the component error event
 \[
 E_i=\{\omega:D_i(\omega)\ne T_i(\omega)\}.
 \]
-The false-positive event (reject a valid system) and false-negative event (accept an invalid system) are
+Taking audit acceptance as the positive decision, the false-positive event (accept an invalid system) and false-negative event (reject a valid system) are
 \[
 \begin{aligned}
 E_{\mathrm{FP}}
-&=\{\omega:\forall i,\ T_i(\omega)=1
-\text{ and }\exists j,\ D_j(\omega)=0\},\\
-E_{\mathrm{FN}}
 &=\{\omega:\exists i,\ T_i(\omega)=0
-\text{ and }\forall j,\ D_j(\omega)=1\}.
+\text{ and }\forall j,\ D_j(\omega)=1\},\\
+E_{\mathrm{FN}}
+&=\{\omega:\forall i,\ T_i(\omega)=1
+\text{ and }\exists j,\ D_j(\omega)=0\}.
 \end{aligned}
 \]
 A rejected valid system must have at least one component decision that disagrees with truth. An accepted invalid system must also have at least one such disagreement. Thus
