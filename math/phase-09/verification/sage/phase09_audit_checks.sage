@@ -1,5 +1,6 @@
 # Independent SageMath exact-rational cross-checks for Phase 09.
 from itertools import product
+from sage.all import QQ
 
 Q = QQ
 
