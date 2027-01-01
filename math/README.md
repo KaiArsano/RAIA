@@ -17,8 +17,8 @@ The programme has twelve sequential mathematical phases. A phase may be explored
 | 06 | Continual learning and knowledge stability | Conditional package complete; **programme-level target partially met**. Paper B adds a Lipschitz dependency-drift theorem; implementation-level dependency certificates and algorithmic regret guarantees remain open |
 | 07 | Selective forgetting and mathematical unlearning | Conditional package prepared; independent review and upstream sign-off pending |
 | 08 | Revocation, replacement and compositionality | Conditional operator-algebra package prepared; Phase 07 and independent review pending |
-| 09 | Formal verification and mathematical audit | Conditional audit package prepared; CI, independent review, and upstream sign-off pending |
-| 10 | Computational complexity and mathematical optimization | Conditional locality-cost package prepared; CI, independent review, and upstream sign-off pending |
+| 09 | Formal verification and mathematical audit | Conditional audit package; Lean 4/Python/SageMath CI and Paper D build passed; independent review and upstream sign-off pending |
+| 10 | Computational complexity and mathematical optimization | Conditional locality-cost package; Lean 4/Python/SageMath CI and Paper E build passed; independent review and upstream sign-off pending |
 | 11 | Unified RAIA mathematical theory | Not started |
 
 ## Phase 00
@@ -218,7 +218,7 @@ Research paper B consolidates the mathematical foundations for causal experience
 - [SageMath exact-rational checks](phase-09/verification/sage/phase09_audit_checks.sage)
 - [Paper D source](Papers/Paper-D.tex)
 
-Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. CI and independent review are pending; Phase 07/08 and earlier sequential sign-off remain acceptance gates.
+Phase 09 formalizes a five-obligation audit contract, conditional soundness and completeness, finite union-bound aggregation of declared per-check error estimates, and an impossibility boundary for deterministic finite-transcript behavioral auditors. It does not validate deployed evidence, prove production lineage completeness, or turn behavioral parity into proof of internal erasure. Lean 4, Python, and SageMath CI passed in run 53137634192; Paper D PDF build passed in run 53137355865. Independent mathematical review and Phase 07/08 plus Phase 04–06 sequential sign-off remain acceptance gates.
 
 
 ## Phase 10 — Computational Complexity and Mathematical Optimization
@@ -235,4 +235,4 @@ Phase 09 formalizes a five-obligation audit contract, conditional soundness and 
 - [SageMath exact-arithmetic checks](phase-10/verification/sage/phase10_complexity_checks.sage)
 - [Paper E source](Papers/Paper-E.tex)
 
-Phase 10 derives an explicit affected-region upper bound and strict conditions for beating full retraining, plus lower-bound regimes where dense affected closures or full-graph discovery prevent a cost advantage. It accounts for checkpoints, retained state, concurrent requests, assurance strength, and index overhead. These are conditional results in a declared cost model, not measured performance or claims about a deployed RAIA index. CI and independent review are pending; Phase 07–09 and earlier sequential sign-off remain acceptance gates.
+Phase 10 derives an explicit affected-region upper bound and strict conditions for beating full retraining, plus lower-bound regimes where dense affected closures or full-graph discovery prevent a cost advantage. It accounts for checkpoints, retained state, concurrent requests, assurance strength, and index overhead. These are conditional results in a declared cost model, not measured performance or claims about a deployed RAIA index. Lean 4, Python, and SageMath CI passed in run 53137748370; Paper E PDF build passed in run 53137388904. Independent mathematical review and Phase 07–09 plus Phase 04–06 sequential sign-off remain acceptance gates.

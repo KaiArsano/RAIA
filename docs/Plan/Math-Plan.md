@@ -828,7 +828,7 @@ The package defines revocation and replacement as a transition on active immutab
 
 ## Phase 09 execution record — Formal verification and mathematical audit
 
-**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; CI, independent review, and upstream acceptance remain pending.
+**Status:** Conditional mathematical package prepared on branch `research/phase-09-formal-audit`; Lean 4, Python, SageMath, and Paper D build checks passed. Independent review and upstream acceptance remain pending.
 
 The package specifies a five-obligation audit contract covering controlled-storage removal, in-scope provenance treatment, unlearning fidelity, retained-capability constraints, and verifier reliability. Soundness and completeness are conditional on separately justified evidence implications; a Boolean pass is not itself proof of the underlying fact.
 
@@ -836,14 +836,14 @@ The Lean target formalizes the conjunction contract, finite union-bound composit
 
 Python and SageMath fixtures cross-check the finite evidence truth table, exact-rational union bounds, and observation-collision construction. The literature review records prior work on algorithm-level proof of unlearning, behavioral/parametric audit taxonomies, executable release certificates, statistical audits, and black-box verification limits.
 
-**Verification:** Dedicated Phase 09 Lean, Python, SageMath, and Paper D workflows are required; their results remain pending until CI completes on the final PR head. No novelty or production-audit claim is made. Phase 07/08 and Phase 04–06 sequential dependencies remain open.
+**Verification:** GitHub Actions run 53137634192 passed the Phase 09 Lean 4, Python, and SageMath jobs on source files whose blob hashes match the current branch. Paper D workflow run 53137355865 built and validated `Paper-D.pdf`; its LaTeX source is unchanged. No novelty or production-audit claim is made. Independent review and Phase 07/08 plus Phase 04–06 sequential dependencies remain open.
 
 
 ---
 
 ## Phase 10 execution record — Computational complexity and mathematical optimization
 
-**Status:** Conditional cost-theory package prepared on branch `research/phase-10-locality-complexity`; CI, independent review, and upstream acceptance remain pending.
+**Status:** Conditional cost-theory package prepared on branch `research/phase-10-locality-complexity`; Lean 4, Python, SageMath, and Paper E build checks passed. Independent review and upstream acceptance remain pending.
 
 The Phase 10 cost model explicitly separates affected-component discovery, provenance-edge traversal, unlearning/update work, checkpoint processing, retained-state handling, simultaneous request batches, assurance-strength overhead, and verification. Full retraining is represented by a reference cost proportional to total system workload.
 
@@ -853,4 +853,4 @@ Python and SageMath exact-integer fixtures cross-check the finite arithmetic. Th
 
 Index storage, index construction/refresh, and amortized overhead are explicitly separated from the selective-operation bound. The configuration problem is stated as a deployment-specific constrained optimization under memory, audit-risk, and lineage-coverage requirements.
 
-**Verification:** Dedicated Phase 10 Lean, Python, SageMath, and Paper E checks are required; results remain pending until CI completes on the final PR head. Phase 07–09 and Phase 04–06 sequential dependencies remain unresolved.
+**Verification:** GitHub Actions run 53137748370 passed the Phase 10 Lean 4, Python, and SageMath jobs on source files whose blob hashes match the current branch. Paper E workflow run 53137388904 built and validated `Paper-E.pdf`; its LaTeX source is unchanged. No measured speedup or production-index claim is made. Independent review and Phase 07–09 plus Phase 04–06 sequential dependencies remain unresolved.
